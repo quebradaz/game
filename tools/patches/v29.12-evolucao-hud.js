@@ -82,6 +82,10 @@ rep(`    if (rel) rb.style.setProperty("--p", (1 - p.relT / p.relMax).toFixed(3)
     }`);
 rep(`      $("hpTxt").textContent = Math.ceil(p.hp);`, `      $("hpTxt").innerHTML = Math.ceil(p.hp) + "<small>/" + Math.round(p.maxHp) + "</small>";`);
 
+// a evolução nasce junto com o item (antes do aviso de rede do co-op online, que lê it.ev)
+s = s.replace(/(life: CONFIG\.items\.life, rest: 0, np: o\.np \|\| 0, mag: o\.mag, res: o\.res)( \};)/, (m, a, b) => a + ", ev: o.ev ? o.ev | 0 : void 0" + b);
+s = s.replace(/(if \(old\) spawnItem\(old\.id, old\.rk \|\| "blue", [^{]*\{ mag: old\.mag, res: old\.res)/, (m) => m + ", ev: old.ev");
+
 // ---------------------------------------------------------------- lógica (fim do script: as funções são globais, então dá pra embrulhar)
 const JS = `
 /* ==== EVOLUÇÃO v29.12: evoluir arma na loja da partida ==== */
