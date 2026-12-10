@@ -10,7 +10,9 @@
 //  - Som de clima por cima da música, no volume de "ambiente" do mixer (FXV.st.wx da partida):
 //      chuva ou tempestade (todos os mapas) -> audio/clima-chuva.mp3 (tempestade um pouco mais alta)
 //      areia (tempestade de areia, só na praia) -> audio/clima-areia.mp3
-//    Dentro de sala fechada o som de fora fica abafado (mais baixo). Os dois arquivos fazem laço sem emenda.
+//    Dentro de sala fechada o som de fora fica abafado (bem mais baixo).
+//  - Clima vivo: muda no começo das rodadas (agenda pela semente da partida, igual no online), entra e sai aos poucos
+//    (~10 s), tempestade e tempestade de areia duram 3 rodadas, e areia/véu do clima não entram em ambiente interno. Os dois arquivos fazem laço sem emenda.
 //  - Clique nos botões de menu (fora da partida): audio/ui-clique.mp3 vai embutido no index.html (base64, ~4 KB),
 //    decodificado junto com os sons de power-up, e toca em qualquer botão/cartão clicável dos menus.
 //  - sw.js guarda as músicas e os sons de clima no aparelho (offline) e o CACHE sobe de versão.
@@ -79,12 +81,178 @@ rep(`    SFX.mus(S.mode === "play" || S.mode === "pause" ? "trilha" : "amb");
     if (SFX.musWx) {
       const live = S.mode === "play" || S.mode === "pause", wx = live && typeof FXV !== "undefined" ? FXV.st.wx : null;
       const k = wx === "rain" || wx === "storm" ? "chuva" : wx === "sand" ? "areia" : null;
-      let v = wx === "storm" ? 1.3 : 1;
+      let v = (wx === "storm" ? 1.3 : 1) * FXV.st.k;
       const m = k && MAPS[S.mi], p = S.player;
-      if (m && p && indoorAt(m, p.x)) v *= 0.4;
+      if (m && p && indoorAt(m, p.x)) v *= 0.18;
       SFX.musWx(k, v);
     }
     SFX.musApply();`);
+
+// ---------------------------------------------------------------- clima vivo: muda entre as rodadas, entra e sai aos poucos
+// Agenda do clima da partida inteira, igual para todos no online (vem da semente da partida): tempo bom 2-4 rodadas,
+// chuva 2-3 rodadas, tempestade e tempestade de areia (praia) exatamente 3 rodadas. Clima só troca no começo de rodada
+// e nunca de uma vez: st.k (força 0-1) sobe ou desce em ~10 s; a chuva acaba afinando até parar.
+rep(`  const st = { wx: "clear", flash: 0, bolt: 8, pts: null, gust: 0, sand: [], beach: 0, force: null };`,
+`  const st = { wx: "clear", flash: 0, bolt: 8, pts: null, gust: 0, sand: [], beach: 0, force: null, k: 0, tk: 0, next: null, plan: null, rd: 0 };
+  // v29.14: agenda do clima por rodada (plan[n] = clima da rodada n)
+  function plan(seed, beach, night) {
+    const R = RNG(seed >>> 0), out = [null];
+    let w = R() < 0.42 + night ? beach ? R() < 0.5 ? "sand" : R() < 0.5 ? "storm" : "rain" : R() < 0.55 ? "rain" : "storm" : "clear";
+    while (out.length < 120) {
+      const len = w === "storm" || w === "sand" ? 3 : w === "rain" ? 2 + (R() * 2 | 0) : 2 + (R() * 3 | 0);
+      for (let i = 0; i < len; i++) out.push(w);
+      w = w !== "clear" ? "clear" : beach ? R() < 0.45 ? "sand" : R() < 0.55 ? "rain" : "storm" : R() < 0.6 + night ? "rain" : "storm";
+    }
+    return out;
+  }
+  // v29.14: começo de rodada n: troca o clima aos poucos
+  function round(n) {
+    st.rd = n;
+    if (!st.plan || st.force) return;
+    const w = st.plan[Math.min(n, st.plan.length - 1)] || "clear";
+    if (w === (st.next || st.wx)) {
+      if (!st.next) st.tk = w === "clear" ? 0 : 1;
+      return;
+    }
+    if (st.wx === "clear") {
+      st.wx = w;
+      st.k = 0;
+      st.tk = 1;
+      st.next = null;
+      AMB.wet = wet() ? 1 : 0;
+    } else {
+      st.next = w;
+      st.tk = 0;
+    }
+  }`);
+rep(`    st.wx = st.force || (st.beach ? r < 0.4 ? "sand" : r < 0.52 ? "storm" : r < 0.64 ? "rain" : "clear" : r < 0.22 + night ? "rain" : r < 0.36 + night ? "storm" : "clear");
+    st.flash = 0;`, `    st.wx = st.force || (st.beach ? r < 0.4 ? "sand" : r < 0.52 ? "storm" : r < 0.64 ? "rain" : "clear" : r < 0.22 + night ? "rain" : r < 0.36 + night ? "storm" : "clear");
+    // v29.14: o clima segue a agenda da partida (rodada 1 já começa nela, na força toda)
+    st.plan = plan(((S.matchSeed || 3) ^ 0x5bd1e995) + (m && m.id ? m.id.length * 131 : 0), st.beach, night);
+    if (!st.force) st.wx = st.plan[1];
+    st.k = st.tk = st.wx === "clear" ? 0 : 1;
+    st.next = null;
+    st.rd = 1;
+    st.flash = 0;`);
+rep(`  function update(dt) {
+    st.gust = 0.5 + 0.5 * Math.sin(S.t * 0.7) * Math.sin(S.t * 0.23 + 1.3);`, `  function update(dt) {
+    st.gust = 0.5 + 0.5 * Math.sin(S.t * 0.7) * Math.sin(S.t * 0.23 + 1.3);
+    // v29.14: rodada nova troca o clima (vale também para o convidado do online, que recebe S.round pela rede)
+    if (S.round && S.round !== st.rd) round(S.round);
+    st.k += clamp(st.tk - st.k, -dt / 10, dt / 10);
+    if (st.next && st.k <= 0.01) {
+      st.wx = st.next;
+      st.next = null;
+      st.k = 0;
+      st.tk = st.wx === "clear" ? 0 : 1;
+      AMB.wet = wet() ? 1 : 0;
+    }`);
+rep(`    if (st.wx === "storm") {
+      st.bolt -= dt;`, `    if (st.wx === "storm" && st.k > 0.6) {
+      st.bolt -= dt;`);
+rep(`    const n = QUAL.tier === 2 ? 0 : Math.round((st.wx === "sand" ? 120 : st.beach ? 18 : 0) * (fxReduced() ? 0.5 : 1) * (QUAL.tier ? 0.6 : 1));`,
+`    const n = QUAL.tier === 2 ? 0 : Math.round((st.wx === "sand" ? 18 + 102 * st.k : st.beach ? 18 : 0) * (fxReduced() ? 0.5 : 1) * (QUAL.tier ? 0.6 : 1));`);
+// céu: sol, véu e nuvens pesadas seguem a força do clima
+rep(`    const p = per(), s = SKY[p], heavy = wet() || st.wx === "sand";
+    if (!heavy || p === "noite") {
+      const b = bodySpr(p);
+      g2.globalAlpha = heavy ? 0.45 : 1;`, `    const p = per(), s = SKY[p], heavy = wet() || st.wx === "sand", K = heavy ? st.k : 0;
+    if (!heavy || p === "noite" || K < 0.99) {
+      const b = bodySpr(p);
+      g2.globalAlpha = 1 - K * (p === "noite" ? 0.55 : 1);`);
+rep(`    if (heavy) {
+      g2.fillStyle = st.wx === "sand" ? "rgba(190,150,90,.34)" : p === "noite" ? "rgba(10,8,24,.45)" : "rgba(70,80,100,.4)";
+      g2.fillRect(0, 0, VW, G0);
+    }
+    const cl = cloudSpr(p, heavy), w = (AMB.wind || 1) * (st.wx === "storm" ? 3 : 1);
+    if (QFX.parallax()) {
+      g2.globalAlpha = 0.6;
+      tile(g2, cl, S.t * 3 * w + camX * 0.04 + 300, 34, 640);
+      g2.globalAlpha = 0.95;
+      tile(g2, cl, S.t * 7 * w + camX * 0.08, 2, 640);`, `    if (heavy) {
+      g2.globalAlpha = K;
+      g2.fillStyle = st.wx === "sand" ? "rgba(190,150,90,.34)" : p === "noite" ? "rgba(10,8,24,.45)" : "rgba(70,80,100,.4)";
+      g2.fillRect(0, 0, VW, G0);
+      g2.globalAlpha = 1;
+    }
+    const w = (AMB.wind || 1) * (st.wx === "storm" ? 1 + 2 * K : 1);
+    if (QFX.parallax()) {
+      // v29.14: nuvem leve some enquanto a pesada chega (e o contrário quando o tempo abre)
+      for (const [cl, f] of heavy && K < 0.99 ? [[cloudSpr(p, 0), 1 - K], [cloudSpr(p, 1), K]] : [[cloudSpr(p, heavy), 1]]) {
+        if (f < 0.01) continue;
+        g2.globalAlpha = 0.6 * f;
+        tile(g2, cl, S.t * 3 * w + camX * 0.04 + 300, 34, 640);
+        g2.globalAlpha = 0.95 * f;
+        tile(g2, cl, S.t * 7 * w + camX * 0.08, 2, 640);
+      }`);
+rep(`    const p = per(), k = wet() ? 0.4 : REFL[p] || 0.3;`, `    const p = per(), k0 = REFL[p] || 0.3, k = wet() ? k0 + (0.4 - k0) * st.k : k0;`);
+rep(`    const s = SKY[p], a = s.rayA * (wet() ? 0.25 : st.wx === "sand" ? 0.6 : 1) * (0.8 + 0.2 * Math.sin(S.t * 0.5));`,
+`    const s = SKY[p], a = s.rayA * (1 - st.k * (wet() ? 0.75 : st.wx === "sand" ? 0.4 : 0)) * (0.8 + 0.2 * Math.sin(S.t * 0.5));`);
+// areia e véu do clima só onde é céu aberto (mesma linha onde a chuva para): nada dentro de casa
+rep(`  function post(g2) {
+    const p = per(), s = SKY[p];
+    if (st.sand.length) {
+      const d = AMB.wind > 0 ? 1 : -1;
+      for (const q of st.sand) {
+        g2.globalAlpha = 0.25 + q.s * 0.45;
+        g2.fillStyle = q.s > 0.6 ? "#f2d9a0" : q.s > 0.3 ? "#d9b46a" : "#b08a4a";
+        g2.fillRect(Math.round(q.x), Math.round(q.y), q.l * d, 1);
+      }
+      g2.globalAlpha = 1;
+    }
+    if (st.wx === "sand") {
+      g2.fillStyle = "rgba(214,172,98," + (0.08 + 0.12 * st.gust).toFixed(3) + ")";
+      g2.fillRect(0, 0, VW, VH);
+    } else if (wet()) {
+      g2.fillStyle = p === "noite" ? "rgba(20,26,60,.12)" : "rgba(60,76,104,.16)";
+      g2.fillRect(0, 0, VW, VH);
+    }`, `  // v29.14: recorta o desenho para a parte da tela a céu aberto (até onde a chuva desce em cada coluna)
+  function openClip(g2) {
+    const m = MAPS[S.mi];
+    if (!m || typeof rainFloor !== "function") return 0;
+    const camX = S.cam ? S.cam.x : 0, stp = 8;
+    g2.beginPath();
+    let x0 = 0, f0 = rainFloor(m, camX);
+    for (let x = stp; x <= VW + stp; x += stp) {
+      const f = x <= VW ? rainFloor(m, camX + x) : -1;
+      if (f !== f0) {
+        g2.rect(x0, 0, x - x0, f0 >= G0 ? VH : f0);
+        x0 = x;
+        f0 = f;
+      }
+    }
+    g2.clip();
+    return 1;
+  }
+  function post(g2) {
+    const p = per(), s = SKY[p];
+    if (st.sand.length || st.k > 0.01 && (st.wx === "sand" || wet())) {
+      g2.save();
+      openClip(g2);
+      if (st.sand.length) {
+        const d = AMB.wind > 0 ? 1 : -1;
+        for (const q of st.sand) {
+          g2.globalAlpha = 0.25 + q.s * 0.45;
+          g2.fillStyle = q.s > 0.6 ? "#f2d9a0" : q.s > 0.3 ? "#d9b46a" : "#b08a4a";
+          g2.fillRect(Math.round(q.x), Math.round(q.y), q.l * d, 1);
+        }
+        g2.globalAlpha = 1;
+      }
+      g2.globalAlpha = st.k;
+      if (st.wx === "sand") {
+        g2.fillStyle = "rgba(214,172,98," + (0.08 + 0.12 * st.gust).toFixed(3) + ")";
+        g2.fillRect(0, 0, VW, VH);
+      } else if (wet()) {
+        g2.fillStyle = p === "noite" ? "rgba(20,26,60,.12)" : "rgba(60,76,104,.16)";
+        g2.fillRect(0, 0, VW, VH);
+      }
+      g2.restore();
+    }`);
+rep(`  return { st, SKY, reset, update, sky, ground, post, wet, set: (w) => { st.force = w || null; st.wx = w || "clear"; AMB.wet = wet() ? 1 : 0; st.sand.length = 0; } };`,
+`  return { st, SKY, reset, update, sky, ground, post, wet, round, set: (w) => { st.force = w || null; st.wx = w || "clear"; st.k = st.tk = st.wx === "clear" ? 0 : 1; st.next = null; AMB.wet = wet() ? 1 : 0; st.sand.length = 0; } };`);
+// chuva: gotas acompanham a força do clima
+rep(`    const n2 = Math.round((fxReduced() ? 35 : 70) * (FXV.st.wx === "storm" ? 2 : 1) * (QUAL.tier >= 2 ? 0.6 : 1));`,
+`    const n2 = Math.round((fxReduced() ? 35 : 70) * (FXV.st.wx === "storm" ? 2 : 1) * (QUAL.tier >= 2 ? 0.6 : 1) * FXV.st.k);`);
 
 // ---------------------------------------------------------------- clique dos botões de menu
 const CLK = fs.readFileSync(path.join(path.dirname(F), 'audio', 'ui-clique.mp3')).toString('base64');

@@ -3652,9 +3652,9 @@ setInterval(() => {
     if (SFX.musWx) {
       const live = S.mode === "play" || S.mode === "pause", wx = live && typeof FXV !== "undefined" ? FXV.st.wx : null;
       const k = wx === "rain" || wx === "storm" ? "chuva" : wx === "sand" ? "areia" : null;
-      let v = wx === "storm" ? 1.3 : 1;
+      let v = (wx === "storm" ? 1.3 : 1) * FXV.st.k;
       const m = k && MAPS[S.mi], p = S.player;
-      if (m && p && indoorAt(m, p.x)) v *= 0.4;
+      if (m && p && indoorAt(m, p.x)) v *= 0.18;
       SFX.musWx(k, v);
     }
     SFX.musApply();
@@ -21505,7 +21505,38 @@ function cutDraw(c) {
 // reflexo no chão molhado, gradação de cor, bloom e vinheta. Só visual: não muda regra de jogo.
 // Guia de estilo: docs/VISUAL_STYLE.md
 const FXV = (() => {
-  const st = { wx: "clear", flash: 0, bolt: 8, pts: null, gust: 0, sand: [], beach: 0, force: null };
+  const st = { wx: "clear", flash: 0, bolt: 8, pts: null, gust: 0, sand: [], beach: 0, force: null, k: 0, tk: 0, next: null, plan: null, rd: 0 };
+  // v29.14: agenda do clima por rodada (plan[n] = clima da rodada n)
+  function plan(seed, beach, night) {
+    const R = RNG(seed >>> 0), out = [null];
+    let w = R() < 0.42 + night ? beach ? R() < 0.5 ? "sand" : R() < 0.5 ? "storm" : "rain" : R() < 0.55 ? "rain" : "storm" : "clear";
+    while (out.length < 120) {
+      const len = w === "storm" || w === "sand" ? 3 : w === "rain" ? 2 + (R() * 2 | 0) : 2 + (R() * 3 | 0);
+      for (let i = 0; i < len; i++) out.push(w);
+      w = w !== "clear" ? "clear" : beach ? R() < 0.45 ? "sand" : R() < 0.55 ? "rain" : "storm" : R() < 0.6 + night ? "rain" : "storm";
+    }
+    return out;
+  }
+  // v29.14: começo de rodada n: troca o clima aos poucos
+  function round(n) {
+    st.rd = n;
+    if (!st.plan || st.force) return;
+    const w = st.plan[Math.min(n, st.plan.length - 1)] || "clear";
+    if (w === (st.next || st.wx)) {
+      if (!st.next) st.tk = w === "clear" ? 0 : 1;
+      return;
+    }
+    if (st.wx === "clear") {
+      st.wx = w;
+      st.k = 0;
+      st.tk = 1;
+      st.next = null;
+      AMB.wet = wet() ? 1 : 0;
+    } else {
+      st.next = w;
+      st.tk = 0;
+    }
+  }
   const SKY = {
     dia: { x: 0.8, y: 54, r: 10, core: "#fffbe0", mid: "#ffe9a0", halo: "255,236,170", cloud: ["#ffffff", "#e4edf6", "#b9cbdd"], ray: "255,240,190", rayA: 0.11, dir: -1, g: ["255,226,160", "70,130,220"], gA: 0.16, bloom: 0.1, vg: 0.16 },
     tarde: { x: 0.82, y: 92, r: 16, core: "#fff1c0", mid: "#ffb24a", halo: "255,140,50", cloud: ["#ffd9a8", "#e88a62", "#8a4a6a"], ray: "255,160,80", rayA: 0.2, dir: -1, g: ["255,130,40", "110,40,110"], gA: 0.26, bloom: 0.18, vg: 0.26 },
@@ -21604,6 +21635,12 @@ const FXV = (() => {
     st.beach = m && m.id === "copa" ? 1 : 0;
     const r = R(), night = per() === "noite" ? 0.1 : 0;
     st.wx = st.force || (st.beach ? r < 0.4 ? "sand" : r < 0.52 ? "storm" : r < 0.64 ? "rain" : "clear" : r < 0.22 + night ? "rain" : r < 0.36 + night ? "storm" : "clear");
+    // v29.14: o clima segue a agenda da partida (rodada 1 já começa nela, na força toda)
+    st.plan = plan(((S.matchSeed || 3) ^ 0x5bd1e995) + (m && m.id ? m.id.length * 131 : 0), st.beach, night);
+    if (!st.force) st.wx = st.plan[1];
+    st.k = st.tk = st.wx === "clear" ? 0 : 1;
+    st.next = null;
+    st.rd = 1;
     st.flash = 0;
     st.bolt = 4 + R() * 6;
     st.pts = null;
@@ -21611,8 +21648,18 @@ const FXV = (() => {
   }
   function update(dt) {
     st.gust = 0.5 + 0.5 * Math.sin(S.t * 0.7) * Math.sin(S.t * 0.23 + 1.3);
+    // v29.14: rodada nova troca o clima (vale também para o convidado do online, que recebe S.round pela rede)
+    if (S.round && S.round !== st.rd) round(S.round);
+    st.k += clamp(st.tk - st.k, -dt / 10, dt / 10);
+    if (st.next && st.k <= 0.01) {
+      st.wx = st.next;
+      st.next = null;
+      st.k = 0;
+      st.tk = st.wx === "clear" ? 0 : 1;
+      AMB.wet = wet() ? 1 : 0;
+    }
     if (st.flash > 0) st.flash -= dt * 2.8;
-    if (st.wx === "storm") {
+    if (st.wx === "storm" && st.k > 0.6) {
       st.bolt -= dt;
       if (st.bolt <= 0) {
         st.bolt = 5 + Math.random() * 9;
@@ -21626,7 +21673,7 @@ const FXV = (() => {
         if (SFX.thunder) SFX.thunder();
       }
     }
-    const n = QUAL.tier === 2 ? 0 : Math.round((st.wx === "sand" ? 120 : st.beach ? 18 : 0) * (fxReduced() ? 0.5 : 1) * (QUAL.tier ? 0.6 : 1));
+    const n = QUAL.tier === 2 ? 0 : Math.round((st.wx === "sand" ? 18 + 102 * st.k : st.beach ? 18 : 0) * (fxReduced() ? 0.5 : 1) * (QUAL.tier ? 0.6 : 1));
     const dir = AMB.wind > 0 ? 1 : -1;
     while (st.sand.length < n) st.sand.push({ x: Math.random() * VW, y: Math.random() * VH, v: 240 + Math.random() * 260, l: 2 + (Math.random() * 6 | 0), s: Math.random() });
     if (st.sand.length > n) st.sand.length = n;
@@ -21641,23 +21688,29 @@ const FXV = (() => {
   }
   // 1) logo depois do céu, antes dos fundos: astro, nuvens, relâmpago
   function sky(g2, camX) {
-    const p = per(), s = SKY[p], heavy = wet() || st.wx === "sand";
-    if (!heavy || p === "noite") {
+    const p = per(), s = SKY[p], heavy = wet() || st.wx === "sand", K = heavy ? st.k : 0;
+    if (!heavy || p === "noite" || K < 0.99) {
       const b = bodySpr(p);
-      g2.globalAlpha = heavy ? 0.45 : 1;
+      g2.globalAlpha = 1 - K * (p === "noite" ? 0.55 : 1);
       g2.drawImage(b, Math.round(VW * s.x - camX * 0.015 - b.width / 2), s.y - b.height / 2);
       g2.globalAlpha = 1;
     }
     if (heavy) {
+      g2.globalAlpha = K;
       g2.fillStyle = st.wx === "sand" ? "rgba(190,150,90,.34)" : p === "noite" ? "rgba(10,8,24,.45)" : "rgba(70,80,100,.4)";
       g2.fillRect(0, 0, VW, G0);
+      g2.globalAlpha = 1;
     }
-    const cl = cloudSpr(p, heavy), w = (AMB.wind || 1) * (st.wx === "storm" ? 3 : 1);
+    const w = (AMB.wind || 1) * (st.wx === "storm" ? 1 + 2 * K : 1);
     if (QFX.parallax()) {
-      g2.globalAlpha = 0.6;
-      tile(g2, cl, S.t * 3 * w + camX * 0.04 + 300, 34, 640);
-      g2.globalAlpha = 0.95;
-      tile(g2, cl, S.t * 7 * w + camX * 0.08, 2, 640);
+      // v29.14: nuvem leve some enquanto a pesada chega (e o contrário quando o tempo abre)
+      for (const [cl, f] of heavy && K < 0.99 ? [[cloudSpr(p, 0), 1 - K], [cloudSpr(p, 1), K]] : [[cloudSpr(p, heavy), 1]]) {
+        if (f < 0.01) continue;
+        g2.globalAlpha = 0.6 * f;
+        tile(g2, cl, S.t * 3 * w + camX * 0.04 + 300, 34, 640);
+        g2.globalAlpha = 0.95 * f;
+        tile(g2, cl, S.t * 7 * w + camX * 0.08, 2, 640);
+      }
     }
     g2.globalAlpha = 1;
     if (st.flash > 0.55 && st.pts && !fxReduced()) {
@@ -21672,7 +21725,7 @@ const FXV = (() => {
     // v27.4: reflexo sempre ligado (chão molhado é a cara do jogo), em qualquer qualidade e período.
     // Uma cópia só por quadro: a faixa acima do chão vai, já invertida e achatada, para um canvas pequeno;
     // as faixas onduladas saem dele. Antes o canvas era copiado nele mesmo a cada faixa (caro).
-    const p = per(), k = wet() ? 0.4 : REFL[p] || 0.3;
+    const p = per(), k0 = REFL[p] || 0.3, k = wet() ? k0 + (0.4 - k0) * st.k : k0;
     if (QFX.reflex()) {
       const H = VH - G0 - 2, SH = Math.round(H * 1.7), stp = QUAL.tier ? 6 : 3;
       if (!C.rf || C.rf[0].width !== VW) {
@@ -21694,7 +21747,7 @@ const FXV = (() => {
       g2.globalAlpha = 1;
     }
     if (!QFX.heavyLight()) return;
-    const s = SKY[p], a = s.rayA * (wet() ? 0.25 : st.wx === "sand" ? 0.6 : 1) * (0.8 + 0.2 * Math.sin(S.t * 0.5));
+    const s = SKY[p], a = s.rayA * (1 - st.k * (wet() ? 0.75 : st.wx === "sand" ? 0.4 : 0)) * (0.8 + 0.2 * Math.sin(S.t * 0.5));
     if (a < 0.02) return;
     const Z = m.ambZ || m._rz || (m._rz = m.rooms.filter((r) => r.T && r.T.out).map((r) => ({ x0: r.x0, x1: r.x1, y1: G0 })));
     g2.save();
@@ -21719,23 +21772,47 @@ const FXV = (() => {
     g2.restore();
   }
   // 3) por último: areia, tom do clima, gradação de cor, bloom, clarão e vinheta
+  // v29.14: recorta o desenho para a parte da tela a céu aberto (até onde a chuva desce em cada coluna)
+  function openClip(g2) {
+    const m = MAPS[S.mi];
+    if (!m || typeof rainFloor !== "function") return 0;
+    const camX = S.cam ? S.cam.x : 0, stp = 8;
+    g2.beginPath();
+    let x0 = 0, f0 = rainFloor(m, camX);
+    for (let x = stp; x <= VW + stp; x += stp) {
+      const f = x <= VW ? rainFloor(m, camX + x) : -1;
+      if (f !== f0) {
+        g2.rect(x0, 0, x - x0, f0 >= G0 ? VH : f0);
+        x0 = x;
+        f0 = f;
+      }
+    }
+    g2.clip();
+    return 1;
+  }
   function post(g2) {
     const p = per(), s = SKY[p];
-    if (st.sand.length) {
-      const d = AMB.wind > 0 ? 1 : -1;
-      for (const q of st.sand) {
-        g2.globalAlpha = 0.25 + q.s * 0.45;
-        g2.fillStyle = q.s > 0.6 ? "#f2d9a0" : q.s > 0.3 ? "#d9b46a" : "#b08a4a";
-        g2.fillRect(Math.round(q.x), Math.round(q.y), q.l * d, 1);
+    if (st.sand.length || st.k > 0.01 && (st.wx === "sand" || wet())) {
+      g2.save();
+      openClip(g2);
+      if (st.sand.length) {
+        const d = AMB.wind > 0 ? 1 : -1;
+        for (const q of st.sand) {
+          g2.globalAlpha = 0.25 + q.s * 0.45;
+          g2.fillStyle = q.s > 0.6 ? "#f2d9a0" : q.s > 0.3 ? "#d9b46a" : "#b08a4a";
+          g2.fillRect(Math.round(q.x), Math.round(q.y), q.l * d, 1);
+        }
+        g2.globalAlpha = 1;
       }
-      g2.globalAlpha = 1;
-    }
-    if (st.wx === "sand") {
-      g2.fillStyle = "rgba(214,172,98," + (0.08 + 0.12 * st.gust).toFixed(3) + ")";
-      g2.fillRect(0, 0, VW, VH);
-    } else if (wet()) {
-      g2.fillStyle = p === "noite" ? "rgba(20,26,60,.12)" : "rgba(60,76,104,.16)";
-      g2.fillRect(0, 0, VW, VH);
+      g2.globalAlpha = st.k;
+      if (st.wx === "sand") {
+        g2.fillStyle = "rgba(214,172,98," + (0.08 + 0.12 * st.gust).toFixed(3) + ")";
+        g2.fillRect(0, 0, VW, VH);
+      } else if (wet()) {
+        g2.fillStyle = p === "noite" ? "rgba(20,26,60,.12)" : "rgba(60,76,104,.16)";
+        g2.fillRect(0, 0, VW, VH);
+      }
+      g2.restore();
     }
     if (softOk === null) {
       g2.globalCompositeOperation = "soft-light";
@@ -21774,7 +21851,7 @@ const FXV = (() => {
     g2.drawImage(vigSpr(), 0, 0);
     g2.globalAlpha = 1;
   }
-  return { st, SKY, reset, update, sky, ground, post, wet, set: (w) => { st.force = w || null; st.wx = w || "clear"; AMB.wet = wet() ? 1 : 0; st.sand.length = 0; } };
+  return { st, SKY, reset, update, sky, ground, post, wet, round, set: (w) => { st.force = w || null; st.wx = w || "clear"; st.k = st.tk = st.wx === "clear" ? 0 : 1; st.next = null; AMB.wet = wet() ? 1 : 0; st.sand.length = 0; } };
 })();
 function render() {
   const m = M(), L = LAYERS[S.mi];
@@ -23213,7 +23290,7 @@ function ambUpdate(dt) {
     if (q.t > q.life || q.x < camX - 40 || q.x > camX + VW + 40) AMB.L[i] = ambSpawn(m, camX);
   }
   if (AMB.wet) {
-    const n2 = Math.round((fxReduced() ? 35 : 70) * (FXV.st.wx === "storm" ? 2 : 1) * (QUAL.tier >= 2 ? 0.6 : 1));
+    const n2 = Math.round((fxReduced() ? 35 : 70) * (FXV.st.wx === "storm" ? 2 : 1) * (QUAL.tier >= 2 ? 0.6 : 1) * FXV.st.k);
     if (AMB.rain.length > n2) AMB.rain.length = n2;
     while (AMB.rain.length < n2) AMB.rain.push({ x: Math.random() * VW, y: Math.random() * VH, v: rnd(380, 520) });
     for (const d of AMB.rain) {

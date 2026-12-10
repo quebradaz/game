@@ -107,6 +107,53 @@ const html = fs.readFileSync(HTML), ROOT = path.dirname(path.resolve(HTML));
   await p.waitForTimeout(2500);
   m = await st();
   ok(clima(m) === 'nenhum', 'fora da partida não toca som de clima');
+  // clima vivo: agenda por rodada, tempestade 3 rodadas, troca aos poucos
+  const ag = await p.evaluate(async () => {
+    const res = { seeds: 0, tempestadeErrada: 0, areiaErrada: 0, trocasDiretas: 0, climas: {} };
+    for (let sd = 1; sd <= 60; sd++) {
+      S.matchSeed = sd * 7919;
+      for (const mi of [0, MAPS.findIndex((m) => m.id === 'copa')]) {
+        FXV.st.force = null; FXV.reset(RNG(sd), MAPS[mi]);
+        const pl = FXV.st.plan.slice(1, 60);
+        res.seeds++;
+        let i = 0;
+        while (i < pl.length) { let j = i; while (j < pl.length && pl[j] === pl[i]) j++; const len = j - i; res.climas[pl[i]] = (res.climas[pl[i]] || 0) + 1; if (i > 0 && j < pl.length) { if (pl[i] === 'storm' && len !== 3) res.tempestadeErrada++; if (pl[i] === 'sand' && len !== 3) res.areiaErrada++; } if (j < pl.length && pl[i] !== 'clear' && pl[j] !== 'clear') res.trocasDiretas++; i = j; }
+      }
+    }
+    return res;
+  });
+  console.log('agenda:', JSON.stringify(ag));
+  ok(ag.tempestadeErrada === 0 && ag.areiaErrada === 0, 'tempestade e tempestade de areia duram 3 rodadas');
+  ok(ag.trocasDiretas === 0, 'entre um clima e outro sempre tem tempo bom');
+  // partida sem clima forçado: acha uma semente que começa limpa e chove na rodada seguinte da agenda
+  const viva = await p.evaluate(async () => {
+    try { endGame(false); } catch (e) {}
+    S.mode = 'title';
+    FXV.st.force = null;
+    S.mi = 0; S.period = 'noite';
+    startGame();
+    await new Promise((r) => setTimeout(r, 1500));
+    try { skipPause && skipPause(); } catch (e) {}
+    const pl = FXV.st.plan, n = pl.findIndex((w, i) => i > 1 && w !== 'clear' && pl[i - 1] === 'clear');
+    const fim = pl.findIndex((w, i) => i > n && w === 'clear');
+    const curva = [];
+    window.__god = 1;
+    startRound(n - 1);
+    for (let t = 0; t < 30 && FXV.st.wx !== 'clear'; t++) await new Promise((r) => setTimeout(r, 1000));
+    const antes = [FXV.st.wx, +FXV.st.k.toFixed(2)];
+    startRound(n);
+    for (let t = 0; t < 14; t++) { await new Promise((r) => setTimeout(r, 1000)); curva.push([FXV.st.wx, +FXV.st.k.toFixed(2), AMB.rain.length]); }
+    const meio = [FXV.st.wx, +FXV.st.k.toFixed(2)];
+    startRound(fim);
+    const sai = [];
+    for (let t = 0; t < 13; t++) { await new Promise((r) => setTimeout(r, 1000)); sai.push([FXV.st.wx, +FXV.st.k.toFixed(2), AMB.rain.length]); }
+    return { n, w: pl[n], fim, antes, curva, meio, sai };
+  });
+  console.log('antes', JSON.stringify(viva.antes));
+  console.log('entra', viva.w, 'na rodada', viva.n, JSON.stringify(viva.curva));
+  console.log('sai na rodada', viva.fim, JSON.stringify(viva.sai));
+  ok(viva.curva[0][1] > 0 && viva.curva[0][1] < 0.3 && viva.curva[5][1] > 0.4 && viva.curva[5][1] < 0.8 && viva.meio[1] > 0.95, 'clima entra aos poucos (~10 s)');
+  ok(viva.sai[2][0] === viva.w && viva.sai[2][1] > 0.5 && viva.sai[12][0] === 'clear', 'clima sai aos poucos e o tempo abre');
   console.log('mp3 pedidos:', [...new Set(got)].join(' '));
   await b.close();
   console.log(bad ? 'FALHAS: ' + bad : 'TUDO OK');
