@@ -1,0 +1,129 @@
+/* ==== MENU v29.16: "o muro da quebrada" ====
+   --mu: escala única da tela inicial, medida contra 1280x640 (o print de referência do dono no PC).
+   Tudo fica dentro de uma coluna de 1180*mu, então no PC os cantos chegam perto do centro em vez de ir pras pontas. */
+:root{--mu:1;--qmCol:calc(1180px*var(--mu))}
+body.qm #title{--qx:0px;--qy:0px}
+body.qm #title #tLogo,body.qm #title .tMenu,body.qm #title .tChips,body.qm #title .tMarcus,body.qm #title #bHelp,body.qm #title #bFeed,body.qm #title .tNow,body.qm #title #ntBell{zoom:1!important}
+/* cantos dentro da coluna, em cima: moedas + plaquinha do jogador à esquerda; ajuda/feedback/sino + "agora na quebrada" à direita.
+   Os blocos crescem juntos com zoom (--qz), sem mexer no desenho interno de cada um. */
+body.qm #title{--qz:max(.78,calc(var(--mu)*1.12));--qL:max(10px,var(--sal),calc(50vw - var(--qmCol)/2));--qR:max(10px,var(--sar),calc(50vw - var(--qmCol)/2))}
+body.qm #title .tChips,body.qm #title .tMarcus,body.qm #title .tNow,body.qm #title .qmTopR{zoom:var(--qz)!important}
+body.qm #title .tChips{left:calc(var(--qL) / var(--qz))!important;top:calc(max(10px,var(--sat)) / var(--qz))!important;flex-direction:row!important;flex-wrap:wrap;gap:6px!important;max-width:calc(36vw / var(--qz))!important}
+body.qm #title .chip{transform:rotate(var(--rot,0deg))}
+body.qm #title .chip:nth-child(2){--rot:.6deg}body.qm #title .chip:nth-child(3){--rot:-.5deg}body.qm #title .chip:nth-child(4){--rot:.4deg}
+body.qm #title .tMarcus{left:calc(var(--qL) / var(--qz))!important;top:calc((max(10px,var(--sat)) + 46px * var(--qz)) / var(--qz))!important;bottom:auto!important;max-width:calc(30vw / var(--qz))!important;transform:rotate(-.6deg)}
+body.qm #title .tMarcus canvas{width:48px!important;height:48px!important}
+body.qm #title .tmTx b{font-size:18px!important}
+body.qm #title .tmTx p{font-size:12px!important}body.qm #title .tmTx p b{font-size:12px!important}
+body.qm #title .tNow{right:calc(var(--qR) / var(--qz))!important;top:calc((max(10px,var(--sat)) + 46px * var(--qz)) / var(--qz))!important;bottom:auto!important;max-width:calc(30vw / var(--qz));box-sizing:border-box;transform:rotate(.6deg)}
+body.qm #title .tNow b{font-size:17px!important;text-align:right}
+body.qm #title .tNow small{font-size:11px!important}
+body.qm #title .qmTopR{position:absolute;top:calc(max(10px,var(--sat)) / var(--qz));right:calc(var(--qR) / var(--qz));display:flex;gap:6px;align-items:center}
+body.qm #title .qmTopR>*{position:static!important;transform:none!important;margin:0!important;zoom:1!important}
+body.qm #title #bHelp,body.qm #title #bFeed,body.qm #title #ntBell{height:36px;box-sizing:border-box;display:flex;align-items:center;gap:6px;font-size:12px!important;padding:0 10px!important}
+body.qm #title #ntBell{width:42px!important;justify-content:center;padding:0!important}
+body.qm #title #ntBell.hidden{display:none}
+.qmBr{flex-basis:100%;height:0}
+body.qm #title .qmIco{width:16px;height:16px;flex:0 0 auto;image-rendering:pixelated;shape-rendering:crispEdges}
+/* logo animado: base + Z separados, escorridos e brilho da coroa */
+body.qm #title .qmLogo{position:absolute;left:50%;top:max(calc(14px*var(--mu)),var(--sat));height:calc(215px*var(--mu));aspect-ratio:640/401;transform:translate(calc(-50% + var(--qx)*.5),calc(var(--qy)*.5));cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.qm #title .qmLogo img{position:absolute;inset:0;width:100%!important;height:100%!important;left:0!important;top:0!important;transform:none;image-rendering:pixelated}
+body.qm #title .qmLogo #tLogo{filter:drop-shadow(0 calc(6px*var(--mu)) 0 rgba(0,0,0,.45));animation:qmFloat 5s ease-in-out infinite}
+body.qm #title .qmLogo #tLogo.glitch{animation:qmFloat 5s ease-in-out infinite,qmGlitch .35s steps(5) 1}
+body.qm #title .qmLogo .qmZ{filter:drop-shadow(0 calc(6px*var(--mu)) 0 rgba(0,0,0,.45));transform-origin:50% 75%;animation:qmFloat 5s ease-in-out infinite,qmZbeat 2.4s cubic-bezier(.3,1.6,.5,1) infinite}
+body.qm #title .qmLogo.hit .qmZ{animation:qmZslam .45s cubic-bezier(.2,1.5,.4,1) 1}
+body.qm #title .qmLogo.hit #tLogo{animation:qmShake .3s steps(4) 1}
+@keyframes qmFloat{0%,100%{translate:0 0}50%{translate:0 calc(5px*var(--mu))}}
+@keyframes qmZbeat{0%,62%,100%{scale:1;rotate:0deg}66%{scale:1.07;rotate:-2deg}72%{scale:.98;rotate:1deg}78%{scale:1.02;rotate:0deg}}
+@keyframes qmZslam{0%{scale:1.7;opacity:.2}60%{scale:.94;opacity:1}100%{scale:1}}
+@keyframes qmShake{25%{translate:4px -2px}50%{translate:-4px 2px}75%{translate:2px 1px}}
+@keyframes qmGlitch{20%{filter:hue-rotate(110deg) drop-shadow(-4px 0 0 rgba(0,255,255,.6));translate:5px 0}45%{filter:hue-rotate(-90deg) drop-shadow(4px 0 0 rgba(255,0,80,.7));translate:-4px 0}70%{translate:2px -2px}}
+.qmDrip{position:absolute;width:calc(.8% + 1px);top:0;height:0;background:var(--c,#b80f17);border-bottom:calc(3px*var(--mu)) solid var(--c2,#e0222b);animation:qmDrip var(--d,3.4s) cubic-bezier(.5,0,.8,.6) var(--w,0s) infinite;transform-origin:top}
+.qmDrip::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(5px*var(--mu));background:var(--c2,#e0222b);opacity:0;animation:qmDrop var(--d,3.4s) cubic-bezier(.6,0,1,1) var(--w,0s) infinite}
+@keyframes qmDrip{0%{height:0}70%{height:var(--h,8%)}86%,100%{height:var(--h,8%);opacity:1}}
+@keyframes qmDrop{0%,72%{opacity:0;translate:0 0}74%{opacity:1;translate:0 0}100%{opacity:0;translate:0 calc(120px*var(--mu))}}
+.qmGlint{position:absolute;width:3%;aspect-ratio:1;left:var(--x);top:var(--y);background:conic-gradient(from 45deg,transparent 0 10%,#fff 10% 15%,transparent 15% 35%,#fff 35% 40%,transparent 40% 60%,#fff 60% 65%,transparent 65% 85%,#fff 85% 90%,transparent 90%);opacity:0;animation:qmGlint 5.5s steps(1) var(--w,0s) infinite;image-rendering:pixelated}
+@keyframes qmGlint{0%,88%,100%{opacity:0;scale:.4}90%{opacity:1;scale:1}93%{opacity:.6;scale:.7}96%{opacity:0}}
+/* bloco do menu: JOGAR + placas, ancorado embaixo (o cenário aparece no meio, igual ao print de referência) */
+body.qm #title .tMenu{bottom:max(calc(18px*var(--mu)),calc(var(--sab) + 8px))!important;gap:calc(14px*var(--mu))!important;transform:translate(calc(-50% + var(--qx)*.25),calc(var(--qy)*.25))!important;width:max-content;max-width:calc(100vw - 20px)}
+body.qm #title .tRow{gap:calc(12px*var(--mu)) calc(10px*var(--mu))!important;flex-wrap:wrap!important;justify-content:center!important;max-width:calc(100vw - 20px)!important}
+/* JOGAR: chapa vermelha de ferro com rebites, letra de estêncil */
+body.qm #title .bigPlay{position:relative;font-size:calc(42px*var(--mu))!important;padding:calc(10px*var(--mu)) calc(54px*var(--mu)) calc(8px*var(--mu))!important;letter-spacing:2px;animation:none;
+  box-shadow:inset 0 3px 0 #ff9a8a,inset 0 -5px 0 #5a0806,calc(5px*var(--mu)) calc(5px*var(--mu)) 0 rgba(0,0,0,.7)!important;transition:transform .12s steps(2),filter .12s}
+body.qm #title .bigPlay::before,body.qm #title .bigPlay::after{content:'';position:absolute;top:calc(7px*var(--mu));width:calc(5px*var(--mu));height:calc(5px*var(--mu));background:#ffd0c4;box-shadow:0 calc(100% + 0px) 0 transparent,inset -1px -1px 0 #6a0b07}
+body.qm #title .bigPlay::before{left:calc(8px*var(--mu))}body.qm #title .bigPlay::after{right:calc(8px*var(--mu))}
+body.qm #title .bigPlay .qmRiv{position:absolute;bottom:calc(8px*var(--mu));width:calc(5px*var(--mu));height:calc(5px*var(--mu));background:#ffd0c4;box-shadow:inset -1px -1px 0 #6a0b07}
+body.qm #title .bigPlay .qmRiv.l{left:calc(8px*var(--mu))}body.qm #title .bigPlay .qmRiv.r{right:calc(8px*var(--mu))}
+body.qm #title .bigPlay .qmArr{display:inline-block;width:calc(16px*var(--mu));height:calc(22px*var(--mu));margin-left:calc(14px*var(--mu));vertical-align:-.04em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);animation:qmArr 1.2s steps(3) infinite}
+@keyframes qmArr{50%{translate:calc(5px*var(--mu)) 0}}
+body.qm #title .bigPlay .qmPDrip{position:absolute;top:100%;width:calc(5px*var(--mu));height:0;background:#8e1611;transition:height .5s cubic-bezier(.3,.7,.4,1)}
+body.qm #title .bigPlay:hover .qmPDrip,body.qm #title .bigPlay:focus-visible .qmPDrip{height:var(--h)}
+body.qm #title .bigPlay:hover,body.qm #title .bigPlay:focus-visible{transform:translateY(calc(-2px*var(--mu))) rotate(-1deg);filter:brightness(1.1)}
+body.qm #title .bigPlay:active{transform:translate(2px,2px) scale(.97)!important}
+/* placas: cada botão é uma plaquinha colada no muro (fita crepe, levemente torta, ícone pixel e etiqueta viva) */
+body.qm #title .tRow .btn{position:relative;display:inline-flex;align-items:center;gap:calc(8px*var(--mu));min-width:0!important;height:max(32px,calc(40px*var(--mu)));box-sizing:border-box;
+  font-size:max(12px,calc(17px*var(--mu)))!important;padding:0 calc(15px*var(--mu)) 0 calc(11px*var(--mu))!important;letter-spacing:1px;
+  background:#1d1a24!important;border:2px solid #000!important;box-shadow:inset 0 0 0 1px #4a4458,inset 0 -3px 0 #120f17,calc(4px*var(--mu)) calc(4px*var(--mu)) 0 rgba(0,0,0,.6)!important;
+  transform:rotate(var(--rot,0deg));transition:transform .14s cubic-bezier(.3,1.6,.5,1),background .1s}
+body.qm #title .tRow .btn::before{content:'';position:absolute;left:50%;top:calc(-6px*var(--mu));width:calc(30px*var(--mu));height:calc(10px*var(--mu));translate:-50% 0;rotate:var(--tape,-4deg);background:rgba(226,214,170,.78);box-shadow:inset 0 0 0 1px rgba(160,148,110,.5);pointer-events:none;clip-path:polygon(0 8%,6% 0,12% 10%,20% 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+body.qm #title .tRow .btn:nth-child(3n+1){--rot:-1.2deg;--tape:3deg}body.qm #title .tRow .btn:nth-child(3n+2){--rot:.9deg;--tape:-5deg}body.qm #title .tRow .btn:nth-child(3n){--rot:-.4deg;--tape:6deg}
+body.qm #title .tRow .btn:hover,body.qm #title .tRow .btn:focus-visible{transform:rotate(0deg) translateY(calc(-3px*var(--mu))) scale(1.04);background:#2a2533!important;color:#fff}
+body.qm #title .tRow .btn:hover .qmIco,body.qm #title .tRow .btn:focus-visible .qmIco{animation:qmWig .4s steps(4) 1}
+body.qm #title .tRow .btn:active{transform:rotate(0deg) translateY(1px) scale(.96)!important}
+body.qm #title .tRow .btn .qmIco{width:max(16px,calc(22px*var(--mu)));height:max(16px,calc(22px*var(--mu)))}
+body.qm #title .tRow .btn .ic.zc{width:max(16px,calc(22px*var(--mu)))!important;height:max(16px,calc(22px*var(--mu)))!important;margin:0!important}
+@keyframes qmWig{25%{rotate:-12deg}50%{rotate:10deg}75%{rotate:-5deg}}
+/* etiqueta viva no canto da placa (nível do passe, amigos online…) */
+.qmTag{position:absolute;right:calc(-8px*var(--mu));top:calc(-9px*var(--mu));padding:calc(2px*var(--mu)) calc(5px*var(--mu)) calc(1px*var(--mu));font:400 max(9px,calc(11px*var(--mu)))/1 var(--fz);color:#0b0910;background:var(--tg,#8be04e);border:2px solid #000;rotate:6deg;pointer-events:none;white-space:nowrap}
+.qmTag.hidden{display:none}
+/* respingo de tinta no toque */
+.qmSpl{position:fixed;z-index:60;pointer-events:none;width:4px;height:4px;background:var(--c,#8be04e);animation:qmSpl .5s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes qmSpl{to{translate:var(--dx) var(--dy);opacity:0}}
+/* fundo com profundidade (segue o mouse) */
+body.qm #tBg,body.qm #tVid{transform:translate(calc(var(--qx,0px)*-.6),calc(var(--qy,0px)*-.6)) scale(1.03)}
+/* celular deitado: placas maiores pro dedo */
+@media (max-height:500px){
+  body.qm #title .qmLogo{height:30vh}
+  body.qm #title .tMenu{gap:7px!important}
+  body.qm #title .tRow{gap:8px 7px!important}
+  body.qm #title .tRow .btn{height:34px;font-size:12px!important;padding:0 10px 0 7px!important;gap:5px}
+  body.qm #title .bigPlay{font-size:30px!important;padding:6px 34px 4px!important}
+  body.qm #title .tmTx p{display:none}
+}
+/* tela de entrada: "toque pra entrar" + intro em vídeo */
+#qmEntry{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(26px*var(--mu));background:#05040a center/cover no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .6s ease;image-rendering:pixelated;user-select:none}
+#qmEntry::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 65% at 50% 45%,rgba(5,4,10,.15),rgba(5,4,10,.8));animation:qmPow 6s steps(1) infinite;pointer-events:none}
+#qmEntry::after{content:'';position:absolute;inset:0;opacity:.13;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px);pointer-events:none}
+@keyframes qmPow{0%,100%{opacity:1}31%{opacity:1}32%{opacity:.55;background-color:rgba(0,0,0,.45)}33%{opacity:1}35%{opacity:.6;background-color:rgba(0,0,0,.5)}36%{opacity:1}}
+#qmEntry.out{opacity:0;pointer-events:none}
+#qmEntry .qeLogo{position:relative;z-index:1;height:min(46vh,calc(300px*var(--mu)));filter:drop-shadow(0 8px 0 rgba(0,0,0,.5))}
+#qmEntry .qeGo{position:relative;z-index:1;font:400 max(16px,calc(26px*var(--mu)))/1 var(--fz);letter-spacing:3px;color:#ffd84a;background:#0b0910;border:3px solid #000;box-shadow:5px 5px 0 #000,inset 0 0 0 2px #3a2f12;padding:12px 22px 9px;rotate:-1.5deg;animation:qeBlink 1.1s steps(2) infinite}
+@keyframes qeBlink{50%{color:#8be04e}}
+#qmEntry .qeLine{position:relative;z-index:1;font:400 max(12px,calc(15px*var(--mu)))/1.2 var(--fz);color:#cfc8da;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+#qmEntry .qeFoot{position:absolute;z-index:1;left:0;right:0;bottom:max(14px,var(--sab));display:flex;justify-content:center;gap:12px}
+#qmEntry .qeBtn{font:400 max(11px,calc(13px*var(--mu)))/1 var(--fz);letter-spacing:1px;color:#e9e4d8;background:rgba(10,8,16,.85);border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458,3px 3px 0 rgba(0,0,0,.5);padding:8px 12px}
+#qmEntry .qeVer{position:absolute;z-index:1;left:max(12px,var(--sal));bottom:max(10px,var(--sab));font:11px var(--fz);color:#8a8494}
+#qmIntro{position:fixed;inset:0;z-index:9450;background:#05040a;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+#qmIntro video{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#qmIntro.out{opacity:0;pointer-events:none}
+#qmIntro .qeSkip{position:absolute;right:max(14px,var(--sar));bottom:max(14px,var(--sab));font:400 13px/1 var(--fz);letter-spacing:1px;color:#e9e4d8;background:rgba(10,8,16,.85);border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458,3px 3px 0 rgba(0,0,0,.5);padding:9px 14px}
+/* carimbos da partida: tiro na cabeça, na mão, sequência de abates */
+#qmStamp{position:fixed;left:50%;top:calc(var(--sat) + 64px);translate:-50% 0;z-index:40;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;zoom:var(--auto,1)}
+.qmSt{display:flex;align-items:center;gap:8px;padding:5px 12px 3px 8px;font:400 18px/1 var(--fz);letter-spacing:1px;color:var(--c,#ffd84a);background:rgba(11,9,16,.9);border:2px solid #000;box-shadow:4px 4px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);rotate:var(--r,-2deg);animation:qmStIn .16s cubic-bezier(.2,1.6,.4,1),qmStOut .3s ease-in 1.15s forwards}
+.qmSt svg{width:22px;height:22px;shape-rendering:crispEdges}
+.qmSt b{font-weight:400;color:#fff}
+.qmSt.big{font-size:24px;padding:7px 16px 5px 10px}
+@keyframes qmStIn{from{scale:1.9;opacity:0}}
+@keyframes qmStOut{to{opacity:0;translate:0 -10px}}
+#qmCombo{width:110px;height:4px;background:rgba(0,0,0,.6);border:1px solid #000;opacity:0;transition:opacity .2s}
+#qmCombo.on{opacity:1}#qmCombo i{display:block;height:100%;background:#ffd84a;transform-origin:left;transform:scaleX(var(--k,0))}
+@media (max-height:500px){#qmStamp{top:calc(var(--sat) + 48px)}.qmSt{font-size:13px;padding:3px 8px 2px 6px}.qmSt.big{font-size:16px}.qmSt svg{width:16px;height:16px}}
+@media (prefers-reduced-motion:reduce){
+  body.qm #title .qmLogo *,body.qm #title .bigPlay .qmArr,#qmEntry::before,#qmEntry .qeGo,.qmSt{animation:none!important}
+  .qmDrip,.qmGlint{display:none}
+  body.qm #tBg,body.qm #tVid{transform:none}
+}
+body.qmRed #title .qmLogo *,body.qmRed #title .bigPlay .qmArr,body.qmRed .qmSt{animation:none!important}
+body.qmRed .qmDrip,body.qmRed .qmGlint{display:none}
+body.qm #title .chip.zcGo{padding-right:24px!important}
+body.qm #title #bZc .ic{display:inline-block!important;width:max(16px,calc(22px*var(--mu)))!important;height:max(16px,calc(22px*var(--mu)))!important;flex:0 0 auto}

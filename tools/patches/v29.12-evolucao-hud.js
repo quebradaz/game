@@ -19,10 +19,12 @@ const rep = (a, b) => {
   if (c !== 1) throw new Error('count ' + c + ' ' + a.slice(0, 80));
   s = s.split(a).join(b);
 };
+// o primeiro </style> é o do jogo (a v29.16 pôs outro bloco depois)
+const repFirst = (a, b) => { const i = s.indexOf(a); if (i < 0) throw new Error('nao achei ' + a); s = s.slice(0, i) + b + s.slice(i + a.length); };
 if (s.includes('/* ==== EVOLUÇÃO v29.12')) throw new Error('v29.12-evolucao-hud já aplicado');
 
 // ---------------------------------------------------------------- CSS
-rep(`</style>`, `/* ==== EVOLUÇÃO v29.12: loja + HUD ==== */
+repFirst(`</style>`, `/* ==== EVOLUÇÃO v29.12: loja + HUD ==== */
 #ntPop:not(.in){visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),visibility 0s .28s}
 .shBuyRow{display:flex;gap:3px;flex:1;min-height:0}.shBuyRow .shBtn{flex:1;min-width:0}
 .shBtn.evo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;background:linear-gradient(#8dff7a,#2aa83c);box-shadow:inset 0 2px 0 #d8ffc8,inset 0 -3px 0 #146a22;color:#062a0c}
