@@ -32709,7 +32709,7 @@ document.addEventListener("visibilitychange", () => {
   const prize = (r) => { try { return ECO.prize(r.kind, r.amount, r.item); } catch (e) { return r.amount + " " + r.kind; } };
   const short = (r) => (r.kind === "coins" ? r.amount : r.kind === "chip" ? r.amount + (r.amount === 1 ? " CHIP" : " CHIPS") : r.kind === "zcoin" ? r.amount + " Z" : "ROUPA");
   // prêmios só para mostrar antes de entrar na conta (os que valem vêm do servidor)
-  const DEMO = [[1, "coins", 150], [2, "coins", 250], [3, "chip", 1], [4, "coins", 400], [5, "chip", 2], [6, "coins", 700], [7, "zcoin", 10]].map(([day, kind, amount]) => ({ day, kind, amount }));
+  const DEMO = [[1, "coins", 150], [2, "coins", 250], [3, "chip", 1], [4, "coins", 400], [5, "chip", 2], [6, "coins", 700], [7, "zcoin", 80]].map(([day, kind, amount]) => ({ day, kind, amount }));
 
   const DY = {
     info: null, at: 0, skew: 0, busy: 0, el: null, ov: null, tm: 0,
