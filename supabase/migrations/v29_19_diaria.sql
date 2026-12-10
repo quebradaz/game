@@ -18,7 +18,7 @@ create table if not exists public.daily_rewards (
   item_id text
 );
 insert into public.daily_rewards (day, kind, amount) values
-  (1, 'coins', 150), (2, 'coins', 250), (3, 'chip', 1), (4, 'coins', 400), (5, 'chip', 2), (6, 'coins', 700), (7, 'zcoin', 10)
+  (1, 'coins', 150), (2, 'coins', 250), (3, 'chip', 1), (4, 'coins', 400), (5, 'chip', 2), (6, 'coins', 700), (7, 'zcoin', 80)
 on conflict (day) do nothing;
 
 create table if not exists public.daily_streak (
