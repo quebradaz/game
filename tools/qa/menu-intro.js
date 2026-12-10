@@ -48,6 +48,12 @@ const only = process.env.VP ? process.env.VP.split(',') : null;
       UI.show('title');
     });
     await p.waitForTimeout(2200);
+    // vídeo do fundo toca mesmo com a qualidade automática caída pra baixa (celular depois de uma partida)
+    await p.evaluate(() => { QUAL.mode = 'auto'; applyTier(2); TITLE.vidSync(); });
+    await p.waitForTimeout(1500);
+    const vid = await p.evaluate(() => { const v = document.getElementById('tVid'); return { src: (v.currentSrc || '').split('/').pop(), paused: v.paused, on: v.classList.contains('on') }; });
+    console.log(vp, 'video fundo', JSON.stringify(vid));
+    if (vid.paused || !vid.on) bad++;
     await p.screenshot({ path: `${OUT}/${vp}-3-menu.png` });
     // tudo dentro da tela e sem sobreposição entre os blocos
     const lay = await p.evaluate(() => {

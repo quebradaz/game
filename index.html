@@ -32479,6 +32479,7 @@ document.addEventListener("visibilitychange", () => {
       gone = 1;
       removeEventListener("keydown", key);
       try { SFX.musUnlock(); } catch (e) {}
+      try { window.QMENU_KICK && window.QMENU_KICK(); } catch (e) {}
       const cn = navigator.connection, intro = force || (!seen() && !red() && !(cn && cn.saveData));
       const close = () => { E.classList.add("out"); setTimeout(() => E.remove(), 650); };
       if (intro) playIntro(close);
@@ -32548,6 +32549,28 @@ document.addEventListener("visibilitychange", () => {
       try { if (was !== "dead") ST.kill(z, head, src); } catch (e) {}
       return r;
     };
+  } catch (e) {}
+  // ---------------------------------------------------------------- vídeo do fundo do menu no celular
+  // Antes ele só tocava com o nível de qualidade < 2; no modo automático o celular cai pra 2 durante a partida e o vídeo
+  // nunca mais voltava. Agora só "gráfico BAIXO" escolhido no Ajustes, economia de dados ou o "reduzir movimento" do jogo
+  // desligam. No iPhone (modo economia de energia) o play sem toque pode ser recusado: tenta de novo no próximo toque.
+  try {
+    TITLE.vidOk = function () {
+      const cn = navigator.connection;
+      return QUAL.mode !== "baixa" && !(cn && cn.saveData) && !this.vidBad && !(SAVE.d && SAVE.d.redFx);
+    };
+    const v0 = $q("tVid");
+    if (v0) { v0.muted = true; v0.defaultMuted = true; v0.playsInline = true; v0.setAttribute("webkit-playsinline", ""); }
+    const kick = () => {
+      try {
+        const v = $q("tVid");
+        if (!TITLE.on || !v) return;
+        TITLE.vidSync();
+        if (v.getAttribute("src") && v.paused) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      } catch (e) {}
+    };
+    ["pointerdown", "touchend"].forEach((ev) => addEventListener(ev, kick, { passive: true }));
+    window.QMENU_KICK = kick;
   } catch (e) {}
   window.QMENU = { ICO, px, ST };
 
