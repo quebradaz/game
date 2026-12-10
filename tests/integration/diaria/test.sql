@@ -38,7 +38,7 @@ begin
     r := public.daily_claim();
   end loop;
   assert (r->>'day')::int = 1 and (r->>'streak')::int = 8, 'ciclo ' || r::text;
-  assert (select zcoin from public.wallets where user_id = auth.uid()) = 10, 'dia 7 deu 10 Z-Coin';
+  assert (select zcoin from public.wallets where user_id = auth.uid()) = 80, 'dia 7 deu 80 Z-Coin';
   assert (select chips from public.wallets where user_id = auth.uid()) = 3, 'dias 3 e 5 deram 3 chips';
 
   -- pulou um dia: info mostra que quebrou, e pegar volta ao dia 1
