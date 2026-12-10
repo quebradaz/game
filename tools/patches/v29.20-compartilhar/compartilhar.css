@@ -1,0 +1,19 @@
+/* ==== COMPARTILHAR v29.20: botão no relatório + prévia da imagem ==== */
+#bShare{display:inline-flex;align-items:center;gap:8px}
+#bShare svg{width:16px;height:16px;image-rendering:pixelated}
+#bShare.hidden{display:none}
+#shOv{position:fixed;inset:0;z-index:58;background:rgba(5,3,8,.86);display:flex;align-items:center;justify-content:center;padding:max(8px,var(--sat)) max(8px,var(--sar)) max(8px,var(--sab)) max(8px,var(--sal))}
+#shOv .shBox{display:flex;gap:18px;align-items:center;max-width:96vw;max-height:94vh;padding:14px;background:#17141d;border:3px solid #000;box-shadow:inset 0 0 0 2px #4a4458,8px 8px 0 rgba(0,0,0,.6);transform:rotate(-.3deg);animation:shIn .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes shIn{from{transform:scale(.92) rotate(-2deg);opacity:0}}
+#shOv .shPrev{height:min(80vh,560px);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#0b0910;border:2px solid #000;flex:none}
+#shOv .shImg{width:100%;height:100%;display:block;image-rendering:auto}
+#shOv .shWait{font:400 14px/1 var(--fz);color:#a59fb4;font-style:normal;animation:shBl 1s steps(2) infinite}
+@keyframes shBl{50%{opacity:.4}}
+#shOv .shSide{display:flex;flex-direction:column;gap:10px;width:min(280px,40vw)}
+#shOv h2{margin:0;font:400 24px/1 var(--fz);color:#ffd84a;text-shadow:2px 2px 0 #000}
+#shOv p{margin:0;font:400 13px/1.35 var(--fz);color:#cfc8b8}
+#shOv .shBtns{display:flex;flex-direction:column;gap:8px}
+#shOv .shBtns .btn,#shOv .shClose{width:100%;min-height:44px;font-size:16px!important}
+#shOv .btn:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+/* celular deitado: prévia menor e botões ao lado, tudo cabe na altura */
+@media (max-height:480px){#shOv .shBox{padding:8px;gap:12px}#shOv .shPrev{height:calc(100vh - 40px)}#shOv h2{font-size:18px}#shOv p{font-size:11px}#shOv .shBtns .btn,#shOv .shClose{min-height:38px;font-size:14px!important}}

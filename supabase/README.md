@@ -160,10 +160,10 @@ Página em `crm/index.html`, publicada em https://quebradaz.github.io/game/crm/.
 - Rodar depois de `v28_8_moedas_nivel_servidor`. Pode rodar de novo sem apagar sequências nem trocar prêmios.
 - `daily_info()`: dia de hoje (Brasília), se já pegou, sequência que ainda vale, melhor sequência, se quebrou, os 7 prêmios e a hora da virada (`next_at`).
 - `daily_claim()`: uma vez por conta por dia. Pegou ontem: sequência +1; pulou um dia: volta ao dia 1. Depois do dia 7 o prêmio volta ao do dia 1 e a sequência continua. Paga por `grant_prize` e lança no `ledger` como `diaria dia N (data)`. Erros: `JA_PEGOU_HOJE`, `DIARIA_DESLIGADA`, `SEM_PERFIL`.
-- Tabelas com RLS e sem política: `daily_streak`, `daily_rewards` (prêmios: 150, 250 moedas, 1 chip, 400 moedas, 2 chips, 700 moedas, 10 Z-Coin), `daily_cfg` (liga/desliga, fuso).
+- Tabelas com RLS e sem política: `daily_streak`, `daily_rewards` (prêmios: 150, 250 moedas, 1 chip, 400 moedas, 2 chips, 700 moedas, 80 Z-Coin), `daily_cfg` (liga/desliga, fuso).
 
 ```sql
-update public.daily_rewards set amount = 15 where day = 7;  -- muda um prêmio
+update public.daily_rewards set amount = 100 where day = 7;  -- muda um prêmio
 update public.daily_cfg set active = false;                 -- pausa a diária
 ```
 

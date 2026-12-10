@@ -23,7 +23,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHA ') + m); if (!c) bad++; 
       Object.defineProperty(NET, 'logged', { get: () => true, configurable: true });
       NET.st.profile = { id: 'x', name: 'Teste' }; NET.st.name = 'Teste';
       ECO.refresh = () => Promise.resolve(null);
-      const R = [[1, 'coins', 150], [2, 'coins', 250], [3, 'chip', 1], [4, 'coins', 400], [5, 'chip', 2], [6, 'coins', 700], [7, 'zcoin', 10]].map(([day, kind, amount]) => ({ day, kind, amount, item: null }));
+      const R = [[1, 'coins', 150], [2, 'coins', 250], [3, 'chip', 1], [4, 'coins', 400], [5, 'chip', 2], [6, 'coins', 700], [7, 'zcoin', 80]].map(([day, kind, amount]) => ({ day, kind, amount, item: null }));
       const S = window.__srv = { streak: 3, last: -1, best: 5, total: 9, claims: 0 };
       const info = () => {
         const got = S.last === 0, cur = S.last >= -1 ? S.streak : 0, mid = new Date(); mid.setHours(24, 0, 0, 0);

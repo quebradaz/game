@@ -1,4 +1,4 @@
-// Conferência da v29.23 (arte, fontes e sons fora do index.html): carrega o jogo servindo os arquivos da pasta,
+// Conferência da v29.22 (arte, fontes e sons fora do index.html): carrega o jogo servindo os arquivos da pasta,
 // confere que nenhum arquivo de media/a falhou, que todos os sprites e as fontes carregaram, que os sons
 // decodificam e que a partida roda. Também mede o tamanho do index.
 // Uso: node tools/qa/arte-fora.js <pasta-saida> [index.html]

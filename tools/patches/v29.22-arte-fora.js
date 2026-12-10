@@ -1,4 +1,4 @@
-// v29.23: tira a arte, as fontes e os sons de dentro do index.html (era ~6 MB, quase tudo base64).
+// v29.22: tira a arte, as fontes e os sons de dentro do index.html (era ~6 MB, quase tudo base64).
 // Cada imagem/fonte/som grande vira um arquivo em media/a/<hash>.<ext> e o index passa a apontar para ele.
 // O nome é o hash do conteúdo: arquivo que não mudou continua com o mesmo nome e o navegador reaproveita o
 // que já baixou; a cada versão nova só o index.html (bem menor) desce de novo.
@@ -6,9 +6,9 @@
 // - ZSND / POWSND / UISND (mp3 em base64) -> caminhos; o decode do SFX busca o arquivo quando é caminho
 // - loadSprites tenta de novo (até 4x) se uma imagem falhar, em vez de travar o carregamento
 // Pode rodar de novo: só tira o que ainda estiver embutido (patches novos que colarem arte voltam a sair).
-// Uso: node tools/patches/v29.23-arte-fora.js index.html [versão-nova]   (padrão 29.23)
+// Uso: node tools/patches/v29.23-arte-fora.js index.html [versão-nova]   (padrão 29.22)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const F = process.argv[2], V = process.argv[3] || '29.23';
+const F = process.argv[2], V = process.argv[3] || '29.22';
 const ROOT = path.dirname(path.resolve(F)), OUT = path.join(ROOT, 'media', 'a');
 fs.mkdirSync(OUT, { recursive: true });
 let s = fs.readFileSync(F, 'utf8');
