@@ -28,6 +28,6 @@ if (!src || !out) throw new Error('uso: build.js entrada.html saida.html');
   fs.writeFileSync(out, s);
   const dir = path.dirname(src), od = path.dirname(out);
   for (const f of ['sw.js', 'manifest.webmanifest', 'privacidade.html', 'termos.html', 'LICENSE']) if (fs.existsSync(path.join(dir, f))) fs.copyFileSync(path.join(dir, f), path.join(od, f));
-  for (const d of ['icons', 'audio']) if (fs.existsSync(path.join(dir, d))) fs.cpSync(path.join(dir, d), path.join(od, d), { recursive: true });
+  for (const d of ['icons', 'audio', 'media']) if (fs.existsSync(path.join(dir, d))) fs.cpSync(path.join(dir, d), path.join(od, d), { recursive: true });
   console.log('ok', n, 'scripts', (fs.statSync(src).size / 1e6).toFixed(2) + ' MB ->', (fs.statSync(out).size / 1e6).toFixed(2) + ' MB');
 })().catch((e) => { console.error(e); process.exit(1); });
