@@ -223,6 +223,45 @@ async function player(b, uid, size, mobile) {
   await B.evaluate(() => skipPause());
   await A.waitForFunction(() => S.round >= 1 && !S.buyPhase.active, null, { timeout: 8000 });
 
+  // ------------------------------------------------ --stress: os dois jogam sozinhos (andam, atiram, chutam, esquivam) e conta quadros desenhados por segundo
+  if (flags.includes('--stress')) {
+    const secs = +(process.env.SECS || 90);
+    for (const p of all) await p.evaluate(() => {
+      window.__fr = 0; window.__errs = [];
+      const r0 = render; render = function () { window.__fr++; return r0.apply(this, arguments); };
+      const ce = console.error; console.error = function () { window.__errs.push([...arguments].map(String).join(' ').slice(0, 300) + ' ' + (arguments[1] && arguments[1].stack ? arguments[1].stack.split('\n').slice(0, 3).join(' | ') : '')); return ce.apply(this, arguments); };
+      window.__god = 0; S.player.maxHp = S.player.hp = 99999;
+      window.__bot = setInterval(() => {
+        const p = S.player, I = S.input; if (!p || p.dead) return;
+        const z = S.zs.filter((q) => q.state !== 'dead' && q.state !== 'out').sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+        I.fire = false; I.move = 0;
+        if (!z) { I.move = Math.sin(performance.now() / 2000); return; }
+        const d = z.x - p.x; p.face = Math.sign(d) || 1;
+        p.aim = I.aimAng = Math.atan2(z.y - z.h * 0.6 - (p.y - 40), d);
+        if (Math.abs(d) < 40 && Math.random() < 0.2) I.kick = true;
+        else if (Math.abs(d) < 60 && Math.random() < 0.05) I.dodge = true;
+        else if (Math.abs(d) > 300) I.move = Math.sign(d) * 0.8;
+        else I.fire = true;
+        const w = curW(); if (w && w.mag <= 1) { w.mag = 30; w.res = 300; }
+        if (S.buyPhase.active) skipPause();
+      }, 60);
+    });
+    await A.evaluate(() => { startRound(11); S.spawnT = 0; });
+    const hist = [[], []];
+    for (let i = 0; i < secs; i++) {
+      await wait(1000);
+      const f = await Promise.all(all.map((p) => p.evaluate(() => { const n = window.__fr; window.__fr = 0; return [n, S.round, S.zs.filter((z) => z.state !== 'dead').length, S.mode]; })));
+      hist[0].push(f[0]); hist[1].push(f[1]);
+      if (f[0][0] < 5 || f[1][0] < 5) console.log('QUADRO PARADO', i, JSON.stringify(f));
+    }
+    const errs = await Promise.all(all.map((p) => p.evaluate(() => window.__errs.slice(0, 8))));
+    console.log('quadros/s anfitrião', hist[0].map((x) => x[0]).join(' '));
+    console.log('quadros/s convidado', hist[1].map((x) => x[0]).join(' '));
+    console.log('ondas', hist[0].map((x) => x[1]).join(' '));
+    console.log('erros', JSON.stringify(errs, null, 1));
+    await b.close();
+    process.exit(0);
+  }
   // ------------------------------------------------ rede e quadro com horda (mesma cena nas duas versões)
   await A.evaluate(() => { startRound(9); S.spawnT = 0; CONFIG.round && 0; });
   await wait(9000);
@@ -249,6 +288,65 @@ async function player(b, uid, size, mobile) {
   const posB = await B.evaluate((L) => L.map(([n]) => { const z = S.zs.find((q) => q.nid === n); return z ? Math.round(z.x) : null; }), pos);
   console.log('posições anfitrião x convidado', JSON.stringify(pos.map((p, i) => [p[1], posB[i]])));
   ok(pos.every((p, i) => posB[i] != null && Math.abs(p[1] - posB[i]) < 60), 'zumbis no mesmo lugar nos dois aparelhos');
+  // ------------------------------------------------ v29.28: zumbi sem afundar, reflexo, esquiva/chute do parceiro, chute na rede, ping
+  const yy = await Promise.all(all.map((p) => p.evaluate(async () => {
+    const out = {}; for (let i = 0; i < 40; i++) { for (const z of S.zs) if (z.nid && z.state === 'in' && !z.boss) (out[z.nid] = out[z.nid] || []).push(z.y); await new Promise((r) => setTimeout(r, 50)); }
+    return out;
+  })));
+  let dips = 0, nz = 0;
+  for (const n in yy[1]) { if (!yy[0][n]) continue; nz++; const base = Math.max(...yy[0][n]); if (yy[1][n].some((y) => y > base + 4)) dips++; }
+  console.log('zumbis olhados', nz, 'afundaram', dips);
+  ok(nz > 3 && dips === 0, 'zumbis não afundam no chão no convidado (' + dips + ' de ' + nz + ')');
+  const rf = await Promise.all(all.map((p) => p.evaluate(() => { QUAL.tier = 1; return [QFX.reflex(), QFX.parallax()]; })));
+  ok(rf.every((r) => r[0] === false && r[1] === true), 'online: sem reflexo, parallax ligado ' + JSON.stringify(rf));
+  await A.evaluate(() => { window.__seen = { d: 0, k: 0 }; window.__sw = setInterval(() => { const b = S.bots[0]; if (b && b.dodgeT > 0) __seen.d++; if (b && b.kickT > 0) __seen.k++; }, 16); });
+  await B.evaluate(() => { const b = S.bots[0]; S.player.x = b.x + 70; S.player.face = -1; });
+  await A.evaluate(() => { QUAL.tier = 1; });
+  await wait(400);
+  await B.evaluate(() => { S.input.dodge = true; });
+  await wait(140);
+  await A.screenshot({ path: `${OUT}/novo-pc-parceiro-rolando.png` });
+  await wait(760);
+  await B.evaluate(() => { S.input.kick = true; });
+  await wait(150);
+  await A.screenshot({ path: `${OUT}/novo-pc-parceiro-chutando.png` });
+  await B.screenshot({ path: `${OUT}/novo-celular-ping-e-sem-reflexo.png` });
+  await wait(750);
+  const seen = await A.evaluate(() => { clearInterval(__sw); return __seen; });
+  console.log('anfitrião viu no parceiro', JSON.stringify(seen));
+  ok(seen.d > 2, 'anfitrião vê o convidado rolar/esquivar');
+  ok(seen.k > 2, 'anfitrião vê o convidado chutar');
+  const kn = await A.evaluate(() => {
+    const b = S.bots[0], z = S.zs.find((q) => q.nid && q.state === 'in' && !q.boss && q.ab !== 'brute' && q.v !== 'bruta');
+    if (!z) return null; z.x = b.x + 22; z.y = b.y; z.hp = z.maxHp = 9999; window.__kk = 0;
+    kickKnock = ((k) => function (q, f) { const r = k.apply(this, arguments); (window.__kkAll = window.__kkAll || []).push([q.nid, q.kbv, z.nid]); if (q === z) window.__kk = q.kbv; return r; })(kickKnock);
+    return z.nid;
+  });
+  await wait(400);
+  await B.evaluate((n) => { const z = S.zs.find((q) => q.nid === n); const p = S.player; z.x = p.x + 22; z.y = p.y; p.face = 1; const st0 = [z.state, z.hp, Math.round(z.x - p.x), Math.round(z.y - p.y)]; let ko = 0; const k0 = ONL.kickOut; ONL.kickOut = function () { ko++; return k0.apply(this, arguments); }; kickHit(p); ONL.kickOut = k0; return [st0, z.state, ko]; }, kn).then((r) => console.log("convidado chutou", JSON.stringify(r)));
+  await wait(1300);
+  const kk = await A.evaluate(() => window.__kk); console.log("kk todos", JSON.stringify(await A.evaluate(() => window.__kkAll)));
+  console.log('chute do convidado no anfitrião', kn, kk);
+  ok(kn && Math.abs(kk) > 0, 'chute do convidado empurra o zumbi no anfitrião');
+  await wait(4500);
+  const pg = await Promise.all([A.evaluate(() => ONL.rttOf(S.bots[0].slot)), B.evaluate(() => [ONL.rttOf(ONL.st.me), ONL.rttOf(S.bots[0].slot)])]);
+  console.log('ping', JSON.stringify(pg));
+  ok(pg[0] > 0 && pg[1][0] > 0, 'ping aparece em cima de cada jogador');
+  // janela do anfitrião escondida/coberta: o navegador para de desenhar, mas o mundo e a rede seguem
+  const hid = await A.evaluate(async () => {
+    const raf = window.requestAnimationFrame; window.__raf = raf;
+    window.requestAnimationFrame = () => 0;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    await new Promise((r) => setTimeout(r, 100));
+    document.dispatchEvent(new Event('visibilitychange'));
+    let nu = 0; const u0 = update; update = function () { nu++; return u0.apply(this, arguments); }; const z = S.zs.find((q) => q.nid && q.state === 'in' && !q.boss); const x0 = z && z.x, t0 = S.time || 0;
+    await new Promise((r) => setTimeout(r, 2000));
+    update = u0; const r = [z ? Math.round(Math.abs(z.x - x0)) : -1, nu, S.mode, z && z.state];
+    delete document.hidden; window.requestAnimationFrame = raf; document.dispatchEvent(new Event('visibilitychange')); raf(loop);
+    return r;
+  });
+  console.log('anfitrião escondido 2s: zumbi andou', JSON.stringify(hid));
+  ok(hid[1] > 30, 'janela do anfitrião escondida segue rodando o jogo (' + hid[1] + ' passos em 2 s)');
 
   // ------------------------------------------------ chefe: O Observador
   await A.evaluate(() => { for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke'); });
