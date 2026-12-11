@@ -851,6 +851,14 @@ body.playing #tBg,body.playing #tFx,body.playing #tVid{display:none}
 #bSyr::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0)*360deg),transparent 0)}
 #bKick,#bDodge{right:calc(max(14px,var(--sar)) + 66px);width:48px;height:48px;flex-direction:column}
 #bKick{bottom:calc(var(--strip) + 196px)}#bDodge{bottom:calc(var(--strip) + 142px)}
+/* v29.25: LEVANTAR parceiro, na coluna do chute e da esquiva (aparece só perto de quem caiu) */
+#bRev{right:calc(max(14px,var(--sar)) + 120px);bottom:calc(var(--strip) + 160px);width:64px;height:64px;flex-direction:column;border-color:#7dff6a;background:rgba(14,40,10,.72);box-shadow:0 0 14px rgba(125,255,106,.45);animation:rvPulse 1s ease-in-out infinite}
+#bRev.on{background:rgba(60,140,40,.8);animation:none}
+#bRev .lb{font:800 9px/1 var(--fs)!important;letter-spacing:.4px;margin-top:1px;color:#d8ffc8}
+#bRev .rvRing{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;background:conic-gradient(#7dff6a calc(var(--rv,0)*360deg),rgba(0,0,0,.35) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+#bRev .rvN{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font:800 10px/1 var(--fs);color:#ffd84a;white-space:nowrap;text-shadow:1px 1px 0 #000}
+@keyframes rvPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+body.hudEditing #bRev{animation:none}
 #bKick .lb,#bDodge .lb{font:800 9px/1 var(--fs)!important;letter-spacing:.4px;margin-top:1px}
 #bKick::after,#bDodge::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0)*360deg),transparent 0)}
 /* stamina: thin bar under the health bar; infinite with the melee weapon in hand */
@@ -2149,6 +2157,7 @@ body.vstOn #ntPop{display:none}
   <button class="tbtn" id="bJump" data-hud="bJump">PULAR</button>
   <button class="tbtn none" id="bSyr" data-hud="bSyr"><svg width="24" height="14" viewBox="0 0 12 7"><g fill="#fff"><rect x="0" y="3" width="2" height="1"/><rect x="2" y="1" width="1" height="5"/><rect x="3" y="2" width="6" height="3"/></g><g fill="#7dff6a"><rect x="4" y="3" width="4" height="1"/></g><g fill="#fff"><rect x="9" y="3" width="3" height="1"/></g></svg><span class="lb">SERINGA</span><b>0</b></button>
   <button class="tbtn" id="bDodge" data-hud="bDodge"><svg width="24" height="18" viewBox="0 0 12 9"><g fill="#fff"><rect x="6" y="0" width="3" height="3"/><rect x="5" y="3" width="4" height="3"/><rect x="4" y="6" width="2" height="3"/><rect x="8" y="6" width="2" height="3"/></g><g fill="#7ae8ff"><rect x="0" y="2" width="3" height="1"/><rect x="1" y="4" width="3" height="1"/><rect x="0" y="6" width="3" height="1"/></g></svg><span class="lb">ESQUIVA</span></button>
+  <button class="tbtn hidden" id="bRev" data-hud="bRev" aria-label="Levantar parceiro"><i class="rvRing"></i><svg width="26" height="22" viewBox="0 0 13 11"><g fill="#7dff6a"><rect x="5" y="0" width="3" height="3"/><rect x="4" y="3" width="5" height="4"/><rect x="2" y="4" width="2" height="2"/><rect x="9" y="4" width="2" height="2"/><rect x="4" y="7" width="2" height="4"/><rect x="7" y="7" width="2" height="4"/></g><g fill="#fff"><rect x="0" y="0" width="1" height="3"/><rect x="12" y="0" width="1" height="3"/><rect x="0" y="0" width="3" height="1"/><rect x="10" y="0" width="3" height="1"/></g></svg><span class="lb">LEVANTAR</span><b class="rvN"></b></button>
   <button class="tbtn" id="bKick" data-hud="bKick"><svg width="22" height="20" viewBox="0 0 11 10"><g fill="#fff"><rect x="0" y="0" width="3" height="5"/><rect x="2" y="4" width="4" height="2"/><rect x="5" y="3" width="4" height="3"/><rect x="8" y="2" width="3" height="4"/></g><g fill="#ffb15a"><rect x="9" y="7" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/></g></svg><span class="lb">CHUTE</span></button>
 </div>
 
@@ -2543,8 +2552,8 @@ const VESTS = { "1": { "x": 52, "y": 81, "src": "data:image/png;base64,iVBORw0KG
 const ART = { "dia": "media/a/16f0a19b6cd1.webp", "tarde": "media/a/255865ed3a44.webp", "noite": "media/a/95b3b736b606.webp", "logo": "media/a/3e8fa60e1bf0.webp", "help": "media/a/1a1d50345142.webp" };
 const GORE_MASKS = [{ "k": "crown", "a": 2.33, "S": [35, 22, 19, 11, "AAAMAAAAAcADgAB4B/4AHwHv4APgff8AXA+f8AuD8/GAOPw+EAcXg8AA4OA8ABw4B8ADhwB4IHDgDwYMOADw4cYADx/54Abz//gAP3//AAP//8AAf//8AAH//wAAD8AAAA=="], "L": [59, 37, 31, 19, "AAAAADAAAAAAAAAPAAAAAAAAAfAAAAAAAAA+AAD/gAAAD8AAf/8AAAP4AB+/+AAAf4AH9/+AAA/wA/7/+AADvgB/j//AAGfAH/H//AAE+Af+P/3AAI+B/8P/DgAB8D/wP+DgAD8G/Af4BgAH4J+Af4BAAPwj4APwAAAfgHwAfwAAA+AfAA/wAAB8A+AA/wAAD4B4AA/gCAHwHwAA+AEAPgPgAB+AMAeA+AAB+A8A8B4AAB+B8B8HgAAD+D8/4fQAAj+D//5/AAAz+H///8AAAz0H//74AAAb8f/7vgAAAb9//3+AAAAf////4AAAA/////+AAAAf////4AAAAH////AAAAAB//xwAAAAAB/wAAAA"] }, { "k": "jet", "a": -0.641, "S": [40, 60, 1, 43, "AAAAACAAAAAB4AAAAAPAAAAAB8AAAAAPgAAAAB+AAAAAPwAAAAB/AAAAAP4AAAAB/gAAAAP+AAAAA/wAAAAD/AAAAAf8AAAAD/wAAAAf+AAAAD/4AAAAf/AAAAD/8AAAAf/4AAAD//wAAAf//gAAB///4AAD///4AAH///wAAf///gAD///+AAP///8AB////wAH////AA///34AH//8PgD///AAAP//4AAF9//AAA/B/gAAD8D8AAAAQPwBgAAAfgAAAAB/7AAAAP/8AAAA//gAAAP8zAAAD/H8AAAfAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAEAAAAAAwAAAAADAAAAAAIAAAAAAgAAAAA"], "L": [67, 100, 1, 72, "AAAAAAAAAGAAAAAAAAAAPAAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAA/wAAAAAAAAA/4AAAAAAAAA/4AAAAAAAAA/8AAAAAAAAA/8AAAAAAAAA/+AAAAAAAAA/+AAAAAAAAA//AAAAAAAAA//AAAAAAAAA//gAAAAAAAA//wAAAAAAAAf/4AAAAAAAAf/4AAAAAAAAH/8AAAAAAAAH/+AAAAAAAAH//AAAAAAAAH//gAAAAAAAH//wAAAAAAAH//wAAAAAAAH//wAAAAAAAD//wAAAAAAAD//4AAAAAAAD//4AAAAAAAH//8AAAAAAAH//+AAAAAAAH///AAAAAAAH///wAAAAAAH///8AAAAAAH////AAAAAAH////wAAAAAD/////8AAAAA/////+AAAAAf/////wAAAAP/////+AAAAB//////wAAAA//////4AAAAf/////8AAAAf//////gAAAP//////wAAAP//////8AAAH//////+AAAD///////AAAD///////gAAD///////wAAD/////3/wAAD/////w/4AAD////+AP4AAF////8APwAAf////8AAAAAP////8AAAACH////8AAAABn8P//8AAAAA/8B//wAAAAA/8Af/gAAAAA/+AH/gAAAAAQOAD/gAA4AAABAD/wAA8AAAAAA/8AAcAAAAAAH/AAAAAAAAAD//jgAAAAAAH///gAAAAAAD///8AAAAAAB///8AAAAAAA///4AAAAAAD/+PGAAAAAAD//HPwAAAAAH/4H/4AAAAAD/gHwAAAAAAP+AAAAAAAAA/4AAAAAAAAA3gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAIAAAAAAAAAAEAAAAAAAAAAGAAAAAAAAAADAAAAAAAAAABgAAAAAAAAABwAAAAAAAAAA4AAAAAAAAAAYAAAAAAAAAAMAAAAAAAAAAEAAAAAAAAAACAAAAAAAAAAA=="] }, { "k": "burst", "a": -1.983, "S": [34, 31, 21, 25, "AAADwAAAA/4AAAD/8AAAP/gAAH/4AAAf+AAAB/4AAAP/AAAA/8AAAB/wAAAH/AAAA/8AAAD/wAAAP/AAAA//gAAH//gAAf//gAB//+AAf//8AD///js///4f////h///88H//4AQf/8AAB//wAAP+fwAA/4fgAB/h+AAAAHwAAAAOAAA"], "L": [56, 52, 36, 41, "AAAAAAfgAAAAAAAf/AAAAAAAP/4AAAAAAH//4AAAAAB///AAAAAAf//gAAAAAf//wAAAAAf//gAAAAAP//gAAAAAD//4AAAAAA//8AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAAf/8AAAAAAH//AAAAAAA//wAAAAAAP/8AAAAAAD//AAAAAAB//4AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAA///AAAAAAP///AAAAAD///4AAAAB////gAAAAf///+AAAAP////wAAAD////+AAAB/////wAAB/////8AAA/////8AAA/////+A84/////+Af///////gP///////4D//////H8B/////+APAf////gAAwH///+AAAAA////AAAAAP///wAAAAP/+//AAAAD//D/8AAAA//wX/gAAAH/8A/4AAAB//gf+AAAAH54H8AAAAAAAB/gAAAAAAAP4AAAAAAAB8AAAAA=="] }, { "k": "burst", "a": -2.542, "S": [28, 46, 26, 21, "wAAABAAAABAAACAAAAIHAAAgfAAAA/gAAD+CAgH+ICAP9wYB/zhAD/GOAD+/4AP//gAZ/7ABn+oAcJgjA70AAA/gAAB8AAAPwAAA8AAAD+gAAHmAAAY+AAAGAAAAQAAAAAAACAAAAgAAAGAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAA="], "L": [46, 76, 43, 35, "wAAAAAADgAAAAAADAAAAAAACAAAAAAgEAAAAADAAAAAAAMAHAAAAAwAeAAAADAB8AAAAEAH8AAAAAAP5AAAAAA/+AIAIAB/8AgAwAH/4GADAAP/4cAMAAf/7wBwAD//PgGAAP/4PgYAAf/geDgAA//B4fAAA/+P/8AAB////wAAH////AAAPP//vAAA4//+cAADh7/ZgAA8DHAGAAHgMMAQMQPD5gBA8AG/2AAAAAf/gAAAAAf8AAAAAA/wAAAAAP+AAAAAB/AAAAAAH8AAAAAAf7AAAAAA//QAAAAB/DAAAAADgPwAAAAODeAAAAAAPAAAAAADAAAAAAAIAAAAAAEAAAAAAAAAAAAAAQAAAAAADAAAAAABAAAAAAAEAAAAAABgAAAAAAOAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAwAAAAAACAAA="] }, { "k": "jet", "a": -1.01, "S": [29, 35, 1, 32, "AAAYAAABwAQAHAAgAeABAB8ACBvwAMD/gAcP+AA4/8ABz3wAD/ngAH+PAAf48AA/z4AB//wAD//AAH/+AAP/8AAX/4ACv/wAKf/gAE//gBp8PADBwMAIDAYAAAAwAAAD4AAAH/YAAH/gAAP8AAD/AAAHwAAAfAAAA4AAACAAAA=="], "L": [49, 58, 2, 53, "AAAAAGAAAAAAAHAAAAAAAHgAAEAAAPwAACAAAPwAABAAAPwAABgAAP4AAAwAAP8AAAYAMP+AAAMAOf+AAAOAHf/AAAHgH//AAADwH//gAAB4D//gAAA8D5/wAAAfH4/wAAAPn8P4AAAP/+H8AAAH/+D8AAAD/+D+AAAB//B+AAAB//B/AAAA//D/gAAAf/5/wAAAP///4AAAP///4AAAH///8AAAD///+AAAB///+AAAA7///AAAAZ///gAABs///gAAA2f//4AAAiH//8AAADD///AAABh///wAAMg/4f4AAOQfwD4AAOAPwA4AAMADgAcAAIABwAOAAAAAwAHgAAAAAADwAAAAAAD+AAAAAAB/4AAAAAA//zgAAAAP//4AAAAD//gAAAAD/+AAAAAH/4AAAAAf/gAAAAAP/AAAAAAP+AAAAAAH8AAAAAAD4AAAAAABwAAAAAABgAAAAAABAAAAAAA="] }, { "k": "jet", "a": -0.461, "S": [41, 50, 1, 27, "AAAAAMAAAAAH4AAACB/AABgOH8AADAe/4AAHh//AAAPH/8AAA8P/8AADw//8AAHn5/wAAf/D+AAA/4P4AABfw/gAAA/A/AAAHoB/AAAeAH8AAAwAEAAAACAAAAAAMADwAAAQA/AAAAAH4AAAAB/AAAAAB8AAAAABwAAAAAH4AAAAD/wAAAAH/gAAAAIMAAAAADAAAAAADAAAACFvAAAAGP/gAAAGP/gAAAG/fgAAAP+AAAAAP+AAAAAP+AAAAAH+AAAAAH+AAAAAD+AAAAAB+AAAAAB+AAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAIA="], "L": [69, 83, 1, 45, "AAAAAAAAA4AAAAAAAAAB/gAAAAAAAAA/4AAAAAAAAD/+AAAAEAAwA//AAAABwAPAP/wAAAAOAB4D/8AAAABwAOR//AAAAAfgD/f/wAAAAD+A///4AAAAAfwf//+AAAAAD8H///4AAAAA/Af///gAAAAPwB///+AAAAB+Bv///wAAAAfw/8//8AAAAD//sD/8AAAAA///A//AAAAAH//AH/wAAAAB//4B/8AAAAAO/+Af/gAAAAAn/gB/4AAAAAB/4AP/gAAAAAPcAD/+AAAAAPwAAP/gAAAAB8AAD/4AAAAAfAAAfoAAAAADgAABAAAAAAAICAAAAAAAAAABwAAAMAAAAAAMAAAfwAAAAAAgAA/8AAAAAAIAAP/AAAAAAAAAP/AAAAAAAAAD/gAAAAAAAAH/4AAAAAAAAA/+AAAAAAAAAB/AAAAAAAAAAH4AAAAAAAAAB+AAAAAAAAAAf+AAAAAAAACH/gAAAAAAAAf/+AAAAAAAAH//4AAAAAAAA//+AAAAAAAACAOAAAAAAAAAAQAAAAAAAAAAHAAAAAAAAAAA8AAAAAAAAAADwAAAAAAAQCc/AAAAAAAHA//+AAAAAAAcD//4AAAAAABwf//wAAAAAAHB///AAAAAAAcf+/8AAAAAAD3/A5AAAAAAAP/8AAAAAAAAA//wAAAAAAAAD//AAAAAAAAAP/8AAAAAAAAA//wAAAAAAAAB//AAAAAAAAAH/8AAAAAAAAAb/wAAAAAAAAAP/AAAAAAAAAA/8AAAAAAAAAB/wAAAAAAAAAH/AAAAAAAAAAP8AAAAAAAAAAPgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAB4AAAAAAAAAAOAAAAAAAAAABg="] }, { "k": "crown", "a": -1.647, "S": [40, 34, 19, 34, "AAAwAAAAADAAAAAAMAAAAAAwAAAAAHgAAAAAeAAAAAD4AAAAAPgAAAAA/AAAAAH8AAAAAfwAAAAD/AAAAAP8AAAAC/4AAAAf/gAAAB/+AAAAD/4AAIAP9gAAAG/mAAI4efIABzx78AAMHn/xAEAPOP+HwA/wQ8+wB/jB7wAD/8D+AAH/4P8AAf8B/gAB3wP4AABvB/AAAA4DgAAADgEAAAAEBAAAAAAAAAA="], "L": [67, 58, 31, 56, "AAAAAYAAAAAAAAAAOAAAAAAAAAAHAAAAAAAAAAHgAAAAAAAAADwAAAAAAAAAB4AAAAAAAAAB8AAAAAAAAAA/AAAAAAAAAAfgAAAAAAAAAfwAAAAAAAAAf4AAAAAAAAAP8AAAAAAAAAH+AAAAAAAAAD/gAAAAAAAAB/wAAAAAAAAB/4AAAAAAAAB/8AAAAAAAAA/+AAAAAAAAAf/AAAAAAAAAf/wAAAAAAAAP/4AAAAAAAAH/8AAAAAAAAz//AAAAAAAA///gAAAAAAAf//wAAAAAAAP//4AAAAAAAH//8AAAAAAAB//+AAAADAAA///AAAABgAAf/zgAAAAwADP/54AAAAAAD3f4cAAABg4B/v+OAAAB4eA/z/jAAAB8Pgfz/xgAAB8H4P5/4QAAA4D+H//8OAAIAA/x/3/PgDsAAP8/h//wH+AAD//gP/8P+wAB//gGD+P+cAA//wOA/n+OAAP/5/AH7+AAAD/9/wD/+AAAAf+/8A//gAAAP/f+A//wAAAH/v6Af/wAAAD//wAf/wAAAA//4Af/AAAAAPv8Af/gAAAABz+AP/gAAAAAJ+AH/gAAAAAB+AA5AAAAAAA/AAYAAAAAAAHgA4AAAAAAABgAYAAAAAAAAQAIAAAAAAAAAAAAAAAA"] }, { "k": "jet", "a": -0.766, "S": [40, 38, 1, 37, "AACAAAAAAYAAAAADAAAAAAAAAAAAADwAAAAD+AAAAAf4AAAAH/AAAAH/4AAAA8PAAAADg8AAAAcDgAAABgPAAAAEA8AAAAQBwAAAAAGAAAAAAcY8HwAB//wfAAH//n4wAf///DAB///8ODP///A998P/gH/mAH4AfMAAPAFwwAA8A2AAAHgAQAAAYAAAAACAIAAAH8AAAAf/gAAAA/gAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="], "L": [67, 64, 1, 62, "AAAAGAAAAAAAAAAHAAAAAAAAAAHAAAAAAAAAADAAAAAAAAAADAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAH/wAAAAAAAAP/4AAAAAAAAf/4AAAAAAAAf/4AAAAAAAP//4AAAAAAAf//4AAAAAAAPgP4AAAAAAAPgD8AAAAAAAHgB+AAAAAAADgA+AAAAAAADgA/AAAAAAADgAfgAAAAAABwAP4AAAAAAAwAD8AAAAAAAYAA+AAAAAAAEAAfAAAAAAAAAAHAAAAAAAAAADgAAAADwAAAB4OB8Af8AAAA+fz/gD+AAAAf///wH/AAAAP///4H/BgAAH///+P/AwAAH//////AcAAD//////geAAB//////wPgBh//////wHwDw//////AD+P4/////+AB//8/4P//8AB//8fgAf/wAA//8eAAB/gAAf8+MAAAfgADPwOAAAAfwADvwGAAAAP4AB3gAAAAAP4AADwAAAAAH8AABwAAAAAHwAIAYAAAAAHAAMAAAAAAAPAAGAAAAAAP/wAAAAAAAD//4AAAAAAA///8AAAAAAAf//8AAAAAAAD/8AAAAAAAAAH8AAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.455, "S": [35, 33, 1, 25, "AAAAAOAAAAH8AAAB/wAAAP/AAAB/8AAAP/wAAA//AAAD/8AADv/wAAH//AAA//8AAB//wAAH//AAAf/8gAB//4AAD//4AAf//gAA//+AAD//8AAH//wAAd//AAAh/+AADB//AAED//4AcP//gAgf/+AAg//AADD/4AAH//4AAH//8AAA//8AAD//AAAA8AAAAA=="], "L": [58, 55, 1, 42, "AAAAAAAAA8AAAAAAAA/wAAAAAAAf+AAAAAAAH/4AAAAAAD//AAAAAAB//wAAAAAAf/+AAAAAAH//wAAAAAA//+AAAAAAP//wAAAAAD//+AAAAAAf//wAAAAAD//+AAAAAOf//wAAAAD7//+AAAAAP///wAAAAB///+AAAAAf///4AAAAD////AAAAAP///4AAAAB////AAAAAP///4AAAAB////GAAAAP///8QAAAA////gAAAAH////gAAAA////+AAAAH////wAAAA////+AAAAD////4AAAAf////AAAAB////4AAAAH////gAAAB////+AAAAHz///gAAAAcH//+AAAADgP//8AAAAcA///4AAABwB////wAAPAH////gAA+A////8AAHwH////gAAcAP///4AAAAB///+AAADgD//8AAAAeB//+AAAAB8///8AAAAH////4AAAA/////4AAAAf////wAAAAA////wAAAAH///+AAAAA///+AAAAAA/wB4AAAAAAfwAAAAAA"] }, { "k": "crown", "a": 2.121, "S": [30, 27, 16, 14, "AABgAAABgAAABgD4ADhH+ADwe/ADwe/gHwefwBw+f4Ax+fMA58fGA5cPAA4cHgA44HgAw4DwAwwDgAwwDwgxwB5wxgA47zgA8/7wAc//gA+//gAf//AAf//gAP//AAD/+AAB+AAA"], "L": [50, 45, 26, 23, "AAAABgAAAAAAA8AAAAAAAPAAAAAAADwABwAAAA8AA/wAAAfAwf/wAAPwAPv+AAD+Af7/wAA/gD+/+AAP4B/v/gAHeAf5/+ABngP+f/wAJ4D/n/8ACfB/5/7wAHwf8f8cAB8H/D/DgAfh/g/wMAH4X4H8BAB+B8A/AQAfgfAH4AAHwHwB+AAB8D4AfwAAfA+AD+AAHwPAA/gAB8DwAHwCAfA8AB8AgHwPAAfgMB4HgAD8HgeB4AAfh8Hw8AAH4fH8PAAA/D7/HyAAPw//7+AAB+P///AAAPh///wAAP8f//4AAD/P/38AAAf////AAAD////gAAA/////AAAH////gAAA////wAAAD///4AAAAP/84AAAAB/gAAAA"] }, { "k": "jet", "a": -0.462, "S": [51, 51, 1, 37, "AAAAAAAYAAAAAAAfAAAAAAAfgAAAAAAH8AAAAAAB/AAAAAAA/wAAAAAAP8AAAAAAH/gAAAAAB/8AAAAAAP/AAAAAAD/4AAAAAB//AAAAAAf/wAAAAAH/8AAAAAB//AAAAAB//8AAAAAf//gAAAAP//+AAAAB////wAAAH////gAAAf////gAAD////8AAA/////wAAH/////AAB/////4AA//////AAP///wPwAH///4D4Aj///8AAAG+H//AAAB/gP+EAAAQcB/gAcAAAAH8ADAAAAAf/uAAAAAP//4AAAAB//8AAAAD/8/4AAAAfwPAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAABwAAAAAAAGAAAAAAABwAAAAAAAMAAAAAAABAAAAAAAAA="], "L": [86, 85, 1, 61, "AAAAAAAAAAAAcAAAAAAAAAAAAD/AAAAAAAAAAAAB/wAAAAAAAAAAAB/wAAAAAAAAAAAB/4AAAAAAAAAAAA/8AAAAAAAAAAAA//AAAAAAAAAAAA//gAAAAAAAAAAAf/wAAAAAAAAAAAP/8AAAAAAAAAAAP/8AAAAAAAAAAGH//AAAAAAAAAAAH//gAAAAAAAAAAH//4AAAAAAAAAAB//+AAAAAAAAAAA///gAAAAAAAAAAH//wAAAAAAAAAAH//8AAAAAAAAAAH///AAAAAAAAAAD///wAAAAAAAAAD///4AAAAAAAAAB///4AAAAAAAAAAf//8AAAAAAAAAAf///AAAAAAAAAA////gAAAAAAAAAf///8AAAAAAAAAf////AAAAAAAAAP////wAAAAAAAAP////+AAAAAAAAP/////4AAAAAAAD///////wAAAAAA///////+AAAAAAH///////4AAAAAB////////wAAAAAD////////AAAAAA////////wAAAAAf////////AAAAAP////////4AAAAD/////////AAAAB/////////wAAAAf////////8AAAAf/////////AAAAP/////////wAAAP//////+f/4AAAH//////gA/8AAAN//////gAf4AAA///////gAAAAAIP//////wAAAAADj//////wAAAAAA//wP///4AAAAAAf/wAf/+BgAAAAB//8AD//AIAAAAAKAeAB//gAAHwAAAABAAf/4AAB8AAAAAAAB//gAAcAAAAAAAAH//8PAAAAAAAAAP////gAAAAAAAAD/////AAAAAAAAA/////AAAAAAAAB/////gAAAAAAAA///Hz+AAAAAAAB//wD//wAAAAAAAf/gB/AAAAAAAAf/8AAAAAAAAAAAP/wAAAAAAAAAAADPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAYAAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAAA4AAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAABwAAAAAAAAAAAAAYAAAAAAAAAAAAAEAAAAAAAAAAAAA="] }, { "k": "burst", "a": -2.142, "S": [43, 26, 27, 21, "AAAAD4AAAAAH/8AAAAH/+AAAAP/+AAAAP/4AAAAP/4AAAAH/4AAAAD/4AAAAA/8AAAAA//AAAAAf/gAAAAf/wAAAAP//wAAAP//+gAAP///wAAf///8AA////4f/////wf/////4P///+A8H//8AAAH//+QAAD/4/8AAA/8H+AAAHmD8AAAAAA+AAAA="], "L": [72, 44, 45, 35, "AAAAAAAB/wAAAAAAAAAP//AAAAAAAAAf//+AAAAAAAA////gAAAAAAA////AAAAAAAD///+AAAAAAAf///wAAAAAAA///8AAAAAAAA///8AAAAAAAB///wAAAAAAAD///wAAAAAAAD///wAAAAAAAD///AAAAAAAAB///AAAAAAAAA///AAAAAAAAA///AAAAAAAAD///wAAAAAAAD///wAAAAAAAD///wAAAAAAAH///wAAAAAAAH////wAAAAAAH////4AAAAAAP/////MAAAAAf/////8AACAA//////8AAAAA///////AAAAH///////AAAAf//////8AAAB///////wD//////////AH//////////AP/////////+Af///////AB+Af/////8AAAOAP////8AAAAAAP////4YAAAAA//////QAAAAA///D//4AAAAA///A//8AAAAAf//AL/8AAAAAP//gH/8AAAAAD+PgH/gAAAAAAMAAH/wAAAAAAAAAB/AAAAAA"] }, { "k": "burst", "a": -2.669, "S": [35, 39, 33, 18, "AAAAAAAAAAAAAAAAAwDgAADgHwAAAAP2AAAAP+DAMAP/GAYAf/eBgAf8PHAAP+f/AAP//+AAN//uAB47gIADjzAQAB/4AAAA/gAAAD+AAAAP+AAAAH5gAAAGD4AAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [58, 64, 55, 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAABgABAAAAAAHAAfAAAAAA8AB+AAAAABwAH/AAAAACAAP+IAAAAAAA//wAIABAAA//wBgAHAAD//gOAAcAAD//98AHwAAP//34AeAAB//8f8BwAAD//wPwHAAAD//gfB/AAAD//H//8AAAH/////wAAAP/////wAAAf////fAAAB4f//c4AAA/A4eADgAAHwDg4AMAAAHz/nAAgAAAD//4AAAAAAP/+AAAAAACD/wAAAAAAB/+AAAAAAAP+AAAAAAAA/9gAAAAAAB//EAAAAAAB/g/wAAAAADwP/AAAAAAOB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.825, "S": [38, 29, 2, 27, "AAAAYAAAAAeAAEAAfAADAAPwAAwH/4AAcF/+AAHA//AAB58/gAAe/H4AAP/h8AAD/w+AAB/8/gAA///wAAH//8AAB//+AAAb//gAAE//4AADH//gAEh/H4ADAeAYABAGAHAAAAABwAAAAA/+YAAAD/8AAAB/4AAAH/AAAAD/AAAAA8AAAAAAAAAA"], "L": [62, 49, 3, 45, "AAAAAABwAAAAAAAAB8AAAAgAAAB/AAAAYAAAB/wAAAGAEAA/wAAADgAAA/8AAAA4AAAf/AAAAOAA///gAAAHgGff/4AAAB8An//8AAAAfAH//+AAAAHwB///AAAAB+D/H/wAAAAfz/x/4AAAAP//4P+AAAAD//8D+AAAAA//+B/sAAAAf//A/wAAAAP//h/8AAAAD//8f/AAAAA/////wAAAAf////4AAAAH////+AAAAB/////AAAAAf////wAAAAHv///8AAAAB7///8AAAAAc////wAAAAOH///8AAAADh////wAAAYwf///8AAAPMH/4P/AAAHgB/wAPAAAHAAHgADwAAAAAB4AA8AAAAAAYAAPgAAAAAAAAH+AAAAAAAAB/+AAAAAAAAf//PgAAAAAD///8AAAAAA///wAAAAAA///AAAAAAH//hAgAAAAB//AAAAAAAA//AAAAAAAAP+QAAAAAAAD+AAAAAAAAB8AAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [53, 42, 1, 23, "AAAAAABwAAAAAAP/AAAGAOA/4AAAMAcH/gAAA+B//+AAAB8P//gAAAP4P//wAAAfH+//gAAB//g/4AAAH/8D/gAAAN/wP+AAAAH+Af8AAAA+AA/4AAADwAB4AAAACAAAAAAAAAAABfAAAAAAAP8AAAAAAD/AAAAAAA/4AAAAAAAfAAAAAAAB/gAAAAAB//AAAAAAD/+AAAAAAAIAAAAAAAA8AAAAACBN8AAAAAHD//AAAAADn//gAAAAD/5fAAAAAD/4AAAAAAL/4AAAAAAA/8AAAAAAA/+AAAAAAAH+AAAAAAAD+AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAGA"], "L": [88, 70, 1, 38, "AAAAAAAAAAAHgAAAAAAAAAAAB//AAAAAAAAAAAH//wAAAAAQAAGAA//+AAAAADwAB8AP//AAAAAAPAAHwB//4AAAAAA8AAeY///gAAAAAP+AH////wAAAAAA/8D////4AAAAAAD/gf////gAAAAAMf4A/////gAAAAAD/YB/////AAAAAAf9H/////8AAAAAB////j///AAAAAAP///gP//AAAAAAB///8A//4AAAAAAP//+AH/+AAAAAAA9//wB//4AAAAAAAv/+AB//gAAAAAAA//gAP//AAAAAAA/5wAA//8AAAAAAD+AAAH//AAAAAAAfwAAAf7AAAAAAAB4AAAAQACAAAAAACAAAAAABgAAAAAAAAAAABn/AAAAAAAAAAAAP/8AAAAAAAAAAAB//AAAAAAAAAAAB//AAAAAAAAAAAH//gIAAAAAAAAAA//8AgAAAAAAAAAB//AAAAAAAAAAAAB/wAAAAAAAAAAAAH+AAAAAAAAAAAAA//gAAAAAAAAAAP//+AAAAAAAAAAB///8AAAAAAAAAAH///AAAAAAAAAAAICHgAAAAAAAAAAAAcAAAAAAAAAAAAAD4AAAAAAAAAAAAAD4AAAAAAAAAEAM8/4AAAAAAAAA+B///8AAAAAAAAB8D///8AAAAAAAAD4H///8AAAAAAAAB4//v/4AAAAAAAAH3/4TzAAAAAAAAAP//wAAAAAAAAAAAP//wAAAAAAAAAACf//gAAAAAAAAAAA///gAAAAAAAAAAAf//gAAAAAAAAAAAf//gAAAAAAAAAAA7//AAAAAAAAAAAAD/+AAAAAAAAAAAAH/8AAAAAAAAAAAAH/8AAAAAAAAAAAAB/4AAAAAAAAAAAAAfgAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAHwAAAAAAAAAAAAAfAAAAAAAAAAAAABw="] }, { "k": "crown", "a": -1.633, "S": [34, 42, 16, 41, "AACAAAAAIAAAABgAAAAGAAAAAYAAAABwAAAAPAAAAA8AAAADwAAAAPAAAAA8AAAAHwAAAAfAAAAD+AAAAP4AAAA/gAAAL+AAAA/4AAAD/gAAAP+AAAA/4AAAD/gAAAvzAADH/sADMe+QAI575ABDz/2AgHvP4KAP4fzwA/AHeAD+YO4AH/w/AAP/D+AA/4P4AD/B+AAG8PwAALw/AAAOBgAAA4EAAABAAAAAEAAAAAAAAAA="], "L": [56, 70, 26, 69, "AAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAD4AAAAAAAA+AAAAAAAAPgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfwAAAAAAAH8AAAAAAAD/AAAAAAAB/wAAAAAAAf8AAAAAAAH/AAAAAAAB/wAAAAAAA/+AAAAAAAP/gAAAAAAj/4AAAAAAI/+AAAAAABv/wAAAAAA//8AAAAAAP//AAAAAAD//wAAAAAA//8AAAAAAP//AAAAAAB//wAAAAAAf/8AAAAAAH//AAAAAAJ/9wAAAAAHf+OAAAIAD3/jgAAGHA/384AADx4P5/OAAA4eD+/xgAAeHw/v8YAAGB+P7/GAAAAPx/v9wAMAB+fx/+A7AAf34f/gfgAD/8D/8fwAA/+Aw/H8AAP/gMPz+AAD/8HA+PAAAf/fwP/wAAD/38B/4AAAP9/h//AAAD/f4H/4AAB/39D/8AAAf94A/+AAAD/+Af8AAAA//gH/IAAAHv4D/yAAAA5+A/4AAAACfAP+AAAAAHgBwAAAAAD4AcAAAAAA+AGAAAAAADgAAAAAAAAwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA=="] }, { "k": "jet", "a": -0.578, "S": [51, 32, 1, 32, "AAAMAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAEf+AAAAAAP/gAAAAB//4AAAAAOA+AAAAADgHgAAAAA4E+AAAAAGAHwAAAAAQAeAAAAAAABwwcB/AAAPfv4H4gAB///P+GAAf////h4AT////4Pz4////wB//PEH/wAfzzAAHwADwIAAA+AAcAAAAPgADAAAADAAAAAAABwAAAAAD//AAAAAB/4AAAAAAAYAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [86, 54, 1, 53, "AAAAADgAAAAAAAAAAAAD4AAAAAAAAAAAAA4AAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAAAH//AAAAAAAAAAQP//gAAAAAAAAAGP//4AAAAAAAAAAP//wAAAAAAAAAP///4AAAAAAAAAP///4AAAAAAAAAH8AP+AAAAAAAAAB+YD/gAAAAAAAAAeAA/gAAAAAAAAAfAEf4AAAAAAAAAPABn/AAAAAAAAADwAA/4AAAAAAGAA4ADH+IAAAAAAAAGAgA/iAAAAAAAAAAAAHgAAAAAAAAAAAAB8B4B+AB/8AAAAAfj/j/4Af/AAAAAH/////AH/wAAAAB/////wn/8HAAAAf////+P/8BwAEAP///////8AeABBD////////APgAAw////////gD8ABw///////+AA/4f8P//////8AAP//+P/+H///8AAH///D+BAD//wAAD/8/hwAAAD/hAAA/wDzAAAAA/4QAAP4AwAAAAAf8AAAH4AAAAAAAP+AAAB8AAAAAAAD/gAAAOAAAAAAAB+AAAAAAAAAAAABwAAAAAAAAAAAAB8AAAAAAAAAAH///wAAAAAAAAB////4AAAAAAAAAf///8AAAAAAAAAAD/wAMAAAAAAAAAAHAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [45, 28, 1, 22, "AAAAAAC4AAAAAP+AAAAAf/QAAAAP/yAAAAf/8AAAAP/+AAAAH//AAAAd//wAAAH//8AAAD///AAAA///gAAAf//4AAAH///AAAB///8AAAf//+AAAH///wAAA///4AAAe//+AAAGB//4AAAgP///AAeB///4ADAP//8AAIB//gAADj//4AAA////wAAA////AAAAf//4AAAAfAQAAAA="], "L": [74, 46, 1, 36, "AAAAAAAAAAAHwAAAAAAAAAP/8AAAAAAAAAP/+AAAAAAAAA///AAAAAAAAD//+QAAAAAAAH///MAAAAAAAP///gAAAAAAAf///gAAAAAAAf///wAAAAAABf///wAAAAAAAf///wAAAAAAOH///4AAAAAAPn///8AAAAAAH/////AAAAAAH////+AAAAAAH/////AAAAAAB/////gAAAAAB/////gAAAAAB/////wAAAAAA/////4AAAAAAP////8AAAAAAP/////wAAAAAH/////8AAAAAH/////8AAAAAB//////AAAAAB//////gAAAAAf/////gAAAAAf/////4AAAAAHw////wAAAAABwH///8AAAAAB4A////wAAAAA4AH/////gAAAeAB/////+AAAHwAf/////gAAD4Af/////gAAA4AD/////AAAAAAB////+AAAADwB////gAAAAA8H////AAAAAAP/////8AAAAAP//////wAAAAAP//////AAAAAAA/////8AAAAAAf////8AAAAAAH////wAAAAAAAB/gAAAAAAAA"] }];
 "use strict";
-const QZ_VERSION='29.23';
-const QZ_NOTE='Vestiário novo: personagem em foco, tinta spray nas roupas, conjuntos salvos, poses e foto';
+const QZ_VERSION='29.25';
+const QZ_NOTE='Multijogador: chefe com barra e fases pra todos, botão LEVANTAR perto do parceiro e rede mais leve';
 // Modo de teste: ligado e desligado pelo código em Ajustes › Resgatar código, só nesta sessão (some ao recarregar).
 // REGRA: com o modo ligado nada é salvo (local ou nuvem) e nada conta para ranking, missões ou passe.
 // Ao desligar, o save volta a ser exatamente o de antes de ligar (DEV.bak).
@@ -17259,13 +17268,17 @@ function drawPowIcon(c, k, x, y, t) {
     P.r(c, x + 3, y - 6, 1, 1, "#ff3");
   }
 }
+function revBtn() {
+  const t = $("touch");
+  return !!t && !t.classList.contains("hidden");
+}
 function nearInteract() {
   const p = S.player, m = M();
   if (!p || p.dead || p.down > 0) return null;
   const lvl = (y) => Math.abs(p.y - y) < 10;
   {
     const r = COOP.reviveNear(p);
-    if (r) return { k: "revive", b: r };
+    if (r && !revBtn()) return { k: "revive", b: r };
   }
   let best = null, bd = 1e9;
   const cand = (o, d) => {
@@ -18200,7 +18213,7 @@ const COOP = (function () {
     }
   }
   function reviveNear(p) {
-    for (const b of bots()) if (b.down > 0 && Math.abs(b.x - p.x) < 30 && Math.abs(b.y - p.y) < 14) return b;
+    for (const b of bots()) if (b.down > 0 && !b.out && Math.abs(b.x - p.x) < 46 && Math.abs(b.y - p.y) < 40) return b;
     return null;
   }
   function hurt(b, d, kb) {
@@ -18593,7 +18606,7 @@ const COOP = (function () {
         const oy = a.bot ? a.idx * 12 + 12 : 0;
         drawTxt(g, t, a.x - textW(t) / 2, a.y - 52 - oy, a.rev > 0 ? "#7dff6a" : (S.t * 3 | 0) % 2 ? "#ff6a4a" : "#ffd84a", "#000");
         ring(g, a.x, a.y - 30, a.rev > 0 ? f : a.down / C().bleed, a.rev > 0 ? "#7dff6a" : "#ff6a4a");
-        if (a.bot && S.player && !(S.player.down > 0) && Math.abs(S.player.x - a.x) < 30 && Math.abs(S.player.y - a.y) < 14 && !(a.rev > 0)) drawTxt(g, "SEGURE ACAO", a.x - textW("SEGURE ACAO") / 2, a.y - 64, "#fff", "#000");
+        if (a.bot && S.player && !(S.player.down > 0) && Math.abs(S.player.x - a.x) < 46 && Math.abs(S.player.y - a.y) < 40 && !(a.rev > 0) && !revBtn()) drawTxt(g, "SEGURE ACAO", a.x - textW("SEGURE ACAO") / 2, a.y - 64, "#fff", "#000");
         continue;
       }
       if (!a.bot) continue;
@@ -18787,7 +18800,7 @@ const ONL = (function () {
     l.ok = () => !!(l.r && l.r.readyState === "open");
     l.close = () => { try { l.pc && l.pc.close(); } catch (e) {} l.pc = l.u = l.r = null; };
     function wire(ch) {
-      ch.onmessage = (e) => { l.lastIn = now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } recv(m, slot); };
+      ch.onmessage = (e) => { l.lastIn = now(); st.rx = (st.rx || 0) + e.data.length; let m; try { m = JSON.parse(e.data); } catch (x) { return; } recv(m, slot); };
       ch.onopen = () => { if (ch.label === "r") { l.via = "direto"; paint(); } };
     }
     function waitIce(pc) {
@@ -18835,7 +18848,7 @@ const ONL = (function () {
     l.send = (msg, unrel) => {
       const ch = unrel && l.u && l.u.readyState === "open" ? l.u : l.r;
       if (ch && ch.readyState === "open") {
-        try { ch.send(JSON.stringify(msg)); return true; } catch (e) {}
+        try { const j = JSON.stringify(msg); st.tx = (st.tx || 0) + j.length; st.txN = (st.txN || 0) + 1; ch.send(j); return true; } catch (e) {}
       }
       // reserva: pelo Realtime, marcado com destino
       if (st.rt) { msg.to = slot; msg.fr = st.me; return st.rt.send(msg); }
@@ -19246,7 +19259,9 @@ const ONL = (function () {
     if (b.melT > 0) b.melT -= dt;
     const n = b.nx;
     if (!n) return;
-    const dx = n.x - b.x, dy = n.y - b.y;
+    // anda com a velocidade estimada entre as fotos (até 0,2 s)
+    const lead = Math.min(0.2, (now() - b.nxT) / 1e3), px = n.x + (n.vx || 0) * lead;
+    const dx = px - b.x, dy = n.y - b.y;
     if (Math.abs(dx) > 140 || Math.abs(dy) > 90) { b.x = n.x; b.y = n.y; }
     else { const k = Math.min(1, dt * 14); b.x += dx * k; b.y += dy * k; }
     b.gy = n.gy;
@@ -19267,13 +19282,18 @@ const ONL = (function () {
     const t = now(), at = a[7];
     if (b.nx && b.anim === a[6] && t > b.nxT) b.atR = clamp((at - b.nx.at) / ((t - b.nxT) / 1e3), 0, 40);
     else b.atR = 8;
-    b.nx = { x: a[1], y: a[2], gy: a[3], at };
+    const q = b.nx ? (t - b.nxT) / 1e3 : 0;
+    b.nx = { x: a[1], y: a[2], gy: a[3], at, vx: q > 0.03 && q < 0.5 && b.nx ? clamp((a[1] - b.nx.x) / q, -400, 400) : 0 };
     b.nxT = t;
     b.lastIn = t;
     if (b.anim !== a[6]) b.at = at;
     else if (Math.abs(b.at - at) > 2) b.at = at;
     b.face = a[4]; b.aim = a[5]; b.anim = a[6];
-    b.hp = a[8]; b.maxHp = a[9] || b.maxHp; b.down = a[10]; b.rev = a[11];
+    const wasDown = b.down > 0;
+    b.hp = a[8]; b.maxHp = a[9] || b.maxHp; b.down = a[10];
+    // quem está levantando aqui não perde o progresso por causa da foto atrasada do outro lado
+    b.rev = S.t - (b.revAt || -9) < 0.35 ? Math.max(b.rev || 0, a[11]) : a[11];
+    if (wasDown && !(b.down > 0) && !a[12]) { b.rev = 0; UI.toast(b.name + " LEVANTOU!", "#7dff6a"); for (let i = 0; i < 10; i++) S.parts.push({ x: b.x + rnd(-10, 10), y: b.y - rnd(4, 40), vx: rnd(-30, 30), vy: rnd(-90, -30), life: 0.6, max: 0.6, col: "#7dff6a", sz: 1, g: -30 }); }
     const dead = !!a[12];
     if (dead && !b.out) { b.out = 1; puff(b); UI.toast(b.name + " CAIU DE VEZ · VOLTA NA PRÓXIMA ONDA SE VOCÊS AGUENTAREM", "#c9a0ff"); }
     else if (!dead && b.out) { b.out = 0; b.x = a[1]; b.y = a[2]; puff(b); }
@@ -19301,8 +19321,13 @@ const ONL = (function () {
   }
 
   // ---------- zumbis: o anfitrião numera e manda; o convidado só desenha ----------
-  const ZDYN = ["x", "y", "gy", "face", "anim", "at", "state", "hp", "maxHp", "onGround", "duck", "block", "wind", "fuse", "buff", "armor", "emerge", "flashT", "hurtT", "cap", "immune", "bs", "dash", "elite"];
-  const ZSKIP = { tg: 1, tgT: 1, plat: 1, wounds: 1, nid: 1, _fk: 1, _fr: 1, lk: 1 };
+  // v29.25: cada foto leva só o que mudou em cada zumbi (máscara de bits); uma foto completa por segundo.
+  const ZDYN = ["x", "y", "gy", "face", "anim", "at", "state", "hp", "maxHp", "onGround", "duck", "block", "wind", "fuse", "buff", "armor", "emerge", "flashT", "hurtT", "cap", "immune", "bs", "dash", "elite", "phase", "vest", "vestMax", "tell", "dir", "dx0"];
+  const ZI = {};
+  ZDYN.forEach((k, i) => (ZI[k] = i));
+  const ZINT = { x: 1, y: 1, gy: 1, hp: 1, maxHp: 1, vest: 1, vestMax: 1, dx0: 1 };
+  const ZUP = { flashT: 1, hurtT: 1 };
+  const ZSKIP = { tg: 1, tgT: 1, plat: 1, wounds: 1, nid: 1, _fk: 1, _fr: 1, lk: 1, btg: 1, btgT: 1, _ns: 1, _ph: 1, _vs: 1, seen: 1 };
   function zNew(z) {
     if (!host()) return;
     z.nid = ++st.nid;
@@ -19319,12 +19344,21 @@ const ONL = (function () {
     o.nid = z.nid;
     return o;
   }
-  function zRow(z) {
-    const r = [z.nid];
-    for (const k of ZDYN) {
-      const v = z[k];
-      r.push(typeof v === "number" ? Math.round(v * 10) / 10 : v === void 0 ? null : v);
+  function zq(k, v) {
+    if (typeof v === "number") return ZINT[k] ? Math.round(v) : Math.round(v * 10) / 10;
+    return v === void 0 ? null : v;
+  }
+  // [nid, máscara, ...valores que mudaram]. Timers que só descem vão quando sobem; quadro da animação só na troca.
+  function zRow(z, key) {
+    const last = z._ns || (z._ns = []), r = [z.nid, 0], ac = z.anim !== last[ZI.anim];
+    let m = 0;
+    for (let i = 0; i < ZDYN.length; i++) {
+      const k = ZDYN[i], v = zq(k, z[k]);
+      const go = key || (k === "at" ? ac : ZUP[k] ? v > (last[i] || 0) + 0.02 : v !== last[i]);
+      last[i] = v;
+      if (go) { m |= 1 << i; r.push(v); }
     }
+    r[1] = m;
     return r;
   }
   function zMirror(o) {
@@ -19333,7 +19367,50 @@ const ONL = (function () {
     st.zmap[o.nid] = z;
     S.zs.push(z);
     try { if (z.v && ZV_SND[z.v]) SFX.zPre(ZV_SND[z.v]); } catch (e) {}
+    if (z.boss) bossIn(z);
     return z;
+  }
+  // chefe chegou no convidado: mesma apresentação, barra e ataques do anfitrião
+  function bossIn(z) {
+    z._ph = z.phase || 1;
+    z._vs = z.vest || 0;
+    S.boss = z;
+    S.bossSpawned = 1;
+    S.bspikes = []; S.bwaves = []; S.beam = null; S.bmark = null;
+    S.cgren = []; S.cmine = []; S.cmort = []; S.cstrike = [];
+    st.beamHit = 0;
+    const pan = clamp((z.x - S.cam.x) / VW * 2 - 1, -1, 1);
+    try { SFX.roar(pan); } catch (e) {}
+    const nm = z.cap ? "CAPIT\xC3O CAVEIRA" : "O OBSERVADOR", sub = z.cap ? (z.fury ? "VOLTOU EM F\xDARIA - \xDALTIMA ONDA" : "TROPA DE ELITE DOS MORTOS") : "ELE ENXERGA TUDO NA QUEBRADA";
+    try { cutStart(z, nm, sub); } catch (e) {}
+    if (!CUT.on) UI.toast(z.cap && z.fury ? "CAPIT\xC3O CAVEIRA \xB7 EM F\xDARIA!" : nm, "#ff4a5a");
+  }
+  // troca de fase e colete do chefe, do jeito que o anfitrião vê
+  function bossNet(z) {
+    if (z.state !== "dead" && S.boss !== z) S.boss = z;
+    const pan = clamp((z.x - S.cam.x) / VW * 2 - 1, -1, 1);
+    if (z.cap && z._vs > 0 && !(z.vest > 0)) {
+      try { SFX.clang(); SFX.explode(pan, true); } catch (e) {}
+      S.cam.shake = Math.max(S.cam.shake, 6);
+      UI.toast("COLETE ESTOUROU!", "#7ac8ff");
+    }
+    z._vs = z.vest || 0;
+    const ph = z.phase || 1;
+    if (ph > (z._ph || 1)) {
+      z._ph = ph;
+      try { SFX.roar(pan); } catch (e) {}
+      if (z.cap) {
+        try { capSkin(z, ph); } catch (e) {}
+        S.cmort = []; S.cstrike = [];
+        S.cam.shake = Math.max(S.cam.shake, 8);
+        UI.flash(0.3);
+        UI.toast(ph === 3 ? "EM F\xDARIA!" : "SEM COLETE!", "#ff6a6a");
+        for (let i = 0; i < 10; i++) S.parts.push({ x: z.x + rnd(-14, 14), y: z.y - rnd(0, z.h), vx: rnd(-120, 120), vy: rnd(-160, -20), life: 0.6, max: 0.6, col: ph === 3 ? pick(["#ff2a2a", "#7a0a10", "#ff8a3a"]) : pick(["#8a8378", "#6a6460"]), sz: 2, g: 100, smoke: ph === 2 ? 1 : 0 });
+      } else {
+        S.cam.shake = Math.max(S.cam.shake, 6);
+        UI.flash(0.25);
+      }
+    }
   }
   function zTick(z, dt) {
     if (!z.nid) return updateZ(z, dt);
@@ -19342,13 +19419,20 @@ const ONL = (function () {
       z.at = Math.min(4.9, z.at + dt * 10);
       return;
     }
+    // anda com a velocidade estimada entre as fotos (até 0,25 s sem foto nova)
+    if (z.nvx || z.nvy) {
+      if (now() - z.txT < 250) { z.tx += (z.nvx || 0) * dt; z.ty += (z.nvy || 0) * dt; }
+      else z.nvx = z.nvy = 0;
+    }
     const dx = z.tx - z.x, dy = z.ty - z.y;
     if (Math.abs(dx) > 120 || Math.abs(dy) > 120) { z.x = z.tx; z.y = z.ty; }
     else { const k = Math.min(1, dt * 12); z.x += dx * k; z.y += dy * k; }
     try { z.at += dt * (zAnimFps(z) || 8) * (z.anim === "Hurt" ? 1.5 : 1); } catch (e) { z.at += dt * 8; }
     if (z.flashT > 0) z.flashT -= dt;
     if (z.hurtT > 0) z.hurtT -= dt;
+    if (z.tell > 0) z.tell -= dt;
     zBleedTick && zBleedTick(z, dt);
+    if (z.boss && !z.seen && onScreen(z.x, z.y, -20)) { z.seen = 1; UI.bossShow(z); }
   }
   function zDie(z, head) {
     if (z.state === "dead") return;
@@ -19359,24 +19443,37 @@ const ONL = (function () {
     if (z.boss) try { bossDefeated(z); } catch (e) { console.warn(e); }
   }
   function applySnap(d) {
-    st.lastSnapAt = now();
+    const t = now();
+    st.lastSnapAt = t;
     if (st.warned) { st.warned = 0; UI.toast("ANFITRIÃO VOLTOU", "#7dff6a"); }
     const seen = {};
     for (const r of d.z || []) {
       const z = st.zmap[r[0]];
       if (!z) continue;
       seen[r[0]] = 1;
-      const wasDead = z.state === "dead";
-      for (let i = 0; i < ZDYN.length; i++) {
-        const k = ZDYN[i], v = r[i + 1];
-        if (k === "x") z.tx = v;
-        else if (k === "y") z.ty = v;
-        else if (k === "state") { if (v === "dead") { if (!wasDead) zDie(z); } else if (!wasDead) z.state = v; }
-        else if (k === "at") { if (z.anim !== r[ZDYN.indexOf("anim") + 1] || Math.abs(z.at - v) > 1.5) z.at = v; }
-        else if (wasDead && (k === "anim" || k === "hp")) continue;
-        else if (v === null) delete z[k];
-        else z[k] = v;
+      if (r.length < 2) continue;
+      const m = r[1];
+      let gotX = 0, gotY = 0;
+      if (m) {
+        const wasDead = z.state === "dead";
+        let j = 2, animNew = 0;
+        for (let i = 0; i < ZDYN.length; i++) {
+          if (!(m & (1 << i))) continue;
+          const k = ZDYN[i], v = r[j++];
+          if (k === "x") { gotX = 1; const q = (t - (z.txT || 0)) / 1e3; z.nvx = q > 0.03 && q < 0.5 ? clamp((v - z.tx) / q, -500, 500) : 0; z.tx = v; }
+          else if (k === "y") { gotY = 1; const q = (t - (z.txT || 0)) / 1e3; z.nvy = q > 0.03 && q < 0.5 ? clamp((v - z.ty) / q, -700, 700) : 0; z.ty = v; }
+          else if (k === "state") { if (v === "dead") { if (!wasDead) zDie(z); } else if (!wasDead) z.state = v; }
+          else if (wasDead && (k === "anim" || k === "hp" || k === "at")) continue;
+          else if (k === "anim") { if (z.anim !== v) animNew = 1; z.anim = v; }
+          else if (k === "at") { if (animNew || Math.abs(z.at - v) > 1.5) z.at = v; }
+          else if (v === null) delete z[k];
+          else z[k] = v;
+        }
       }
+      if (gotX || gotY) z.txT = t;
+      if (!gotX) z.nvx = 0;
+      if (!gotY) z.nvy = 0;
+      if (z.boss) bossNet(z);
     }
     // o anfitrião tirou (morreu há tempo ou sumiu): tira também
     for (const k in st.zmap) {
@@ -19395,7 +19492,57 @@ const ONL = (function () {
     }
     if (d.bp && S.buyPhase.active) { S.buyPhase.t = d.bp[0]; S.buyPhase.duration = d.bp[1]; }
     if (d.o) for (const id of d.o) if (!S.opened[id]) openDoor(id);
+    // raio e marca do pulo do chefe
+    if (d.bm) S.beam = { x0: d.bm[0], y0: d.bm[1], x1: d.bm[2], y1: d.bm[3], on: d.bm[4] };
+    else { S.beam = null; st.beamHit = 0; }
+    if (d.mk) S.bmark = { x: d.mk[0], y: d.mk[1], t: d.mk[2] };
     st.hostRound = d.r;
+  }
+  // ---------- ataques do chefe e projéteis: o anfitrião avisa, cada aparelho roda e toma o próprio dano ----------
+  const HZ = ["eproj", "bspikes", "bwaves", "cgren", "cmort", "cmine", "cstrike"];
+  const HZSKIP = { _n: 1, dead: 1, hit: 1, burst: 1 };
+  function hazOut() {
+    const out = [];
+    for (let h = 0; h < HZ.length; h++) {
+      const L = S[HZ[h]];
+      if (!L) continue;
+      for (const o of L) {
+        if (o._n || o.dead || o.net) continue;
+        o._n = 1;
+        const c = {};
+        for (const k in o) {
+          if (HZSKIP[k]) continue;
+          const v = o[k], ty = typeof v;
+          if (ty === "number") c[k] = Math.round(v * 100) / 100;
+          else if (ty === "string") c[k] = v;
+        }
+        out.push(["hz", h, c]);
+      }
+    }
+    return out;
+  }
+  function hazIn(e) {
+    const key = HZ[e[1]], o = e[2];
+    if (!key || !o) return;
+    o._n = 1;
+    // chega atrasado: adianta o relógio do que explode por tempo
+    const l = st.links[0], lat = Math.min(0.15, ((l && l.rtt) || 80) / 2000);
+    if (key === "eproj") { o.net = 1; o.x += (o.vx || 0) * lat; o.y += (o.vy || 0) * lat; }
+    else if (key === "bspikes" || key === "cmort" || key === "cstrike") o.t = (o.t || 0) + lat;
+    (S[key] = S[key] || []).push(o);
+  }
+  // no convidado: anda os ataques de área e checa o próprio dano (o anfitrião faz o mesmo com ele)
+  function hazTick(dt) {
+    if (!guest()) return;
+    if (S.bmark) { S.bmark.t -= dt; if (S.bmark.t <= 0) S.bmark = null; }
+    if ((S.bwaves && S.bwaves.length) || (S.bspikes && S.bspikes.length)) bossHaz(dt);
+    if (S.cgren && S.cmine && S.cmort && S.cstrike && (S.cgren.length || S.cmine.length || S.cmort.length || S.cstrike.length)) capFx(dt);
+    const p = S.player, b = S.beam;
+    if (b && b.on && !st.beamHit && p && !p.dead && !(p.down > 0) && S.boss) {
+      const L = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) || 1, ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L;
+      const px = p.x - b.x0, py = p.y - 34 - b.y0, tt = px * ux + py * uy, dd = Math.abs(px * uy - py * ux);
+      if (tt > 0 && dd < 14) { st.beamHit = 1; hurtPlayer(bossDmg("beam"), Math.sign(ux || 1) * 200); }
+    }
   }
   function openDoor(id) {
     if (S.opened[id]) return;
@@ -19440,6 +19587,7 @@ const ONL = (function () {
       if (k === "bye") { const b = pup(who); if (b) { b.out = 1; b.gone = 1; UI.toast(b.name + " SAIU DA PARTIDA", "#c9a0ff"); } return; }
     } else {
       if (k === "z") { for (const o of e[1]) { const z = zMirror(o); z.bornAt = now(); } return; }
+      if (k === "hz") { hazIn(e); return; }
       if (k === "hurt") { if (S.player && !S.player.dead) hurtPlayer(e[1], e[2]); return; }
       if (k === "rv") { revIn(e); return; }
       if (k === "round") { guestRound(e[1]); return; }
@@ -19453,7 +19601,8 @@ const ONL = (function () {
   function revIn(e) {
     const p = S.player;
     if (!p || !(p.down > 0)) return;
-    p.revAt = S.t + 0.1;
+    // mensagens chegam a cada ~0,1 s: segura o progresso por 0,4 s antes de começar a perder
+    p.revAt = S.t + 0.25;
     p.rev = Math.max(p.rev, +e[2] || 0);
     if (p.rev >= (+e[3] || CONFIG.coop.reviveT)) COOP.revStep(p, 0, { name: String(e[4] || "PARCEIRO"), bot: 0 });
   }
@@ -19606,7 +19755,12 @@ const ONL = (function () {
     for (let i = 0; i < n; i++) out.push([Math.round(p.aim * 100) / 100, w.id || "pistol"]);
     return out;
   }
-  function flush() {
+  function flush(soon) {
+    if (soon) {
+      const t = now(), gap = viaRelay() ? 83 : 33;
+      if (t - (st.flushAt || 0) < gap) return;
+      st.flushAt = t;
+    }
     for (const to in st.ev) {
       const L = st.ev[to];
       if (!L.length) continue;
@@ -19634,6 +19788,7 @@ const ONL = (function () {
     const relay = viaRelay();
     if (host()) {
       if (st.zq.length) { ev(-1, ["z", st.zq.splice(0).map(zFull)]); }
+      { const hz = hazOut(); for (const e of hz) ev(-1, e); }
       st.snapT -= rdt;
       if (st.snapT <= 0) {
         st.snapT = 1 / (relay ? T.snapHzRelay : T.snapHz);
@@ -19643,7 +19798,23 @@ const ONL = (function () {
         for (const k in st.fxq) if (st.fxq[k].length) fx.push([+k, st.fxq[k].splice(0)]);
         const a = [actorOut(S.player, 0)];
         for (const b of S.bots || []) if (!b.gone) a.push(actorOut(b, b.slot));
-        const snap = { r: S.round, z: S.zs.filter((z) => z.nid).map(zRow), a, fx, b: S.bars.map((b) => b.planks), o: Object.keys(S.opened) };
+        // foto completa 1x por segundo; zumbi longe de todo mundo vai 1 a cada 3 fotos (só pra continuar vivo nas outras)
+        st.snapN = (st.snapN || 0) + 1;
+        const key = st.snapN % (relay ? T.snapHzRelay : T.snapHz) === 1, third = st.snapN % 3 === 0, near = [S.player];
+        for (const b of S.bots || []) if (!b.gone && !b.out) near.push(b);
+        const zr = [];
+        for (const z of S.zs) {
+          if (!z.nid) continue;
+          let far = !key && !third && z.state !== "dead" && !z.boss;
+          if (far) for (const q of near) if (Math.abs(q.x - z.x) < VW * 0.8) { far = false; break; }
+          zr.push(far ? [z.nid] : zRow(z, key));
+        }
+        const snap = { r: S.round, z: zr, a, fx };
+        const bs = S.bars.map((b) => b.planks), bk = bs.join(","), ok = Object.keys(S.opened);
+        if (key || bk !== st.barsK) { snap.b = bs; st.barsK = bk; }
+        if (key || ok.length !== st.openN) { snap.o = ok; st.openN = ok.length; }
+        if (S.beam) { const B = S.beam; snap.bm = [Math.round(B.x0), Math.round(B.y0), Math.round(B.x1), Math.round(B.y1), B.on ? 1 : 0]; }
+        if (S.bmark) snap.mk = [Math.round(S.bmark.x), Math.round(S.bmark.y), Math.round(S.bmark.t * 100) / 100];
         if (S.buyPhase.active) snap.bp = [Math.round(S.buyPhase.t * 10) / 10, S.buyPhase.duration];
         send(-1, { k: "S", d: snap }, true);
       }
@@ -19668,7 +19839,7 @@ const ONL = (function () {
       for (const id in S.opened) if (S.opened[id] && !st.doors[id]) { st.doors[id] = 1; ev(0, ["door", id]); }
     }
     if (host()) for (const id in S.opened) if (S.opened[id] && !st.doors[id]) st.doors[id] = 1;
-    flush();
+    flush(1);
   }
   function begin() {
     // chamado no resetWorld da partida online (depois de startGame)
@@ -19811,6 +19982,7 @@ const ONL = (function () {
 
   return {
     T, SAY, st, live, guest, host, isHost, create, join, leave, invite, answer, setReady, setMap, start, say, paint, refresh, ping, banner,
+    hazTick, netStats: () => ({ tx: st.tx || 0, rx: st.rx || 0, txN: st.txN || 0 }),
     puppets, tickRemote, zNew, zTick, hitOut, killOut, hurtRemote, revOut, barFix, round, cleared, paused, skipOk, anyUp, keepWatching, camP,
     over, quit, backToLobby, guestRounds, tick, begin, drawSays, toastMenu, lobbyMsg,
     itemOk, itemNew, takeOk, powNew, powTake, bossExtra,
@@ -20166,6 +20338,11 @@ function updatePlayer(dt) {
     });
   }
   if (!me && !I.fire && p.relT <= 0 && p.fireT <= 0 && (curW().mag === 0 && curW().res > 0 || akimbo(p) && p.ws[p.cur ^ 1].mag === 0 && p.ws[p.cur ^ 1].res > 0)) reload();
+  if (revBtn()) {
+    const r = COOP.reviveNear(p);
+    if (r && S.input.rev) COOP.revStep(r, dt, p);
+    S.revNear = r;
+  } else S.revNear = null;
   const it = nearInteract();
   S.near = it;
   if (it) {
@@ -20235,7 +20412,7 @@ function updateEproj(dt) {
     q.x += dx;
     q.y += dy;
     if (p && !p.dead && Math.abs(q.x - p.x) < 10 && q.y > p.y - 62 && q.y < p.y) {
-      hurtPlayer(q.dmg, Math.sign(q.vx) * 90);
+      if (!q.net) hurtPlayer(q.dmg, Math.sign(q.vx) * 90);
       q.dead = 1;
     }
     if (!q.dead && S.bots && S.bots.length) for (const b of S.bots) if (!b.out && !(b.down > 0) && Math.abs(q.x - b.x) < 10 && q.y > b.y - 62 && q.y < b.y) {
@@ -20487,8 +20664,10 @@ function update(dt) {
   fxUpdate(dt);
   updateDynp(dt);
   if (S.lab) labTick(dt);
-  if (ONL.guest()) for (const z of S.zs) ONL.zTick(z, dt);
-  else for (const z of S.zs) updateZ(z, dt);
+  if (ONL.guest()) {
+    for (const z of S.zs) ONL.zTick(z, dt);
+    ONL.hazTick(dt);
+  } else for (const z of S.zs) updateZ(z, dt);
   S.zs = S.zs.filter((z) => !(z.state === "dead" && z.deadT > 4.5));
   {
     const L = ONL.guest() ? [] : S.zs.filter((z) => z.state === "in" && z.onGround);
@@ -24038,6 +24217,47 @@ function bossGold(z) {
   got.push(id);
   spawnItem(id, "gold", z.x, z.y - 40);
 }
+// v29.25: no online o chefe caça quem estiver mais perto e de pé (troca de alvo no máx. a cada 4 s)
+function bossTgt(z) {
+  const p = S.player;
+  if (!ONL.live() || !S.players || S.players.length < 2) return p;
+  const ok = (a) => a && !a.dead && !a.out && !a.gone && !(a.down > 0);
+  if (ok(z.btg) && S.t - (z.btgT || 0) < 4) return z.btg;
+  let best = null, bd = 1e9;
+  for (const a of S.players) {
+    if (!ok(a)) continue;
+    const d = Math.abs(a.x - z.x) + Math.abs(a.y - z.y) * 2.2 + (a === z.btg ? -60 : 0);
+    if (d < bd) { bd = d; best = a; }
+  }
+  z.btg = best || p;
+  z.btgT = S.t;
+  return z.btg;
+}
+// espinhos, onda do chão e marca do pulo: cada aparelho checa só o próprio jogador
+function bossHaz(dt) {
+  const p = S.player;
+  for (const w2 of S.bwaves) {
+    w2.r += 520 * dt;
+    if (p && !p.dead && !w2.hit && p.onGround && Math.abs(p.y - w2.y) < 26 && Math.abs(Math.abs(p.x - w2.x) - w2.r) < 12) {
+      w2.hit = 1;
+      hurtPlayer(bossDmg("slam"), Math.sign(p.x - w2.x || 1) * 240);
+    }
+  }
+  S.bwaves = S.bwaves.filter((w2) => w2.r < w2.max);
+  for (const s of S.bspikes) {
+    s.t += dt;
+    if (p && !p.dead && s.t > 0.45 && s.t < 0.7 && !s.hit && Math.abs(p.x - s.x) < 16 && Math.abs(p.y - s.y) < 30) {
+      s.hit = 1;
+      hurtPlayer(bossDmg("spikes"), Math.sign(p.x - s.x || 1) * 160);
+    }
+    if (s.t > 0.45 && !s.burst) {
+      s.burst = 1;
+      SFX.punch();
+      for (let i = 0; i < 6; i++) S.parts.push({ x: s.x, y: s.y - 2, vx: rnd(-60, 60), vy: rnd(-160, -60), life: 0.5, max: 0.5, col: pick(["#8a8378", "#3a1a4a"]), sz: 2, g: 500 });
+    }
+  }
+  S.bspikes = S.bspikes.filter((s) => s.t < 0.95);
+}
 function bossAlive() {
   return S.boss && S.boss.state !== "dead";
 }
@@ -24094,7 +24314,7 @@ function bossGo(z, st, t) {
   z.tell = 0;
 }
 function bossChoose(z) {
-  const p = S.player, B = CONFIG.boss, adx = Math.abs(p.x - z.x), same = Math.abs(p.y - z.y) < 30, ph = z.phase, cd = z.cd, w2 = [];
+  const p = bossTgt(z), B = CONFIG.boss, adx = Math.abs(p.x - z.x), same = Math.abs(p.y - z.y) < 30, ph = z.phase, cd = z.cd, w2 = [];
   let adds = 0;
   for (const o of S.zs) if (o.add && o.state !== "dead") adds++;
   if (cd.summon <= 0 && adds < B.maxAdds - 2) w2.push(["summon", 3]);
@@ -24177,7 +24397,7 @@ function bossChoose(z) {
 function updateBoss(z, dt) {
   var _a, _b;
   if (z.cap) return updateCap(z, dt);
-  const B = CONFIG.boss, p = S.player, m = M(), pan = (z.x - S.cam.x) / VW * 2 - 1, f2 = z.hp / z.maxHp, ph = f2 > 0.66 ? 1 : f2 > 0.33 ? 2 : 3, enr = ph >= 3 ? B.enrage : 1;
+  const B = CONFIG.boss, p = bossTgt(z), m = M(), pan = (z.x - S.cam.x) / VW * 2 - 1, f2 = z.hp / z.maxHp, ph = f2 > 0.66 ? 1 : f2 > 0.33 ? 2 : 3, enr = ph >= 3 ? B.enrage : 1;
   z.at += 0;
   for (const k in z.cd) z.cd[k] -= dt;
   if (z.immune > 0) z.immune -= dt;
@@ -24297,7 +24517,7 @@ function updateBoss(z, dt) {
       if (Math.random() < 0.8) S.parts.push({ x: z.x - z.dir * 10, y: z.y - rnd(2, 40), vx: -z.dir * rnd(40, 90), vy: rnd(-10, 10), life: 0.3, max: 0.3, col: "#3a1a4a", sz: 2, g: 0, smoke: 1 });
       if (!z.hitDone && Math.abs(p.x - z.x) < 24 && Math.abs(p.y - z.y) < 44) {
         z.hitDone = 1;
-        hurtPlayer(bossDmg("dash"), z.dir * 320);
+        hurtActor(p, bossDmg("dash"), z.dir * 320);
       }
       const gone = Math.abs(z.x - z.x0) > z.dx0 + 90;
       if (gone || z.bt <= 0 || z.x <= m.inner[0] + 2 || z.x >= m.inner[1] - 2) {
@@ -24326,7 +24546,7 @@ function updateBoss(z, dt) {
         z.anim = "Attack_1";
         z.at = 4;
         SFX.whoosh(true);
-        if (adx < 46 && Math.abs(p.y - z.y) < 36) hurtPlayer(bossDmg("claw"), z.face * 220);
+        if (adx < 46 && Math.abs(p.y - z.y) < 36) hurtActor(p, bossDmg("claw"), z.face * 220);
       }
       if (z.bt <= 0) {
         z.combo--;
@@ -24431,7 +24651,7 @@ function updateBoss(z, dt) {
         SFX.slam(pan);
         candleBlast(z.x, z.y, 90);
         for (let i = 0; i < 16; i++) S.parts.push({ x: z.x + rnd(-16, 16), y: z.y - 1, vx: rnd(-120, 120), vy: rnd(-90, -20), life: 0.5, max: 0.5, col: pick(["#8a8378", "#6a6460"]), sz: 2, g: 300, smoke: 1 });
-        if (Math.abs(p.x - z.x) < 64 && Math.abs(p.y - z.y) < 44) hurtPlayer(bossDmg("leap"), Math.sign(p.x - z.x || 1) * 260);
+        if (Math.abs(p.x - z.x) < 64 && Math.abs(p.y - z.y) < 44) hurtActor(p, bossDmg("leap"), Math.sign(p.x - z.x || 1) * 260);
         bossGo(z, "recover", 0.8);
       }
       break;
@@ -24478,8 +24698,8 @@ function updateBoss(z, dt) {
       S.beam = { x0: ex, y0: ey, x1, y1, on: 1 };
       S.dyn.push({ x: lerp(ex, z.bx, 0.5), y: lerp(ey, z.by, 0.5), r: 90, c: "#ff2a3a", i: 0.8, life: 0.05 });
       if (!z.hitDone) {
-        const px = p.x - ex, py = p.y - 34 - ey, t = px * ux + py * uy, d = Math.abs(px * uy - py * ux);
-        if (t > 0 && d < 14) {
+        const me = S.player, px = me.x - ex, py = me.y - 34 - ey, t = px * ux + py * uy, d = Math.abs(px * uy - py * ux);
+        if (!me.dead && t > 0 && d < 14) {
           z.hitDone = 1;
           hurtPlayer(bossDmg("beam"), Math.sign(ux || 1) * 200);
         }
@@ -24499,10 +24719,11 @@ function updateBoss(z, dt) {
         S.cam.shake = Math.max(S.cam.shake, 8);
         candleBlast(z.x, z.y - 30, 320);
         S.torchOff = 2;
-        if (adx < 260 && Math.abs(p.y - z.y) < 60) {
-          p.vx = Math.sign(dx || 1) * 300;
-          p.vy = -160;
-          p.onGround = false;
+        const me = S.player;
+        if (me && !me.dead && Math.abs(me.x - z.x) < 260 && Math.abs(me.y - z.y) < 60) {
+          me.vx = Math.sign(me.x - z.x || 1) * 300;
+          me.vy = -160;
+          me.onGround = false;
         }
         bossAdds(z, 3, ["cao", "cao", "corredor"]);
       }
@@ -24513,31 +24734,11 @@ function updateBoss(z, dt) {
   if (z.emerge > 0 && z.bs !== "enter" && z.bs !== "vanish") z.emerge = 0;
   phys(z, dt);
   z.x = clamp(z.x, m.inner[0], m.inner[1]);
-  for (const w2 of S.bwaves) {
-    w2.r += 520 * dt;
-    if (!w2.hit && p.onGround && Math.abs(p.y - w2.y) < 26 && Math.abs(Math.abs(p.x - w2.x) - w2.r) < 12) {
-      w2.hit = 1;
-      hurtPlayer(bossDmg("slam"), Math.sign(p.x - w2.x || 1) * 240);
-    }
-  }
-  S.bwaves = S.bwaves.filter((w2) => w2.r < w2.max);
   if (S.bmark) {
     S.bmark.t -= dt;
     if (S.bmark.t <= 0) S.bmark = null;
   }
-  for (const s of S.bspikes) {
-    s.t += dt;
-    if (s.t > 0.45 && s.t < 0.7 && !s.hit && Math.abs(p.x - s.x) < 16 && Math.abs(p.y - s.y) < 30) {
-      s.hit = 1;
-      hurtPlayer(bossDmg("spikes"), Math.sign(p.x - s.x || 1) * 160);
-    }
-    if (s.t > 0.45 && !s.burst) {
-      s.burst = 1;
-      SFX.punch();
-      for (let i = 0; i < 6; i++) S.parts.push({ x: s.x, y: s.y - 2, vx: rnd(-60, 60), vy: rnd(-160, -60), life: 0.5, max: 0.5, col: pick(["#8a8378", "#3a1a4a"]), sz: 2, g: 500 });
-    }
-  }
-  S.bspikes = S.bspikes.filter((s) => s.t < 0.95);
+  bossHaz(dt);
   if (z.bs !== "beam") S.beam = null;
 }
 function bossDmg(k) {
@@ -24935,7 +25136,7 @@ function capPhase(z, ph) {
   for (const k in z.cd) z.cd[k] = Math.max(z.cd[k], 1.2);
 }
 function capChoose(z) {
-  const p = S.player, C = CONFIG.cap, adx = Math.abs(p.x - z.x), same = Math.abs(p.y - z.y) < 30, ph = z.phase, cd = z.cd, w2 = [];
+  const p = bossTgt(z), C = CONFIG.cap, adx = Math.abs(p.x - z.x), same = Math.abs(p.y - z.y) < 30, ph = z.phase, cd = z.cd, w2 = [];
   let adds = 0;
   for (const o of S.zs) if (o.add && o.state !== "dead") adds++;
   if (ph < 3 && cd.burst <= 0 && adx > 110) w2.push(["burst", 3]);
@@ -24960,7 +25161,7 @@ function capChoose(z) {
   capStart(z, k);
 }
 function capStart(z, k) {
-  const p = S.player, cd = z.cd, pan = capPan(z), ph = z.phase, adx = Math.abs(p.x - z.x);
+  const p = bossTgt(z), cd = z.cd, pan = capPan(z), ph = z.phase, adx = Math.abs(p.x - z.x);
   z.aimX = p.x;
   z.aimY = p.y - 34;
   if (k === "burst") {
@@ -25027,7 +25228,7 @@ function capStart(z, k) {
 }
 function updateCap(z, dt) {
   var _a, _b, _c, _d, _e;
-  const C = CONFIG.cap, p = S.player, m = M(), pan = capPan(z), f2 = z.hp / z.maxHp, ph = f2 > C.ph[0] ? 1 : f2 > C.ph[1] ? 2 : 3;
+  const C = CONFIG.cap, p = bossTgt(z), m = M(), pan = capPan(z), f2 = z.hp / z.maxHp, ph = f2 > C.ph[0] ? 1 : f2 > C.ph[1] ? 2 : 3;
   for (const k in z.cd) z.cd[k] -= dt;
   if (z.immune > 0) z.immune -= dt;
   if (!z.seen && onScreen(z.x, z.y, -20)) {
@@ -25184,7 +25385,7 @@ function updateCap(z, dt) {
       if (Math.random() < 0.7) S.parts.push({ x: z.x - z.dir * 14, y: z.y - rnd(2, 40), vx: -z.dir * rnd(40, 90), vy: rnd(-10, 10), life: 0.3, max: 0.3, col: "#4a4a42", sz: 2, g: 0, smoke: 1 });
       if (!z.hitDone && Math.abs(p.x - z.x) < 30 && Math.abs(p.y - z.y) < 46) {
         z.hitDone = 1;
-        hurtPlayer(capDmg("charge"), z.dir * 340);
+        hurtActor(p, capDmg("charge"), z.dir * 340);
         S.cam.shake = Math.max(S.cam.shake, 6);
       }
       if (Math.abs(z.x - z.x0) > z.dx0 + 130 || z.bt <= 0 || z.x <= m.inner[0] + 2 || z.x >= m.inner[1] - 2) bossGo(z, "recover", 0.9);
@@ -25308,7 +25509,7 @@ function updateCap(z, dt) {
         z.anim = "Attack_2";
         z.at = 2;
         SFX.whoosh(true);
-        if (adx < 78 && Math.abs(p.y - z.y) < 40) hurtPlayer(capDmg("melee"), z.face * 240);
+        if (adx < 78 && Math.abs(p.y - z.y) < 40) hurtActor(p, capDmg("melee"), z.face * 240);
       }
       if (z.bt <= 0) {
         z.combo--;
@@ -26157,6 +26358,19 @@ const UI = {
       if (L.dc !== dc) {
         $("bDodge").style.setProperty("--cd", dc);
         L.dc = dc;
+      }
+      {
+        const r = S.revNear, rk = r ? (r.rev > 0 ? Math.round(r.rev / (r.revNeed || CONFIG.coop.reviveT) * 40) : -1) + ":" + Math.ceil(r.down) + ":" + r.name : "";
+        if (L.rv !== rk) {
+          const rb = $("bRev");
+          rb.classList.toggle("hidden", !r);
+          if (!r) { rb.classList.remove("on"); S.input.rev = false; }
+          else {
+            rb.style.setProperty("--rv", r.rev > 0 ? clamp(r.rev / (r.revNeed || CONFIG.coop.reviveT), 0, 1).toFixed(3) : "0");
+            rb.querySelector(".rvN").textContent = r.name + " \xB7 " + Math.ceil(r.down) + "s";
+          }
+          L.rv = rk;
+        }
       }
       const sc = Math.max(0, p.syrCd / CONFIG.syringe.cd).toFixed(2), sk = sc + ":" + p.syr;
       if (L.sk !== sk) {
@@ -31793,6 +32007,7 @@ holdBtn("bJump", () => {
   S.input.jumpEdge = true;
 }, () => S.input.jump = false);
 holdBtn("bKick", () => S.input.kick = true);
+holdBtn("bRev", () => S.input.rev = true, () => S.input.rev = false);
 holdBtn("bDodge", () => S.input.dodge = true);
 holdBtn("bSyr", () => S.input.syr = true);
 {
@@ -31843,6 +32058,7 @@ const HUD_ELS = [
   ["stickR", "Anal\xF3gico: mirar/atirar"],
   ["bJump", "Pular"],
   ["bKick", "Chute"],
+  ["bRev", "Levantar parceiro"],
   ["bDodge", "Esquiva"],
   ["bSyr", "Seringa"],
   ["bReload", "Recarregar"],
@@ -31858,7 +32074,7 @@ const HUD_ELS = [
   ["nadeChip", "Granadas"],
   ["pauseBtn", "Pausa"]
 ];
-const TOUCH_IDS = ["stickL", "stickR", "bJump", "bKick", "bDodge", "bSyr", "bReload", "bSwap", "bMelee", "bNade"];
+const TOUCH_IDS = ["stickL", "stickR", "bJump", "bKick", "bDodge", "bRev", "bSyr", "bReload", "bSwap", "bMelee", "bNade"];
 function fxReduced() {
   return REDUCED.matches || !!SAVE.d.redFx;
 }
@@ -31910,7 +32126,7 @@ const HUDL = {
     const b = document.body, had = b.classList.contains("hudEditing");
     b.classList.add("hudEditing");
     const un = [];
-    for (const id of ["bAct", "compass", "pauseBar"]) {
+    for (const id of ["bAct", "compass", "pauseBar", "bRev"]) {
       const e = $(id);
       if (e.classList.contains("hidden")) {
         e.classList.remove("hidden");

@@ -1,0 +1,363 @@
+// QA do multijogador v29.25: chefe no convidado, botão LEVANTAR, rede mais leve (bytes por segundo) e quadro.
+// - RPCs da sala/convite/perfil imitam supabase/migrations/v29_11_coop_online.sql (as regras de verdade são testadas
+//   em tests/integration/coop/run.sh);
+// - Realtime falso (WebSocket do Phoenix) repassa o broadcast entre as páginas;
+// - a conexão direta (WebRTC) é de verdade, entre as páginas do Chromium. Com --relay o WebRTC é desligado e tudo
+//   passa pelo Realtime falso.
+// Uso: node tools/qa/multi.js <pasta-saida> [index.html] [--relay] [--old]  (--old: só mede rede/quadro, pra comparar com a versão antiga)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
+const OUT = args[0] || 'out', HTML = args[1] || 'index.html', RELAY = flags.includes('--relay'), THREE = flags.includes('--three'), OLD = flags.includes('--old');
+fs.mkdirSync(OUT, { recursive: true });
+const html = fs.readFileSync(HTML), ROOT = path.dirname(path.resolve(HTML));
+const SUPA = 'https://wjjuuqvdttjuzsgqueuj.supabase.co';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ------------------------------------------------------------ Supabase falso
+const U = {
+  alfa: { name: 'Alfa', look: { skin: 2, eyes: 1, hairStyle: 3, hairColor: 1, body: 0 }, eq: { chest: 'moletom_capuz', legs: 'calca_moletom', feet: 'tenis_preto' }, level: 12, stats: { matches: 40, wins: 2, kills: 2300, deaths: 38, shots: 9000, hits: 5200, bosses: 3, best_wave: 17, play_seconds: 50000 } },
+  bravo: { name: 'Bravo', look: { skin: 6, eyes: 0, hairStyle: 1, hairColor: 0, body: 1 }, eq: { chest: 'jaqueta_jeans', legs: 'jeans_claro', feet: 'tenis_branco' }, level: 7, stats: { matches: 12, wins: 0, kills: 640, deaths: 12, shots: 3000, hits: 1500, bosses: 0, best_wave: 9, play_seconds: 12000 } },
+  charlie: { name: 'Charlie', look: { skin: 4, eyes: 2, hairStyle: 5, hairColor: 3, body: 0 }, eq: { chest: 'camisa_time', legs: 'bermuda', feet: 'chinelo' }, level: 3, stats: { matches: 3, kills: 90, best_wave: 5 } }
+};
+const FRIENDS = [['alfa', 'bravo']];
+const areFriends = (a, b) => FRIENDS.some((f) => f.includes(a) && f.includes(b));
+const lobbies = {}, invites = [], online = {};
+let invN = 0;
+const byName = (n) => Object.keys(U).find((k) => U[k].name.toLowerCase() === String(n || '').trim().toLowerCase());
+const memberOf = (uid) => Object.values(lobbies).find((l) => l.state !== 'closed' && l.members.some((m) => m.uid === uid));
+function E(code) { const e = new Error(code); e.code = code; throw e; }
+const RPC = {
+  online_ping(uid, a) {
+    online[uid] = { at: Date.now(), state: a.p_state };
+    const inv = invites.filter((i) => i.to === uid && i.status === 'pending' && lobbies[i.lobby].state === 'open' && !lobbies[i.lobby].members.some((m) => m.uid === uid))
+      .map((i) => ({ id: i.id, from: U[i.from].name, map: lobbies[i.lobby].map, camp: 0, n: lobbies[i.lobby].members.length, max: 3 }));
+    const l = memberOf(uid);
+    return { invites: inv, lobby: l ? { id: l.id, code: l.code, state: l.state, gen: l.gen } : null };
+  },
+  friends_online(uid) {
+    return Object.keys(U).filter((k) => k !== uid && areFriends(uid, k)).map((k) => ({ name: U[k].name, online: !!online[k] && Date.now() - online[k].at < 50000, state: online[k] && online[k].state }));
+  },
+  get_friends(uid) {
+    return Object.keys(U).filter((k) => k !== uid && areFriends(uid, k)).map((k) => ({ name: U[k].name, kind: 'amigo', best_wave: U[k].stats.best_wave, kills: U[k].stats.kills, matches: U[k].stats.matches, played_ago_days: 0 }));
+  },
+  player_profile(uid, a) {
+    const o = byName(a.p_name);
+    if (!o) E('JOGADOR_NAO_ENCONTRADO');
+    const l = memberOf(uid);
+    if (o !== uid && !areFriends(uid, o) && !(l && l.members.some((m) => m.uid === o))) E('PERFIL_FECHADO');
+    const u = U[o];
+    return { name: u.name, me: o === uid, friend: areFriends(uid, o), since: '2026-11-20T12:00:00Z', online: true, state: 'sala', level: u.level, look: u.look, eq: u.eq, stats: u.stats, players: 7,
+      maps: [{ map: 'adega', best_wave: u.stats.best_wave, best_kills: 410, matches: 20, wins: 1 }, { map: 'lava', best_wave: 11, best_kills: 220, matches: 8, wins: 0 }],
+      items: [{ id: 'moletom_capuz', r: null, k: null, own: 71.4, drop: null }, { id: 'jaqueta_jeans', r: null, k: null, own: 42.9, drop: null }, { id: 'tenis_preto', r: null, k: null, own: 85.7, drop: null }, { id: 'bone_vermelho', r: null, k: null, own: 28.6, drop: null }] };
+  },
+  lobby_create(uid, a) {
+    leaveAll(uid);
+    const id = 'L' + Math.random().toString(16).slice(2, 10), code = Math.random().toString(36).slice(2, 7).toUpperCase().replace(/[0O1IL]/g, 'X');
+    lobbies[id] = { id, code, secret: 's' + id, host: uid, map: a.p_map, camp: a.p_camp | 0, state: 'open', gen: 0, seed: null, members: [{ uid, slot: 0, ready: true, seen: Date.now() }], signals: [] };
+    return { id, code };
+  },
+  lobby_join(uid, a) {
+    const l = Object.values(lobbies).find((x) => x.state !== 'closed' && x.code === String(a.p_code).toUpperCase());
+    if (!l) E('SALA_NAO_ENCONTRADA');
+    return { id: l.id, code: l.code, slot: add(l, uid) };
+  },
+  lobby_invite(uid, a) {
+    const l = lobbies[a.p_lobby], o = byName(a.p_name);
+    if (!l || !l.members.some((m) => m.uid === uid)) E('FORA_DA_SALA');
+    if (!o) E('JOGADOR_NAO_ENCONTRADO');
+    if (!areFriends(uid, o)) E('NAO_E_AMIGO');
+    invites.push({ id: ++invN, lobby: l.id, from: uid, to: o, status: 'pending' });
+    return 'CONVIDADO';
+  },
+  lobby_answer(uid, a) {
+    const i = invites.find((x) => x.id === a.p_invite && x.to === uid);
+    if (!i || i.status !== 'pending') E('CONVITE_VENCIDO');
+    if (!a.p_accept) { i.status = 'declined'; return { ok: false }; }
+    const l = lobbies[i.lobby], s = add(l, uid);
+    i.status = 'accepted';
+    return { id: l.id, code: l.code, slot: s };
+  },
+  lobby_state(uid, a) {
+    const l = lobbies[a.p_lobby];
+    if (!l || l.state === 'closed') return { state: 'closed' };
+    const me = l.members.find((m) => m.uid === uid);
+    if (!me) return { state: 'closed', kicked: true };
+    me.seen = Date.now();
+    const sig = l.signals.filter((s) => s.to === me.slot);
+    l.signals = l.signals.filter((s) => s.to !== me.slot);
+    return { id: l.id, code: l.code, secret: l.secret, state: l.state, map: l.map, camp: l.camp, seed: l.seed, gen: l.gen, max: 3, me: me.slot,
+      members: l.members.map((m) => ({ slot: m.slot, name: U[m.uid].name, ready: m.ready, me: m.uid === uid, friend: areFriends(uid, m.uid), look: U[m.uid].look, eq: U[m.uid].eq, level: U[m.uid].level, best: U[m.uid].stats.best_wave, kills: U[m.uid].stats.kills, lag: 0 })),
+      signals: sig.map((s) => ({ from: s.from, kind: s.kind, body: s.body })) };
+  },
+  lobby_update(uid, a) { const l = lobbies[a.p_lobby]; if (!l || l.host !== uid || l.state !== 'open') E('SO_ANFITRIAO'); l.map = a.p_map; l.camp = a.p_camp | 0; l.members.forEach((m) => m.ready = m.slot === 0); return 'OK'; },
+  lobby_ready(uid, a) { const l = lobbies[a.p_lobby], m = l && l.members.find((x) => x.uid === uid); if (!m) E('FORA_DA_SALA'); m.ready = !!a.p_ready; return 'OK'; },
+  lobby_start(uid, a) {
+    const l = lobbies[a.p_lobby];
+    if (!l || l.host !== uid || l.state !== 'open') E('SO_ANFITRIAO');
+    if (l.members.length < 2) E('SALA_SOZINHO');
+    if (l.members.some((m) => !m.ready)) E('FALTA_PRONTO');
+    l.state = 'playing'; l.gen++; l.seed = a.p_seed;
+    return l.gen;
+  },
+  lobby_end(uid, a) { const l = lobbies[a.p_lobby]; if (l && l.host === uid && l.state === 'playing') { l.state = 'open'; l.members.forEach((m) => m.ready = m.slot === 0); } return 'OK'; },
+  lobby_leave(uid, a) { const l = lobbies[a.p_lobby]; if (!l) return 'OK'; if (l.host === uid) { l.state = 'closed'; l.members = []; } else l.members = l.members.filter((m) => m.uid !== uid); return 'OK'; },
+  lobby_kick(uid, a) { const l = lobbies[a.p_lobby]; if (!l || l.host !== uid) E('SO_ANFITRIAO'); l.members = l.members.filter((m) => m.slot !== a.p_slot || m.slot === 0); return 'OK'; },
+  lobby_signal(uid, a) {
+    const l = lobbies[a.p_lobby], me = l && l.members.find((m) => m.uid === uid);
+    if (!me) E('FORA_DA_SALA');
+    if (a.p_to === me.slot || !l.members.some((m) => m.slot === a.p_to)) E('SEM_DESTINO');
+    l.signals.push({ from: me.slot, to: a.p_to, kind: a.p_kind, body: a.p_body });
+    return 'OK';
+  }
+};
+function leaveAll(uid) {
+  for (const l of Object.values(lobbies)) {
+    if (l.state === 'closed' || !l.members.some((m) => m.uid === uid)) continue;
+    if (l.host === uid) { l.state = 'closed'; l.members = []; } else l.members = l.members.filter((m) => m.uid !== uid);
+  }
+}
+function add(l, uid) {
+  const m = l.members.find((x) => x.uid === uid);
+  if (m) return m.slot;
+  if (l.state === 'playing') E('SALA_JOGANDO');
+  if (l.members.length >= 3) E('SALA_CHEIA');
+  leaveAll(uid);
+  const s = [1, 2].find((g) => !l.members.some((x) => x.slot === g));
+  l.members.push({ uid, slot: s, ready: false, seen: Date.now() });
+  return s;
+}
+const calls = {};
+async function supa(route, uid) {
+  const req = route.request(), u = new URL(req.url());
+  const J = (b, st = 200) => route.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(b) });
+  if (u.pathname.startsWith('/rest/v1/rpc/')) {
+    const fn = u.pathname.slice(13);
+    calls[fn] = (calls[fn] || 0) + 1;
+    let a = {};
+    try { a = JSON.parse(req.postData() || '{}'); } catch (e) {}
+    if (RPC[fn]) {
+      try { return J(RPC[fn](uid, a)); } catch (e) { return J({ message: e.code || e.message }, 400); }
+    }
+    return J(null);
+  }
+  if (u.pathname.startsWith('/rest/v1/profiles')) return J([{ id: 'id-' + uid, name: U[uid].name, show_photo: false }]);
+  if (u.pathname.startsWith('/rest/v1/progress')) return J(req.method() === 'GET' ? [] : null);
+  if (u.pathname.startsWith('/rest/v1/')) return J([]);
+  if (u.pathname.startsWith('/auth/v1/')) return J({});
+  if (u.pathname.startsWith('/functions/v1/')) return J({});
+  return route.fulfill({ status: 404, body: '' });
+}
+
+// ------------------------------------------------------------ Realtime falso
+const rtSubs = {};
+function rtMock(ws) {
+  let topic = null;
+  ws.onMessage((raw) => {
+    let m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    if (m.event === 'phx_join') {
+      topic = m.topic;
+      (rtSubs[topic] = rtSubs[topic] || new Set()).add(ws);
+      ws.send(JSON.stringify({ topic, event: 'phx_reply', ref: m.ref, payload: { status: 'ok', response: {} } }));
+    } else if (m.event === 'heartbeat') ws.send(JSON.stringify({ topic: 'phoenix', event: 'phx_reply', ref: m.ref, payload: { status: 'ok' } }));
+    else if (m.event === 'broadcast' && topic) {
+      rtCount++; rtBytes += String(raw).length;
+      for (const o of rtSubs[topic] || []) if (o !== ws) o.send(JSON.stringify({ topic, event: 'broadcast', payload: m.payload }));
+    }
+  });
+  ws.onClose && ws.onClose(() => { if (topic && rtSubs[topic]) rtSubs[topic].delete(ws); });
+}
+let rtCount = 0, rtBytes = 0;
+
+// ------------------------------------------------------------ páginas
+async function player(b, uid, size, mobile) {
+  const ctx = await b.newContext({ viewport: size, deviceScaleFactor: 1, hasTouch: !!mobile, isMobile: !!mobile });
+  await ctx.addInitScript(([uid, relay]) => {
+    try {
+      const d = JSON.parse(localStorage.getItem('qz_save') || '{}');
+      Object.assign(d, { created: 1, matches: 5, level: 10, tut: 1, tutDone: 1, name: uid.toUpperCase(), won: { adega: 1, lava: 1, quadra: 1, laje: 1 } });
+      localStorage.setItem('qz_save', JSON.stringify(d));
+      localStorage.setItem('qz_auth', JSON.stringify({ at: 'tok-' + uid, rt: 'r', exp: Date.now() + 864e5 }));
+    } catch (e) {}
+    try { navigator.serviceWorker && (navigator.serviceWorker.register = () => Promise.reject()); } catch (e) {}
+    if (relay) window.RTCPeerConnection = undefined;
+    try { const o = RTCDataChannel.prototype.send; window.__tx = 0; RTCDataChannel.prototype.send = function (d) { window.__tx += (d.length || d.byteLength || 0); return o.call(this, d); }; } catch (e) {}
+  }, [uid, RELAY]);
+  await ctx.route('http://localhost/**', (r) => { const u = new URL(r.request().url()); if (u.pathname === '/' || u.pathname === '/index.html') return r.fulfill({ body: html, contentType: 'text/html' }); const f = path.join(ROOT, decodeURIComponent(u.pathname)); return fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
+  await ctx.route(SUPA + '/**', (r) => supa(r, uid));
+  await ctx.routeWebSocket(/realtime\/v1\/websocket/, rtMock);
+  const p = await ctx.newPage();
+  p.errs = 0;
+  p.on('pageerror', (e) => { p.errs++; console.log(uid, 'ERR', e.message, (e.stack || '').split('\n')[1]); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) console.log(uid, 'console:', m.text().slice(0, 200)); });
+  await p.goto('http://localhost/', { waitUntil: 'load' });
+  await p.waitForTimeout(2500);
+  await p.evaluate(() => { try { TUT.on = 0; TUT.start = () => {}; } catch (e) {} try { UI.show('title'); } catch (e) {} });
+  return p;
+}
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream'] });
+  let bad = 0;
+  const ok = (cond, msg) => { console.log((cond ? 'ok  ' : 'FALHOU ') + msg); if (!cond) bad++; };
+  const A = await player(b, 'alfa', { width: 1366, height: 768 });
+  const B = await player(b, 'bravo', flags.includes('--small') ? { width: 667, height: 375 } : { width: 844, height: 390 }, true);
+  const all = [A, B];
+  // --cpu4: celular simulado (processador 4x mais lento no convidado)
+  if (flags.includes('--cpu4')) { const cdp = await B.context().newCDPSession(B); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); }
+  // sala: A cria, B entra pelo código, os dois prontos, começa
+  await A.evaluate(() => ONL.create());
+  await A.waitForFunction(() => ONL.st.L && /^[A-Z0-9]{5}$/.test(ONL.st.L.code), null, { timeout: 10000 });
+  const code = await A.evaluate(() => ONL.st.L.code);
+  await B.evaluate((c) => { UI.show('lobbyScr'); ONL.join(c); }, code);
+  await B.waitForFunction(() => ONL.st.L && ONL.st.L.members.length === 2, null, { timeout: 10000 });
+  await wait(RELAY ? 3000 : 6000);
+  await B.click('#lbGo');
+  await A.waitForFunction(() => !$('lbGo').disabled, null, { timeout: 10000 });
+  await A.click('#lbGo');
+  for (const p of all) await p.waitForFunction(() => S.mode === 'play', null, { timeout: 30000 });
+  await wait(1500);
+  for (const p of all) await p.evaluate(() => { hurtPlayer = ((h) => function (d, kb) { window.__hits = (window.__hits || 0) + 1; if (window.__god) return; return h(d, kb); })(hurtPlayer); window.__god = 1; });
+  await A.evaluate(() => skipPause());
+  await B.evaluate(() => skipPause());
+  await A.waitForFunction(() => S.round >= 1 && !S.buyPhase.active, null, { timeout: 8000 });
+
+  // ------------------------------------------------ rede e quadro com horda (mesma cena nas duas versões)
+  await A.evaluate(() => { startRound(9); S.spawnT = 0; CONFIG.round && 0; });
+  await wait(9000);
+  let prof = null;
+  if (flags.includes('--prof')) { prof = await B.context().newCDPSession(B); await prof.send('Profiler.enable'); await prof.send('Profiler.start'); }
+  const m0 = await Promise.all(all.map((p) => p.evaluate(() => ({ tx: window.__tx || 0, t: performance.now(), z: S.zs.filter((z) => z.state !== 'dead').length }))));
+  const rt0 = rtBytes;
+  const work = [[], []];
+  for (let i = 0; i < 10; i++) {
+    await wait(600);
+    const w = await Promise.all(all.map((p) => p.evaluate(() => FPSW.work)));
+    work[0].push(w[0]); work[1].push(w[1]);
+  }
+  if (prof) { const { profile } = await prof.send('Profiler.stop'); fs.writeFileSync(`${OUT}/convidado.cpuprofile`, JSON.stringify(profile)); }
+  const m1 = await Promise.all(all.map((p) => p.evaluate(() => ({ tx: window.__tx || 0, t: performance.now(), z: S.zs.filter((z) => z.state !== 'dead').length }))));
+  const secs = (m1[0].t - m0[0].t) / 1000, avg = (L) => Math.round(L.reduce((a, b) => a + b, 0) / L.length * 10) / 10;
+  const rate = { hostKBs: Math.round((m1[0].tx - m0[0].tx) / secs / 102.4) / 10, guestKBs: Math.round((m1[1].tx - m0[1].tx) / secs / 102.4) / 10, relayKBs: Math.round((rtBytes - rt0) / secs / 102.4) / 10, zumbis: [m0[0].z, m1[0].z], workHost: avg(work[0]), workGuest: avg(work[1]) };
+  console.log('REDE', JSON.stringify(rate));
+  fs.writeFileSync(`${OUT}/rede.json`, JSON.stringify(rate));
+  if (OLD) { await b.close(); process.exit(0); }
+  const zs = await Promise.all(all.map((p) => p.evaluate(() => S.zs.filter((z) => z.state !== 'dead').length)));
+  ok(Math.abs(zs[0] - zs[1]) <= 3, 'mesmos zumbis vivos com a rede nova (' + zs.join(' x ') + ')');
+  const pos = await A.evaluate(() => S.zs.filter((z) => z.nid && z.state !== 'dead').slice(0, 6).map((z) => [z.nid, Math.round(z.x)]));
+  const posB = await B.evaluate((L) => L.map(([n]) => { const z = S.zs.find((q) => q.nid === n); return z ? Math.round(z.x) : null; }), pos);
+  console.log('posições anfitrião x convidado', JSON.stringify(pos.map((p, i) => [p[1], posB[i]])));
+  ok(pos.every((p, i) => posB[i] != null && Math.abs(p[1] - posB[i]) < 60), 'zumbis no mesmo lugar nos dois aparelhos');
+
+  // ------------------------------------------------ chefe: O Observador
+  await A.evaluate(() => { for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke'); });
+  await wait(1500);
+  await A.evaluate(() => { S.round = 14; const z = spawnBoss(); window.__boss = z.nid; CUT.on = 0; z.emerge = 0; z.x = S.player.x + 160; });
+  await wait(800);
+  await B.evaluate(() => { CUT.on = 0; });
+  await A.evaluate(() => { const b = S.bots[0]; S.player.x = S.boss.x - 140; b; });
+  await wait(2500);
+  const bb = await B.evaluate(() => ({ boss: !!S.boss, nid: S.boss && S.boss.nid, seen: S.boss && S.boss.seen, bar: !$('bossBar').classList.contains('hidden'), ph: S.boss && S.boss.phase }));
+  console.log('chefe no convidado', JSON.stringify(bb));
+  ok(bb.boss && bb.bar && bb.seen, 'convidado vê a barra de vida do chefe');
+  await B.screenshot({ path: `${OUT}/celular-1-barra-do-chefe.png` });
+  await A.screenshot({ path: `${OUT}/pc-1-barra-do-chefe.png` });
+  // fase 2: o anfitrião tira vida; o convidado vê a troca (rugido + barra com fase 2)
+  await A.evaluate(() => { S.boss.hp = S.boss.maxHp * 0.6; });
+  await wait(1200);
+  const ph2 = await B.evaluate(() => ({ ph: S.boss.phase, _ph: S.boss._ph, hp: Math.round(S.boss.hp / S.boss.maxHp * 100) }));
+  console.log('fase 2 no convidado', JSON.stringify(ph2));
+  ok(ph2.ph === 2 && ph2._ph === 2, 'troca de fase do Observador chega no convidado');
+  // ataque: espinhos e raio aparecem no convidado
+  const spA = await A.evaluate(() => { const z = S.boss; z.immune = 0; bossGo(z, 'spikes', 2.4); z.tell = 0; z.step = 0; return new Promise((r) => setTimeout(() => r([S.bspikes.length, z.bs, Math.round(z.x), M().inner, Math.round(bossTgt(z).x)]), 150)); });
+  console.log('espinhos no anfitrião', JSON.stringify(spA.slice(0, 2)));
+  await wait(350);
+  const sp = await B.evaluate(() => S.bspikes.length);
+  ok(sp > 0, 'espinhos do chefe aparecem no convidado (' + sp + ')');
+  await B.screenshot({ path: `${OUT}/celular-2-espinhos.png` });
+  // o chefe caça o convidado quando ele está mais perto
+  await A.evaluate(() => { const b = S.bots[0], z = S.boss; S.player.x = z.x - 600; z.btgT = -99; });
+  await B.evaluate(() => { const z = S.boss; S.player.x = z.x + 60; });
+  await wait(900);
+  const tg = await A.evaluate(() => { const z = S.boss; return bossTgt(z) === S.bots[0] ? 'convidado' : 'anfitrião'; });
+  ok(tg === 'convidado', 'chefe caça quem está mais perto (' + tg + ')');
+  // morre: barra some no convidado
+  await A.evaluate(() => { const z = S.boss; z.immune = 0; z.hp = 1; killZ(z, false, 'gun'); });
+  await wait(2500);
+  const dead = await B.evaluate(() => ({ boss: !!(S.boss && S.boss.state !== 'dead'), bar: !$('bossBar').classList.contains('hidden') }));
+  ok(!dead.boss && !dead.bar, 'chefe morre e a barra some no convidado');
+
+  // ------------------------------------------------ chefe: Capitão Caveira (colete e fúria)
+  await A.evaluate(() => { S.round = CONFIG.cap.wave; const z = spawnCapitao(); CUT.on = 0; z.x = S.player.x + 200; z.bs = 'stalk'; z.bt = 1; });
+  await wait(700);
+  await B.evaluate(() => { CUT.on = 0; S.player.x = S.boss ? S.boss.x - 120 : S.player.x; });
+  await A.evaluate(() => { S.player.x = S.boss.x - 160; });
+  await wait(2500);
+  const cb = await B.evaluate(() => ({ cap: S.boss && S.boss.cap, vest: S.boss && S.boss.vest, bar: !$('bossBar').classList.contains('hidden') }));
+  ok(cb.cap && cb.vest > 0 && cb.bar, 'Capitão com colete e barra no convidado');
+  await A.evaluate(() => { const z = S.boss; z.immune = 0; bossGo(z, 'mortar', 3); capStart(z, 'mortar'); });
+  await wait(600);
+  const mo = await B.evaluate(() => S.cmort.length + S.cgren.length + S.eproj.length);
+  ok(mo > 0, 'morteiro/granada/tiro do Capitão aparece no convidado (' + mo + ')');
+  await A.evaluate(() => { S.boss.hp = S.boss.maxHp * 0.2; });
+  await wait(1500);
+  const fu = await B.evaluate(() => ({ ph: S.boss.phase, type: S.boss.type, vest: S.boss.vest, toast: $('banner') ? $('banner').textContent : '' }));
+  const fuA = await A.evaluate(() => ({ ph: S.boss.phase, type: S.boss.type }));
+  console.log('fúria', JSON.stringify(fu), JSON.stringify(fuA));
+  ok(fu.ph === 3 && fu.type === fuA.type, 'Capitão em fúria no convidado com a mesma roupa do anfitrião');
+  await B.screenshot({ path: `${OUT}/celular-3-capitao-furia.png` });
+  await A.screenshot({ path: `${OUT}/pc-2-capitao-furia.png` });
+  await A.evaluate(() => { const z = S.boss; z.immune = 0; z.hp = 1; killZ(z, false, 'gun'); for (const q of S.zs) if (q.state !== 'dead') killZ(q, false, 'nuke'); S.cmort = []; S.cgren = []; S.cstrike = []; S.cmine = []; S.eproj = []; });
+  await wait(2000);
+
+  // ------------------------------------------------ LEVANTAR: anfitrião cai, convidado (celular) chega perto e segura o botão
+  await A.evaluate(() => { window.__god = 0; S.player.iT = 0; S.player.revive = 0; S.secondUsed = true; S.reviveUsed = true; S.player.armor = 0; hurtPlayer(9999); window.__god = 1; S.spawnT = 99; });
+  await wait(900);
+  const dA = await A.evaluate(() => ({ down: S.player.down, dead: S.player.dead }));
+  ok(dA.down > 0 && !dA.dead, 'anfitrião caiu (não morreu)');
+  const hid0 = await B.evaluate(() => { const a = S.bots[0]; S.player.x = a.x - 200; return 0; });
+  await wait(500);
+  ok(await B.evaluate(() => $('bRev').classList.contains('hidden')), 'botão LEVANTAR escondido longe do parceiro');
+  await B.evaluate(() => { const a = S.bots[0]; S.player.x = a.x - 36; S.player.y = a.y; });
+  await wait(500);
+  const vis = await B.evaluate(() => ({ on: !$('bRev').classList.contains('hidden'), act: !$('bAct').classList.contains('hidden') && /LEVANTAR/.test($('bAct').textContent), txt: $('bRev').textContent }));
+  ok(vis.on && !vis.act, 'botão LEVANTAR aparece perto do parceiro caído (e não na faixa de cima): ' + vis.txt);
+  await B.screenshot({ path: `${OUT}/celular-4-botao-levantar.png` });
+  // segura com o dedo
+  const r = await B.evaluate(() => { const e = $('bRev').getBoundingClientRect(); return [e.left + e.width / 2, e.top + e.height / 2]; });
+  await B.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y })); }, r);
+  await wait(1500);
+  const mid = await Promise.all([B.evaluate(() => ({ ring: getComputedStyle($('bRev')).getPropertyValue('--rv'), rev: S.bots[0].rev })), A.evaluate(() => S.player.rev)]);
+  console.log('no meio', JSON.stringify(mid));
+  ok(+mid[0].ring > 0.2 && mid[1] > 0.6, 'anel enche e o progresso chega no anfitrião');
+  await B.screenshot({ path: `${OUT}/celular-5-levantando.png` });
+  await A.screenshot({ path: `${OUT}/pc-3-sendo-levantado.png` });
+  await wait(2600);
+  await B.evaluate(([x, y]) => { $('bRev').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y })); }, r);
+  const upA = await A.evaluate(() => ({ down: S.player.down, hp: S.player.hp, dead: S.player.dead }));
+  ok(!(upA.down > 0) && upA.hp > 0 && !upA.dead, 'convidado levantou o anfitrião segurando o botão');
+  await wait(600);
+  ok(await B.evaluate(() => $('bRev').classList.contains('hidden')), 'botão some depois que levantou');
+  await A.screenshot({ path: `${OUT}/pc-4-levantou.png` });
+  // PC: anfitrião levanta o convidado com a AÇÃO (E) como antes
+  await B.evaluate(() => { window.__god = 0; S.player.iT = 0; S.player.revive = 0; S.secondUsed = true; S.reviveUsed = true; S.player.armor = 0; hurtPlayer(9999); window.__god = 1; });
+  await wait(900);
+  console.log('convidado caído', JSON.stringify(await B.evaluate(() => ({ down: S.player.down, dead: S.player.dead, hp: S.player.hp }))));
+  await A.evaluate(() => { const b = S.bots[0]; S.player.x = b.x + 30; S.player.y = b.y; S.player.iT = 9; });
+  await wait(300);
+  const nearPC = await A.evaluate(() => { const it = nearInteract(); return it && it.k; });
+  ok(nearPC === 'revive', 'no PC a faixa de AÇÃO continua levantando (alcance maior)');
+  await A.evaluate(() => { window.__rev = setInterval(() => { const it = nearInteract(); if (it && it.k === 'revive') doInteract(it, true, 0.05); }, 50); });
+  await wait(4200);
+  await A.evaluate(() => clearInterval(window.__rev));
+  await wait(500);
+  const upB = await B.evaluate(() => ({ down: S.player.down, hp: S.player.hp }));
+  console.log('convidado depois', JSON.stringify(upB), JSON.stringify(await A.evaluate(() => { const b = S.bots[0]; return [Math.round(S.player.x - b.x), Math.round(S.player.y - b.y), b.down, b.rev]; })));
+  ok(!(upB.down > 0) && upB.hp > 0, 'anfitrião levantou o convidado pelo PC');
+  console.log('chamadas', JSON.stringify(calls), 'realtime msgs', rtCount);
+  for (const p of all) ok(p.errs === 0, 'sem erro de página');
+  await b.close();
+  console.log(bad ? bad + ' FALHAS' : 'TUDO OK');
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });
