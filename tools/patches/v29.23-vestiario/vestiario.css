@@ -1,0 +1,206 @@
+/* ==== VESTIARIO v29.23: o personagem inteiro no meio, fundo da favela sob o Cristo desfocando, slots em volta ==== */
+#vstScr{position:fixed;inset:0;z-index:30;overflow:hidden;background:#07060a;font-family:var(--fz);color:#f3ead8;
+  --top:54px;--bot:58px;--sw:206px;--dw:min(440px,40vw);--gap:12px;--tape:#d9c99b}
+#vstScr.hidden{display:none}
+#vstScr button{font-family:var(--fz);cursor:pointer}
+/* --- fundo: camada nítida + camada já desfocada (sem filtro ao vivo: o celular agradece) --- */
+#vstScr .vsBg{position:absolute;inset:-4%;transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.04);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#vstScr .vsBg i{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
+#vstScr .vsBgS{background-image:url(media/vestiario/fundo.webp)}
+#vstScr .vsBgB{background-image:url(media/vestiario/fundo-desfocado.webp);opacity:0;filter:brightness(.92);transition:opacity 1.1s ease .25s;transform:scale(1.03)}
+@media (max-width:1000px){#vstScr .vsBgS{background-image:url(media/vestiario/fundo-leve.webp)}}
+#vstScr.focus .vsBgB{opacity:.88}
+#vstScr.focus .vsBg{transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.06)}
+#vstScr.edit .vsBg{transform:translate3d(calc(var(--px,0px) - 3%),var(--py,0px),0) scale(1.13)}
+#vstScr .vsShade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 46% 62% at var(--gx,50%) 58%,rgba(0,0,0,0) 0,rgba(0,0,0,.08) 55%,rgba(4,3,8,.55) 100%),
+  linear-gradient(180deg,rgba(6,5,10,.7) 0,rgba(6,5,10,0) 14%,rgba(6,5,10,0) 74%,rgba(6,5,10,.8) 100%);transition:background .5s}
+#vstScr.edit .vsShade{background:radial-gradient(ellipse 36% 60% at var(--gx,30%) 58%,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 55%,rgba(4,3,8,.7) 100%),
+  linear-gradient(180deg,rgba(6,5,10,.75) 0,rgba(6,5,10,0) 14%,rgba(6,5,10,0) 74%,rgba(6,5,10,.85) 100%)}
+#vstScr .vsGlow{position:absolute;width:52vh;height:72vh;left:var(--gx,50%);top:calc(var(--top) + 4%);transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,206,120,.22),rgba(255,160,70,.08) 45%,transparent 70%);mix-blend-mode:screen;transition:left .5s cubic-bezier(.2,.7,.2,1)}
+#vstScr .vsFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* --- palco do personagem --- */
+#vstScr .vsStage{position:absolute;left:0;right:0;top:var(--top);bottom:var(--bot);touch-action:none}
+#vstScr .vsRig{position:absolute;transform-origin:0 0;transition:transform .55s cubic-bezier(.2,.75,.2,1);will-change:transform}
+#vstScr .vsTurn{position:absolute;inset:0;transform-origin:50% 100%}
+#vstScr .vsRig canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#vstScr .vsRig .vsRef{transform:scaleY(-1);transform-origin:50% 96.9%;opacity:.2;filter:blur(.6px) saturate(.7);
+  -webkit-mask-image:linear-gradient(0deg,transparent 0,transparent 55%,#000 92%);mask-image:linear-gradient(0deg,transparent 0,transparent 55%,#000 92%)}
+#vstScr .vsShadow{position:absolute;left:36%;width:28%;top:95.6%;height:2.8%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,0) 70%)}
+#vstScr .vsHint{position:absolute;left:var(--gx,50%);bottom:6px;transform:translateX(-50%);font-size:11px;color:rgba(243,234,216,.55);letter-spacing:1px;white-space:nowrap;pointer-events:none;transition:left .5s,opacity .3s;text-shadow:0 1px 0 #000}
+#vstScr.edit .vsHint{opacity:0}
+/* --- barra de cima --- */
+#vstScr .vsTop{position:absolute;left:0;right:0;top:0;height:var(--top);display:flex;align-items:center;gap:14px;padding:0 max(14px,var(--sar)) 0 max(14px,var(--sal))}
+#vstScr .vsTitle{font-family:var(--fz);font-size:24px;color:#1a0d00;background:#e8862a;padding:4px 14px 2px;border:2px solid #000;box-shadow:inset 0 2px 0 #ffd9a8,3px 3px 0 rgba(0,0,0,.6);transform:rotate(-1.2deg);letter-spacing:1px;white-space:nowrap}
+#vstScr .vsTabs{display:flex;gap:6px;flex-wrap:nowrap}
+#vstScr .vsTab{background:rgba(20,17,26,.86);color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:8px 14px;font-size:13px;letter-spacing:1px;white-space:nowrap}
+#vstScr .vsTab.on{background:#d01818;color:#fff;box-shadow:inset 0 0 0 1px #ff6a5a,0 0 12px rgba(224,50,43,.45)}
+#vstScr .vsTab.sk{color:#ffd84a}
+#vstScr .vsStyle{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(20,17,26,.86);border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:4px 10px;white-space:nowrap}
+#vstScr .vsStyle b{font-family:var(--fy);font-size:20px;color:#ffd84a}
+#vstScr .vsStyle small{font-size:10px;color:#a59fb4;letter-spacing:1px;line-height:1.1}
+/* --- slots em volta do corpo --- */
+#vstScr .vsCol{position:absolute;top:calc(var(--top) + 10px);bottom:calc(var(--bot) + 10px);width:var(--sw);display:flex;flex-direction:column;gap:var(--gap);justify-content:center;transition:transform .45s cubic-bezier(.2,.75,.2,1),opacity .3s}
+#vstScr .vsCol.L{left:max(14px,var(--sal),calc(50vw - 560px))}
+#vstScr .vsCol.R{right:max(14px,var(--sar),calc(50vw - 560px))}
+#vstScr.edit .vsCol{opacity:0;pointer-events:none}
+#vstScr.edit .vsCol.L{transform:translateX(-30px)}
+#vstScr.edit .vsCol.R{transform:translateX(30px)}
+#vstScr .vsSlot{position:relative;flex:1 1 0;max-height:112px;min-height:0;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;text-align:left;
+  background:rgba(14,12,19,.78);border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446,4px 4px 0 rgba(0,0,0,.45);color:#e9e4d8;--rc:#5a5466;transition:transform .15s,box-shadow .15s}
+#vstScr .vsCol.R .vsSlot{flex-direction:row-reverse;text-align:right;padding:8px 8px 8px 10px}
+#vstScr .vsSlot:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--rc),4px 6px 0 rgba(0,0,0,.45),0 0 16px color-mix(in srgb,var(--rc) 35%,transparent)}
+#vstScr .vsSlot .th{position:relative;flex:0 0 auto;height:100%;max-height:92px;aspect-ratio:1;background:#0c0a10;border:2px solid #000;box-shadow:inset 0 0 0 1px var(--rc),inset 0 -14px 18px -10px color-mix(in srgb,var(--rc) 45%,transparent)}
+#vstScr .vsSlot canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#vstScr .vsSlot.empty .th{box-shadow:inset 0 0 0 1px #3a3446;background:repeating-linear-gradient(45deg,#0c0a10 0 6px,#121018 6px 12px)}
+#vstScr .vsSlot.empty .th::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fy);font-size:28px;color:#4a4458}
+#vstScr .vsSlot .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+#vstScr .vsSlot .lb{align-self:flex-start;font-size:11px;letter-spacing:1px;color:#1a1208;background:var(--tape);padding:2px 6px 1px;transform:rotate(-1.5deg);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+#vstScr .vsCol.R .vsSlot .lb{align-self:flex-end;transform:rotate(1.5deg)}
+#vstScr .vsSlot .nm{font-size:13px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#vstScr .vsSlot .rr{font-size:10px;color:var(--rc);letter-spacing:1px;text-transform:uppercase}
+#vstScr .vsSlot.empty .nm{color:#7a7488}
+#vstScr .dot{position:absolute;right:3px;bottom:3px;width:10px;height:10px;border:2px solid #000;background:var(--tc);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+/* raridade */
+#vstScr .q0{--rc:#9a94a6}#vstScr .q1{--rc:#3a8ad8}#vstScr .q2{--rc:#c46cff}#vstScr .q3{--rc:#e8b840}#vstScr .q4{--rc:#ff9a1a}
+/* --- trilho de slots pequeno (com a gaveta aberta) --- */
+#vstScr .vsRail{position:absolute;left:max(10px,var(--sal));top:calc(var(--top) + 8px);bottom:calc(var(--bot) + 8px);display:flex;flex-direction:column;gap:6px;justify-content:center;opacity:0;pointer-events:none;transform:translateX(-24px);transition:transform .45s cubic-bezier(.2,.75,.2,1),opacity .3s}
+#vstScr.edit .vsRail{opacity:1;pointer-events:auto;transform:none}
+#vstScr .vsRail button{position:relative;width:54px;flex:0 1 54px;min-height:0;aspect-ratio:1;max-height:54px;padding:0;background:rgba(14,12,19,.85);border:2px solid #000;box-shadow:inset 0 0 0 1px var(--rc,#3a3446);--rc:#3a3446}
+#vstScr .vsRail button canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#vstScr .vsRail button.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 12px rgba(255,216,74,.45)}
+#vstScr .vsRail button i{position:absolute;left:-2px;bottom:-2px;font-style:normal;font-size:8px;background:var(--tape);color:#1a1208;padding:1px 3px;letter-spacing:.5px;white-space:nowrap}
+/* --- gaveta --- */
+#vstScr .vsDrawer{position:absolute;right:max(12px,var(--sar));top:calc(var(--top) + 6px);bottom:calc(var(--bot) + 6px);width:var(--dw);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(18,15,24,.94),rgba(12,10,16,.94));border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446,6px 6px 0 rgba(0,0,0,.5);
+  transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.75,.2,1);z-index:2}
+#vstScr.edit .vsDrawer{transform:none}
+#vstScr .vsDH{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-bottom:2px solid #000;background:linear-gradient(90deg,rgba(232,134,42,.16),transparent)}
+#vstScr .vsDH b{font-family:var(--fy);font-size:22px;color:#ffd84a;letter-spacing:1px}
+#vstScr .vsDH span{font-size:12px;color:#a59fb4}
+#vstScr .vsX{margin-left:auto;width:36px;height:36px;background:#24202d;color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;font-size:18px;line-height:1}
+#vstScr .vsDB{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#4a4458 transparent}
+#vstScr .vsChips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+#vstScr .vsChip{background:#1c1924;color:#cfc8dc;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;padding:5px 8px;font-size:11px;letter-spacing:.5px;display:inline-flex;align-items:center;gap:5px}
+#vstScr .vsChip i{width:8px;height:8px;background:var(--rc);display:inline-block}
+#vstScr .vsChip small{color:#8a8498;font-size:10px}
+#vstScr .vsChip.on{background:#d01818;color:#fff;box-shadow:inset 0 0 0 1px #ff6a5a}
+#vstScr .vsChip.on small{color:#ffd0c8}
+#vstScr .vsChip:disabled{opacity:.4}
+#vstScr .vsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#vstScr .vsItem{position:relative;padding:4px 4px 5px;background:#14111a;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;color:#e9e4d8;display:flex;flex-direction:column;align-items:stretch;gap:3px;transition:transform .12s}
+#vstScr .vsItem::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--rc)}
+#vstScr .vsItem:hover{transform:translateY(-2px)}
+#vstScr .vsItem canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rc) 22%,#16131c),#0c0a10 72%)}
+#vstScr .vsItem .nm{font-size:10px;line-height:1.15;text-align:center;min-height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#vstScr .vsItem.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 14px rgba(255,216,74,.35)}
+#vstScr .vsItem.on::after{content:'\2713';position:absolute;right:4px;top:6px;width:18px;height:18px;display:grid;place-items:center;background:#ffd84a;color:#1a0d00;border:2px solid #000;font-size:11px}
+#vstScr .vsItem.lock canvas{filter:grayscale(.85) brightness(.55)}
+#vstScr .vsItem.lock .nm{color:#8a8498}
+#vstScr .vsItem .how{position:absolute;left:6px;top:8px;font-size:9px;background:#000;color:#ffd84a;padding:2px 4px;letter-spacing:.5px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vstScr .vsItem .st{position:absolute;left:6px;top:8px;font-size:9px;background:#3ee6ff;color:#001018;padding:2px 4px;letter-spacing:.5px}
+#vstScr .vsItem.none canvas{background:repeating-linear-gradient(45deg,#0c0a10 0 6px,#121018 6px 12px)}
+#vstScr .vsMore{grid-column:1/-1;font-size:12px;color:#a59fb4;padding:4px 0}
+#vstScr .vsMore button{background:none;border:0;color:#ffd84a;text-decoration:underline;font-size:12px;padding:0 4px}
+/* tinta spray */
+#vstScr .vsTint{flex:0 0 auto;border-top:2px solid #000;padding:8px 12px 10px;background:rgba(8,6,12,.6)}
+#vstScr .vsTint.hidden{display:none}
+#vstScr .vsTint .hd{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;letter-spacing:1px;color:#a59fb4}
+#vstScr .vsTint .hd b{font-size:12px;color:#1a1208;background:var(--tape);padding:2px 6px 1px;transform:rotate(-1.5deg)}
+#vstScr .vsTint .hd span{margin-left:auto;color:#e9e4d8;letter-spacing:.5px}
+#vstScr .vsSw{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;touch-action:pan-x}
+#vstScr .vsSw::-webkit-scrollbar{display:none}
+#vstScr .vsCan{position:relative;flex:0 0 auto;width:34px;height:40px;padding:0;border:2px solid #000;background:#1c1924;box-shadow:inset 0 0 0 1px #3a3446}
+#vstScr .vsCan i{position:absolute;left:6px;right:6px;bottom:4px;top:9px;background:var(--tc);border:1px solid rgba(0,0,0,.6);box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -3px 0 0 rgba(0,0,0,.25)}
+#vstScr .vsCan::before{content:'';position:absolute;left:12px;width:6px;top:3px;height:5px;background:#9a94a6;border:1px solid #000}
+#vstScr .vsCan.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 10px rgba(255,216,74,.45);transform:translateY(-2px)}
+#vstScr .vsCan.orig i{background:repeating-linear-gradient(135deg,#e9e4d8 0 3px,#3a3446 3px 6px)}
+#vstScr .vsCan.lock{opacity:.5}
+#vstScr .vsCan.lock::after{content:attr(data-lv);position:absolute;left:-2px;right:-2px;bottom:-2px;font-size:8px;background:#000;color:#ffd84a;text-align:center;padding:1px 0}
+/* corpo */
+#vstScr .vsRow{margin-bottom:14px}
+#vstScr .vsRow>b{display:inline-block;font-size:12px;color:#1a1208;background:var(--tape);padding:2px 7px 1px;transform:rotate(-1.2deg);margin-bottom:8px;letter-spacing:1px}
+#vstScr .vsRow>span{margin-left:8px;font-size:12px;color:#a59fb4}
+#vstScr .vsDots{display:flex;flex-wrap:wrap;gap:6px}
+#vstScr .vsDots button{width:34px;height:34px;border:2px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);padding:0}
+#vstScr .vsDots button.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 10px rgba(255,216,74,.5)}
+#vstScr .vsNames{display:flex;flex-wrap:wrap;gap:5px}
+#vstScr .vsNames button{background:#1c1924;color:#cfc8dc;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;padding:6px 8px;font-size:11px}
+#vstScr .vsNames button.on{background:#d01818;color:#fff}
+#vstScr .vsNote{font-size:11px;color:#8a8498;line-height:1.4}
+/* conjuntos */
+#vstScr .vsSets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vstScr .vsSet{position:relative;background:#14111a;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;padding:6px;display:flex;flex-direction:column;gap:6px}
+#vstScr .vsSet.cur{box-shadow:inset 0 0 0 2px #8be04e}
+#vstScr .vsSet canvas{width:100%;aspect-ratio:1.1;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 80%,#2c2638,#0c0a10 72%);display:block}
+#vstScr .vsSet input{width:100%;background:#0c0a10;border:2px solid #000;color:#ffd84a;font-family:var(--fz);font-size:16px;padding:4px 6px;box-shadow:inset 0 0 0 1px #3a3446}
+#vstScr .vsSet .bb{display:flex;gap:5px}
+#vstScr .vsSet .bb button{flex:1;padding:7px 4px;font-size:11px;border:2px solid #000;background:#24202d;color:#e9e4d8;box-shadow:inset 0 0 0 1px #4a4458}
+#vstScr .vsSet .bb button.go{background:linear-gradient(#ffb15a,#e8862a);color:#1a0d00;box-shadow:inset 0 2px 0 #ffd9a8,inset 0 -3px 0 #a0500a}
+#vstScr .vsSet .bb button:disabled{opacity:.35}
+#vstScr .vsSet .emp{position:absolute;left:6px;right:6px;top:6px;aspect-ratio:1.1;display:grid;place-items:center;font-size:12px;color:#5a5466;letter-spacing:1px;pointer-events:none}
+/* --- barra de baixo --- */
+#vstScr .vsBot{position:absolute;left:0;right:0;bottom:0;height:var(--bot);display:flex;align-items:center;gap:10px;padding:0 max(14px,var(--sar)) 0 max(14px,var(--sal));z-index:3}
+#vstScr .vsPoses{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:4px 2px}
+#vstScr .vsPoses::-webkit-scrollbar{display:none}
+#vstScr .vsPose{flex:0 0 auto;background:rgba(20,17,26,.86);color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:7px 10px;font-size:12px;letter-spacing:.5px}
+#vstScr .vsPose.emo{color:#ffd84a}
+#vstScr .vsPose.on{background:#d01818;color:#fff;box-shadow:inset 0 0 0 1px #ff6a5a}
+#vstScr .vsSep{width:2px;align-self:stretch;margin:10px 2px;background:rgba(255,255,255,.12);flex:0 0 auto}
+#vstScr .vsTool{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:rgba(20,17,26,.86);color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:7px 10px;font-size:12px}
+#vstScr .vsTool svg{width:16px;height:16px;image-rendering:pixelated;shape-rendering:crispEdges}
+#vstScr .vsEnd{margin-left:auto;display:flex;gap:10px;flex:0 0 auto}
+#vstScr .vsEnd .btn{padding:8px 18px;font-size:18px}
+/* --- foto --- */
+#vstScr .vsPhoto{position:absolute;inset:0;z-index:5;background:rgba(4,3,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#vstScr .vsPhoto.hidden{display:none}
+#vstScr .vsPhoto img{max-width:min(86vw,960px);max-height:calc(100vh - 110px);border:3px solid #000;box-shadow:0 0 0 2px #e8862a,8px 8px 0 rgba(0,0,0,.6);transform:rotate(-1deg)}
+#vstScr .vsPhoto .row{display:flex;gap:10px}
+#vstScr .vsPhoto .btn{padding:8px 18px;font-size:18px}
+/* entrada: o personagem chega e o fundo foca nele */
+#vstScr.enter .vsCol.L{animation:vsInL .5s cubic-bezier(.2,.75,.2,1) both .15s}
+#vstScr.enter .vsCol.R{animation:vsInR .5s cubic-bezier(.2,.75,.2,1) both .22s}
+#vstScr.enter .vsTurn{animation:vsInC .6s cubic-bezier(.2,.75,.2,1) both}
+@keyframes vsInL{from{opacity:0;transform:translateX(-40px)}}
+@keyframes vsInR{from{opacity:0;transform:translateX(40px)}}
+@keyframes vsInC{from{opacity:0;transform:translateY(4%) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#vstScr *{transition:none!important;animation:none!important}}
+/* PC grande */
+@media (min-width:1600px) and (min-height:820px){#vstScr{--top:64px;--bot:66px;--sw:250px;--dw:min(520px,36vw)}#vstScr .vsSlot .nm{font-size:15px}#vstScr .vsGrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
+/* celular deitado */
+@media (max-height:500px){
+  #vstScr{--top:42px;--bot:44px;--sw:min(168px,21vw);--dw:min(390px,50vw);--gap:6px}
+  #vstScr .vsTop{gap:8px}
+  #vstScr .vsTitle{font-size:17px;padding:2px 9px 1px}
+  #vstScr .vsTab{padding:5px 8px;font-size:11px}
+  #vstScr .vsStyle{padding:2px 7px}#vstScr .vsStyle b{font-size:15px}#vstScr .vsStyle small{font-size:8px}
+  #vstScr .vsCol{top:calc(var(--top) + 4px);bottom:calc(var(--bot) + 4px)}
+  #vstScr .vsSlot{padding:4px 6px 4px 4px;gap:6px}#vstScr .vsCol.R .vsSlot{padding:4px 4px 4px 6px}
+  #vstScr .vsSlot .lb{font-size:9px;padding:1px 4px}
+  #vstScr .vsSlot .nm{font-size:10px;-webkit-line-clamp:1}
+  #vstScr .vsSlot .rr{display:none}
+  #vstScr .vsRail{gap:4px;top:calc(var(--top) + 4px);bottom:calc(var(--bot) + 4px)}
+  #vstScr .vsRail button{width:40px;max-height:40px;flex-basis:40px}
+  #vstScr .vsRail button i{display:none}
+  #vstScr .vsDH{padding:4px 6px 4px 10px}#vstScr .vsDH b{font-size:16px}#vstScr .vsDH span{font-size:10px}
+  #vstScr .vsX{width:30px;height:30px}
+  #vstScr .vsDB{padding:6px 8px}
+  #vstScr .vsChips{margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #vstScr .vsChip{padding:4px 6px;font-size:10px;flex:0 0 auto}
+  #vstScr .vsGrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+  #vstScr .vsItem .nm{font-size:9px}
+  #vstScr .vsTint{padding:4px 8px 6px}#vstScr .vsTint .hd{margin-bottom:4px}
+  #vstScr .vsCan{width:28px;height:32px}#vstScr .vsCan i{left:5px;right:5px;top:8px;bottom:3px}#vstScr .vsCan::before{left:9px}
+  #vstScr .vsPose,#vstScr .vsTool{padding:5px 7px;font-size:10px}
+  #vstScr .vsTool span{display:none}
+  #vstScr .vsEnd .btn{padding:5px 12px;font-size:14px}
+  #vstScr .vsHint{display:none}
+  #vstScr .vsDots button{width:28px;height:28px}
+  #vstScr .vsRow{margin-bottom:8px}
+  #vstScr .vsSets{grid-template-columns:repeat(4,1fr);gap:6px}
+  #vstScr .vsSet{padding:4px;gap:4px}#vstScr .vsSet input{font-size:16px;padding:2px 4px}#vstScr .vsSet .bb{flex-direction:column;gap:3px}#vstScr .vsSet .bb button{padding:4px 2px;font-size:9px}
+}
+@media (max-height:500px) and (max-width:700px){#vstScr .vsTabs .vsTab.sk{display:none}#vstScr{--sw:min(150px,21vw)}}
+body.vstOn #qzVer{display:none}
+body.vstOn #ntPop{display:none}

@@ -1873,6 +1873,214 @@ body.gpOn #pause .panel{max-width:640px!important}
   body.gpOn #pause .panel{padding-top:6px;padding-bottom:6px}
 }
 </style>
+<style id="vstCss">
+/* ==== VESTIARIO v29.23: o personagem inteiro no meio, fundo da favela sob o Cristo desfocando, slots em volta ==== */
+#vstScr{position:fixed;inset:0;z-index:30;overflow:hidden;background:#07060a;font-family:var(--fz);color:#f3ead8;
+  --top:54px;--bot:58px;--sw:206px;--dw:min(440px,40vw);--gap:12px;--tape:#d9c99b}
+#vstScr.hidden{display:none}
+#vstScr button{font-family:var(--fz);cursor:pointer}
+/* --- fundo: camada nítida + camada já desfocada (sem filtro ao vivo: o celular agradece) --- */
+#vstScr .vsBg{position:absolute;inset:-4%;transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.04);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#vstScr .vsBg i{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
+#vstScr .vsBgS{background-image:url(media/vestiario/fundo.webp)}
+#vstScr .vsBgB{background-image:url(media/vestiario/fundo-desfocado.webp);opacity:0;filter:brightness(.92);transition:opacity 1.1s ease .25s;transform:scale(1.03)}
+@media (max-width:1000px){#vstScr .vsBgS{background-image:url(media/vestiario/fundo-leve.webp)}}
+#vstScr.focus .vsBgB{opacity:.88}
+#vstScr.focus .vsBg{transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.06)}
+#vstScr.edit .vsBg{transform:translate3d(calc(var(--px,0px) - 3%),var(--py,0px),0) scale(1.13)}
+#vstScr .vsShade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 46% 62% at var(--gx,50%) 58%,rgba(0,0,0,0) 0,rgba(0,0,0,.08) 55%,rgba(4,3,8,.55) 100%),
+  linear-gradient(180deg,rgba(6,5,10,.7) 0,rgba(6,5,10,0) 14%,rgba(6,5,10,0) 74%,rgba(6,5,10,.8) 100%);transition:background .5s}
+#vstScr.edit .vsShade{background:radial-gradient(ellipse 36% 60% at var(--gx,30%) 58%,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 55%,rgba(4,3,8,.7) 100%),
+  linear-gradient(180deg,rgba(6,5,10,.75) 0,rgba(6,5,10,0) 14%,rgba(6,5,10,0) 74%,rgba(6,5,10,.85) 100%)}
+#vstScr .vsGlow{position:absolute;width:52vh;height:72vh;left:var(--gx,50%);top:calc(var(--top) + 4%);transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,206,120,.22),rgba(255,160,70,.08) 45%,transparent 70%);mix-blend-mode:screen;transition:left .5s cubic-bezier(.2,.7,.2,1)}
+#vstScr .vsFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* --- palco do personagem --- */
+#vstScr .vsStage{position:absolute;left:0;right:0;top:var(--top);bottom:var(--bot);touch-action:none}
+#vstScr .vsRig{position:absolute;transform-origin:0 0;transition:transform .55s cubic-bezier(.2,.75,.2,1);will-change:transform}
+#vstScr .vsTurn{position:absolute;inset:0;transform-origin:50% 100%}
+#vstScr .vsRig canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#vstScr .vsRig .vsRef{transform:scaleY(-1);transform-origin:50% 96.9%;opacity:.2;filter:blur(.6px) saturate(.7);
+  -webkit-mask-image:linear-gradient(0deg,transparent 0,transparent 55%,#000 92%);mask-image:linear-gradient(0deg,transparent 0,transparent 55%,#000 92%)}
+#vstScr .vsShadow{position:absolute;left:36%;width:28%;top:95.6%;height:2.8%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,0) 70%)}
+#vstScr .vsHint{position:absolute;left:var(--gx,50%);bottom:6px;transform:translateX(-50%);font-size:11px;color:rgba(243,234,216,.55);letter-spacing:1px;white-space:nowrap;pointer-events:none;transition:left .5s,opacity .3s;text-shadow:0 1px 0 #000}
+#vstScr.edit .vsHint{opacity:0}
+/* --- barra de cima --- */
+#vstScr .vsTop{position:absolute;left:0;right:0;top:0;height:var(--top);display:flex;align-items:center;gap:14px;padding:0 max(14px,var(--sar)) 0 max(14px,var(--sal))}
+#vstScr .vsTitle{font-family:var(--fz);font-size:24px;color:#1a0d00;background:#e8862a;padding:4px 14px 2px;border:2px solid #000;box-shadow:inset 0 2px 0 #ffd9a8,3px 3px 0 rgba(0,0,0,.6);transform:rotate(-1.2deg);letter-spacing:1px;white-space:nowrap}
+#vstScr .vsTabs{display:flex;gap:6px;flex-wrap:nowrap}
+#vstScr .vsTab{background:rgba(20,17,26,.86);color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:8px 14px;font-size:13px;letter-spacing:1px;white-space:nowrap}
+#vstScr .vsTab.on{background:#d01818;color:#fff;box-shadow:inset 0 0 0 1px #ff6a5a,0 0 12px rgba(224,50,43,.45)}
+#vstScr .vsTab.sk{color:#ffd84a}
+#vstScr .vsStyle{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(20,17,26,.86);border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:4px 10px;white-space:nowrap}
+#vstScr .vsStyle b{font-family:var(--fy);font-size:20px;color:#ffd84a}
+#vstScr .vsStyle small{font-size:10px;color:#a59fb4;letter-spacing:1px;line-height:1.1}
+/* --- slots em volta do corpo --- */
+#vstScr .vsCol{position:absolute;top:calc(var(--top) + 10px);bottom:calc(var(--bot) + 10px);width:var(--sw);display:flex;flex-direction:column;gap:var(--gap);justify-content:center;transition:transform .45s cubic-bezier(.2,.75,.2,1),opacity .3s}
+#vstScr .vsCol.L{left:max(14px,var(--sal),calc(50vw - 560px))}
+#vstScr .vsCol.R{right:max(14px,var(--sar),calc(50vw - 560px))}
+#vstScr.edit .vsCol{opacity:0;pointer-events:none}
+#vstScr.edit .vsCol.L{transform:translateX(-30px)}
+#vstScr.edit .vsCol.R{transform:translateX(30px)}
+#vstScr .vsSlot{position:relative;flex:1 1 0;max-height:112px;min-height:0;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;text-align:left;
+  background:rgba(14,12,19,.78);border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446,4px 4px 0 rgba(0,0,0,.45);color:#e9e4d8;--rc:#5a5466;transition:transform .15s,box-shadow .15s}
+#vstScr .vsCol.R .vsSlot{flex-direction:row-reverse;text-align:right;padding:8px 8px 8px 10px}
+#vstScr .vsSlot:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--rc),4px 6px 0 rgba(0,0,0,.45),0 0 16px color-mix(in srgb,var(--rc) 35%,transparent)}
+#vstScr .vsSlot .th{position:relative;flex:0 0 auto;height:100%;max-height:92px;aspect-ratio:1;background:#0c0a10;border:2px solid #000;box-shadow:inset 0 0 0 1px var(--rc),inset 0 -14px 18px -10px color-mix(in srgb,var(--rc) 45%,transparent)}
+#vstScr .vsSlot canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#vstScr .vsSlot.empty .th{box-shadow:inset 0 0 0 1px #3a3446;background:repeating-linear-gradient(45deg,#0c0a10 0 6px,#121018 6px 12px)}
+#vstScr .vsSlot.empty .th::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fy);font-size:28px;color:#4a4458}
+#vstScr .vsSlot .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+#vstScr .vsSlot .lb{align-self:flex-start;font-size:11px;letter-spacing:1px;color:#1a1208;background:var(--tape);padding:2px 6px 1px;transform:rotate(-1.5deg);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+#vstScr .vsCol.R .vsSlot .lb{align-self:flex-end;transform:rotate(1.5deg)}
+#vstScr .vsSlot .nm{font-size:13px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#vstScr .vsSlot .rr{font-size:10px;color:var(--rc);letter-spacing:1px;text-transform:uppercase}
+#vstScr .vsSlot.empty .nm{color:#7a7488}
+#vstScr .dot{position:absolute;right:3px;bottom:3px;width:10px;height:10px;border:2px solid #000;background:var(--tc);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+/* raridade */
+#vstScr .q0{--rc:#9a94a6}#vstScr .q1{--rc:#3a8ad8}#vstScr .q2{--rc:#c46cff}#vstScr .q3{--rc:#e8b840}#vstScr .q4{--rc:#ff9a1a}
+/* --- trilho de slots pequeno (com a gaveta aberta) --- */
+#vstScr .vsRail{position:absolute;left:max(10px,var(--sal));top:calc(var(--top) + 8px);bottom:calc(var(--bot) + 8px);display:flex;flex-direction:column;gap:6px;justify-content:center;opacity:0;pointer-events:none;transform:translateX(-24px);transition:transform .45s cubic-bezier(.2,.75,.2,1),opacity .3s}
+#vstScr.edit .vsRail{opacity:1;pointer-events:auto;transform:none}
+#vstScr .vsRail button{position:relative;width:54px;flex:0 1 54px;min-height:0;aspect-ratio:1;max-height:54px;padding:0;background:rgba(14,12,19,.85);border:2px solid #000;box-shadow:inset 0 0 0 1px var(--rc,#3a3446);--rc:#3a3446}
+#vstScr .vsRail button canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#vstScr .vsRail button.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 12px rgba(255,216,74,.45)}
+#vstScr .vsRail button i{position:absolute;left:-2px;bottom:-2px;font-style:normal;font-size:8px;background:var(--tape);color:#1a1208;padding:1px 3px;letter-spacing:.5px;white-space:nowrap}
+/* --- gaveta --- */
+#vstScr .vsDrawer{position:absolute;right:max(12px,var(--sar));top:calc(var(--top) + 6px);bottom:calc(var(--bot) + 6px);width:var(--dw);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(18,15,24,.94),rgba(12,10,16,.94));border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446,6px 6px 0 rgba(0,0,0,.5);
+  transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.75,.2,1);z-index:2}
+#vstScr.edit .vsDrawer{transform:none}
+#vstScr .vsDH{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-bottom:2px solid #000;background:linear-gradient(90deg,rgba(232,134,42,.16),transparent)}
+#vstScr .vsDH b{font-family:var(--fy);font-size:22px;color:#ffd84a;letter-spacing:1px}
+#vstScr .vsDH span{font-size:12px;color:#a59fb4}
+#vstScr .vsX{margin-left:auto;width:36px;height:36px;background:#24202d;color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;font-size:18px;line-height:1}
+#vstScr .vsDB{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#4a4458 transparent}
+#vstScr .vsChips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+#vstScr .vsChip{background:#1c1924;color:#cfc8dc;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;padding:5px 8px;font-size:11px;letter-spacing:.5px;display:inline-flex;align-items:center;gap:5px}
+#vstScr .vsChip i{width:8px;height:8px;background:var(--rc);display:inline-block}
+#vstScr .vsChip small{color:#8a8498;font-size:10px}
+#vstScr .vsChip.on{background:#d01818;color:#fff;box-shadow:inset 0 0 0 1px #ff6a5a}
+#vstScr .vsChip.on small{color:#ffd0c8}
+#vstScr .vsChip:disabled{opacity:.4}
+#vstScr .vsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#vstScr .vsItem{position:relative;padding:4px 4px 5px;background:#14111a;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;color:#e9e4d8;display:flex;flex-direction:column;align-items:stretch;gap:3px;transition:transform .12s}
+#vstScr .vsItem::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--rc)}
+#vstScr .vsItem:hover{transform:translateY(-2px)}
+#vstScr .vsItem canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rc) 22%,#16131c),#0c0a10 72%)}
+#vstScr .vsItem .nm{font-size:10px;line-height:1.15;text-align:center;min-height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#vstScr .vsItem.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 14px rgba(255,216,74,.35)}
+#vstScr .vsItem.on::after{content:'\2713';position:absolute;right:4px;top:6px;width:18px;height:18px;display:grid;place-items:center;background:#ffd84a;color:#1a0d00;border:2px solid #000;font-size:11px}
+#vstScr .vsItem.lock canvas{filter:grayscale(.85) brightness(.55)}
+#vstScr .vsItem.lock .nm{color:#8a8498}
+#vstScr .vsItem .how{position:absolute;left:6px;top:8px;font-size:9px;background:#000;color:#ffd84a;padding:2px 4px;letter-spacing:.5px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vstScr .vsItem .st{position:absolute;left:6px;top:8px;font-size:9px;background:#3ee6ff;color:#001018;padding:2px 4px;letter-spacing:.5px}
+#vstScr .vsItem.none canvas{background:repeating-linear-gradient(45deg,#0c0a10 0 6px,#121018 6px 12px)}
+#vstScr .vsMore{grid-column:1/-1;font-size:12px;color:#a59fb4;padding:4px 0}
+#vstScr .vsMore button{background:none;border:0;color:#ffd84a;text-decoration:underline;font-size:12px;padding:0 4px}
+/* tinta spray */
+#vstScr .vsTint{flex:0 0 auto;border-top:2px solid #000;padding:8px 12px 10px;background:rgba(8,6,12,.6)}
+#vstScr .vsTint.hidden{display:none}
+#vstScr .vsTint .hd{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;letter-spacing:1px;color:#a59fb4}
+#vstScr .vsTint .hd b{font-size:12px;color:#1a1208;background:var(--tape);padding:2px 6px 1px;transform:rotate(-1.5deg)}
+#vstScr .vsTint .hd span{margin-left:auto;color:#e9e4d8;letter-spacing:.5px}
+#vstScr .vsSw{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;touch-action:pan-x}
+#vstScr .vsSw::-webkit-scrollbar{display:none}
+#vstScr .vsCan{position:relative;flex:0 0 auto;width:34px;height:40px;padding:0;border:2px solid #000;background:#1c1924;box-shadow:inset 0 0 0 1px #3a3446}
+#vstScr .vsCan i{position:absolute;left:6px;right:6px;bottom:4px;top:9px;background:var(--tc);border:1px solid rgba(0,0,0,.6);box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -3px 0 0 rgba(0,0,0,.25)}
+#vstScr .vsCan::before{content:'';position:absolute;left:12px;width:6px;top:3px;height:5px;background:#9a94a6;border:1px solid #000}
+#vstScr .vsCan.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 10px rgba(255,216,74,.45);transform:translateY(-2px)}
+#vstScr .vsCan.orig i{background:repeating-linear-gradient(135deg,#e9e4d8 0 3px,#3a3446 3px 6px)}
+#vstScr .vsCan.lock{opacity:.5}
+#vstScr .vsCan.lock::after{content:attr(data-lv);position:absolute;left:-2px;right:-2px;bottom:-2px;font-size:8px;background:#000;color:#ffd84a;text-align:center;padding:1px 0}
+/* corpo */
+#vstScr .vsRow{margin-bottom:14px}
+#vstScr .vsRow>b{display:inline-block;font-size:12px;color:#1a1208;background:var(--tape);padding:2px 7px 1px;transform:rotate(-1.2deg);margin-bottom:8px;letter-spacing:1px}
+#vstScr .vsRow>span{margin-left:8px;font-size:12px;color:#a59fb4}
+#vstScr .vsDots{display:flex;flex-wrap:wrap;gap:6px}
+#vstScr .vsDots button{width:34px;height:34px;border:2px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);padding:0}
+#vstScr .vsDots button.on{box-shadow:inset 0 0 0 2px #ffd84a,0 0 10px rgba(255,216,74,.5)}
+#vstScr .vsNames{display:flex;flex-wrap:wrap;gap:5px}
+#vstScr .vsNames button{background:#1c1924;color:#cfc8dc;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;padding:6px 8px;font-size:11px}
+#vstScr .vsNames button.on{background:#d01818;color:#fff}
+#vstScr .vsNote{font-size:11px;color:#8a8498;line-height:1.4}
+/* conjuntos */
+#vstScr .vsSets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vstScr .vsSet{position:relative;background:#14111a;border:2px solid #000;box-shadow:inset 0 0 0 1px #3a3446;padding:6px;display:flex;flex-direction:column;gap:6px}
+#vstScr .vsSet.cur{box-shadow:inset 0 0 0 2px #8be04e}
+#vstScr .vsSet canvas{width:100%;aspect-ratio:1.1;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 80%,#2c2638,#0c0a10 72%);display:block}
+#vstScr .vsSet input{width:100%;background:#0c0a10;border:2px solid #000;color:#ffd84a;font-family:var(--fz);font-size:16px;padding:4px 6px;box-shadow:inset 0 0 0 1px #3a3446}
+#vstScr .vsSet .bb{display:flex;gap:5px}
+#vstScr .vsSet .bb button{flex:1;padding:7px 4px;font-size:11px;border:2px solid #000;background:#24202d;color:#e9e4d8;box-shadow:inset 0 0 0 1px #4a4458}
+#vstScr .vsSet .bb button.go{background:linear-gradient(#ffb15a,#e8862a);color:#1a0d00;box-shadow:inset 0 2px 0 #ffd9a8,inset 0 -3px 0 #a0500a}
+#vstScr .vsSet .bb button:disabled{opacity:.35}
+#vstScr .vsSet .emp{position:absolute;left:6px;right:6px;top:6px;aspect-ratio:1.1;display:grid;place-items:center;font-size:12px;color:#5a5466;letter-spacing:1px;pointer-events:none}
+/* --- barra de baixo --- */
+#vstScr .vsBot{position:absolute;left:0;right:0;bottom:0;height:var(--bot);display:flex;align-items:center;gap:10px;padding:0 max(14px,var(--sar)) 0 max(14px,var(--sal));z-index:3}
+#vstScr .vsPoses{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:4px 2px}
+#vstScr .vsPoses::-webkit-scrollbar{display:none}
+#vstScr .vsPose{flex:0 0 auto;background:rgba(20,17,26,.86);color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:7px 10px;font-size:12px;letter-spacing:.5px}
+#vstScr .vsPose.emo{color:#ffd84a}
+#vstScr .vsPose.on{background:#d01818;color:#fff;box-shadow:inset 0 0 0 1px #ff6a5a}
+#vstScr .vsSep{width:2px;align-self:stretch;margin:10px 2px;background:rgba(255,255,255,.12);flex:0 0 auto}
+#vstScr .vsTool{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:rgba(20,17,26,.86);color:#e9e4d8;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;padding:7px 10px;font-size:12px}
+#vstScr .vsTool svg{width:16px;height:16px;image-rendering:pixelated;shape-rendering:crispEdges}
+#vstScr .vsEnd{margin-left:auto;display:flex;gap:10px;flex:0 0 auto}
+#vstScr .vsEnd .btn{padding:8px 18px;font-size:18px}
+/* --- foto --- */
+#vstScr .vsPhoto{position:absolute;inset:0;z-index:5;background:rgba(4,3,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#vstScr .vsPhoto.hidden{display:none}
+#vstScr .vsPhoto img{max-width:min(86vw,960px);max-height:calc(100vh - 110px);border:3px solid #000;box-shadow:0 0 0 2px #e8862a,8px 8px 0 rgba(0,0,0,.6);transform:rotate(-1deg)}
+#vstScr .vsPhoto .row{display:flex;gap:10px}
+#vstScr .vsPhoto .btn{padding:8px 18px;font-size:18px}
+/* entrada: o personagem chega e o fundo foca nele */
+#vstScr.enter .vsCol.L{animation:vsInL .5s cubic-bezier(.2,.75,.2,1) both .15s}
+#vstScr.enter .vsCol.R{animation:vsInR .5s cubic-bezier(.2,.75,.2,1) both .22s}
+#vstScr.enter .vsTurn{animation:vsInC .6s cubic-bezier(.2,.75,.2,1) both}
+@keyframes vsInL{from{opacity:0;transform:translateX(-40px)}}
+@keyframes vsInR{from{opacity:0;transform:translateX(40px)}}
+@keyframes vsInC{from{opacity:0;transform:translateY(4%) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#vstScr *{transition:none!important;animation:none!important}}
+/* PC grande */
+@media (min-width:1600px) and (min-height:820px){#vstScr{--top:64px;--bot:66px;--sw:250px;--dw:min(520px,36vw)}#vstScr .vsSlot .nm{font-size:15px}#vstScr .vsGrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
+/* celular deitado */
+@media (max-height:500px){
+  #vstScr{--top:42px;--bot:44px;--sw:min(168px,21vw);--dw:min(390px,50vw);--gap:6px}
+  #vstScr .vsTop{gap:8px}
+  #vstScr .vsTitle{font-size:17px;padding:2px 9px 1px}
+  #vstScr .vsTab{padding:5px 8px;font-size:11px}
+  #vstScr .vsStyle{padding:2px 7px}#vstScr .vsStyle b{font-size:15px}#vstScr .vsStyle small{font-size:8px}
+  #vstScr .vsCol{top:calc(var(--top) + 4px);bottom:calc(var(--bot) + 4px)}
+  #vstScr .vsSlot{padding:4px 6px 4px 4px;gap:6px}#vstScr .vsCol.R .vsSlot{padding:4px 4px 4px 6px}
+  #vstScr .vsSlot .lb{font-size:9px;padding:1px 4px}
+  #vstScr .vsSlot .nm{font-size:10px;-webkit-line-clamp:1}
+  #vstScr .vsSlot .rr{display:none}
+  #vstScr .vsRail{gap:4px;top:calc(var(--top) + 4px);bottom:calc(var(--bot) + 4px)}
+  #vstScr .vsRail button{width:40px;max-height:40px;flex-basis:40px}
+  #vstScr .vsRail button i{display:none}
+  #vstScr .vsDH{padding:4px 6px 4px 10px}#vstScr .vsDH b{font-size:16px}#vstScr .vsDH span{font-size:10px}
+  #vstScr .vsX{width:30px;height:30px}
+  #vstScr .vsDB{padding:6px 8px}
+  #vstScr .vsChips{margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #vstScr .vsChip{padding:4px 6px;font-size:10px;flex:0 0 auto}
+  #vstScr .vsGrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+  #vstScr .vsItem .nm{font-size:9px}
+  #vstScr .vsTint{padding:4px 8px 6px}#vstScr .vsTint .hd{margin-bottom:4px}
+  #vstScr .vsCan{width:28px;height:32px}#vstScr .vsCan i{left:5px;right:5px;top:8px;bottom:3px}#vstScr .vsCan::before{left:9px}
+  #vstScr .vsPose,#vstScr .vsTool{padding:5px 7px;font-size:10px}
+  #vstScr .vsTool span{display:none}
+  #vstScr .vsEnd .btn{padding:5px 12px;font-size:14px}
+  #vstScr .vsHint{display:none}
+  #vstScr .vsDots button{width:28px;height:28px}
+  #vstScr .vsRow{margin-bottom:8px}
+  #vstScr .vsSets{grid-template-columns:repeat(4,1fr);gap:6px}
+  #vstScr .vsSet{padding:4px;gap:4px}#vstScr .vsSet input{font-size:16px;padding:2px 4px}#vstScr .vsSet .bb{flex-direction:column;gap:3px}#vstScr .vsSet .bb button{padding:4px 2px;font-size:9px}
+}
+@media (max-height:500px) and (max-width:700px){#vstScr .vsTabs .vsTab.sk{display:none}#vstScr{--sw:min(150px,21vw)}}
+body.vstOn #qzVer{display:none}
+body.vstOn #ntPop{display:none}
+</style>
 </head>
 <body>
 <div id="qzLoad" style="position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 42%,#1e1432,#0d0b14 70%);color:#e8e4d8;transition:opacity .4s">
@@ -2335,8 +2543,8 @@ const VESTS = { "1": { "x": 52, "y": 81, "src": "data:image/png;base64,iVBORw0KG
 const ART = { "dia": "media/a/16f0a19b6cd1.webp", "tarde": "media/a/255865ed3a44.webp", "noite": "media/a/95b3b736b606.webp", "logo": "media/a/3e8fa60e1bf0.webp", "help": "media/a/1a1d50345142.webp" };
 const GORE_MASKS = [{ "k": "crown", "a": 2.33, "S": [35, 22, 19, 11, "AAAMAAAAAcADgAB4B/4AHwHv4APgff8AXA+f8AuD8/GAOPw+EAcXg8AA4OA8ABw4B8ADhwB4IHDgDwYMOADw4cYADx/54Abz//gAP3//AAP//8AAf//8AAH//wAAD8AAAA=="], "L": [59, 37, 31, 19, "AAAAADAAAAAAAAAPAAAAAAAAAfAAAAAAAAA+AAD/gAAAD8AAf/8AAAP4AB+/+AAAf4AH9/+AAA/wA/7/+AADvgB/j//AAGfAH/H//AAE+Af+P/3AAI+B/8P/DgAB8D/wP+DgAD8G/Af4BgAH4J+Af4BAAPwj4APwAAAfgHwAfwAAA+AfAA/wAAB8A+AA/wAAD4B4AA/gCAHwHwAA+AEAPgPgAB+AMAeA+AAB+A8A8B4AAB+B8B8HgAAD+D8/4fQAAj+D//5/AAAz+H///8AAAz0H//74AAAb8f/7vgAAAb9//3+AAAAf////4AAAA/////+AAAAf////4AAAAH////AAAAAB//xwAAAAAB/wAAAA"] }, { "k": "jet", "a": -0.641, "S": [40, 60, 1, 43, "AAAAACAAAAAB4AAAAAPAAAAAB8AAAAAPgAAAAB+AAAAAPwAAAAB/AAAAAP4AAAAB/gAAAAP+AAAAA/wAAAAD/AAAAAf8AAAAD/wAAAAf+AAAAD/4AAAAf/AAAAD/8AAAAf/4AAAD//wAAAf//gAAB///4AAD///4AAH///wAAf///gAD///+AAP///8AB////wAH////AA///34AH//8PgD///AAAP//4AAF9//AAA/B/gAAD8D8AAAAQPwBgAAAfgAAAAB/7AAAAP/8AAAA//gAAAP8zAAAD/H8AAAfAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAEAAAAAAwAAAAADAAAAAAIAAAAAAgAAAAA"], "L": [67, 100, 1, 72, "AAAAAAAAAGAAAAAAAAAAPAAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAA/wAAAAAAAAA/4AAAAAAAAA/4AAAAAAAAA/8AAAAAAAAA/8AAAAAAAAA/+AAAAAAAAA/+AAAAAAAAA//AAAAAAAAA//AAAAAAAAA//gAAAAAAAA//wAAAAAAAAf/4AAAAAAAAf/4AAAAAAAAH/8AAAAAAAAH/+AAAAAAAAH//AAAAAAAAH//gAAAAAAAH//wAAAAAAAH//wAAAAAAAH//wAAAAAAAD//wAAAAAAAD//4AAAAAAAD//4AAAAAAAH//8AAAAAAAH//+AAAAAAAH///AAAAAAAH///wAAAAAAH///8AAAAAAH////AAAAAAH////wAAAAAD/////8AAAAA/////+AAAAAf/////wAAAAP/////+AAAAB//////wAAAA//////4AAAAf/////8AAAAf//////gAAAP//////wAAAP//////8AAAH//////+AAAD///////AAAD///////gAAD///////wAAD/////3/wAAD/////w/4AAD////+AP4AAF////8APwAAf////8AAAAAP////8AAAACH////8AAAABn8P//8AAAAA/8B//wAAAAA/8Af/gAAAAA/+AH/gAAAAAQOAD/gAA4AAABAD/wAA8AAAAAA/8AAcAAAAAAH/AAAAAAAAAD//jgAAAAAAH///gAAAAAAD///8AAAAAAB///8AAAAAAA///4AAAAAAD/+PGAAAAAAD//HPwAAAAAH/4H/4AAAAAD/gHwAAAAAAP+AAAAAAAAA/4AAAAAAAAA3gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAIAAAAAAAAAAEAAAAAAAAAAGAAAAAAAAAADAAAAAAAAAABgAAAAAAAAABwAAAAAAAAAA4AAAAAAAAAAYAAAAAAAAAAMAAAAAAAAAAEAAAAAAAAAACAAAAAAAAAAA=="] }, { "k": "burst", "a": -1.983, "S": [34, 31, 21, 25, "AAADwAAAA/4AAAD/8AAAP/gAAH/4AAAf+AAAB/4AAAP/AAAA/8AAAB/wAAAH/AAAA/8AAAD/wAAAP/AAAA//gAAH//gAAf//gAB//+AAf//8AD///js///4f////h///88H//4AQf/8AAB//wAAP+fwAA/4fgAB/h+AAAAHwAAAAOAAA"], "L": [56, 52, 36, 41, "AAAAAAfgAAAAAAAf/AAAAAAAP/4AAAAAAH//4AAAAAB///AAAAAAf//gAAAAAf//wAAAAAf//gAAAAAP//gAAAAAD//4AAAAAA//8AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAAf/8AAAAAAH//AAAAAAA//wAAAAAAP/8AAAAAAD//AAAAAAB//4AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAA///AAAAAAP///AAAAAD///4AAAAB////gAAAAf///+AAAAP////wAAAD////+AAAB/////wAAB/////8AAA/////8AAA/////+A84/////+Af///////gP///////4D//////H8B/////+APAf////gAAwH///+AAAAA////AAAAAP///wAAAAP/+//AAAAD//D/8AAAA//wX/gAAAH/8A/4AAAB//gf+AAAAH54H8AAAAAAAB/gAAAAAAAP4AAAAAAAB8AAAAA=="] }, { "k": "burst", "a": -2.542, "S": [28, 46, 26, 21, "wAAABAAAABAAACAAAAIHAAAgfAAAA/gAAD+CAgH+ICAP9wYB/zhAD/GOAD+/4AP//gAZ/7ABn+oAcJgjA70AAA/gAAB8AAAPwAAA8AAAD+gAAHmAAAY+AAAGAAAAQAAAAAAACAAAAgAAAGAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAA="], "L": [46, 76, 43, 35, "wAAAAAADgAAAAAADAAAAAAACAAAAAAgEAAAAADAAAAAAAMAHAAAAAwAeAAAADAB8AAAAEAH8AAAAAAP5AAAAAA/+AIAIAB/8AgAwAH/4GADAAP/4cAMAAf/7wBwAD//PgGAAP/4PgYAAf/geDgAA//B4fAAA/+P/8AAB////wAAH////AAAPP//vAAA4//+cAADh7/ZgAA8DHAGAAHgMMAQMQPD5gBA8AG/2AAAAAf/gAAAAAf8AAAAAA/wAAAAAP+AAAAAB/AAAAAAH8AAAAAAf7AAAAAA//QAAAAB/DAAAAADgPwAAAAODeAAAAAAPAAAAAADAAAAAAAIAAAAAAEAAAAAAAAAAAAAAQAAAAAADAAAAAABAAAAAAAEAAAAAABgAAAAAAOAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAwAAAAAACAAA="] }, { "k": "jet", "a": -1.01, "S": [29, 35, 1, 32, "AAAYAAABwAQAHAAgAeABAB8ACBvwAMD/gAcP+AA4/8ABz3wAD/ngAH+PAAf48AA/z4AB//wAD//AAH/+AAP/8AAX/4ACv/wAKf/gAE//gBp8PADBwMAIDAYAAAAwAAAD4AAAH/YAAH/gAAP8AAD/AAAHwAAAfAAAA4AAACAAAA=="], "L": [49, 58, 2, 53, "AAAAAGAAAAAAAHAAAAAAAHgAAEAAAPwAACAAAPwAABAAAPwAABgAAP4AAAwAAP8AAAYAMP+AAAMAOf+AAAOAHf/AAAHgH//AAADwH//gAAB4D//gAAA8D5/wAAAfH4/wAAAPn8P4AAAP/+H8AAAH/+D8AAAD/+D+AAAB//B+AAAB//B/AAAA//D/gAAAf/5/wAAAP///4AAAP///4AAAH///8AAAD///+AAAB///+AAAA7///AAAAZ///gAABs///gAAA2f//4AAAiH//8AAADD///AAABh///wAAMg/4f4AAOQfwD4AAOAPwA4AAMADgAcAAIABwAOAAAAAwAHgAAAAAADwAAAAAAD+AAAAAAB/4AAAAAA//zgAAAAP//4AAAAD//gAAAAD/+AAAAAH/4AAAAAf/gAAAAAP/AAAAAAP+AAAAAAH8AAAAAAD4AAAAAABwAAAAAABgAAAAAABAAAAAAA="] }, { "k": "jet", "a": -0.461, "S": [41, 50, 1, 27, "AAAAAMAAAAAH4AAACB/AABgOH8AADAe/4AAHh//AAAPH/8AAA8P/8AADw//8AAHn5/wAAf/D+AAA/4P4AABfw/gAAA/A/AAAHoB/AAAeAH8AAAwAEAAAACAAAAAAMADwAAAQA/AAAAAH4AAAAB/AAAAAB8AAAAABwAAAAAH4AAAAD/wAAAAH/gAAAAIMAAAAADAAAAAADAAAACFvAAAAGP/gAAAGP/gAAAG/fgAAAP+AAAAAP+AAAAAP+AAAAAH+AAAAAH+AAAAAD+AAAAAB+AAAAAB+AAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAIA="], "L": [69, 83, 1, 45, "AAAAAAAAA4AAAAAAAAAB/gAAAAAAAAA/4AAAAAAAAD/+AAAAEAAwA//AAAABwAPAP/wAAAAOAB4D/8AAAABwAOR//AAAAAfgD/f/wAAAAD+A///4AAAAAfwf//+AAAAAD8H///4AAAAA/Af///gAAAAPwB///+AAAAB+Bv///wAAAAfw/8//8AAAAD//sD/8AAAAA///A//AAAAAH//AH/wAAAAB//4B/8AAAAAO/+Af/gAAAAAn/gB/4AAAAAB/4AP/gAAAAAPcAD/+AAAAAPwAAP/gAAAAB8AAD/4AAAAAfAAAfoAAAAADgAABAAAAAAAICAAAAAAAAAABwAAAMAAAAAAMAAAfwAAAAAAgAA/8AAAAAAIAAP/AAAAAAAAAP/AAAAAAAAAD/gAAAAAAAAH/4AAAAAAAAA/+AAAAAAAAAB/AAAAAAAAAAH4AAAAAAAAAB+AAAAAAAAAAf+AAAAAAAACH/gAAAAAAAAf/+AAAAAAAAH//4AAAAAAAA//+AAAAAAAACAOAAAAAAAAAAQAAAAAAAAAAHAAAAAAAAAAA8AAAAAAAAAADwAAAAAAAQCc/AAAAAAAHA//+AAAAAAAcD//4AAAAAABwf//wAAAAAAHB///AAAAAAAcf+/8AAAAAAD3/A5AAAAAAAP/8AAAAAAAAA//wAAAAAAAAD//AAAAAAAAAP/8AAAAAAAAA//wAAAAAAAAB//AAAAAAAAAH/8AAAAAAAAAb/wAAAAAAAAAP/AAAAAAAAAA/8AAAAAAAAAB/wAAAAAAAAAH/AAAAAAAAAAP8AAAAAAAAAAPgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAB4AAAAAAAAAAOAAAAAAAAAABg="] }, { "k": "crown", "a": -1.647, "S": [40, 34, 19, 34, "AAAwAAAAADAAAAAAMAAAAAAwAAAAAHgAAAAAeAAAAAD4AAAAAPgAAAAA/AAAAAH8AAAAAfwAAAAD/AAAAAP8AAAAC/4AAAAf/gAAAB/+AAAAD/4AAIAP9gAAAG/mAAI4efIABzx78AAMHn/xAEAPOP+HwA/wQ8+wB/jB7wAD/8D+AAH/4P8AAf8B/gAB3wP4AABvB/AAAA4DgAAADgEAAAAEBAAAAAAAAAA="], "L": [67, 58, 31, 56, "AAAAAYAAAAAAAAAAOAAAAAAAAAAHAAAAAAAAAAHgAAAAAAAAADwAAAAAAAAAB4AAAAAAAAAB8AAAAAAAAAA/AAAAAAAAAAfgAAAAAAAAAfwAAAAAAAAAf4AAAAAAAAAP8AAAAAAAAAH+AAAAAAAAAD/gAAAAAAAAB/wAAAAAAAAB/4AAAAAAAAB/8AAAAAAAAA/+AAAAAAAAAf/AAAAAAAAAf/wAAAAAAAAP/4AAAAAAAAH/8AAAAAAAAz//AAAAAAAA///gAAAAAAAf//wAAAAAAAP//4AAAAAAAH//8AAAAAAAB//+AAAADAAA///AAAABgAAf/zgAAAAwADP/54AAAAAAD3f4cAAABg4B/v+OAAAB4eA/z/jAAAB8Pgfz/xgAAB8H4P5/4QAAA4D+H//8OAAIAA/x/3/PgDsAAP8/h//wH+AAD//gP/8P+wAB//gGD+P+cAA//wOA/n+OAAP/5/AH7+AAAD/9/wD/+AAAAf+/8A//gAAAP/f+A//wAAAH/v6Af/wAAAD//wAf/wAAAA//4Af/AAAAAPv8Af/gAAAABz+AP/gAAAAAJ+AH/gAAAAAB+AA5AAAAAAA/AAYAAAAAAAHgA4AAAAAAABgAYAAAAAAAAQAIAAAAAAAAAAAAAAAA"] }, { "k": "jet", "a": -0.766, "S": [40, 38, 1, 37, "AACAAAAAAYAAAAADAAAAAAAAAAAAADwAAAAD+AAAAAf4AAAAH/AAAAH/4AAAA8PAAAADg8AAAAcDgAAABgPAAAAEA8AAAAQBwAAAAAGAAAAAAcY8HwAB//wfAAH//n4wAf///DAB///8ODP///A998P/gH/mAH4AfMAAPAFwwAA8A2AAAHgAQAAAYAAAAACAIAAAH8AAAAf/gAAAA/gAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="], "L": [67, 64, 1, 62, "AAAAGAAAAAAAAAAHAAAAAAAAAAHAAAAAAAAAADAAAAAAAAAADAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAH/wAAAAAAAAP/4AAAAAAAAf/4AAAAAAAAf/4AAAAAAAP//4AAAAAAAf//4AAAAAAAPgP4AAAAAAAPgD8AAAAAAAHgB+AAAAAAADgA+AAAAAAADgA/AAAAAAADgAfgAAAAAABwAP4AAAAAAAwAD8AAAAAAAYAA+AAAAAAAEAAfAAAAAAAAAAHAAAAAAAAAADgAAAADwAAAB4OB8Af8AAAA+fz/gD+AAAAf///wH/AAAAP///4H/BgAAH///+P/AwAAH//////AcAAD//////geAAB//////wPgBh//////wHwDw//////AD+P4/////+AB//8/4P//8AB//8fgAf/wAA//8eAAB/gAAf8+MAAAfgADPwOAAAAfwADvwGAAAAP4AB3gAAAAAP4AADwAAAAAH8AABwAAAAAHwAIAYAAAAAHAAMAAAAAAAPAAGAAAAAAP/wAAAAAAAD//4AAAAAAA///8AAAAAAAf//8AAAAAAAD/8AAAAAAAAAH8AAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.455, "S": [35, 33, 1, 25, "AAAAAOAAAAH8AAAB/wAAAP/AAAB/8AAAP/wAAA//AAAD/8AADv/wAAH//AAA//8AAB//wAAH//AAAf/8gAB//4AAD//4AAf//gAA//+AAD//8AAH//wAAd//AAAh/+AADB//AAED//4AcP//gAgf/+AAg//AADD/4AAH//4AAH//8AAA//8AAD//AAAA8AAAAA=="], "L": [58, 55, 1, 42, "AAAAAAAAA8AAAAAAAA/wAAAAAAAf+AAAAAAAH/4AAAAAAD//AAAAAAB//wAAAAAAf/+AAAAAAH//wAAAAAA//+AAAAAAP//wAAAAAD//+AAAAAAf//wAAAAAD//+AAAAAOf//wAAAAD7//+AAAAAP///wAAAAB///+AAAAAf///4AAAAD////AAAAAP///4AAAAB////AAAAAP///4AAAAB////GAAAAP///8QAAAA////gAAAAH////gAAAA////+AAAAH////wAAAA////+AAAAD////4AAAAf////AAAAB////4AAAAH////gAAAB////+AAAAHz///gAAAAcH//+AAAADgP//8AAAAcA///4AAABwB////wAAPAH////gAA+A////8AAHwH////gAAcAP///4AAAAB///+AAADgD//8AAAAeB//+AAAAB8///8AAAAH////4AAAA/////4AAAAf////wAAAAA////wAAAAH///+AAAAA///+AAAAAA/wB4AAAAAAfwAAAAAA"] }, { "k": "crown", "a": 2.121, "S": [30, 27, 16, 14, "AABgAAABgAAABgD4ADhH+ADwe/ADwe/gHwefwBw+f4Ax+fMA58fGA5cPAA4cHgA44HgAw4DwAwwDgAwwDwgxwB5wxgA47zgA8/7wAc//gA+//gAf//AAf//gAP//AAD/+AAB+AAA"], "L": [50, 45, 26, 23, "AAAABgAAAAAAA8AAAAAAAPAAAAAAADwABwAAAA8AA/wAAAfAwf/wAAPwAPv+AAD+Af7/wAA/gD+/+AAP4B/v/gAHeAf5/+ABngP+f/wAJ4D/n/8ACfB/5/7wAHwf8f8cAB8H/D/DgAfh/g/wMAH4X4H8BAB+B8A/AQAfgfAH4AAHwHwB+AAB8D4AfwAAfA+AD+AAHwPAA/gAB8DwAHwCAfA8AB8AgHwPAAfgMB4HgAD8HgeB4AAfh8Hw8AAH4fH8PAAA/D7/HyAAPw//7+AAB+P///AAAPh///wAAP8f//4AAD/P/38AAAf////AAAD////gAAA/////AAAH////gAAA////wAAAD///4AAAAP/84AAAAB/gAAAA"] }, { "k": "jet", "a": -0.462, "S": [51, 51, 1, 37, "AAAAAAAYAAAAAAAfAAAAAAAfgAAAAAAH8AAAAAAB/AAAAAAA/wAAAAAAP8AAAAAAH/gAAAAAB/8AAAAAAP/AAAAAAD/4AAAAAB//AAAAAAf/wAAAAAH/8AAAAAB//AAAAAB//8AAAAAf//gAAAAP//+AAAAB////wAAAH////gAAAf////gAAD////8AAA/////wAAH/////AAB/////4AA//////AAP///wPwAH///4D4Aj///8AAAG+H//AAAB/gP+EAAAQcB/gAcAAAAH8ADAAAAAf/uAAAAAP//4AAAAB//8AAAAD/8/4AAAAfwPAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAABwAAAAAAAGAAAAAAABwAAAAAAAMAAAAAAABAAAAAAAAA="], "L": [86, 85, 1, 61, "AAAAAAAAAAAAcAAAAAAAAAAAAD/AAAAAAAAAAAAB/wAAAAAAAAAAAB/wAAAAAAAAAAAB/4AAAAAAAAAAAA/8AAAAAAAAAAAA//AAAAAAAAAAAA//gAAAAAAAAAAAf/wAAAAAAAAAAAP/8AAAAAAAAAAAP/8AAAAAAAAAAGH//AAAAAAAAAAAH//gAAAAAAAAAAH//4AAAAAAAAAAB//+AAAAAAAAAAA///gAAAAAAAAAAH//wAAAAAAAAAAH//8AAAAAAAAAAH///AAAAAAAAAAD///wAAAAAAAAAD///4AAAAAAAAAB///4AAAAAAAAAAf//8AAAAAAAAAAf///AAAAAAAAAA////gAAAAAAAAAf///8AAAAAAAAAf////AAAAAAAAAP////wAAAAAAAAP////+AAAAAAAAP/////4AAAAAAAD///////wAAAAAA///////+AAAAAAH///////4AAAAAB////////wAAAAAD////////AAAAAA////////wAAAAAf////////AAAAAP////////4AAAAD/////////AAAAB/////////wAAAAf////////8AAAAf/////////AAAAP/////////wAAAP//////+f/4AAAH//////gA/8AAAN//////gAf4AAA///////gAAAAAIP//////wAAAAADj//////wAAAAAA//wP///4AAAAAAf/wAf/+BgAAAAB//8AD//AIAAAAAKAeAB//gAAHwAAAABAAf/4AAB8AAAAAAAB//gAAcAAAAAAAAH//8PAAAAAAAAAP////gAAAAAAAAD/////AAAAAAAAA/////AAAAAAAAB/////gAAAAAAAA///Hz+AAAAAAAB//wD//wAAAAAAAf/gB/AAAAAAAAf/8AAAAAAAAAAAP/wAAAAAAAAAAADPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAYAAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAAA4AAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAABwAAAAAAAAAAAAAYAAAAAAAAAAAAAEAAAAAAAAAAAAA="] }, { "k": "burst", "a": -2.142, "S": [43, 26, 27, 21, "AAAAD4AAAAAH/8AAAAH/+AAAAP/+AAAAP/4AAAAP/4AAAAH/4AAAAD/4AAAAA/8AAAAA//AAAAAf/gAAAAf/wAAAAP//wAAAP//+gAAP///wAAf///8AA////4f/////wf/////4P///+A8H//8AAAH//+QAAD/4/8AAA/8H+AAAHmD8AAAAAA+AAAA="], "L": [72, 44, 45, 35, "AAAAAAAB/wAAAAAAAAAP//AAAAAAAAAf//+AAAAAAAA////gAAAAAAA////AAAAAAAD///+AAAAAAAf///wAAAAAAA///8AAAAAAAA///8AAAAAAAB///wAAAAAAAD///wAAAAAAAD///wAAAAAAAD///AAAAAAAAB///AAAAAAAAA///AAAAAAAAA///AAAAAAAAD///wAAAAAAAD///wAAAAAAAD///wAAAAAAAH///wAAAAAAAH////wAAAAAAH////4AAAAAAP/////MAAAAAf/////8AACAA//////8AAAAA///////AAAAH///////AAAAf//////8AAAB///////wD//////////AH//////////AP/////////+Af///////AB+Af/////8AAAOAP////8AAAAAAP////4YAAAAA//////QAAAAA///D//4AAAAA///A//8AAAAAf//AL/8AAAAAP//gH/8AAAAAD+PgH/gAAAAAAMAAH/wAAAAAAAAAB/AAAAAA"] }, { "k": "burst", "a": -2.669, "S": [35, 39, 33, 18, "AAAAAAAAAAAAAAAAAwDgAADgHwAAAAP2AAAAP+DAMAP/GAYAf/eBgAf8PHAAP+f/AAP//+AAN//uAB47gIADjzAQAB/4AAAA/gAAAD+AAAAP+AAAAH5gAAAGD4AAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [58, 64, 55, 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAABgABAAAAAAHAAfAAAAAA8AB+AAAAABwAH/AAAAACAAP+IAAAAAAA//wAIABAAA//wBgAHAAD//gOAAcAAD//98AHwAAP//34AeAAB//8f8BwAAD//wPwHAAAD//gfB/AAAD//H//8AAAH/////wAAAP/////wAAAf////fAAAB4f//c4AAA/A4eADgAAHwDg4AMAAAHz/nAAgAAAD//4AAAAAAP/+AAAAAACD/wAAAAAAB/+AAAAAAAP+AAAAAAAA/9gAAAAAAB//EAAAAAAB/g/wAAAAADwP/AAAAAAOB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.825, "S": [38, 29, 2, 27, "AAAAYAAAAAeAAEAAfAADAAPwAAwH/4AAcF/+AAHA//AAB58/gAAe/H4AAP/h8AAD/w+AAB/8/gAA///wAAH//8AAB//+AAAb//gAAE//4AADH//gAEh/H4ADAeAYABAGAHAAAAABwAAAAA/+YAAAD/8AAAB/4AAAH/AAAAD/AAAAA8AAAAAAAAAA"], "L": [62, 49, 3, 45, "AAAAAABwAAAAAAAAB8AAAAgAAAB/AAAAYAAAB/wAAAGAEAA/wAAADgAAA/8AAAA4AAAf/AAAAOAA///gAAAHgGff/4AAAB8An//8AAAAfAH//+AAAAHwB///AAAAB+D/H/wAAAAfz/x/4AAAAP//4P+AAAAD//8D+AAAAA//+B/sAAAAf//A/wAAAAP//h/8AAAAD//8f/AAAAA/////wAAAAf////4AAAAH////+AAAAB/////AAAAAf////wAAAAHv///8AAAAB7///8AAAAAc////wAAAAOH///8AAAADh////wAAAYwf///8AAAPMH/4P/AAAHgB/wAPAAAHAAHgADwAAAAAB4AA8AAAAAAYAAPgAAAAAAAAH+AAAAAAAAB/+AAAAAAAAf//PgAAAAAD///8AAAAAA///wAAAAAA///AAAAAAH//hAgAAAAB//AAAAAAAA//AAAAAAAAP+QAAAAAAAD+AAAAAAAAB8AAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [53, 42, 1, 23, "AAAAAABwAAAAAAP/AAAGAOA/4AAAMAcH/gAAA+B//+AAAB8P//gAAAP4P//wAAAfH+//gAAB//g/4AAAH/8D/gAAAN/wP+AAAAH+Af8AAAA+AA/4AAADwAB4AAAACAAAAAAAAAAABfAAAAAAAP8AAAAAAD/AAAAAAA/4AAAAAAAfAAAAAAAB/gAAAAAB//AAAAAAD/+AAAAAAAIAAAAAAAA8AAAAACBN8AAAAAHD//AAAAADn//gAAAAD/5fAAAAAD/4AAAAAAL/4AAAAAAA/8AAAAAAA/+AAAAAAAH+AAAAAAAD+AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAGA"], "L": [88, 70, 1, 38, "AAAAAAAAAAAHgAAAAAAAAAAAB//AAAAAAAAAAAH//wAAAAAQAAGAA//+AAAAADwAB8AP//AAAAAAPAAHwB//4AAAAAA8AAeY///gAAAAAP+AH////wAAAAAA/8D////4AAAAAAD/gf////gAAAAAMf4A/////gAAAAAD/YB/////AAAAAAf9H/////8AAAAAB////j///AAAAAAP///gP//AAAAAAB///8A//4AAAAAAP//+AH/+AAAAAAA9//wB//4AAAAAAAv/+AB//gAAAAAAA//gAP//AAAAAAA/5wAA//8AAAAAAD+AAAH//AAAAAAAfwAAAf7AAAAAAAB4AAAAQACAAAAAACAAAAAABgAAAAAAAAAAABn/AAAAAAAAAAAAP/8AAAAAAAAAAAB//AAAAAAAAAAAB//AAAAAAAAAAAH//gIAAAAAAAAAA//8AgAAAAAAAAAB//AAAAAAAAAAAAB/wAAAAAAAAAAAAH+AAAAAAAAAAAAA//gAAAAAAAAAAP//+AAAAAAAAAAB///8AAAAAAAAAAH///AAAAAAAAAAAICHgAAAAAAAAAAAAcAAAAAAAAAAAAAD4AAAAAAAAAAAAAD4AAAAAAAAAEAM8/4AAAAAAAAA+B///8AAAAAAAAB8D///8AAAAAAAAD4H///8AAAAAAAAB4//v/4AAAAAAAAH3/4TzAAAAAAAAAP//wAAAAAAAAAAAP//wAAAAAAAAAACf//gAAAAAAAAAAA///gAAAAAAAAAAAf//gAAAAAAAAAAAf//gAAAAAAAAAAA7//AAAAAAAAAAAAD/+AAAAAAAAAAAAH/8AAAAAAAAAAAAH/8AAAAAAAAAAAAB/4AAAAAAAAAAAAAfgAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAHwAAAAAAAAAAAAAfAAAAAAAAAAAAABw="] }, { "k": "crown", "a": -1.633, "S": [34, 42, 16, 41, "AACAAAAAIAAAABgAAAAGAAAAAYAAAABwAAAAPAAAAA8AAAADwAAAAPAAAAA8AAAAHwAAAAfAAAAD+AAAAP4AAAA/gAAAL+AAAA/4AAAD/gAAAP+AAAA/4AAAD/gAAAvzAADH/sADMe+QAI575ABDz/2AgHvP4KAP4fzwA/AHeAD+YO4AH/w/AAP/D+AA/4P4AD/B+AAG8PwAALw/AAAOBgAAA4EAAABAAAAAEAAAAAAAAAA="], "L": [56, 70, 26, 69, "AAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAD4AAAAAAAA+AAAAAAAAPgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfwAAAAAAAH8AAAAAAAD/AAAAAAAB/wAAAAAAAf8AAAAAAAH/AAAAAAAB/wAAAAAAA/+AAAAAAAP/gAAAAAAj/4AAAAAAI/+AAAAAABv/wAAAAAA//8AAAAAAP//AAAAAAD//wAAAAAA//8AAAAAAP//AAAAAAB//wAAAAAAf/8AAAAAAH//AAAAAAJ/9wAAAAAHf+OAAAIAD3/jgAAGHA/384AADx4P5/OAAA4eD+/xgAAeHw/v8YAAGB+P7/GAAAAPx/v9wAMAB+fx/+A7AAf34f/gfgAD/8D/8fwAA/+Aw/H8AAP/gMPz+AAD/8HA+PAAAf/fwP/wAAD/38B/4AAAP9/h//AAAD/f4H/4AAB/39D/8AAAf94A/+AAAD/+Af8AAAA//gH/IAAAHv4D/yAAAA5+A/4AAAACfAP+AAAAAHgBwAAAAAD4AcAAAAAA+AGAAAAAADgAAAAAAAAwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA=="] }, { "k": "jet", "a": -0.578, "S": [51, 32, 1, 32, "AAAMAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAEf+AAAAAAP/gAAAAB//4AAAAAOA+AAAAADgHgAAAAA4E+AAAAAGAHwAAAAAQAeAAAAAAABwwcB/AAAPfv4H4gAB///P+GAAf////h4AT////4Pz4////wB//PEH/wAfzzAAHwADwIAAA+AAcAAAAPgADAAAADAAAAAAABwAAAAAD//AAAAAB/4AAAAAAAYAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [86, 54, 1, 53, "AAAAADgAAAAAAAAAAAAD4AAAAAAAAAAAAA4AAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAAAH//AAAAAAAAAAQP//gAAAAAAAAAGP//4AAAAAAAAAAP//wAAAAAAAAAP///4AAAAAAAAAP///4AAAAAAAAAH8AP+AAAAAAAAAB+YD/gAAAAAAAAAeAA/gAAAAAAAAAfAEf4AAAAAAAAAPABn/AAAAAAAAADwAA/4AAAAAAGAA4ADH+IAAAAAAAAGAgA/iAAAAAAAAAAAAHgAAAAAAAAAAAAB8B4B+AB/8AAAAAfj/j/4Af/AAAAAH/////AH/wAAAAB/////wn/8HAAAAf////+P/8BwAEAP///////8AeABBD////////APgAAw////////gD8ABw///////+AA/4f8P//////8AAP//+P/+H///8AAH///D+BAD//wAAD/8/hwAAAD/hAAA/wDzAAAAA/4QAAP4AwAAAAAf8AAAH4AAAAAAAP+AAAB8AAAAAAAD/gAAAOAAAAAAAB+AAAAAAAAAAAABwAAAAAAAAAAAAB8AAAAAAAAAAH///wAAAAAAAAB////4AAAAAAAAAf///8AAAAAAAAAAD/wAMAAAAAAAAAAHAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [45, 28, 1, 22, "AAAAAAC4AAAAAP+AAAAAf/QAAAAP/yAAAAf/8AAAAP/+AAAAH//AAAAd//wAAAH//8AAAD///AAAA///gAAAf//4AAAH///AAAB///8AAAf//+AAAH///wAAA///4AAAe//+AAAGB//4AAAgP///AAeB///4ADAP//8AAIB//gAADj//4AAA////wAAA////AAAAf//4AAAAfAQAAAA="], "L": [74, 46, 1, 36, "AAAAAAAAAAAHwAAAAAAAAAP/8AAAAAAAAAP/+AAAAAAAAA///AAAAAAAAD//+QAAAAAAAH///MAAAAAAAP///gAAAAAAAf///gAAAAAAAf///wAAAAAABf///wAAAAAAAf///wAAAAAAOH///4AAAAAAPn///8AAAAAAH/////AAAAAAH////+AAAAAAH/////AAAAAAB/////gAAAAAB/////gAAAAAB/////wAAAAAA/////4AAAAAAP////8AAAAAAP/////wAAAAAH/////8AAAAAH/////8AAAAAB//////AAAAAB//////gAAAAAf/////gAAAAAf/////4AAAAAHw////wAAAAABwH///8AAAAAB4A////wAAAAA4AH/////gAAAeAB/////+AAAHwAf/////gAAD4Af/////gAAA4AD/////AAAAAAB////+AAAADwB////gAAAAA8H////AAAAAAP/////8AAAAAP//////wAAAAAP//////AAAAAAA/////8AAAAAAf////8AAAAAAH////wAAAAAAAB/gAAAAAAAA"] }];
 "use strict";
-const QZ_VERSION='29.22';
-const QZ_NOTE='O jogo abre mais rápido: arte e sons agora vêm separados e ficam guardados no aparelho';
+const QZ_VERSION='29.23';
+const QZ_NOTE='Vestiário novo: personagem em foco, tinta spray nas roupas, conjuntos salvos, poses e foto';
 // Modo de teste: ligado e desligado pelo código em Ajustes › Resgatar código, só nesta sessão (some ao recarregar).
 // REGRA: com o modo ligado nada é salvo (local ou nuvem) e nada conta para ranking, missões ou passe.
 // Ao desligar, o save volta a ser exatamente o de antes de ligar (DEV.bak).
@@ -27731,6 +27939,11 @@ const LOOK = (function () {
   const FREE = ["jaqueta_preta", "jeans_escuro", "sapato_preto", "oculos_escuro"];
   const OLD_SKIN = { padrao: "jaqueta_preta", vermelha: "corta_vento_vermelho", verde: "moletom_time", jeans: "jaqueta_jeans" };
   const SLOTS = ["head", "chest", "legs", "feet", "acc1", "acc2", "acc3", "acc4"];
+  // v29.23: tinta spray. Liberação aos poucos pelo nível do jogador (8 de cara, o resto até o nível 26).
+  const SPRAY = [["#16141c", "Preto fosco", 0], ["#e8e4d8", "Branco gelo", 0], ["#c0262a", "Vermelho sangue", 0], ["#e86a1a", "Laranja cone", 0], ["#f2c230", "Amarelo ouro", 0], ["#2a7a3a", "Verde favela", 0], ["#2a4a9a", "Azul royal", 0], ["#6a6a74", "Cinza concreto", 0],
+    ["#8be04e", "Verde lim\xE3o", 5], ["#3ab0e0", "Azul piscina", 8], ["#6a2a9a", "Roxo baile", 11], ["#ff4a9a", "Rosa choque", 14], ["#6a3a1e", "Marrom terra", 17], ["#5a0e1a", "Vinho", 20], ["#1e4a4a", "Petr\xF3leo", 23], ["#d8c8a0", "Areia", 26]];
+  const tintOk = (k, hx) => { const it = ITEMS[k]; return !!it && (it.rar | 0) < 4 && !it.noTint && k !== "chinelo" && SPRAY.some((z) => z[0] === hx); };
+  const tintPal = (hx) => { const sh = shade(hx, -0.4); return { base: hx, shade: sh, light: shade(hx, 0.28), crease: shade(sh, -0.3) }; };
   const SLOT_NAME = { head: "CABE\xC7A", chest: "PEITO", legs: "PERNAS", feet: "P\xC9S", acc1: "ACESS. 1", acc2: "ACESS. 2", acc3: "ACESS. 3", acc4: "ACESS. 4" };
   const RAR = ["comum", "incomum", "raro", "exclusivo", "lendário"];
   const defLook = () => ({ skin: 0, eyes: 0, hairStyle: 0, hairColor: 0, body: 0 });
@@ -27782,6 +27995,10 @@ const LOOK = (function () {
     const back = { jaqueta_preta: "padrao", corta_vento_vermelho: "vermelha", moletom_time: "verde", jaqueta_jeans: "jeans" };
     d.skin = back[E.chest] || "padrao";
     if (!Array.isArray(d.skins)) d.skins = ["padrao"];
+    if (!d.tint || typeof d.tint !== "object" || Array.isArray(d.tint)) d.tint = {};
+    for (const k in d.tint) if (!tintOk(k, d.tint[k])) delete d.tint[k];
+    if (!Array.isArray(d.sets)) d.sets = [];
+    d.sets = d.sets.slice(0, 4).map((z) => z && typeof z === "object" && z.eq && typeof z.eq === "object" ? { n: String(z.n || "").slice(0, 16), eq: z.eq, tint: z.tint && typeof z.tint === "object" ? z.tint : {} } : null);
     return d;
   }
   const D = () => sanitize(SAVE.d);
@@ -28078,9 +28295,9 @@ const LOOK = (function () {
     return { skin: L.skin, eyes: L.eyes, hair: L.hairStyle, hairC: L.hairColor, body: L.body === 1 ? 1 : 0 };
   }
   // equipamento do save -> slots do rig (o cinto padrão fica quando não há item de cintura)
-  function eqItems(eq, look) {
+  function eqItems(eq, look, tint) {
     const E = { chest: null, legs: null, feet: null, belt: "cinto", face: null, hat: null, back: null, front: null };
-    SLOTS.forEach((s) => { const k = eq[s], it = k && ITEMS[k]; if (it) E[RSLOT(it)] = k; });
+    SLOTS.forEach((s) => { const k = eq[s], it = k && ITEMS[k]; if (it) E[RSLOT(it)] = tint && tint[k] && tintOk(k, tint[k]) ? { id: k, pal: tintPal(tint[k]) } : k; });
     if (E.feet === "chinelo") {
       const sk = SKIN_TONES[(look || D().look).skin] || SKIN_TONES[0], c = ITEMS.chinelo.c;
       E.feet = { id: "chinelo", pal: { base: sk[0], light: c[0], sole: c[1] } };
@@ -28090,7 +28307,7 @@ const LOOK = (function () {
   // aplica o visual atual no jogo (sheets do rig + cores do braço)
   function apply() {
     const d = D();
-    if (hasRig()) { try { buildLook(rigLook(d.look), eqItems(d.eq, d.look)); } catch (e) { console.warn("buildLook", e); } }
+    if (hasRig()) { try { buildLook(rigLook(d.look), eqItems(d.eq, d.look, d.tint)); } catch (e) { console.warn("buildLook", e); } }
     else if (typeof applySkin === "function") applySkin(d.skin || "padrao");
   }
   // desenha um quadro do Marcus vestido num canvas (prévias de menu/loja)
@@ -28105,7 +28322,7 @@ const LOOK = (function () {
     const cx = cv.width / 2, by = opt.focus === "head" ? cv.height / 2 + 30 * s2 : cv.height - 4 * sc;
     if (opt.floor !== false) { x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(cx - 18 * s2, by - 2 * s2, 36 * s2, 3 * s2); }
     if (hasRig()) {
-      try { rigDrawFrame(x, cx, by, rigLook(look), eqItems(eq, look), anim, fr, s2, { face: opt.face || 1 }); return; } catch (e) { console.warn("rigDrawFrame", e); }
+      try { rigDrawFrame(x, cx, by, rigLook(look), eqItems(eq, look, opt.tint !== void 0 ? opt.tint : opt.eq ? null : d.tint), anim, fr, s2, { face: opt.face || 1 }); return; } catch (e) { console.warn("rigDrawFrame", e); }
     }
     const im = IMG.c3_Idle, s = SHEETS.c3_Idle;
     if (im && s) x.drawImage(im, fr % s.n * 128, 0, 128, 128, cx - s.ax * s2, by - 128 * s2, 128 * s2, 128 * s2);
@@ -28435,9 +28652,9 @@ const LOOK = (function () {
     document.querySelectorAll("#lkPose button").forEach((b) => b.onclick = () => { ui.pose = b.dataset.p; ui.t0 = performance.now(); SFX.swap && SFX.swap(); refresh(); });
     $$("lkPrev").onclick = () => { ui.face = -ui.face; };
     const bt = $$("bChar");
-    if (bt) bt.onclick = () => { SFX.swap && SFX.swap(); open("edit", "title"); };
+    if (bt) bt.onclick = () => { SFX.swap && SFX.swap(); if (window.VST) VST.open("title"); else open("edit", "title"); };
     const bp = $$("bPfChar");
-    if (bp) bp.onclick = () => { SFX.swap && SFX.swap(); open("edit", "profile"); };
+    if (bp) bp.onclick = () => { SFX.swap && SFX.swap(); if (window.VST) VST.open("profile"); else open("edit", "profile"); };
   }
 
   // ---------- loja: aba VISUAL ----------
@@ -28608,7 +28825,7 @@ const LOOK = (function () {
     if (fresh.length && typeof LOOT !== "undefined") LOOT.items(fresh);
     return fresh.map((k) => ITEMS[k].name);
   }
-  return { BODIES, bodyName, ITEMS, KITS, OUTFITS, SLOTS, SKIN_TONES, EYES, HAIR_NAMES, HAIR_COLS, sanitize, canEquip, equipInto, kitPrice, apply, drawPreview, open, wire, shopGrid, checkUnlocks, rigLook, eqItems, defLook, defEq, thumb, thumbInfo, REGION, RSLOT };
+  return { SPRAY, tintOk, tintPal, SLOT_NAME, RAR, owns, isOn, BODIES, bodyName, ITEMS, KITS, OUTFITS, SLOTS, SKIN_TONES, EYES, HAIR_NAMES, HAIR_COLS, sanitize, canEquip, equipInto, kitPrice, apply, drawPreview, open, wire, shopGrid, checkUnlocks, rigLook, eqItems, defLook, defEq, thumb, thumbInfo, REGION, RSLOT };
 })();
 
 LOOK.wire();
@@ -33551,6 +33768,733 @@ document.addEventListener("visibilitychange", () => {
   if (/[?&#]controle\b/.test(location.search + location.hash)) setTimeout(openTest, 600);
 
   requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* ==== VESTIARIO v29.23 ====
+   Tela de customização: o personagem inteiro no meio, grande, com o fundo da favela sob o Cristo desfocando atrás (foco nele).
+   Slots em volta do corpo; ao tocar num slot a câmera chega perto da parte do corpo e a gaveta de itens abre do lado.
+   Extras: tinta spray por peça (LOOK.SPRAY, libera pelo nível), conjuntos salvos (SAVE.d.sets), poses e emotes do rig,
+   girar (botão ou arrastar), dado (visual aleatório com o que tem) e foto pra compartilhar.
+   Nada aqui decide posse: o que não é seu só dá pra provar; ao salvar volta pro que estava. */
+(function () {
+  "use strict";
+  if (typeof LOOK === "undefined" || !LOOK.SPRAY) return;
+  const $ = (id) => document.getElementById(id);
+  const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sfx = (n) => { try { SFX[n] && SFX[n](); } catch (e) {} };
+  const red = () => { try { return typeof fxReduced === "function" && fxReduced(); } catch (e) { return false; } };
+  const ITEMS = LOOK.ITEMS, RS = LOOK.RSLOT;
+  const F = 128, FEET = 124; // quadro do rig e linha do pé no drawPreview com escala 1
+
+  // ---------- slots em volta do corpo (chave = ponto do rig) ----------
+  // z = zoom da câmera; y = altura do foco em fração do corpo (0 = topo da cabeça, 1 = pé)
+  const SL = [
+    { r: "hat", nm: "CABE\xC7A", y: 0.12, z: 1.6, side: "L", req: 0 },
+    { r: "face", nm: "ROSTO", y: 0.14, z: 1.7, side: "L", req: 0 },
+    { r: "front", nm: "PESCO\xC7O", y: 0.27, z: 1.4, side: "L", req: 0 },
+    { r: "back", nm: "COSTAS", y: 0.38, z: 1.15, side: "L", req: 0 },
+    { r: "chest", nm: "TRONCO", y: 0.38, z: 1.15, side: "R", req: 1 },
+    { r: "belt", nm: "CINTURA", y: 0.55, z: 1.3, side: "R", req: 0 },
+    { r: "legs", nm: "PERNAS", y: 0.68, z: 1.1, side: "R", req: 1 },
+    { r: "feet", nm: "P\xC9S", y: 0.9, z: 1.5, side: "R", req: 1 }
+  ];
+  const SLR = {};
+  SL.forEach((s) => SLR[s.r] = s);
+  const POSES = [["Idle", "PARADO"], ["Walk", "ANDAR"], ["Run", "CORRER"]];
+  // emotes: sequência [anim, ms por quadro, quadros, pulo em px do quadro]
+  const EMOTES = [
+    ["PULO", [["JumpUp", 140, 1, 6], ["Apex", 220, 1, 14], ["Fall", 160, 1, 6], ["Land", 90, 2, 0]]],
+    ["CHUTE", [["Kick", 0, 0, 0]]],
+    ["GOLPE", [["Melee", 0, 0, 0]]],
+    ["ROL\xCA", [["Dodge", 0, 0, 0]]],
+    ["LEVOU", [["Hurt", 140, 0, 0], ["Hurt", 140, 0, 0]]]
+  ];
+  const RAR_UP = ["COMUM", "INCOMUM", "RARO", "EXCLUSIVO", "LEND\xC1RIO"];
+  const anim = (a) => typeof RIG_ANIMS !== "undefined" && RIG_ANIMS[a] ? RIG_ANIMS[a] : { n: 6, ms: 150 };
+
+  // ---------- estado ----------
+  const ui = { on: 0, from: "title", look: null, eq: null, tint: null, eq0: null, tab: "roupa", slot: null, face: 1, pose: "Idle", emo: null, t0: 0, fl: { r: -1, all: 0 }, top: 58, raf: 0, turning: 0 };
+  const D = () => LOOK.sanitize(SAVE.d);
+  const level = () => Math.max(1, SAVE.d.level | 0);
+  const inv = () => D().inv.filter((k) => ITEMS[k]);
+  const owns = (k) => LOOK.owns(k);
+  const slotOfEq = (r) => { for (const s of LOOK.SLOTS) { const k = ui.eq[s]; if (k && ITEMS[k] && RS(ITEMS[k]) === r) return s; } return null; };
+  const curKey = (r) => { const s = slotOfEq(r); return s ? ui.eq[s] : null; };
+  const tintable = (k) => !!k && LOOK.tintOk(k, LOOK.SPRAY[0][0]);
+
+  // ---------- DOM ----------
+  let R = null, cv = null, ref = null, fx = null;
+  const ICON = {
+    turn: '<svg viewBox="0 0 8 8"><path fill="currentColor" d="M1 3h1V2h4v1h1v1H6v1H5V4H2v1H1zm0 2h1v1h1v1H2V6H1zm6 0V6H6v1H5V6h1V5z"/></svg>',
+    dice: '<svg viewBox="0 0 8 8"><path fill="currentColor" d="M1 1h6v6H1zm1 1v4h4V2zm.5 .5h1v1h-1zm2 2h1v1h-1z"/></svg>',
+    cam: '<svg viewBox="0 0 8 8"><path fill="currentColor" d="M2 2h1V1h2v1h2v5H1V2zm0 1v3h5V3zm2 0h1v1h1v1H5v1H4V5H3V4h1z"/></svg>'
+  };
+  function build() {
+    if (R) return;
+    R = h("div", "hidden");
+    R.id = "vstScr";
+    R.className = "screen hidden";
+    R.innerHTML =
+      '<div class="vsBg"><i class="vsBgS"></i><i class="vsBgB"></i></div><div class="vsShade"></div><div class="vsGlow"></div><canvas class="vsFx"></canvas>' +
+      '<div class="vsStage"><div class="vsRig"><div class="vsTurn"><canvas class="vsRef" width="128" height="128"></canvas><i class="vsShadow"></i><canvas class="vsChar" width="128" height="128"></canvas></div></div><div class="vsHint">arraste pra girar · toque num slot pra trocar</div></div>' +
+      '<div class="vsTop"><b class="vsTitle">VESTI\xC1RIO</b><div class="vsTabs"><button class="vsTab" data-t="roupa">ROUPA</button><button class="vsTab" data-t="corpo">CORPO</button><button class="vsTab" data-t="sets">CONJUNTOS</button><button class="vsTab sk" data-t="skill">HABILIDADES ›</button></div><div class="vsStyle"><small>COLE\xC7\xC3O</small><b class="vsColl">0</b><small class="vsCollT">/0</small></div></div>' +
+      '<div class="vsCol L"></div><div class="vsCol R"></div><div class="vsRail"></div>' +
+      '<div class="vsDrawer"><div class="vsDH"><b></b><span></span><button class="vsX" aria-label="Fechar gaveta">✕</button></div><div class="vsDB"></div><div class="vsTint hidden"></div></div>' +
+      '<div class="vsBot"><div class="vsPoses"></div><i class="vsSep"></i>' +
+      '<button class="vsTool" data-k="turn">' + ICON.turn + '<span>GIRAR</span></button><button class="vsTool" data-k="dice">' + ICON.dice + '<span>DADO</span></button><button class="vsTool" data-k="cam">' + ICON.cam + '<span>FOTO</span></button>' +
+      '<div class="vsEnd"><button class="btn alt yo vsCancel">CANCELAR</button><button class="btn yo vsOk">PRONTO</button></div></div>' +
+      '<div class="vsPhoto hidden"><img alt="Foto do seu personagem"><div class="row"><button class="btn yo vsShare">COMPARTILHAR</button><button class="btn alt yo vsDl">BAIXAR</button><button class="btn alt yo vsPhX">FECHAR</button></div></div>';
+    document.body.append(R);
+    cv = R.querySelector(".vsChar");
+    ref = R.querySelector(".vsRef");
+    fx = R.querySelector(".vsFx");
+    R.querySelectorAll(".vsTab").forEach((b) => b.onclick = () => tab(b.dataset.t));
+    R.querySelector(".vsX").onclick = () => { sfx("swap"); closeDrawer(); };
+    R.querySelector(".vsOk").onclick = () => { sfx("buy"); close(true); };
+    R.querySelector(".vsCancel").onclick = () => { sfx("swap"); if (R.classList.contains("edit")) closeDrawer(); else close(false); };
+    R.querySelector('[data-k="turn"]').onclick = () => turn();
+    R.querySelector('[data-k="dice"]').onclick = dice;
+    R.querySelector('[data-k="cam"]').onclick = photo;
+    R.querySelector(".vsPhX").onclick = () => R.querySelector(".vsPhoto").classList.add("hidden");
+    const P = R.querySelector(".vsPoses");
+    POSES.forEach(([a, nm]) => { const b = h("button", "vsPose", nm); b.dataset.p = a; b.onclick = () => { ui.pose = a; ui.emo = null; ui.t0 = performance.now(); sfx("swap"); poses(); }; P.append(b); });
+    EMOTES.forEach(([nm, seq]) => { const b = h("button", "vsPose emo", nm); b.onclick = () => emote(seq); P.append(b); });
+    // girar arrastando no palco
+    const st = R.querySelector(".vsStage");
+    let px0 = null, moved = 0;
+    st.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; px0 = e.clientX; moved = 0; });
+    st.addEventListener("pointermove", (e) => {
+      if (px0 == null) return;
+      const dx = e.clientX - px0;
+      if (Math.abs(dx) > 36) { px0 = e.clientX; moved = 1; const want = dx > 0 ? 1 : -1; if (want !== ui.face) turn(); }
+    });
+    addEventListener("pointerup", () => { px0 = null; });
+    st.addEventListener("click", (e) => { if (!e.target.closest("button") && !moved && !R.classList.contains("edit")) turn(); });
+    // fundo acompanha o mouse um pouco (profundidade)
+    addEventListener("pointermove", (e) => {
+      if (!ui.on || e.pointerType !== "mouse" || red()) return;
+      R.style.setProperty("--px", ((0.5 - e.clientX / innerWidth) * 16).toFixed(1) + "px");
+      R.style.setProperty("--py", ((0.5 - e.clientY / innerHeight) * 9).toFixed(1) + "px");
+    }, { passive: true });
+    addEventListener("resize", () => { if (ui.on) { layout(); paintSlots(); } });
+    addEventListener("keydown", (e) => {
+      if (!ui.on) return;
+      if (e.key === "Escape") { e.preventDefault(); if (!R.querySelector(".vsPhoto").classList.contains("hidden")) R.querySelector(".vsPhoto").classList.add("hidden"); else if (R.classList.contains("edit")) closeDrawer(); else close(false); }
+      if (e.target && e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { if ((e.key === "ArrowRight" ? 1 : -1) !== ui.face) turn(); }
+    });
+  }
+
+  // ---------- abrir / fechar ----------
+  function open(from) {
+    build();
+    const d = D();
+    ui.from = from || "title";
+    ui.look = Object.assign({}, d.look);
+    ui.eq = Object.assign({}, d.eq);
+    ui.eq0 = Object.assign({}, d.eq);
+    ui.tint = Object.assign({}, d.tint || {});
+    ui.tab = "roupa"; ui.slot = null; ui.pose = "Idle"; ui.emo = null; ui.face = 1; ui.fl = { r: -1, all: 0 };
+    try { UI.show("vst"); } catch (e) {}
+    R.classList.remove("hidden", "edit", "focus");
+    R.classList.add("enter");
+    setTimeout(() => R && R.classList.remove("enter"), 900);
+    ui.on = 1;
+    document.body.classList.add("vstOn");
+    measure();
+    layout();
+    paintSlots();
+    poses();
+    tabs();
+    coll();
+    // o fundo começa nítido e desfoca: a câmera "acha" o personagem
+    requestAnimationFrame(() => requestAnimationFrame(() => R.classList.add("focus")));
+    ui.t0 = performance.now();
+    if (!ui.raf) ui.raf = requestAnimationFrame(tick);
+    fxStart();
+  }
+  function close(save) {
+    if (save) commit();
+    ui.on = 0;
+    document.body.classList.remove("vstOn");
+    R.classList.add("hidden");
+    R.classList.remove("edit", "focus");
+    if (ui.raf) cancelAnimationFrame(ui.raf);
+    ui.raf = 0;
+    if (ui.from === "profile" && typeof showProfile === "function") showProfile(); else UI.show("title");
+  }
+  function commit() {
+    const d = SAVE.d;
+    LOOK.sanitize(d);
+    // o que não é seu (só provou) volta pro que estava
+    for (const s of LOOK.SLOTS) { const k = ui.eq[s]; if (k && !owns(k)) ui.eq[s] = ui.eq0[s] && owns(ui.eq0[s]) ? ui.eq0[s] : null; }
+    ui.look.body = d.look && d.look.body === 1 ? 1 : 0;
+    d.look = Object.assign({}, ui.look);
+    d.eq = Object.assign({}, ui.eq);
+    const t = {};
+    for (const k in ui.tint) if (owns(k) && LOOK.tintOk(k, ui.tint[k])) t[k] = ui.tint[k];
+    d.tint = t;
+    d.created = true;
+    LOOK.sanitize(d);
+    SAVE.save();
+    try { for (const k in AVA) delete AVA[k]; } catch (e) {}
+    LOOK.apply();
+  }
+
+  // ---------- medidas e câmera ----------
+  let body = { top: 60, h: 64 }, S = 4;
+  function measure() {
+    // altura do corpo sem chapéu (o chapéu não muda o tamanho da câmera)
+    const c = document.createElement("canvas");
+    c.width = c.height = F;
+    const eq = Object.assign({}, ui.eq);
+    for (const s of LOOK.SLOTS) if (eq[s] && ITEMS[eq[s]] && RS(ITEMS[eq[s]]) === "hat") eq[s] = null;
+    try { LOOK.drawPreview(c, { look: ui.look, eq, tint: {}, anim: "Idle", frame: 0, scale: 1, floor: false }); } catch (e) { return; }
+    const a = c.getContext("2d").getImageData(0, 0, F, F).data;
+    let y0 = F;
+    for (let i = 3; i < a.length; i += 4) if (a[i] > 20) { y0 = (i >> 2) / F | 0; break; }
+    if (y0 < F) body = { top: y0, h: FEET - y0 };
+  }
+  function layout() {
+    const st = R.querySelector(".vsStage").getBoundingClientRect(), mob = innerHeight <= 500;
+    // escala inteira: o corpo ocupa ~84% da altura do palco
+    S = Math.max(2, Math.floor((st.height * (mob ? 0.86 : 0.82)) / (body.h + 6)));
+    const rig = R.querySelector(".vsRig"), W = F * S;
+    rig.style.width = rig.style.height = W + "px";
+    const ax = st.width / 2, ay = st.height * (mob ? 0.95 : 0.93);
+    rig.style.left = Math.round(ax - W / 2) + "px";
+    rig.style.top = Math.round(ay - FEET * S) + "px";
+    ui.anchor = { ax, ay, W, sw: st.width, sh: st.height, sl: st.left };
+    camera();
+  }
+  function camera() {
+    const rig = R.querySelector(".vsRig"), A = ui.anchor;
+    if (!A) return;
+    let gx = 50;
+    if (!R.classList.contains("edit")) { rig.style.transform = "translate(0px,0px) scale(1)"; R.style.setProperty("--gx", "50%"); return; }
+    // área livre entre o trilho e a gaveta
+    const dw = R.querySelector(".vsDrawer").getBoundingClientRect(), rail = R.querySelector(".vsRail").getBoundingClientRect();
+    const x0 = Math.max(rail.right, 0) + 8, x1 = (dw.left || innerWidth) - 8, cx = (x0 + x1) / 2 - A.sl;
+    const s = SLR[ui.slot] || (ui.tab === "corpo" ? SLR.hat : ui.tab === "sets" ? { y: 0.5, z: 1 } : SLR.chest);
+    // zoom limitado pra caber: na gaveta de conjuntos o corpo todo aparece
+    let z = s.z;
+    const room = Math.min((x1 - x0) / (body.h * S * 0.55), A.sh / (body.h * S * 0.5));
+    z = Math.max(1, Math.min(z, room));
+    if (ui.tab === "sets") z = Math.min(1, (A.sh * 0.94) / ((body.h + 8) * S));
+    const fy = (body.top + s.y * body.h) * S, fx = F / 2 * S;
+    const ty = ui.tab === "sets" ? A.sh * 0.5 : A.sh * (s.y > 0.8 ? 0.62 : s.y < 0.2 ? 0.42 : 0.5);
+    const left = parseFloat(rig.style.left), top = parseFloat(rig.style.top);
+    const tx = cx - left - z * fx, tyy = ty - top - z * fy;
+    rig.style.transform = `translate(${tx.toFixed(1)}px,${tyy.toFixed(1)}px) scale(${z.toFixed(3)})`;
+    gx = (cx + A.sl) / innerWidth * 100;
+    R.style.setProperty("--gx", gx.toFixed(1) + "%");
+  }
+
+  // ---------- desenho do personagem ----------
+  function frameNow(now) {
+    if (ui.emo) {
+      const E = ui.emo;
+      let t = now - E.t0;
+      for (const st of E.seq) {
+        const A = anim(st[0]), n = st[2] || A.n, ms = st[1] || A.ms || 100, dur = n * ms;
+        if (t < dur) return { a: st[0], f: Math.min(A.n - 1, Math.floor(t / ms)), jy: st[3] ? Math.sin(Math.min(1, t / dur) * Math.PI) * st[3] : 0 };
+        t -= dur;
+      }
+      ui.emo = null;
+      ui.t0 = now;
+      poses();
+    }
+    const A = anim(ui.pose);
+    return { a: ui.pose, f: Math.floor((now - ui.t0) / (A.ms || 120)) % A.n, jy: 0 };
+  }
+  function tick(now) {
+    if (!ui.on) { ui.raf = 0; return; }
+    const fr = frameNow(now);
+    try {
+      LOOK.drawPreview(cv, { look: ui.look, eq: ui.eq, tint: ui.tint, anim: fr.a, frame: fr.f, scale: 1, face: ui.face, floor: false });
+      // o pulo sobe o desenho dentro do quadro (sombra e reflexo ficam no chão)
+      if (fr.jy) { const x = cv.getContext("2d"), im = x.getImageData(0, 0, F, F); x.clearRect(0, 0, F, F); x.putImageData(im, 0, -Math.round(fr.jy)); }
+      const r = ref.getContext("2d");
+      r.clearRect(0, 0, F, F);
+      if (!fr.jy) r.drawImage(cv, 0, 0);
+    } catch (e) {}
+    fxDraw(now);
+    ui.raf = requestAnimationFrame(tick);
+  }
+  function emote(seq) {
+    sfx("swap");
+    ui.emo = { seq, t0: performance.now() };
+    poses();
+  }
+  function poses() {
+    R.querySelectorAll(".vsPose").forEach((b) => b.classList.toggle("on", !ui.emo && b.dataset.p === ui.pose));
+  }
+  // girar: o corpo "fecha" no meio do giro e volta virado pro outro lado
+  function turn() {
+    if (ui.turning) return;
+    ui.turning = 1;
+    sfx("swap");
+    const el = R.querySelector(".vsTurn");
+    if (red() || !el.animate) { ui.face = -ui.face; ui.turning = 0; return; }
+    const a = el.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(.06) translateY(-1%)" }], { duration: 150, easing: "ease-in" });
+    a.onfinish = () => {
+      ui.face = -ui.face;
+      const b = el.animate([{ transform: "scaleX(.06) translateY(-1%)" }, { transform: "scaleX(1.04)" }, { transform: "scaleX(1)" }], { duration: 230, easing: "ease-out" });
+      b.onfinish = () => { ui.turning = 0; };
+    };
+  }
+
+  // ---------- slots ----------
+  function thumbOf(c, k) { try { LOOK.thumb(c, k ? [k] : [], { look: ui.look, full: !k }); } catch (e) {} }
+  function paintSlots() {
+    const L = R.querySelector(".vsCol.L"), Rr = R.querySelector(".vsCol.R"), rail = R.querySelector(".vsRail");
+    L.innerHTML = ""; Rr.innerHTML = ""; rail.innerHTML = "";
+    SL.forEach((s) => {
+      const k = curKey(s.r), it = k && ITEMS[k], b = h("button", "vsSlot" + (it ? " q" + (it.rar | 0) : " empty"));
+      const th = h("span", "th"), c = h("canvas");
+      if (it) thumbOf(c, k);
+      th.append(c);
+      if (it && ui.tint[k]) { const dt = h("i", "dot"); dt.style.setProperty("--tc", ui.tint[k]); th.append(dt); }
+      const tx = h("span", "tx");
+      tx.append(h("span", "lb", s.nm));
+      tx.append(h("span", "nm", it ? it.name : s.req ? "—" : "Vazio"));
+      if (it) tx.append(h("span", "rr", LOOK.RAR[it.rar | 0] + (it.studio ? " \xB7 est\xFAdio" : "")));
+      b.append(th, tx);
+      b.onclick = () => { sfx("swap"); openSlot(s.r); };
+      b.title = s.nm + (it ? ": " + it.name : "");
+      (s.side === "L" ? L : Rr).append(b);
+      const m = h("button", it ? "q" + (it.rar | 0) : "");
+      const mc = h("canvas");
+      if (it) thumbOf(mc, k);
+      m.append(mc, h("i", null, s.nm));
+      m.title = s.nm;
+      m.setAttribute("aria-label", s.nm);
+      m.classList.toggle("on", ui.tab === "roupa" && ui.slot === s.r);
+      m.onclick = () => { sfx("swap"); openSlot(s.r); };
+      rail.append(m);
+    });
+  }
+  function coll() {
+    const all = Object.keys(ITEMS).length, have = inv().length;
+    R.querySelector(".vsColl").textContent = have;
+    R.querySelector(".vsCollT").textContent = "/" + all;
+  }
+  function tabs() {
+    R.querySelectorAll(".vsTab").forEach((b) => b.classList.toggle("on", b.dataset.t === ui.tab && (ui.tab !== "roupa" || true)));
+  }
+  function tab(t) {
+    sfx("swap");
+    if (t === "skill") { commit(); ui.on = 0; document.body.classList.remove("vstOn"); R.classList.add("hidden"); LOOK.open("edit", ui.from, "skill"); return; }
+    ui.tab = t;
+    tabs();
+    if (t === "roupa") { closeDrawer(); return; }
+    ui.slot = null;
+    openDrawer();
+  }
+
+  // ---------- gaveta ----------
+  function openSlot(r) {
+    ui.tab = "roupa";
+    ui.slot = r;
+    ui.fl.r = -1;
+    tabs();
+    openDrawer();
+  }
+  function openDrawer() {
+    R.classList.add("edit");
+    drawer();
+    paintSlots();
+    requestAnimationFrame(camera);
+    setTimeout(camera, 480);
+  }
+  function closeDrawer() {
+    ui.slot = null;
+    if (ui.tab !== "roupa") { ui.tab = "roupa"; tabs(); }
+    R.classList.remove("edit");
+    paintSlots();
+    camera();
+  }
+  function drawer() {
+    const H = R.querySelector(".vsDH"), B = R.querySelector(".vsDB"), T = R.querySelector(".vsTint");
+    B.innerHTML = "";
+    B.scrollTop = 0;
+    T.classList.add("hidden");
+    if (ui.tab === "corpo") { H.querySelector("b").textContent = "CORPO"; H.querySelector("span").textContent = LOOK.bodyName(ui.look.body) + " \xB7 fixo da conta"; return bodyTab(B); }
+    if (ui.tab === "sets") { H.querySelector("b").textContent = "CONJUNTOS"; H.querySelector("span").textContent = "guarde at\xE9 4 visuais e troque num toque"; return setsTab(B); }
+    const s = SLR[ui.slot];
+    H.querySelector("b").textContent = s.nm;
+    slotTab(B, s);
+    tintRow(T, s);
+  }
+  function itemsFor(r, all) {
+    const mine = inv().filter((k) => RS(ITEMS[k]) === r);
+    if (!all) return mine;
+    const rest = Object.keys(ITEMS).filter((k) => RS(ITEMS[k]) === r && mine.indexOf(k) < 0 && (ITEMS[k].price > 0 || ITEMS[k].unlock));
+    return mine.concat(rest);
+  }
+  function how(it) {
+    const u = it.unlock;
+    if (!u) return it.price ? it.price + " moedas" : "loja";
+    if (u.level) return "n\xEDvel " + u.level;
+    if (u.map) return "onda " + u.wave;
+    return u.src === "passe" ? "passe" : u.src === "loja" ? "z-coin" : u.src === "estudio" ? "est\xFAdio" : "caixa";
+  }
+  function slotTab(B, s) {
+    const H = R.querySelector(".vsDH span"), r = s.r, cur = curKey(r);
+    const mine = itemsFor(r, 0), list0 = itemsFor(r, ui.fl.all);
+    H.textContent = mine.length + (mine.length === 1 ? " item seu" : " itens seus");
+    // raridade
+    const chips = h("div", "vsChips");
+    const mk = (rr, label) => {
+      const n = list0.filter((k) => rr < 0 || (ITEMS[k].rar | 0) === rr).length;
+      if (rr >= 0 && !n) return;
+      const b = h("button", "vsChip" + (rr >= 0 ? " q" + rr : "") + (ui.fl.r === rr ? " on" : ""));
+      if (rr >= 0) b.append(h("i"));
+      b.append(document.createTextNode(label + " "), h("small", null, n));
+      b.onclick = () => { ui.fl.r = ui.fl.r === rr && rr >= 0 ? -1 : rr; sfx("swap"); drawer(); };
+      chips.append(b);
+    };
+    mk(-1, "TODAS");
+    for (let q = 0; q < 5; q++) mk(q, RAR_UP[q]);
+    const allB = h("button", "vsChip" + (ui.fl.all ? " on" : ""), ui.fl.all ? "S\xD3 OS MEUS" : "VER TODOS");
+    allB.onclick = () => { ui.fl.all = ui.fl.all ? 0 : 1; ui.fl.r = -1; sfx("swap"); drawer(); };
+    chips.append(allB);
+    B.append(chips);
+    const g = h("div", "vsGrid");
+    if (!s.req) {
+      const n = h("button", "vsItem none" + (cur ? "" : " on")), c = h("canvas");
+      c.width = c.height = 8;
+      n.append(c, h("span", "nm", "Nada"));
+      n.onclick = () => { unequip(r); };
+      g.append(n);
+    }
+    const list = list0.filter((k) => ui.fl.r < 0 || (ITEMS[k].rar | 0) === ui.fl.r);
+    list.sort((a, b) => (owns(b) ? 1 : 0) - (owns(a) ? 1 : 0) || (ITEMS[b].rar | 0) - (ITEMS[a].rar | 0));
+    list.forEach((k) => {
+      const it = ITEMS[k], mine2 = owns(k), b = h("button", "vsItem q" + (it.rar | 0) + (cur === k ? " on" : "") + (mine2 ? "" : " lock")), c = h("canvas");
+      thumbOf(c, k);
+      b.append(c, h("span", "nm", it.name));
+      if (!mine2) b.append(h("i", "how", how(it)));
+      else if (it.studio) b.append(h("i", "st", "EST\xDADIO"));
+      if (ui.tint[k] && mine2) { const dt = h("i", "dot"); dt.style.setProperty("--tc", ui.tint[k]); b.append(dt); }
+      b.title = it.name + " \xB7 " + LOOK.RAR[it.rar | 0] + (mine2 ? "" : " \xB7 " + how(it));
+      b.onclick = () => { if (cur === k && !s.req) unequip(r); else equip(k); };
+      g.append(b);
+    });
+    if (!list.length) g.append(h("p", "vsMore", ui.fl.all ? "Nada nesse filtro." : "Voc\xEA ainda n\xE3o tem pe\xE7a aqui."));
+    if (!ui.fl.all) {
+      const more = itemsFor(r, 1).length - mine.length;
+      if (more > 0) {
+        const p = h("p", "vsMore", "+" + more + " pra conseguir na loja, no passe e no n\xEDvel.");
+        const bb = h("button", null, "ver");
+        bb.onclick = () => { ui.fl.all = 1; sfx("swap"); drawer(); };
+        p.append(bb);
+        g.append(p);
+      }
+    }
+    B.append(g);
+  }
+  function equip(k) {
+    sfx("swap");
+    const it = ITEMS[k];
+    for (const s of LOOK.SLOTS) if (ui.eq[s] === k) ui.eq[s] = null;
+    LOOK.equipInto(ui.eq, k);
+    if (!owns(k)) try { UI.toast && UI.toast("PROVANDO: " + it.name.toUpperCase() + " (" + how(it) + ")", "#ffd84a"); } catch (e) {}
+    pop();
+    drawer();
+    paintSlots();
+  }
+  function unequip(r) {
+    sfx("swap");
+    const s = slotOfEq(r);
+    if (s) ui.eq[s] = null;
+    drawer();
+    paintSlots();
+  }
+  // brilho rápido no corpo quando troca a peça
+  function pop() {
+    const el = R.querySelector(".vsChar");
+    if (red() || !el.animate) return;
+    el.animate([{ filter: "brightness(1.8) drop-shadow(0 0 6px #ffd84a)" }, { filter: "none" }], { duration: 320, easing: "ease-out" });
+  }
+  // tinta spray da peça que está no slot
+  function tintRow(T, s) {
+    T.innerHTML = "";
+    const k = curKey(s.r);
+    if (!k) return;
+    const it = ITEMS[k];
+    T.classList.remove("hidden");
+    const hd = h("div", "hd");
+    hd.append(h("b", null, "TINTA SPRAY"));
+    if (!tintable(k)) { hd.append(h("span", null, (it.rar | 0) >= 4 ? "lend\xE1rio n\xE3o tinge: a cor \xE9 dele" : "essa pe\xE7a n\xE3o tinge")); T.append(hd); return; }
+    if (!owns(k)) { hd.append(h("span", null, "s\xF3 d\xE1 pra tingir o que \xE9 seu")); T.append(hd); return; }
+    const cur = ui.tint[k], z = LOOK.SPRAY.find((q) => q[0] === cur);
+    hd.append(h("span", null, z ? z[1] : "cor original"));
+    T.append(hd);
+    const sw = h("div", "vsSw");
+    const o = h("button", "vsCan orig" + (cur ? "" : " on"));
+    o.append(h("i"));
+    o.title = "Cor original";
+    o.onclick = () => { delete ui.tint[k]; spray(); };
+    sw.append(o);
+    const lv = level();
+    LOOK.SPRAY.forEach(([hx, nm, need]) => {
+      const lk = lv < need, b = h("button", "vsCan" + (cur === hx ? " on" : "") + (lk ? " lock" : ""));
+      const i = h("i");
+      i.style.setProperty("--tc", hx);
+      b.append(i);
+      b.title = nm + (lk ? " \xB7 libera no n\xEDvel " + need : "");
+      if (lk) b.dataset.lv = "NV " + need;
+      b.onclick = () => {
+        if (lk) { sfx("deny"); try { UI.toast("TINTA " + nm.toUpperCase() + ": LIBERA NO N\xCDVEL " + need, "#ffd84a"); } catch (e) {} return; }
+        ui.tint[k] = hx;
+        spray();
+      };
+      sw.append(b);
+    });
+    T.append(sw);
+    function spray() {
+      sfx("hiss");
+      pop();
+      sprayFx();
+      tintRow(T, s);
+      paintSlots();
+      R.querySelectorAll(".vsDB .vsItem.on .dot").forEach((d) => d.remove());
+      const on = R.querySelector(".vsDB .vsItem.on");
+      if (on && ui.tint[k]) { const dt = h("i", "dot"); dt.style.setProperty("--tc", ui.tint[k]); on.append(dt); }
+    }
+  }
+  function bodyTab(B) {
+    const L = ui.look;
+    const dots = (label, list, cur, val, pick, col, name) => {
+      const row = h("div", "vsRow");
+      row.append(h("b", null, label), h("span", null, name(list[cur], cur)));
+      const box = h("div", "vsDots");
+      list.forEach((v, i) => {
+        const b = h("button", val(i) === cur ? "on" : "");
+        b.style.background = col(v);
+        b.title = name(v, i);
+        b.setAttribute("aria-label", name(v, i));
+        b.onclick = () => { sfx("swap"); pick(i); measureRefresh(); };
+        box.append(b);
+      });
+      row.append(box);
+      B.append(row);
+    };
+    // pele do mais claro pro mais escuro
+    const lum = (hx) => { const n = parseInt(hx.slice(1), 16); return (n >> 16 & 255) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11; };
+    const ord = LOOK.SKIN_TONES.map((v, i) => i).sort((a, b) => lum(LOOK.SKIN_TONES[b][0]) - lum(LOOK.SKIN_TONES[a][0]));
+    const sk = h("div", "vsRow");
+    sk.append(h("b", null, "PELE"));
+    const skb = h("div", "vsDots");
+    ord.forEach((i) => { const b = h("button", L.skin === i ? "on" : ""); b.style.background = LOOK.SKIN_TONES[i][0]; b.setAttribute("aria-label", "Pele " + (i + 1)); b.onclick = () => { sfx("swap"); L.skin = i; measureRefresh(); }; skb.append(b); });
+    sk.append(skb);
+    B.append(sk);
+    dots("OLHOS", LOOK.EYES, L.eyes, (i) => i, (i) => { L.eyes = i; }, (v) => v[0], (v) => v ? v[1] : "");
+    const hr = h("div", "vsRow");
+    hr.append(h("b", null, "CABELO"), h("span", null, LOOK.HAIR_NAMES[L.hairStyle] || ""));
+    const hb = h("div", "vsNames");
+    LOOK.HAIR_NAMES.forEach((nm, i) => { const b = h("button", L.hairStyle === i ? "on" : "", nm); b.onclick = () => { sfx("swap"); L.hairStyle = i; measureRefresh(); }; hb.append(b); });
+    hr.append(hb);
+    B.append(hr);
+    dots("COR DO CABELO", LOOK.HAIR_COLS, L.hairColor, (i) => i, (i) => { L.hairColor = i; }, (v) => v[0], (v) => v ? v[1] : "");
+    const hat = curKey("hat");
+    if (hat && ITEMS[hat].hideHair && !ITEMS[hat].keepHair) B.append(h("p", "vsNote", "Com " + ITEMS[hat].name.toLowerCase() + " o cabelo fica por baixo. Tire em CABE\xC7A pra ver o corte inteiro."));
+  }
+  function measureRefresh() { pop(); drawer(); paintSlots(); }
+  function setsTab(B) {
+    const d = D(), box = h("div", "vsSets"), same = (z) => z && LOOK.SLOTS.every((s) => (z.eq[s] || null) === (ui.eq[s] || null));
+    for (let i = 0; i < 4; i++) {
+      const z = d.sets[i], c = h("div", "vsSet" + (same(z) ? " cur" : "")), cvs = h("canvas");
+      cvs.width = 88; cvs.height = 80;
+      c.append(cvs);
+      if (z) try { LOOK.drawPreview(cvs, { look: ui.look, eq: z.eq, tint: z.tint, anim: "Idle", frame: 0, scale: 1 }); } catch (e) {}
+      else c.append(h("i", "emp", "VAZIO"));
+      const nm = h("input");
+      nm.maxLength = 16;
+      nm.value = z ? z.n || "Conjunto " + (i + 1) : "Conjunto " + (i + 1);
+      nm.setAttribute("aria-label", "Nome do conjunto " + (i + 1));
+      nm.onchange = () => { const q = D().sets[i]; if (q) { q.n = nm.value.trim().slice(0, 16) || "Conjunto " + (i + 1); SAVE.save(); } };
+      c.append(nm);
+      const bb = h("div", "bb"), wear = h("button", "go", "VESTIR"), keep = h("button", null, z ? "TROCAR" : "GUARDAR");
+      wear.disabled = !z;
+      wear.onclick = () => {
+        const q = D().sets[i];
+        if (!q) return;
+        let miss = 0;
+        // veste só o que ainda é seu; tinta só onde vale
+        for (const s of LOOK.SLOTS) { const k = q.eq[s]; if (k && !owns(k)) miss++; }
+        for (const s of LOOK.SLOTS) if (s === "head" || s.indexOf("acc") === 0) ui.eq[s] = null;
+        for (const s of LOOK.SLOTS) { const k = q.eq[s]; if (k && ITEMS[k] && owns(k)) LOOK.equipInto(ui.eq, k); }
+        for (const k in q.tint) if (owns(k) && LOOK.tintOk(k, q.tint[k])) ui.tint[k] = q.tint[k];
+        sfx("swap");
+        pop();
+        if (miss) try { UI.toast(miss + (miss > 1 ? " PE\xC7AS DESSE CONJUNTO VOC\xCA N\xC3O TEM MAIS" : " PE\xC7A DESSE CONJUNTO VOC\xCA N\xC3O TEM MAIS"), "#ff9a3c"); } catch (e) {}
+        drawer();
+        paintSlots();
+      };
+      keep.onclick = () => {
+        const dd = SAVE.d, eq = {}, t = {};
+        for (const s of LOOK.SLOTS) eq[s] = ui.eq[s] && owns(ui.eq[s]) ? ui.eq[s] : null;
+        for (const s of LOOK.SLOTS) { const k = eq[s]; if (k && ui.tint[k]) t[k] = ui.tint[k]; }
+        while (dd.sets.length < 4) dd.sets.push(null);
+        dd.sets[i] = { n: nm.value.trim().slice(0, 16) || "Conjunto " + (i + 1), eq, tint: t };
+        SAVE.save();
+        sfx("buy");
+        try { UI.toast("CONJUNTO GUARDADO", "#8be04e"); } catch (e) {}
+        drawer();
+      };
+      bb.append(wear, keep);
+      c.append(bb);
+      box.append(c);
+    }
+    B.append(box);
+    B.append(h("p", "vsNote", "GUARDAR salva o que voc\xEA est\xE1 vestindo agora, com a tinta de cada pe\xE7a. Os conjuntos ficam na sua conta."));
+  }
+
+  // ---------- dado: visual aleatório só com o que é seu ----------
+  function dice() {
+    sfx("swap");
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    for (const s of LOOK.SLOTS) if (s === "head" || s.indexOf("acc") === 0) ui.eq[s] = null;
+    SL.forEach((s) => {
+      const list = inv().filter((k) => RS(ITEMS[k]) === s.r);
+      if (!list.length) return;
+      if (!s.req && Math.random() < 0.4) return;
+      LOOK.equipInto(ui.eq, pick(list));
+    });
+    const el = R.querySelector(".vsTurn");
+    if (!red() && el.animate) el.animate([{ transform: "translateY(0)" }, { transform: "translateY(-4%) rotate(-2deg)" }, { transform: "translateY(0)" }], { duration: 300, easing: "ease-out" });
+    pop();
+    if (R.classList.contains("edit")) drawer();
+    paintSlots();
+  }
+
+  // ---------- fumaça/cinza no ar e jato de spray ----------
+  let parts = [], fctx = null, lastFx = 0;
+  function fxStart() {
+    if (!fx) return;
+    fx.width = Math.round(innerWidth / 2);
+    fx.height = Math.round(innerHeight / 2);
+    fctx = fx.getContext("2d");
+    parts = [];
+    if (red()) return;
+    const n = innerWidth < 900 ? 22 : 40;
+    for (let i = 0; i < n; i++) parts.push(ash(true));
+  }
+  function ash(any) {
+    const big = Math.random() < 0.18;
+    return { x: Math.random() * fx.width, y: any ? Math.random() * fx.height : -6, vx: 4 + Math.random() * 8, vy: 6 + Math.random() * 10, r: big ? 2 + Math.random() * 3 : 0.6 + Math.random() * 1.1, a: big ? 0.08 + Math.random() * 0.08 : 0.25 + Math.random() * 0.35, ember: Math.random() < 0.25, ph: Math.random() * 6 };
+  }
+  function sprayFx() {
+    if (red() || !fx) return;
+    const rig = R.querySelector(".vsChar").getBoundingClientRect(), cx = (rig.left + rig.width / 2) / 2, cy = (rig.top + rig.height * 0.6) / 2;
+    const k = curKey(ui.slot), col = k && ui.tint[k] || "#e8e4d8";
+    for (let i = 0; i < 26; i++) parts.push({ x: cx + (Math.random() - 0.5) * 30, y: cy + (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60, r: 0.8 + Math.random() * 1.6, a: 0.9, sp: 1, col, life: 0.5 + Math.random() * 0.4 });
+  }
+  function fxDraw(now) {
+    if (!fctx) return;
+    const dt = Math.min(0.05, (now - (lastFx || now)) / 1000);
+    lastFx = now;
+    const x = fctx;
+    x.clearRect(0, 0, fx.width, fx.height);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.sp) {
+        p.life -= dt;
+        p.vx *= 0.92; p.vy *= 0.92;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        x.globalAlpha = Math.min(1, p.life * 2);
+        x.fillStyle = p.col;
+        x.fillRect(p.x, p.y, p.r, p.r);
+        continue;
+      }
+      p.ph += dt;
+      p.x += Math.sin(p.ph * 1.3) * 0.15;
+      if (p.y > fx.height + 6 || p.x > fx.width + 6) { parts[i] = ash(false); parts[i].x = Math.random() * fx.width * 0.8 - 20; continue; }
+      x.globalAlpha = p.a * (p.ember ? 0.6 + 0.4 * Math.sin(p.ph * 5) : 1);
+      x.fillStyle = p.ember ? "#ffb060" : "#c8c0b8";
+      if (p.r > 1.8) { x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); } else x.fillRect(p.x, p.y, p.r, p.r);
+    }
+    x.globalAlpha = 1;
+  }
+
+  // ---------- foto ----------
+  let photoBlob = null;
+  function photo() {
+    sfx("swap");
+    const W = 1280, H2 = 720, c = document.createElement("canvas");
+    c.width = W; c.height = H2;
+    const x = c.getContext("2d");
+    const bg = new Image();
+    bg.onload = () => {
+      const s = Math.max(W / bg.width, H2 / bg.height) * 1.08, bw = bg.width * s, bh = bg.height * s;
+      x.imageSmoothingEnabled = true;
+      x.drawImage(bg, (W - bw) / 2, (H2 - bh) * 0.42, bw, bh);
+      let g = x.createRadialGradient(W / 2, H2 * 0.55, 60, W / 2, H2 * 0.55, W * 0.62);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(4,3,8,.78)");
+      x.fillStyle = g; x.fillRect(0, 0, W, H2);
+      g = x.createRadialGradient(W / 2, H2 * 0.45, 10, W / 2, H2 * 0.45, 300);
+      g.addColorStop(0, "rgba(255,206,120,.22)"); g.addColorStop(1, "rgba(255,160,70,0)");
+      x.fillStyle = g; x.fillRect(0, 0, W, H2);
+      // personagem grande + reflexo no chão molhado
+      const k = Math.max(3, Math.floor((H2 * 0.78) / (body.h + 6))), t = document.createElement("canvas");
+      t.width = t.height = F;
+      const fr = frameNow(performance.now());
+      LOOK.drawPreview(t, { look: ui.look, eq: ui.eq, tint: ui.tint, anim: fr.a, frame: fr.f, scale: 1, face: ui.face, floor: false });
+      x.imageSmoothingEnabled = false;
+      const ox = W / 2 - F / 2 * k, oy = H2 * 0.93 - FEET * k;
+      x.fillStyle = "rgba(0,0,0,.6)";
+      x.beginPath(); x.ellipse(W / 2, H2 * 0.93, 20 * k, 2.4 * k, 0, 0, 7); x.fill();
+      x.save(); x.globalAlpha = 0.18; x.translate(0, 2 * (oy + FEET * k)); x.scale(1, -1); x.drawImage(t, ox, oy, F * k, F * k); x.restore();
+      g = x.createLinearGradient(0, H2 * 0.93, 0, H2);
+      g.addColorStop(0, "rgba(6,5,10,0)"); g.addColorStop(1, "rgba(6,5,10,.85)");
+      x.fillStyle = g; x.fillRect(0, H2 * 0.93, W, H2 * 0.07);
+      x.drawImage(t, ox, oy, F * k, F * k);
+      // assinatura no muro
+      const nm = ($("tName") && $("tName").textContent || "VOC\xCA").toUpperCase();
+      x.save(); x.translate(44, 64); x.rotate(-0.025);
+      x.font = "40px Yoster, monospace"; x.fillStyle = "#e8862a"; x.fillRect(-12, -40, x.measureText(nm).width + 24, 52);
+      x.fillStyle = "#1a0d00"; x.fillText(nm, 0, 0);
+      x.restore();
+      x.font = "22px Pixelzone, monospace"; x.fillStyle = "rgba(243,234,216,.85)";
+      x.fillText("N\xCDVEL " + level() + " \xB7 " + inv().length + " PE\xC7AS", 44, 108);
+      x.font = "44px Yoster, monospace"; x.textAlign = "right";
+      x.fillStyle = "#1b0302"; x.fillText("QUEBRADA Z", W - 40, H2 - 36);
+      x.fillStyle = "#ffd84a"; x.fillText("QUEBRADA Z", W - 44, H2 - 40);
+      c.toBlob((b) => {
+        photoBlob = b;
+        const P = R.querySelector(".vsPhoto"), img = P.querySelector("img");
+        if (img.src) try { URL.revokeObjectURL(img.src); } catch (e) {}
+        img.src = URL.createObjectURL(b);
+        const file = new File([b], "quebrada-z-visual.png", { type: "image/png" });
+        const sh = P.querySelector(".vsShare");
+        sh.classList.toggle("hidden", !(navigator.canShare && navigator.canShare({ files: [file] })));
+        sh.onclick = () => navigator.share({ files: [file], title: "Quebrada Z", text: "Meu visual no Quebrada Z" }).catch(() => {});
+        P.querySelector(".vsDl").onclick = () => { const a = document.createElement("a"); a.href = img.src; a.download = "quebrada-z-visual.png"; document.body.append(a); a.click(); a.remove(); try { UI.toast("IMAGEM BAIXADA"); } catch (e) {} };
+        P.classList.remove("hidden");
+        try { SFX.hiss && SFX.hiss(); } catch (e) {}
+      }, "image/png");
+    };
+    bg.src = innerWidth < 1000 ? "media/vestiario/fundo-leve.webp" : "media/vestiario/fundo.webp";
+  }
+
+  window.VST = { open, close, ui };
+  // a foto do personagem no menu e no perfil também abre o vestiário
+  const hook = () => {
+    for (const id of ["tAvatar", "pfAvatar"]) {
+      const c = $(id);
+      if (!c || c.dataset.vst) continue;
+      c.dataset.vst = 1;
+      c.style.cursor = "pointer";
+      c.title = "Abrir o vesti\xE1rio";
+      c.addEventListener("click", (e) => { e.stopPropagation(); sfx("swap"); open(id === "pfAvatar" ? "profile" : "title"); });
+    }
+  };
+  hook();
+  addEventListener("load", hook);
 })();
 </script>
 </body>
