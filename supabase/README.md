@@ -168,3 +168,12 @@ update public.daily_cfg set active = false;                 -- pausa a diária
 ```
 
 - Teste local: `sh tests/integration/diaria/run.sh`.
+
+## Desafio do dia (v29.21, migração `migrations/v29_21_desafio.sql`)
+
+- Rodar depois de `v29_19_diaria` (usa o mesmo dia de Brasília). Pode rodar de novo sem apagar desafios nem resultados.
+- `challenge_today(limite)`: mapa e semente de hoje (iguais para todos, sorteados pela data), quando acaba, sua melhor partida e tentativas, ranking do dia (top N + a sua linha) e o campeão de ontem.
+- `challenge_start()`: abre a partida do desafio no mapa do dia (`runs.challenge` = dia). O resultado vai pelo `submit_run` de sempre; um gatilho em `runs` põe no ranking (`challenge_scores`) só partida aceita, valendo a melhor (onda, abates, menos tempo). Precisa ter nome (`SEM_NOME`).
+- O jogo usa a semente para o horário, o clima, a loja e a arrumação do mapa; o desafio é solo (sem bots).
+- Mapas sorteáveis em `challenge_maps` (`update public.challenge_maps set active = false where map_id = 'lapa';`).
+- Teste local: `sh tests/integration/desafio/run.sh`.

@@ -2089,6 +2089,56 @@ body.gpOn #pause .panel{max-width:640px!important}
 body.vstOn #qzVer{display:none}
 body.vstOn #ntPop{display:none}
 </style>
+<style id="dsCss">
+/* ==== DESAFIO DO DIA v29.21: placa no menu + painel com mapa e ranking do dia ==== */
+#dsPlaca{--dk:1;position:absolute;z-index:6;display:flex;align-items:center;gap:calc(8px*var(--dk));padding:calc(6px*var(--dk)) calc(12px*var(--dk)) calc(6px*var(--dk)) calc(9px*var(--dk));
+  background:#241018;border:2px solid #000;color:#e8e2cf;cursor:pointer;text-align:left;font:400 calc(11px*var(--dk))/1.1 var(--fz);
+  box-shadow:inset 0 0 0 1px #7a2a3a,inset 0 -3px 0 #12070b,calc(4px*var(--dk)) calc(4px*var(--dk)) 0 rgba(0,0,0,.6);transform:rotate(.8deg);transition:transform .14s cubic-bezier(.3,1.6,.5,1),background .1s;-webkit-tap-highlight-color:transparent}
+#dsPlaca.hidden{display:none}
+#dsPlaca::before{content:'';position:absolute;left:50%;top:calc(-6px*var(--dk));width:calc(30px*var(--dk));height:calc(10px*var(--dk));translate:-50% 0;rotate:-5deg;background:rgba(226,214,170,.78);box-shadow:inset 0 0 0 1px rgba(160,148,110,.5);pointer-events:none;clip-path:polygon(0 8%,6% 0,12% 10%,20% 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+#dsPlaca:hover,#dsPlaca:focus-visible{transform:rotate(0) translateY(-2px) scale(1.04);background:#341824;outline:none}
+#dsPlaca:focus-visible{box-shadow:0 0 0 3px #ffd84a,calc(4px*var(--dk)) calc(4px*var(--dk)) 0 rgba(0,0,0,.6)}
+#dsPlaca:active{transform:translateY(1px) scale(.96)}
+#dsPlaca .dsIco{width:calc(24px*var(--dk));height:calc(24px*var(--dk));flex:none}
+#dsPlaca .dsT{display:flex;flex-direction:column;gap:calc(3px*var(--dk))}
+#dsPlaca small{font-size:calc(9px*var(--dk));color:#ff8a7a;letter-spacing:.5px}
+#dsPlaca b{font:400 calc(14px*var(--dk))/1 var(--fz);color:#fff;letter-spacing:.5px;max-width:calc(170px*var(--dk));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dsPlaca em{font:400 calc(10px*var(--dk))/1 var(--fz);color:#ffd84a;font-style:normal}
+
+#dsOv{position:fixed;inset:0;z-index:55;background:rgba(5,3,8,.8);display:flex;align-items:center;justify-content:center;padding:max(8px,var(--sat)) max(8px,var(--sar)) max(8px,var(--sab)) max(8px,var(--sal))}
+#dsOv .dsBox{--k:1;position:relative;width:min(980px,97vw);max-height:96vh;overflow:auto;box-sizing:border-box;background:#17141d;border:3px solid #000;box-shadow:inset 0 0 0 2px #4a4458,8px 8px 0 rgba(0,0,0,.6);
+  padding:calc(12px*var(--k)) calc(16px*var(--k));color:#e8e2cf;font:400 calc(12px*var(--k))/1.35 var(--fz);transform:rotate(.3deg);animation:dsIn .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes dsIn{from{transform:scale(.92) rotate(2deg);opacity:0}}
+#dsOv .dsHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:calc(8px*var(--k))}
+#dsOv h2{margin:0;font:400 calc(22px*var(--k))/1 var(--fz);color:#ff5a4a;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+#dsOv .dsX{width:calc(34px*var(--k));height:calc(34px*var(--k));min-width:30px;min-height:30px;background:#2a2533;border:2px solid #000;color:#e8e2cf;font:400 calc(16px*var(--k))/1 var(--fz);cursor:pointer}
+#dsOv .dsX:hover,#dsOv .dsX:focus-visible{background:#e0283a;color:#fff;outline:none}
+#dsOv .dsGrid{display:grid;grid-template-columns:1.05fr 1fr;gap:calc(14px*var(--k))}
+#dsOv .dsMap{display:flex;flex-direction:column;gap:calc(8px*var(--k))}
+#dsOv .dsArt{aspect-ratio:16/9;max-height:calc(190px*var(--k));background:#0b0910 center/cover;border:2px solid #000;box-shadow:inset 0 0 0 1px #4a4458;image-rendering:pixelated}
+#dsOv .dsInfo{display:flex;flex-direction:column;gap:calc(4px*var(--k))}
+#dsOv .dsName{font:400 calc(20px*var(--k))/1 var(--fz);color:#fff}
+#dsOv .dsPer{align-self:flex-start;padding:2px 8px 1px;border:2px solid #000;font:400 calc(12px*var(--k))/1.2 var(--fz);color:#0b0910;background:#ffd84a}
+#dsOv .dsPer.ptarde{background:#ff9a3c}#dsOv .dsPer.pnoite{background:#8ab8ff}
+#dsOv .dsInfo small{color:#a59fb4;font-size:calc(11px*var(--k))}
+#dsOv .dsRule,#dsOv .dsMe,#dsOv .dsMsg,#dsOv .dsY{margin:calc(3px*var(--k)) 0;color:#cfc8b8}
+#dsOv .dsMe b,#dsOv .dsY b{color:#ffd84a;font-weight:400}
+#dsOv .dsEnd{display:flex;align-items:baseline;gap:8px}
+#dsOv .dsEnd small{color:#a59fb4}#dsOv .dsEnd b{font:400 calc(18px*var(--k))/1 var(--fz);color:#8be04e;letter-spacing:1px}
+#dsOv .dsGo{align-self:flex-start;font:400 calc(18px*var(--k))/1 var(--fz)!important;padding:calc(11px*var(--k)) calc(22px*var(--k))!important;min-height:44px;margin-top:calc(4px*var(--k))}
+#dsOv .dsGo:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}
+#dsOv .dsRank{background:#0f0d13;border:2px solid #000;box-shadow:inset 0 0 0 1px #3e3849;padding:calc(8px*var(--k)) calc(10px*var(--k));min-width:0;overflow:auto;max-height:calc(380px*var(--k))}
+#dsOv .dsRH{font:400 calc(15px*var(--k))/1 var(--fz);color:#ffd84a;margin-bottom:calc(6px*var(--k))}
+#dsOv .dsRH small{color:#a59fb4;font-size:calc(11px*var(--k));margin-left:6px}
+#dsOv table{width:100%;border-collapse:collapse;font-size:calc(12px*var(--k))}
+#dsOv th{text-align:left;color:#a59fb4;font-weight:400;padding:2px 4px;border-bottom:1px solid #3e3849}
+#dsOv td{padding:calc(4px*var(--k)) 4px;border-bottom:1px solid #221e2b;white-space:nowrap}
+#dsOv td:nth-child(2){max-width:calc(150px*var(--k));overflow:hidden;text-overflow:ellipsis}
+#dsOv tr:nth-child(1) td:first-child{color:#ffd84a}#dsOv tr:nth-child(2) td:first-child{color:#d8d8e8}#dsOv tr:nth-child(3) td:first-child{color:#e0a060}
+#dsOv tr.me td{background:#3a2a08;color:#fff}
+@media (max-height:480px){#dsOv .dsArt{max-height:calc(110px*var(--k))}#dsOv .dsRule{display:none}}
+@media (prefers-reduced-motion:reduce){#dsOv .dsBox{animation:none}}
+</style>
 </head>
 <body>
 <div id="qzLoad" style="position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 42%,#1e1432,#0d0b14 70%);color:#e8e4d8;transition:opacity .4s">
@@ -2552,7 +2602,7 @@ const VESTS = { "1": { "x": 52, "y": 81, "src": "data:image/png;base64,iVBORw0KG
 const ART = { "dia": "media/a/16f0a19b6cd1.webp", "tarde": "media/a/255865ed3a44.webp", "noite": "media/a/95b3b736b606.webp", "logo": "media/a/3e8fa60e1bf0.webp", "help": "media/a/1a1d50345142.webp" };
 const GORE_MASKS = [{ "k": "crown", "a": 2.33, "S": [35, 22, 19, 11, "AAAMAAAAAcADgAB4B/4AHwHv4APgff8AXA+f8AuD8/GAOPw+EAcXg8AA4OA8ABw4B8ADhwB4IHDgDwYMOADw4cYADx/54Abz//gAP3//AAP//8AAf//8AAH//wAAD8AAAA=="], "L": [59, 37, 31, 19, "AAAAADAAAAAAAAAPAAAAAAAAAfAAAAAAAAA+AAD/gAAAD8AAf/8AAAP4AB+/+AAAf4AH9/+AAA/wA/7/+AADvgB/j//AAGfAH/H//AAE+Af+P/3AAI+B/8P/DgAB8D/wP+DgAD8G/Af4BgAH4J+Af4BAAPwj4APwAAAfgHwAfwAAA+AfAA/wAAB8A+AA/wAAD4B4AA/gCAHwHwAA+AEAPgPgAB+AMAeA+AAB+A8A8B4AAB+B8B8HgAAD+D8/4fQAAj+D//5/AAAz+H///8AAAz0H//74AAAb8f/7vgAAAb9//3+AAAAf////4AAAA/////+AAAAf////4AAAAH////AAAAAB//xwAAAAAB/wAAAA"] }, { "k": "jet", "a": -0.641, "S": [40, 60, 1, 43, "AAAAACAAAAAB4AAAAAPAAAAAB8AAAAAPgAAAAB+AAAAAPwAAAAB/AAAAAP4AAAAB/gAAAAP+AAAAA/wAAAAD/AAAAAf8AAAAD/wAAAAf+AAAAD/4AAAAf/AAAAD/8AAAAf/4AAAD//wAAAf//gAAB///4AAD///4AAH///wAAf///gAD///+AAP///8AB////wAH////AA///34AH//8PgD///AAAP//4AAF9//AAA/B/gAAD8D8AAAAQPwBgAAAfgAAAAB/7AAAAP/8AAAA//gAAAP8zAAAD/H8AAAfAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAEAAAAAAwAAAAADAAAAAAIAAAAAAgAAAAA"], "L": [67, 100, 1, 72, "AAAAAAAAAGAAAAAAAAAAPAAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAA/wAAAAAAAAA/4AAAAAAAAA/4AAAAAAAAA/8AAAAAAAAA/8AAAAAAAAA/+AAAAAAAAA/+AAAAAAAAA//AAAAAAAAA//AAAAAAAAA//gAAAAAAAA//wAAAAAAAAf/4AAAAAAAAf/4AAAAAAAAH/8AAAAAAAAH/+AAAAAAAAH//AAAAAAAAH//gAAAAAAAH//wAAAAAAAH//wAAAAAAAH//wAAAAAAAD//wAAAAAAAD//4AAAAAAAD//4AAAAAAAH//8AAAAAAAH//+AAAAAAAH///AAAAAAAH///wAAAAAAH///8AAAAAAH////AAAAAAH////wAAAAAD/////8AAAAA/////+AAAAAf/////wAAAAP/////+AAAAB//////wAAAA//////4AAAAf/////8AAAAf//////gAAAP//////wAAAP//////8AAAH//////+AAAD///////AAAD///////gAAD///////wAAD/////3/wAAD/////w/4AAD////+AP4AAF////8APwAAf////8AAAAAP////8AAAACH////8AAAABn8P//8AAAAA/8B//wAAAAA/8Af/gAAAAA/+AH/gAAAAAQOAD/gAA4AAABAD/wAA8AAAAAA/8AAcAAAAAAH/AAAAAAAAAD//jgAAAAAAH///gAAAAAAD///8AAAAAAB///8AAAAAAA///4AAAAAAD/+PGAAAAAAD//HPwAAAAAH/4H/4AAAAAD/gHwAAAAAAP+AAAAAAAAA/4AAAAAAAAA3gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAIAAAAAAAAAAEAAAAAAAAAAGAAAAAAAAAADAAAAAAAAAABgAAAAAAAAABwAAAAAAAAAA4AAAAAAAAAAYAAAAAAAAAAMAAAAAAAAAAEAAAAAAAAAACAAAAAAAAAAA=="] }, { "k": "burst", "a": -1.983, "S": [34, 31, 21, 25, "AAADwAAAA/4AAAD/8AAAP/gAAH/4AAAf+AAAB/4AAAP/AAAA/8AAAB/wAAAH/AAAA/8AAAD/wAAAP/AAAA//gAAH//gAAf//gAB//+AAf//8AD///js///4f////h///88H//4AQf/8AAB//wAAP+fwAA/4fgAB/h+AAAAHwAAAAOAAA"], "L": [56, 52, 36, 41, "AAAAAAfgAAAAAAAf/AAAAAAAP/4AAAAAAH//4AAAAAB///AAAAAAf//gAAAAAf//wAAAAAf//gAAAAAP//gAAAAAD//4AAAAAA//8AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAAf/8AAAAAAH//AAAAAAA//wAAAAAAP/8AAAAAAD//AAAAAAB//4AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAA///AAAAAAP///AAAAAD///4AAAAB////gAAAAf///+AAAAP////wAAAD////+AAAB/////wAAB/////8AAA/////8AAA/////+A84/////+Af///////gP///////4D//////H8B/////+APAf////gAAwH///+AAAAA////AAAAAP///wAAAAP/+//AAAAD//D/8AAAA//wX/gAAAH/8A/4AAAB//gf+AAAAH54H8AAAAAAAB/gAAAAAAAP4AAAAAAAB8AAAAA=="] }, { "k": "burst", "a": -2.542, "S": [28, 46, 26, 21, "wAAABAAAABAAACAAAAIHAAAgfAAAA/gAAD+CAgH+ICAP9wYB/zhAD/GOAD+/4AP//gAZ/7ABn+oAcJgjA70AAA/gAAB8AAAPwAAA8AAAD+gAAHmAAAY+AAAGAAAAQAAAAAAACAAAAgAAAGAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAA="], "L": [46, 76, 43, 35, "wAAAAAADgAAAAAADAAAAAAACAAAAAAgEAAAAADAAAAAAAMAHAAAAAwAeAAAADAB8AAAAEAH8AAAAAAP5AAAAAA/+AIAIAB/8AgAwAH/4GADAAP/4cAMAAf/7wBwAD//PgGAAP/4PgYAAf/geDgAA//B4fAAA/+P/8AAB////wAAH////AAAPP//vAAA4//+cAADh7/ZgAA8DHAGAAHgMMAQMQPD5gBA8AG/2AAAAAf/gAAAAAf8AAAAAA/wAAAAAP+AAAAAB/AAAAAAH8AAAAAAf7AAAAAA//QAAAAB/DAAAAADgPwAAAAODeAAAAAAPAAAAAADAAAAAAAIAAAAAAEAAAAAAAAAAAAAAQAAAAAADAAAAAABAAAAAAAEAAAAAABgAAAAAAOAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAwAAAAAACAAA="] }, { "k": "jet", "a": -1.01, "S": [29, 35, 1, 32, "AAAYAAABwAQAHAAgAeABAB8ACBvwAMD/gAcP+AA4/8ABz3wAD/ngAH+PAAf48AA/z4AB//wAD//AAH/+AAP/8AAX/4ACv/wAKf/gAE//gBp8PADBwMAIDAYAAAAwAAAD4AAAH/YAAH/gAAP8AAD/AAAHwAAAfAAAA4AAACAAAA=="], "L": [49, 58, 2, 53, "AAAAAGAAAAAAAHAAAAAAAHgAAEAAAPwAACAAAPwAABAAAPwAABgAAP4AAAwAAP8AAAYAMP+AAAMAOf+AAAOAHf/AAAHgH//AAADwH//gAAB4D//gAAA8D5/wAAAfH4/wAAAPn8P4AAAP/+H8AAAH/+D8AAAD/+D+AAAB//B+AAAB//B/AAAA//D/gAAAf/5/wAAAP///4AAAP///4AAAH///8AAAD///+AAAB///+AAAA7///AAAAZ///gAABs///gAAA2f//4AAAiH//8AAADD///AAABh///wAAMg/4f4AAOQfwD4AAOAPwA4AAMADgAcAAIABwAOAAAAAwAHgAAAAAADwAAAAAAD+AAAAAAB/4AAAAAA//zgAAAAP//4AAAAD//gAAAAD/+AAAAAH/4AAAAAf/gAAAAAP/AAAAAAP+AAAAAAH8AAAAAAD4AAAAAABwAAAAAABgAAAAAABAAAAAAA="] }, { "k": "jet", "a": -0.461, "S": [41, 50, 1, 27, "AAAAAMAAAAAH4AAACB/AABgOH8AADAe/4AAHh//AAAPH/8AAA8P/8AADw//8AAHn5/wAAf/D+AAA/4P4AABfw/gAAA/A/AAAHoB/AAAeAH8AAAwAEAAAACAAAAAAMADwAAAQA/AAAAAH4AAAAB/AAAAAB8AAAAABwAAAAAH4AAAAD/wAAAAH/gAAAAIMAAAAADAAAAAADAAAACFvAAAAGP/gAAAGP/gAAAG/fgAAAP+AAAAAP+AAAAAP+AAAAAH+AAAAAH+AAAAAD+AAAAAB+AAAAAB+AAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAIA="], "L": [69, 83, 1, 45, "AAAAAAAAA4AAAAAAAAAB/gAAAAAAAAA/4AAAAAAAAD/+AAAAEAAwA//AAAABwAPAP/wAAAAOAB4D/8AAAABwAOR//AAAAAfgD/f/wAAAAD+A///4AAAAAfwf//+AAAAAD8H///4AAAAA/Af///gAAAAPwB///+AAAAB+Bv///wAAAAfw/8//8AAAAD//sD/8AAAAA///A//AAAAAH//AH/wAAAAB//4B/8AAAAAO/+Af/gAAAAAn/gB/4AAAAAB/4AP/gAAAAAPcAD/+AAAAAPwAAP/gAAAAB8AAD/4AAAAAfAAAfoAAAAADgAABAAAAAAAICAAAAAAAAAABwAAAMAAAAAAMAAAfwAAAAAAgAA/8AAAAAAIAAP/AAAAAAAAAP/AAAAAAAAAD/gAAAAAAAAH/4AAAAAAAAA/+AAAAAAAAAB/AAAAAAAAAAH4AAAAAAAAAB+AAAAAAAAAAf+AAAAAAAACH/gAAAAAAAAf/+AAAAAAAAH//4AAAAAAAA//+AAAAAAAACAOAAAAAAAAAAQAAAAAAAAAAHAAAAAAAAAAA8AAAAAAAAAADwAAAAAAAQCc/AAAAAAAHA//+AAAAAAAcD//4AAAAAABwf//wAAAAAAHB///AAAAAAAcf+/8AAAAAAD3/A5AAAAAAAP/8AAAAAAAAA//wAAAAAAAAD//AAAAAAAAAP/8AAAAAAAAA//wAAAAAAAAB//AAAAAAAAAH/8AAAAAAAAAb/wAAAAAAAAAP/AAAAAAAAAA/8AAAAAAAAAB/wAAAAAAAAAH/AAAAAAAAAAP8AAAAAAAAAAPgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAB4AAAAAAAAAAOAAAAAAAAAABg="] }, { "k": "crown", "a": -1.647, "S": [40, 34, 19, 34, "AAAwAAAAADAAAAAAMAAAAAAwAAAAAHgAAAAAeAAAAAD4AAAAAPgAAAAA/AAAAAH8AAAAAfwAAAAD/AAAAAP8AAAAC/4AAAAf/gAAAB/+AAAAD/4AAIAP9gAAAG/mAAI4efIABzx78AAMHn/xAEAPOP+HwA/wQ8+wB/jB7wAD/8D+AAH/4P8AAf8B/gAB3wP4AABvB/AAAA4DgAAADgEAAAAEBAAAAAAAAAA="], "L": [67, 58, 31, 56, "AAAAAYAAAAAAAAAAOAAAAAAAAAAHAAAAAAAAAAHgAAAAAAAAADwAAAAAAAAAB4AAAAAAAAAB8AAAAAAAAAA/AAAAAAAAAAfgAAAAAAAAAfwAAAAAAAAAf4AAAAAAAAAP8AAAAAAAAAH+AAAAAAAAAD/gAAAAAAAAB/wAAAAAAAAB/4AAAAAAAAB/8AAAAAAAAA/+AAAAAAAAAf/AAAAAAAAAf/wAAAAAAAAP/4AAAAAAAAH/8AAAAAAAAz//AAAAAAAA///gAAAAAAAf//wAAAAAAAP//4AAAAAAAH//8AAAAAAAB//+AAAADAAA///AAAABgAAf/zgAAAAwADP/54AAAAAAD3f4cAAABg4B/v+OAAAB4eA/z/jAAAB8Pgfz/xgAAB8H4P5/4QAAA4D+H//8OAAIAA/x/3/PgDsAAP8/h//wH+AAD//gP/8P+wAB//gGD+P+cAA//wOA/n+OAAP/5/AH7+AAAD/9/wD/+AAAAf+/8A//gAAAP/f+A//wAAAH/v6Af/wAAAD//wAf/wAAAA//4Af/AAAAAPv8Af/gAAAABz+AP/gAAAAAJ+AH/gAAAAAB+AA5AAAAAAA/AAYAAAAAAAHgA4AAAAAAABgAYAAAAAAAAQAIAAAAAAAAAAAAAAAA"] }, { "k": "jet", "a": -0.766, "S": [40, 38, 1, 37, "AACAAAAAAYAAAAADAAAAAAAAAAAAADwAAAAD+AAAAAf4AAAAH/AAAAH/4AAAA8PAAAADg8AAAAcDgAAABgPAAAAEA8AAAAQBwAAAAAGAAAAAAcY8HwAB//wfAAH//n4wAf///DAB///8ODP///A998P/gH/mAH4AfMAAPAFwwAA8A2AAAHgAQAAAYAAAAACAIAAAH8AAAAf/gAAAA/gAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="], "L": [67, 64, 1, 62, "AAAAGAAAAAAAAAAHAAAAAAAAAAHAAAAAAAAAADAAAAAAAAAADAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAH/wAAAAAAAAP/4AAAAAAAAf/4AAAAAAAAf/4AAAAAAAP//4AAAAAAAf//4AAAAAAAPgP4AAAAAAAPgD8AAAAAAAHgB+AAAAAAADgA+AAAAAAADgA/AAAAAAADgAfgAAAAAABwAP4AAAAAAAwAD8AAAAAAAYAA+AAAAAAAEAAfAAAAAAAAAAHAAAAAAAAAADgAAAADwAAAB4OB8Af8AAAA+fz/gD+AAAAf///wH/AAAAP///4H/BgAAH///+P/AwAAH//////AcAAD//////geAAB//////wPgBh//////wHwDw//////AD+P4/////+AB//8/4P//8AB//8fgAf/wAA//8eAAB/gAAf8+MAAAfgADPwOAAAAfwADvwGAAAAP4AB3gAAAAAP4AADwAAAAAH8AABwAAAAAHwAIAYAAAAAHAAMAAAAAAAPAAGAAAAAAP/wAAAAAAAD//4AAAAAAA///8AAAAAAAf//8AAAAAAAD/8AAAAAAAAAH8AAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.455, "S": [35, 33, 1, 25, "AAAAAOAAAAH8AAAB/wAAAP/AAAB/8AAAP/wAAA//AAAD/8AADv/wAAH//AAA//8AAB//wAAH//AAAf/8gAB//4AAD//4AAf//gAA//+AAD//8AAH//wAAd//AAAh/+AADB//AAED//4AcP//gAgf/+AAg//AADD/4AAH//4AAH//8AAA//8AAD//AAAA8AAAAA=="], "L": [58, 55, 1, 42, "AAAAAAAAA8AAAAAAAA/wAAAAAAAf+AAAAAAAH/4AAAAAAD//AAAAAAB//wAAAAAAf/+AAAAAAH//wAAAAAA//+AAAAAAP//wAAAAAD//+AAAAAAf//wAAAAAD//+AAAAAOf//wAAAAD7//+AAAAAP///wAAAAB///+AAAAAf///4AAAAD////AAAAAP///4AAAAB////AAAAAP///4AAAAB////GAAAAP///8QAAAA////gAAAAH////gAAAA////+AAAAH////wAAAA////+AAAAD////4AAAAf////AAAAB////4AAAAH////gAAAB////+AAAAHz///gAAAAcH//+AAAADgP//8AAAAcA///4AAABwB////wAAPAH////gAA+A////8AAHwH////gAAcAP///4AAAAB///+AAADgD//8AAAAeB//+AAAAB8///8AAAAH////4AAAA/////4AAAAf////wAAAAA////wAAAAH///+AAAAA///+AAAAAA/wB4AAAAAAfwAAAAAA"] }, { "k": "crown", "a": 2.121, "S": [30, 27, 16, 14, "AABgAAABgAAABgD4ADhH+ADwe/ADwe/gHwefwBw+f4Ax+fMA58fGA5cPAA4cHgA44HgAw4DwAwwDgAwwDwgxwB5wxgA47zgA8/7wAc//gA+//gAf//AAf//gAP//AAD/+AAB+AAA"], "L": [50, 45, 26, 23, "AAAABgAAAAAAA8AAAAAAAPAAAAAAADwABwAAAA8AA/wAAAfAwf/wAAPwAPv+AAD+Af7/wAA/gD+/+AAP4B/v/gAHeAf5/+ABngP+f/wAJ4D/n/8ACfB/5/7wAHwf8f8cAB8H/D/DgAfh/g/wMAH4X4H8BAB+B8A/AQAfgfAH4AAHwHwB+AAB8D4AfwAAfA+AD+AAHwPAA/gAB8DwAHwCAfA8AB8AgHwPAAfgMB4HgAD8HgeB4AAfh8Hw8AAH4fH8PAAA/D7/HyAAPw//7+AAB+P///AAAPh///wAAP8f//4AAD/P/38AAAf////AAAD////gAAA/////AAAH////gAAA////wAAAD///4AAAAP/84AAAAB/gAAAA"] }, { "k": "jet", "a": -0.462, "S": [51, 51, 1, 37, "AAAAAAAYAAAAAAAfAAAAAAAfgAAAAAAH8AAAAAAB/AAAAAAA/wAAAAAAP8AAAAAAH/gAAAAAB/8AAAAAAP/AAAAAAD/4AAAAAB//AAAAAAf/wAAAAAH/8AAAAAB//AAAAAB//8AAAAAf//gAAAAP//+AAAAB////wAAAH////gAAAf////gAAD////8AAA/////wAAH/////AAB/////4AA//////AAP///wPwAH///4D4Aj///8AAAG+H//AAAB/gP+EAAAQcB/gAcAAAAH8ADAAAAAf/uAAAAAP//4AAAAB//8AAAAD/8/4AAAAfwPAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAABwAAAAAAAGAAAAAAABwAAAAAAAMAAAAAAABAAAAAAAAA="], "L": [86, 85, 1, 61, "AAAAAAAAAAAAcAAAAAAAAAAAAD/AAAAAAAAAAAAB/wAAAAAAAAAAAB/wAAAAAAAAAAAB/4AAAAAAAAAAAA/8AAAAAAAAAAAA//AAAAAAAAAAAA//gAAAAAAAAAAAf/wAAAAAAAAAAAP/8AAAAAAAAAAAP/8AAAAAAAAAAGH//AAAAAAAAAAAH//gAAAAAAAAAAH//4AAAAAAAAAAB//+AAAAAAAAAAA///gAAAAAAAAAAH//wAAAAAAAAAAH//8AAAAAAAAAAH///AAAAAAAAAAD///wAAAAAAAAAD///4AAAAAAAAAB///4AAAAAAAAAAf//8AAAAAAAAAAf///AAAAAAAAAA////gAAAAAAAAAf///8AAAAAAAAAf////AAAAAAAAAP////wAAAAAAAAP////+AAAAAAAAP/////4AAAAAAAD///////wAAAAAA///////+AAAAAAH///////4AAAAAB////////wAAAAAD////////AAAAAA////////wAAAAAf////////AAAAAP////////4AAAAD/////////AAAAB/////////wAAAAf////////8AAAAf/////////AAAAP/////////wAAAP//////+f/4AAAH//////gA/8AAAN//////gAf4AAA///////gAAAAAIP//////wAAAAADj//////wAAAAAA//wP///4AAAAAAf/wAf/+BgAAAAB//8AD//AIAAAAAKAeAB//gAAHwAAAABAAf/4AAB8AAAAAAAB//gAAcAAAAAAAAH//8PAAAAAAAAAP////gAAAAAAAAD/////AAAAAAAAA/////AAAAAAAAB/////gAAAAAAAA///Hz+AAAAAAAB//wD//wAAAAAAAf/gB/AAAAAAAAf/8AAAAAAAAAAAP/wAAAAAAAAAAADPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAYAAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAAA4AAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAABwAAAAAAAAAAAAAYAAAAAAAAAAAAAEAAAAAAAAAAAAA="] }, { "k": "burst", "a": -2.142, "S": [43, 26, 27, 21, "AAAAD4AAAAAH/8AAAAH/+AAAAP/+AAAAP/4AAAAP/4AAAAH/4AAAAD/4AAAAA/8AAAAA//AAAAAf/gAAAAf/wAAAAP//wAAAP//+gAAP///wAAf///8AA////4f/////wf/////4P///+A8H//8AAAH//+QAAD/4/8AAA/8H+AAAHmD8AAAAAA+AAAA="], "L": [72, 44, 45, 35, "AAAAAAAB/wAAAAAAAAAP//AAAAAAAAAf//+AAAAAAAA////gAAAAAAA////AAAAAAAD///+AAAAAAAf///wAAAAAAA///8AAAAAAAA///8AAAAAAAB///wAAAAAAAD///wAAAAAAAD///wAAAAAAAD///AAAAAAAAB///AAAAAAAAA///AAAAAAAAA///AAAAAAAAD///wAAAAAAAD///wAAAAAAAD///wAAAAAAAH///wAAAAAAAH////wAAAAAAH////4AAAAAAP/////MAAAAAf/////8AACAA//////8AAAAA///////AAAAH///////AAAAf//////8AAAB///////wD//////////AH//////////AP/////////+Af///////AB+Af/////8AAAOAP////8AAAAAAP////4YAAAAA//////QAAAAA///D//4AAAAA///A//8AAAAAf//AL/8AAAAAP//gH/8AAAAAD+PgH/gAAAAAAMAAH/wAAAAAAAAAB/AAAAAA"] }, { "k": "burst", "a": -2.669, "S": [35, 39, 33, 18, "AAAAAAAAAAAAAAAAAwDgAADgHwAAAAP2AAAAP+DAMAP/GAYAf/eBgAf8PHAAP+f/AAP//+AAN//uAB47gIADjzAQAB/4AAAA/gAAAD+AAAAP+AAAAH5gAAAGD4AAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [58, 64, 55, 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAABgABAAAAAAHAAfAAAAAA8AB+AAAAABwAH/AAAAACAAP+IAAAAAAA//wAIABAAA//wBgAHAAD//gOAAcAAD//98AHwAAP//34AeAAB//8f8BwAAD//wPwHAAAD//gfB/AAAD//H//8AAAH/////wAAAP/////wAAAf////fAAAB4f//c4AAA/A4eADgAAHwDg4AMAAAHz/nAAgAAAD//4AAAAAAP/+AAAAAACD/wAAAAAAB/+AAAAAAAP+AAAAAAAA/9gAAAAAAB//EAAAAAAB/g/wAAAAADwP/AAAAAAOB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.825, "S": [38, 29, 2, 27, "AAAAYAAAAAeAAEAAfAADAAPwAAwH/4AAcF/+AAHA//AAB58/gAAe/H4AAP/h8AAD/w+AAB/8/gAA///wAAH//8AAB//+AAAb//gAAE//4AADH//gAEh/H4ADAeAYABAGAHAAAAABwAAAAA/+YAAAD/8AAAB/4AAAH/AAAAD/AAAAA8AAAAAAAAAA"], "L": [62, 49, 3, 45, "AAAAAABwAAAAAAAAB8AAAAgAAAB/AAAAYAAAB/wAAAGAEAA/wAAADgAAA/8AAAA4AAAf/AAAAOAA///gAAAHgGff/4AAAB8An//8AAAAfAH//+AAAAHwB///AAAAB+D/H/wAAAAfz/x/4AAAAP//4P+AAAAD//8D+AAAAA//+B/sAAAAf//A/wAAAAP//h/8AAAAD//8f/AAAAA/////wAAAAf////4AAAAH////+AAAAB/////AAAAAf////wAAAAHv///8AAAAB7///8AAAAAc////wAAAAOH///8AAAADh////wAAAYwf///8AAAPMH/4P/AAAHgB/wAPAAAHAAHgADwAAAAAB4AA8AAAAAAYAAPgAAAAAAAAH+AAAAAAAAB/+AAAAAAAAf//PgAAAAAD///8AAAAAA///wAAAAAA///AAAAAAH//hAgAAAAB//AAAAAAAA//AAAAAAAAP+QAAAAAAAD+AAAAAAAAB8AAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [53, 42, 1, 23, "AAAAAABwAAAAAAP/AAAGAOA/4AAAMAcH/gAAA+B//+AAAB8P//gAAAP4P//wAAAfH+//gAAB//g/4AAAH/8D/gAAAN/wP+AAAAH+Af8AAAA+AA/4AAADwAB4AAAACAAAAAAAAAAABfAAAAAAAP8AAAAAAD/AAAAAAA/4AAAAAAAfAAAAAAAB/gAAAAAB//AAAAAAD/+AAAAAAAIAAAAAAAA8AAAAACBN8AAAAAHD//AAAAADn//gAAAAD/5fAAAAAD/4AAAAAAL/4AAAAAAA/8AAAAAAA/+AAAAAAAH+AAAAAAAD+AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAGA"], "L": [88, 70, 1, 38, "AAAAAAAAAAAHgAAAAAAAAAAAB//AAAAAAAAAAAH//wAAAAAQAAGAA//+AAAAADwAB8AP//AAAAAAPAAHwB//4AAAAAA8AAeY///gAAAAAP+AH////wAAAAAA/8D////4AAAAAAD/gf////gAAAAAMf4A/////gAAAAAD/YB/////AAAAAAf9H/////8AAAAAB////j///AAAAAAP///gP//AAAAAAB///8A//4AAAAAAP//+AH/+AAAAAAA9//wB//4AAAAAAAv/+AB//gAAAAAAA//gAP//AAAAAAA/5wAA//8AAAAAAD+AAAH//AAAAAAAfwAAAf7AAAAAAAB4AAAAQACAAAAAACAAAAAABgAAAAAAAAAAABn/AAAAAAAAAAAAP/8AAAAAAAAAAAB//AAAAAAAAAAAB//AAAAAAAAAAAH//gIAAAAAAAAAA//8AgAAAAAAAAAB//AAAAAAAAAAAAB/wAAAAAAAAAAAAH+AAAAAAAAAAAAA//gAAAAAAAAAAP//+AAAAAAAAAAB///8AAAAAAAAAAH///AAAAAAAAAAAICHgAAAAAAAAAAAAcAAAAAAAAAAAAAD4AAAAAAAAAAAAAD4AAAAAAAAAEAM8/4AAAAAAAAA+B///8AAAAAAAAB8D///8AAAAAAAAD4H///8AAAAAAAAB4//v/4AAAAAAAAH3/4TzAAAAAAAAAP//wAAAAAAAAAAAP//wAAAAAAAAAACf//gAAAAAAAAAAA///gAAAAAAAAAAAf//gAAAAAAAAAAAf//gAAAAAAAAAAA7//AAAAAAAAAAAAD/+AAAAAAAAAAAAH/8AAAAAAAAAAAAH/8AAAAAAAAAAAAB/4AAAAAAAAAAAAAfgAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAHwAAAAAAAAAAAAAfAAAAAAAAAAAAABw="] }, { "k": "crown", "a": -1.633, "S": [34, 42, 16, 41, "AACAAAAAIAAAABgAAAAGAAAAAYAAAABwAAAAPAAAAA8AAAADwAAAAPAAAAA8AAAAHwAAAAfAAAAD+AAAAP4AAAA/gAAAL+AAAA/4AAAD/gAAAP+AAAA/4AAAD/gAAAvzAADH/sADMe+QAI575ABDz/2AgHvP4KAP4fzwA/AHeAD+YO4AH/w/AAP/D+AA/4P4AD/B+AAG8PwAALw/AAAOBgAAA4EAAABAAAAAEAAAAAAAAAA="], "L": [56, 70, 26, 69, "AAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAD4AAAAAAAA+AAAAAAAAPgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfwAAAAAAAH8AAAAAAAD/AAAAAAAB/wAAAAAAAf8AAAAAAAH/AAAAAAAB/wAAAAAAA/+AAAAAAAP/gAAAAAAj/4AAAAAAI/+AAAAAABv/wAAAAAA//8AAAAAAP//AAAAAAD//wAAAAAA//8AAAAAAP//AAAAAAB//wAAAAAAf/8AAAAAAH//AAAAAAJ/9wAAAAAHf+OAAAIAD3/jgAAGHA/384AADx4P5/OAAA4eD+/xgAAeHw/v8YAAGB+P7/GAAAAPx/v9wAMAB+fx/+A7AAf34f/gfgAD/8D/8fwAA/+Aw/H8AAP/gMPz+AAD/8HA+PAAAf/fwP/wAAD/38B/4AAAP9/h//AAAD/f4H/4AAB/39D/8AAAf94A/+AAAD/+Af8AAAA//gH/IAAAHv4D/yAAAA5+A/4AAAACfAP+AAAAAHgBwAAAAAD4AcAAAAAA+AGAAAAAADgAAAAAAAAwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA=="] }, { "k": "jet", "a": -0.578, "S": [51, 32, 1, 32, "AAAMAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAEf+AAAAAAP/gAAAAB//4AAAAAOA+AAAAADgHgAAAAA4E+AAAAAGAHwAAAAAQAeAAAAAAABwwcB/AAAPfv4H4gAB///P+GAAf////h4AT////4Pz4////wB//PEH/wAfzzAAHwADwIAAA+AAcAAAAPgADAAAADAAAAAAABwAAAAAD//AAAAAB/4AAAAAAAYAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [86, 54, 1, 53, "AAAAADgAAAAAAAAAAAAD4AAAAAAAAAAAAA4AAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAAAH//AAAAAAAAAAQP//gAAAAAAAAAGP//4AAAAAAAAAAP//wAAAAAAAAAP///4AAAAAAAAAP///4AAAAAAAAAH8AP+AAAAAAAAAB+YD/gAAAAAAAAAeAA/gAAAAAAAAAfAEf4AAAAAAAAAPABn/AAAAAAAAADwAA/4AAAAAAGAA4ADH+IAAAAAAAAGAgA/iAAAAAAAAAAAAHgAAAAAAAAAAAAB8B4B+AB/8AAAAAfj/j/4Af/AAAAAH/////AH/wAAAAB/////wn/8HAAAAf////+P/8BwAEAP///////8AeABBD////////APgAAw////////gD8ABw///////+AA/4f8P//////8AAP//+P/+H///8AAH///D+BAD//wAAD/8/hwAAAD/hAAA/wDzAAAAA/4QAAP4AwAAAAAf8AAAH4AAAAAAAP+AAAB8AAAAAAAD/gAAAOAAAAAAAB+AAAAAAAAAAAABwAAAAAAAAAAAAB8AAAAAAAAAAH///wAAAAAAAAB////4AAAAAAAAAf///8AAAAAAAAAAD/wAMAAAAAAAAAAHAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [45, 28, 1, 22, "AAAAAAC4AAAAAP+AAAAAf/QAAAAP/yAAAAf/8AAAAP/+AAAAH//AAAAd//wAAAH//8AAAD///AAAA///gAAAf//4AAAH///AAAB///8AAAf//+AAAH///wAAA///4AAAe//+AAAGB//4AAAgP///AAeB///4ADAP//8AAIB//gAADj//4AAA////wAAA////AAAAf//4AAAAfAQAAAA="], "L": [74, 46, 1, 36, "AAAAAAAAAAAHwAAAAAAAAAP/8AAAAAAAAAP/+AAAAAAAAA///AAAAAAAAD//+QAAAAAAAH///MAAAAAAAP///gAAAAAAAf///gAAAAAAAf///wAAAAAABf///wAAAAAAAf///wAAAAAAOH///4AAAAAAPn///8AAAAAAH/////AAAAAAH////+AAAAAAH/////AAAAAAB/////gAAAAAB/////gAAAAAB/////wAAAAAA/////4AAAAAAP////8AAAAAAP/////wAAAAAH/////8AAAAAH/////8AAAAAB//////AAAAAB//////gAAAAAf/////gAAAAAf/////4AAAAAHw////wAAAAABwH///8AAAAAB4A////wAAAAA4AH/////gAAAeAB/////+AAAHwAf/////gAAD4Af/////gAAA4AD/////AAAAAAB////+AAAADwB////gAAAAA8H////AAAAAAP/////8AAAAAP//////wAAAAAP//////AAAAAAA/////8AAAAAAf////8AAAAAAH////wAAAAAAAB/gAAAAAAAA"] }];
 "use strict";
-const QZ_VERSION='29.25';
+const QZ_VERSION='29.26';
 const QZ_NOTE='Multijogador: chefe com barra e fases pra todos, botão LEVANTAR perto do parceiro e rede mais leve';
 // Modo de teste: ligado e desligado pelo código em Ajustes › Resgatar código, só nesta sessão (some ao recarregar).
 // REGRA: com o modo ligado nada é salvo (local ou nuvem) e nada conta para ranking, missões ou passe.
@@ -34711,6 +34761,207 @@ document.addEventListener("visibilitychange", () => {
   };
   hook();
   addEventListener("load", hook);
+})();
+</script>
+<script>
+// ==== DESAFIO DO DIA v29.21: mesma quebrada e mesma semente pra todo mundo, ranking só do dia ====
+// O servidor sorteia o mapa e a semente pela data (challenge_today), abre a partida marcada como desafio
+// (challenge_start) e só põe no ranking o que o submit_run aceitou. A semente fixa o horário, o clima, a loja
+// e a arrumação do mapa; o desafio é sempre solo (sem bots) para o ranking ser justo.
+(function () {
+  const $q = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, "");
+  const pad = (n) => (n < 10 ? "0" : "") + n;
+  const mmss = (s) => { s = Math.max(0, s | 0); return (s / 60 | 0) + ":" + pad(s % 60); };
+  const PAL = { k: "#0b0910", w: "#e8e2cf", y: "#ffd84a", r: "#e0283a", o: "#ff9a3c", g: "#8be04e", d: "#6a6478" };
+  function px(rows, cls) {
+    const h = rows.length, w = rows[0].length, P = {};
+    rows.forEach((r, y) => { for (let x = 0; x < w;) { const c = r[x]; if (c === ".") { x++; continue; } let e = x; while (e < w && r[e] === c) e++; (P[c] || (P[c] = [])).push("M" + x + " " + y + "h" + (e - x) + "v1h-" + (e - x) + "z"); x = e; } });
+    const all = Object.values(P).flat().join("");
+    return '<svg class="' + (cls || "dsIco") + '" viewBox="0 0 ' + (w + 1) + " " + (h + 1) + '" aria-hidden="true"><path fill="#000" transform="translate(1 1)" d="' + all + '"/>' + Object.keys(P).map((c) => '<path fill="' + PAL[c] + '" d="' + P[c].join("") + '"/>').join("") + "</svg>";
+  }
+  const SKULL = ["..wwwwwww...", ".wwwwwwwww..", "wwwwwwwwwww.", "wkkwwwwkkww.", "wkkwwwwkkww.", "wwwwwkwwwww.", ".wwwwwwwww..", "..wkwkwkw...", "..wwwwwww...", "rr.......rr.", ".rrr...rrr..", "...rrrrr...."];
+
+  const CH = {
+    info: null, at: 0, skew: 0, busy: 0, el: null, ov: null, on: 0, last: 0, wantPrev: null, tm: 0,
+    can() { try { return !DEV.on && NET.logged && !!NET.st.profile; } catch (e) { return false; } },
+    mi() { const I = this.info; return I ? MAPS.findIndex((m) => m.id === I.map) : -1; },
+    per() { try { return drawPeriod(this.info.seed); } catch (e) { return "noite"; } },
+    left() { const I = this.info; return I && I.ends_at ? Date.parse(I.ends_at) - (Date.now() + this.skew) : 0; },
+    clock(ms) { const s = Math.max(0, Math.ceil(ms / 1e3)); return pad(s / 3600 | 0) + ":" + pad((s / 60 | 0) % 60) + ":" + pad(s % 60); },
+    sync(force) {
+      if (!this.can()) { this.info = null; this.paint(); return Promise.resolve(null); }
+      if (!force && this.info && Date.now() - this.at < 90e3 && this.left() > 0) return Promise.resolve(this.info);
+      if (this.busy) return this.busy;
+      this.busy = NET.rpc("challenge_today", { p_limit: 20 }).then((r) => {
+        this.busy = 0; this.info = r; this.at = Date.now();
+        if (r && r.now) this.skew = Date.parse(r.now) - Date.now();
+        this.paint();
+        if (this.ov) this.panel();
+        return r;
+      }, () => { this.busy = 0; this.paint(); return null; });
+      return this.busy;
+    },
+
+    // ------------------------------------------------------------ placa do menu (embaixo da diária)
+    ensure() {
+      const T = $q("title");
+      if (!T) return null;
+      if (!this.el) {
+        const b = document.createElement("button");
+        b.id = "dsPlaca"; b.type = "button";
+        b.onclick = () => this.open();
+        T.append(b);
+        this.el = b;
+        addEventListener("resize", () => this.place());
+      }
+      return this.el;
+    },
+    place() {
+      const b = this.el;
+      if (!b) return;
+      const k = Math.max(0.74, Math.min(2.2, Math.min(innerWidth / 1280, innerHeight / 640) * 1.12));
+      b.style.setProperty("--dk", k.toFixed(3));
+      const D = $q("dyPlaca"), N = document.querySelector("#title .tNow");
+      const A = D && !D.classList.contains("hidden") && D.offsetParent ? D : N && N.offsetParent ? N : null;
+      if (!A) { b.style.right = "12px"; b.style.top = "50%"; return; }
+      const r = A.getBoundingClientRect();
+      b.style.right = Math.max(8, innerWidth - r.right) + "px";
+      if (r.top > innerHeight / 2) { b.style.top = ""; b.style.bottom = Math.round(innerHeight - r.top + 10 * k) + "px"; }
+      else { b.style.bottom = ""; b.style.top = Math.round(r.bottom + 12 * k) + "px"; }
+    },
+    paint() {
+      const b = this.ensure();
+      if (!b) return;
+      const I = this.info, mi = this.mi();
+      b.classList.toggle("hidden", !this.can() || !I || mi < 0);
+      if (I && mi >= 0) {
+        const me = I.me && I.me.wave ? "SEU MELHOR: ONDA " + I.me.wave : (I.players | 0) + " JÁ JOGARAM";
+        const h = px(SKULL) + '<span class="dsT"><small>DESAFIO DO DIA</small><b>' + esc(MAPS[mi].name) + "</b><em>" + esc(me) + "</em></span>";
+        if (b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
+        b.setAttribute("aria-label", "Desafio do dia: " + MAPS[mi].name);
+      }
+      this.place();
+      // a diária se mexe (pegar / volta amanhã): acompanha
+      setTimeout(() => this.place(), 60);
+    },
+
+    // ------------------------------------------------------------ painel
+    open() {
+      if (this.ov) return;
+      const ov = document.createElement("div");
+      ov.id = "dsOv";
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "dsH");
+      ov.innerHTML = '<div class="dsBox"><div class="dsHead"><h2 id="dsH">DESAFIO DO DIA</h2><button class="dsX" type="button" aria-label="Fechar">✕</button></div><div id="dsBody"></div></div>';
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".dsX")) this.close(); });
+      ov.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); this.close(); } });
+      document.body.append(ov);
+      this.ov = ov;
+      ov.firstChild.style.setProperty("--k", Math.max(0.62, Math.min(1.2, innerHeight / 640, innerWidth / 1000)).toFixed(3));
+      this.panel(1);
+      this.sync(1);
+      setTimeout(() => { const f = ov.querySelector(".dsGo") || ov.querySelector(".dsX"); if (f) f.focus({ preventScroll: true }); }, 30);
+    },
+    close() {
+      if (!this.ov) return;
+      this.ov.remove(); this.ov = null;
+      clearTimeout(this.tm);
+      if (this.el && !this.el.classList.contains("hidden")) this.el.focus({ preventScroll: true });
+    },
+    panel(first) {
+      const B = $q("dsBody");
+      if (!B) return;
+      const I = this.info, mi = this.mi();
+      if (!this.can()) { B.innerHTML = '<p class="dsMsg">Entre na sua conta para jogar o desafio do dia e entrar no ranking.</p><div class="dsFoot"><button class="btn yo dsGo" type="button">ENTRAR COM GOOGLE</button></div>'; B.querySelector(".dsGo").onclick = () => NET.login(); return; }
+      if (!I || mi < 0) { B.innerHTML = '<p class="dsMsg">' + (I && mi < 0 ? "O desafio de hoje é numa quebrada que esta versão ainda não tem. Atualiza o jogo." : "CARREGANDO…") + "</p>"; return; }
+      const m = MAPS[mi], per = this.per(), P = CONFIG.periods[per] || {};
+      const rows = (I.top || []).map((r) => '<tr class="' + (r.me ? "me" : "") + '"><td>' + r.pos + "º</td><td>" + esc(r.name) + "</td><td>" + r.wave + "</td><td>" + r.kills + "</td><td>" + mmss(r.seconds) + "</td></tr>").join("");
+      const me = I.me && I.me.wave ? "Seu melhor hoje: <b>onda " + I.me.wave + "</b>, " + I.me.kills + " mortos · " + I.me.tries + (I.me.tries === 1 ? " tentativa" : " tentativas") : I.me && I.me.tries ? I.me.tries + " tentativa(s), nenhuma no ranking ainda" : "Você ainda não jogou hoje.";
+      const y = I.yesterday ? '<p class="dsY">Ontem quem levou foi <b>' + esc(I.yesterday.name) + "</b> com onda " + I.yesterday.wave + ".</p>" : "";
+      B.innerHTML = '<div class="dsGrid"><div class="dsMap"><div class="dsArt" id="dsArt"></div><div class="dsInfo"><b class="dsName">' + esc(m.name) + '</b><span class="dsPer p' + per + '">' + esc(P.label || per) + "</span><small>" + esc(P.mod || "") + '</small><p class="dsRule">Mesma quebrada, mesmo horário, mesmo clima e mesma loja pra todo mundo. Solo, sem bots. Vale a melhor partida do dia.</p>' +
+        '<p class="dsMe">' + me + '</p><div class="dsEnd"><small>ACABA EM</small><b id="dsClk">' + this.clock(this.left()) + '</b></div><button class="btn yo dsGo" type="button">JOGAR O DESAFIO</button></div></div>' +
+        '<div class="dsRank"><div class="dsRH">RANKING DE HOJE <small>' + (I.players | 0) + " jogadores</small></div>" + (rows ? '<table><thead><tr><th>#</th><th>NOME</th><th>ONDA</th><th>MORTOS</th><th>TEMPO</th></tr></thead><tbody>' + rows + "</tbody></table>" : '<p class="dsMsg">Ninguém jogou ainda. Seja o primeiro do dia.</p>') + y + "</div></div>";
+      B.querySelector(".dsGo").onclick = () => this.play();
+      try {
+        const A = $q("dsArt");
+        if (first || !this.art || this.artMap !== I.map) { this.art = scenePreview(mi, 640, 360).toDataURL("image/jpeg", 0.8); this.artMap = I.map; }
+        A.style.backgroundImage = "url(" + this.art + ")";
+      } catch (e) {}
+      const tick = () => { const e = $q("dsClk"); if (!e || !this.ov) return; e.textContent = this.clock(this.left()); this.tm = setTimeout(tick, 1000); };
+      clearTimeout(this.tm); tick();
+    },
+
+    // ------------------------------------------------------------ jogar
+    play() {
+      const I = this.info, mi = this.mi();
+      if (!I || mi < 0) return;
+      try { if (ONL.inLobby()) { UI.toast("SAIA DA SALA ONLINE PRA JOGAR O DESAFIO", "#ff5a5a"); return; } } catch (e) {}
+      this.close();
+      this.on = 1;
+      this.last = 1;
+      try { if (this.wantPrev == null) this.wantPrev = COOP.want(); COOP.setWant(0); } catch (e) {}
+      S.mi = mi;
+      try { const ci = CAMPAIGNS.findIndex((c, i) => campMaps(i).includes(mi)); if (ci >= 0) curCamp = ci; } catch (e) {}
+      try { TITLE.stop && TITLE.stop(); } catch (e) {}
+      try { SFX.init(); SFX.resume(); } catch (e) {}
+      roulette();
+    },
+    restoreBots() { try { if (this.wantPrev != null) { COOP.setWant(this.wantPrev); this.wantPrev = null; } } catch (e) {} }
+  };
+
+  // a semente do dia entra no lugar da sorteada (horário, clima, loja, arrumação do mapa)
+  try { const sd = ONL.seed; ONL.seed = function () { return CH.on && CH.info ? CH.info.seed : sd.apply(this, arguments); }; } catch (e) {}
+  // a partida do desafio é aberta pelo servidor (challenge_start) no lugar do start_run
+  try {
+    const sr = NET.startRun;
+    NET.startRun = function (map) {
+      if (!CH.on || !CH.info || map !== CH.info.map || DEV.on || !NET.logged || !NET.st.profile) return sr.apply(this, arguments);
+      NET.st.run = null;
+      NET.st.t0 = performance.now();
+      NET.rpc("challenge_start", {}).then((r) => { NET.st.run = r.run; }, () => { try { UI.toast("DESAFIO FORA DO AR: ESTA PARTIDA NÃO ENTRA NO RANKING", "#ff5a5a"); } catch (e) {} sr.call(NET, map); });
+    };
+  } catch (e) {}
+  // fim da partida: avisa a posição no ranking do dia e devolve os bots
+  try {
+    const ov = UI.over;
+    UI.over = function (win) {
+      const was = CH.on && S.mode === "play";
+      const r = ov.apply(this, arguments);
+      if (was) {
+        CH.on = 0;
+        CH.restoreBots();
+        const um = $q("unlockMsg"), add = (t) => um && (um.textContent = (um.textContent ? um.textContent + " · " : "") + t);
+        setTimeout(() => CH.sync(1).then((I) => {
+          const me = I && (I.top || []).find((x) => x.me);
+          if (me) add("DESAFIO DO DIA: você está em " + me.pos + "º de " + (I.players | 0));
+          else if (I) add("DESAFIO DO DIA: partida enviada");
+        }), 2500);
+        const b = $q("bAgain");
+        if (b) b.textContent = "DESAFIO DE NOVO";
+      }
+      return r;
+    };
+  } catch (e) {}
+  // DE NOVO depois de um desafio joga o desafio de novo; MENU volta ao normal
+  try {
+    const A = $q("bAgain"), ag = A.onclick;
+    A.onclick = function () {
+      if (CH.last && !(ONL.inLobby && ONL.inLobby())) { $q("hud").classList.add("hidden"); CH.on = 1; try { if (CH.wantPrev == null) CH.wantPrev = COOP.want(); COOP.setWant(0); } catch (e) {} return roulette(); }
+      return ag.apply(this, arguments);
+    };
+    const Mn = $q("bMenu"), mn = Mn.onclick;
+    Mn.onclick = function () { CH.last = 0; CH.on = 0; CH.restoreBots(); A.textContent = "DE NOVO"; return mn.apply(this, arguments); };
+  } catch (e) {}
+  // saiu no meio (pausa > menu): desliga o desafio
+  try { const tm = toMenu; toMenu = function () { if (CH.on && S.mode === "play") { CH.on = 0; CH.last = 0; CH.restoreBots(); } return tm.apply(this, arguments); }; } catch (e) {}
+  try {
+    const rf = TITLE.refresh;
+    TITLE.refresh = function () { const r = rf.apply(this, arguments); try { CH.sync(); } catch (e) {} return r; };
+  } catch (e) {}
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) CH.sync(); });
+  window.DESAFIO = CH;
+  CH.paint();
+  setTimeout(() => CH.sync(), 1800);
 })();
 </script>
 </body>
