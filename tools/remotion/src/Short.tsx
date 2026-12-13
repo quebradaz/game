@@ -69,7 +69,7 @@ const Top: React.FC<{ t: string; s?: string; tag?: string; col?: string; size?: 
 const Sub: React.FC<{ t: string; dur: number; hi?: string[] }> = ({ t, dur, hi = [] }) => {
   const fr = useCurrentFrame();
   const w = t.split(" ");
-  const per = Math.max(3, Math.floor((f(dur) - 10) / w.length));
+  const per = Math.max(3, Math.min(7, Math.floor((f(dur) - 10) / w.length)));
   return (
     <div style={{ position: "absolute", top: STAGE_Y + STAGE_H + 50, left: 70, right: 70, textAlign: "center", fontFamily: "Anton", fontSize: 68, lineHeight: 1.12, textTransform: "uppercase" }}>
       {w.map((x, i) => {
@@ -123,6 +123,23 @@ export const GAMEPLAY_DONO: Scene[] = [
   { dur: 3.0, shot: G(384.4, 0.35, 1.15, 1.3, 1), top: { t: "estourou a horda" }, sub: "isso aqui é jogo de navegador", hi: ["navegador"], sfx: "impact", flash: "#fff" },
   { dur: 4.2, shot: G(640.0, 0.45, 1.05, 1.2, 0.6), cta: "até que onda tu chega? comenta 👇", sfx: "braam_low" },
 ];
+// ---------- vídeo 3: 1 minuto, ritmo calmo, só imagem lisa (trecho fluido da gravação do dono 177-197 s + cenas 60 fps) ----------
+const V = (src: string, at: number, fx = 0.5, z0 = 1.0, z1 = 1.08, vol = 0.6): Shot => ({ src, at, fx, z0, z1, vol, game: false });
+export const MINUTO: Scene[] = [
+  { dur: 4.0, shot: { src: "s02-horda-adega.mp4", at: 0.3, fx: 0.3, z0: 1.15, z1: 1.3, vol: 0.9 }, top: { t: "eu fiz um jogo de zumbi na favela", s: "e olha como ficou", size: 104 }, sfx: "impact", flash: "#fff" },
+  { dur: 6.0, shot: V("menu-fundo.mp4", 4.0, 0.5, 1.0, 1.1, 0), top: { t: "o rio caiu", s: "e os zumbis tomaram a cidade" }, sub: "helicóptero no céu, morro pegando fogo e só sobrou tu na quebrada", hi: ["helicóptero", "fogo", "quebrada"], sfx: "braam_low" },
+  { dur: 5.0, shot: V("intro.mp4", 2.6, 0.5, 1.0, 1.05, 0), sub: "esse é o quebrada z, um jogo de sobrevivência em pixel art", hi: ["quebrada", "z", "pixel", "art"], sfx: "riser" },
+  { dur: 4.5, shot: { src: "campanha.png", img: true, fx: 0.28, fy: 0.55, z0: 1.0, z1: 1.12 }, top: { tag: "CAMPANHA 1", t: "hell de janeiro" }, sub: "sete quebradas do rio pra sobreviver", hi: ["sete", "rio"], sfx: "whoosh" },
+  { dur: 6.5, shot: V("dono-2332.mp4", 177.3, 0.42, 1.12, 1.2, 0.9), top: { tag: "GAMEPLAY REAL", t: "eu jogando na lapa" }, sub: "aqui é gravação minha, sem corte, na onda três", hi: ["minha", "onda", "três"], sfx: "glitch", flash: "#000" },
+  { dur: 6.0, shot: V("dono-2332.mp4", 184.0, 0.45, 1.15, 1.25, 0.9), top: { t: "cada onda vem pior" }, sub: "eles chegam em bando, de todo lado", hi: ["bando"], sfx: "whoosh" },
+  { dur: 6.5, shot: V("dono-2332.mp4", 190.2, 0.45, 1.12, 1.22, 0.9), top: { t: "zumbi morto vira grana" }, sub: "e a grana vira arma nova e upgrade no meio da partida", hi: ["arma", "upgrade"], sfx: "impact" },
+  { dur: 5.0, shot: { src: "s06-capitao.mp4", at: 3.0, fx: 0.0, z0: 1.0, z1: 1.08 }, top: { tag: "ONDA 7", t: "o primeiro chefe" }, sub: "o capitão caveira chega com a tropa dele", hi: ["capitão", "caveira"], sfx: "braam" },
+  { dur: 4.5, shot: { src: "s06-capitao.mp4", at: 9.5, fx: 0.15, z0: 1.05, z1: 1.18 }, top: { t: "e ele não cai fácil" }, sub: "granada, tiro e muito sangue", hi: ["granada"], sfx: "impact", flash: "#fff" },
+  { dur: 4.5, shot: { src: "s03-lava.mp4", at: 1.0, fx: 0.45, z0: 1.05, z1: 1.18, vol: 0.8 }, top: { t: "horda gigante" }, sub: "quanto mais longe tu vai, maior a horda", hi: ["horda"], sfx: "whoosh" },
+  { dur: 5.0, shot: { src: "s07-observador.mp4", at: 3.2, fx: 0.25, z0: 1.0, z1: 1.08 }, top: { tag: "ONDA 14", t: "o observador" }, sub: "e na onda catorze vem coisa pior", hi: ["catorze", "pior"], sfx: "braam_low" },
+  { dur: 4.0, shot: { src: "s08-copa-rpg.mp4", at: 0.6, fx: 0.25, z0: 1.05, z1: 1.2, vol: 0.9 }, top: { t: "tem até rpg" }, sub: "e explode tudo na praia", hi: ["rpg", "praia"], sfx: "impact", flash: "#fff" },
+  { dur: 5.5, shot: { src: "s05-laje-diamante.mp4", at: 2.5, fx: 0.4, z0: 1.1, z1: 1.25, vol: 0.5 }, cta: "joga de graça no navegador. até que onda tu chega? comenta 👇", sfx: "braam_low" },
+];
 export const shortDur = (s: Scene[]) => s.reduce((a, x) => a + f(x.dur), 0);
 
 const End: React.FC<{ dur: number; cta?: string }> = ({ dur, cta = "comenta o que tu quer na próxima atualização 👇" }) => {
@@ -143,7 +160,7 @@ export const Short: React.FC<{ scenes: Scene[]; v: string; music: string; mvol?:
   let t = 0;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
-      <Audio src={staticFile(D + music)} volume={(fr) => interpolate(fr, [0, 10, total - 20, total], [0.0, mvol, mvol, 0], { extrapolateRight: "clamp" })} />
+      <Audio loop src={staticFile(D + music)} volume={(fr) => interpolate(fr, [0, 10, total - 20, total], [0.0, mvol, mvol, 0], { extrapolateRight: "clamp" })} />
       {scenes.map((s, i) => {
         const from = t; t += f(s.dur);
         const last = i === scenes.length - 1;
