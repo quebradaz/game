@@ -89,7 +89,7 @@ const Flash: React.FC<{ col?: string; len?: number }> = ({ col = "#fff", len = 5
 const Badge: React.FC<{ v: string }> = ({ v }) => (
   <div style={{ position: "absolute", top: 40, left: 40, display: "flex", alignItems: "center", gap: 14 }}>
     <Img src={staticFile(D + "img/z.png")} style={{ height: 64, imageRendering: "auto" }} />
-    <span style={{ fontFamily: "Pixelzone", fontSize: 34, color: C.ink, background: "rgba(0,0,0,.6)", padding: "4px 14px 8px", border: `3px solid ${C.red}` }}>PATCH {v}</span>
+    <span style={{ fontFamily: "Pixelzone", fontSize: 34, color: C.ink, background: "rgba(0,0,0,.6)", padding: "4px 14px 8px", border: `3px solid ${C.red}` }}>{v}</span>
   </div>
 );
 // barra de progresso fina embaixo (prende quem tá assistindo até o fim)
@@ -99,7 +99,7 @@ const Progress: React.FC<{ total: number }> = ({ total }) => {
 };
 
 // ---------- roteiro do vídeo 1: patch notes v29.29 ----------
-type Scene = { dur: number; shot: Shot; top?: { t: string; s?: string; tag?: string; col?: string; size?: number }; sub?: string; hi?: string[]; sfx?: string; flash?: string };
+type Scene = { cta?: string; dur: number; shot: Shot; top?: { t: string; s?: string; tag?: string; col?: string; size?: number }; sub?: string; hi?: string[]; sfx?: string; flash?: string };
 export const PATCH_2929: Scene[] = [
   { dur: 2.6, shot: { src: "s02-horda-adega.mp4", at: 0.3, fx: 0.3, z0: 1.15, z1: 1.3, vol: 0.9 }, top: { t: "zumbi na favela", s: "e o jogo atualizou de novo", size: 130 }, sfx: "impact", flash: "#fff" },
   { dur: 4.2, shot: { src: "s06-capitao.mp4", at: 3.0, fx: 0.0, z0: 1.0, z1: 1.1 }, top: { tag: "NOVO", t: "chefe no online", s: "agora aparece pra todo mundo" }, sub: "o capitão caveira chega pro seu parceiro também", hi: ["capitão", "caveira", "parceiro"], sfx: "braam" },
@@ -111,27 +111,39 @@ export const PATCH_2929: Scene[] = [
   { dur: 3.2, shot: { src: "s08-copa-rpg.mp4", at: 0.6, fx: 0.25, z0: 1.05, z1: 1.2, vol: 0.9 }, top: { t: "pc, celular e controle", s: "joga de graça no navegador", size: 96 }, sub: "sem baixar nada", hi: ["baixar"], sfx: "impact", flash: "#fff" },
   { dur: 4.2, shot: { src: "s05-laje-diamante.mp4", at: 2.5, fx: 0.4, z0: 1.1, z1: 1.25, vol: 0.5 }, sfx: "braam_low" },
 ];
+// ---------- vídeo 2: gameplay real do dono (gravação de 10/12, 23-32-18.mkv, 1280x720 com HUD) ----------
+const G = (at: number, fx = 0.4, z0 = 1.0, z1 = 1.1, vol = 0.85): Shot => ({ src: "dono-2332.mp4", at, fx, z0, z1, vol, game: false });
+export const GAMEPLAY_DONO: Scene[] = [
+  { dur: 2.6, shot: G(180.4, 0.55, 1.15, 1.3, 1), top: { t: "eu fiz um jogo de zumbi na favela", s: "e joguei pra vocês verem", size: 100 }, sfx: "impact", flash: "#fff" },
+  { dur: 3.0, shot: G(2.0, 0.5, 1.0, 1.08, 0.7), top: { tag: "GAMEPLAY REAL", t: "hell de janeiro", s: "a primeira campanha" }, sub: "começa com o morro pegando fogo", hi: ["morro", "fogo"], sfx: "whoosh" },
+  { dur: 2.2, shot: G(15.2, 0.15, 1.05, 1.15, 0.7), top: { t: "escolhe a quebrada" }, sub: "cada mapa é um pedaço do rio", hi: ["rio"], sfx: "glitch" },
+  { dur: 2.2, shot: G(167.6, 0.45, 1.05, 1.15), top: { t: "cada onda vem pior" }, sub: "mais zumbi a cada rodada", hi: ["zumbi"], sfx: "glitch", flash: "#000" },
+  { dur: 3.0, shot: G(196.4, 0.45, 1.15, 1.3, 1) , top: { t: "sem dó", size: 140 }, sub: "zumbi morto vira grana pra arma nova", hi: ["grana", "arma"], sfx: "impact" },
+  { dur: 3.0, shot: G(351.8, 0.4, 1.1, 1.25, 1), top: { t: "e não para", s: "o chefe ainda tá vindo" }, sub: "quanto mais longe, mais pesado", hi: ["pesado"], sfx: "braam" },
+  { dur: 3.0, shot: G(384.4, 0.35, 1.15, 1.3, 1), top: { t: "estourou a horda" }, sub: "isso aqui é jogo de navegador", hi: ["navegador"], sfx: "impact", flash: "#fff" },
+  { dur: 4.2, shot: G(640.0, 0.45, 1.05, 1.2, 0.6), cta: "até que onda tu chega? comenta 👇", sfx: "braam_low" },
+];
 export const shortDur = (s: Scene[]) => s.reduce((a, x) => a + f(x.dur), 0);
 
-const End: React.FC<{ dur: number }> = ({ dur }) => {
+const End: React.FC<{ dur: number; cta?: string }> = ({ dur, cta = "comenta o que tu quer na próxima atualização 👇" }) => {
   const fr = useCurrentFrame();
   const a = interpolate(fr, [0, 8], [0, 1], { extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ background: `rgba(13,11,20,${0.55 * a})`, alignItems: "center", justifyContent: "center", textAlign: "center" }}>
       <Pop><Img src={staticFile(D + "img/logo.webp")} style={{ width: 820 }} /></Pop>
       <Pop delay={8}><div style={{ fontFamily: "Anton", fontSize: 86, color: C.ink, textShadow: stroke, marginTop: 30, textTransform: "uppercase" }}>link na bio</div></Pop>
-      <Pop delay={14}><div style={{ fontFamily: "Pixelzone", fontSize: 50, color: C.gold, marginTop: 24, textShadow: "0 4px 0 #000", padding: "0 80px" }}>comenta o que tu quer na próxima atualização 👇</div></Pop>
+      <Pop delay={14}><div style={{ fontFamily: "Pixelzone", fontSize: 50, color: C.gold, marginTop: 24, textShadow: "0 4px 0 #000", padding: "0 80px" }}>{cta}</div></Pop>
     </AbsoluteFill>
   );
 };
 
-export const Short: React.FC<{ scenes: Scene[]; v: string; music: string }> = ({ scenes, v, music }) => {
+export const Short: React.FC<{ scenes: Scene[]; v: string; music: string; mvol?: number }> = ({ scenes, v, music, mvol = 0.42 }) => {
   useFonts();
   const total = shortDur(scenes);
   let t = 0;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
-      <Audio src={staticFile(D + music)} volume={(fr) => interpolate(fr, [0, 10, total - 20, total], [0.0, 0.42, 0.42, 0], { extrapolateRight: "clamp" })} />
+      <Audio src={staticFile(D + music)} volume={(fr) => interpolate(fr, [0, 10, total - 20, total], [0.0, mvol, mvol, 0], { extrapolateRight: "clamp" })} />
       {scenes.map((s, i) => {
         const from = t; t += f(s.dur);
         const last = i === scenes.length - 1;
@@ -142,7 +154,7 @@ export const Short: React.FC<{ scenes: Scene[]; v: string; music: string }> = ({
             {s.sub ? <Sub t={s.sub} dur={s.dur} hi={s.hi} /> : null}
             {s.flash ? <Flash col={s.flash} /> : null}
             {s.sfx ? <Audio src={staticFile(D + "sfx/" + s.sfx + ".wav")} volume={0.55} /> : null}
-            {last ? <End dur={s.dur} /> : null}
+            {last ? <End dur={s.dur} cta={s.cta} /> : null}
           </Sequence>
         );
       })}
