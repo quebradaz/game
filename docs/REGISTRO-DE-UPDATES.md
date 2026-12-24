@@ -27,7 +27,7 @@
 
 ### v30.02 — 2026-12-24 — o jogo novo do Diego substitui o visual antigo: tudo noir, história nova, missões com a galera
 - Quem: arte, história, motor e modos do amigo (Diego, PR #131); ligado ao jogo, à conta e ao online pelo dono (thread "Ligar jogo novo ao sistema atual")
-- Status: ABERTO (PR #NNN, branch claude/project-thread-i6ii1p). **Só mesclar com ok do dono.**
+- Status: ABERTO (PR #132, branch claude/project-thread-i6ii1p). **Só mesclar com ok do dono.**
 - O que mudou: **vale para todos os jogadores, e é a nova direção visual do jogo.** 1) Os 7 mapas, personagens, zumbis, armas, efeitos e luz são desenhados no motor noir. 2) Campanha com prólogo, chefes próprios em cada capítulo (Seu Ademir, Moacir Desmanche, Toninho Recibo, Observador, Capitão Brito, O Afogado, Rei Momo e outros), trechos de van, posto, metrô, trem e túnel e três desfechos. 3) MISSÕES COM A GALERA: Van sem fim, Hordas, Battle e Defense, abrindo conforme os mapas vencidos. 4) MEU PERSONAGEM (rosto, corpo, cabelo, roupa e pintura). 5) Todos os menus, a sala online e as lojas no visual noir, mais limpos, com letra nova.
 - O que continua: conta, moedas, Z-Coin, compras, skins, passe, nível, recordes, fases vencidas, criador de mapas, estúdios e CRM. A roupa e as skins de arma da conta vestem o corpo novo; rara e lendária continuam iluminando em volta. Personagem novo, recordes das missões e escolhas da história ficam guardados na conta (SAVE.d.noir).
 - Online: campanha, infinito, Hordas, Battle e Defense a dois ou três. O convidado vê, apanha e vence os chefes novos (noir/rede.js = CHEFEON). **Casas, trechos entre capítulos, Van sem fim e o final com o Ralph só existem jogando sozinho;** a sala avisa quem está com versão antiga.
