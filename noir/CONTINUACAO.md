@@ -126,4 +126,4 @@ Os arquivos de origem da arte e do som (3,4 GB: folhas, camadas, geradores) est�
 ## 9. Primeira mensagem para o seu Claude
 > Leia `noir/CONTINUACAO.md`, `noir/docs/REGRAS-DE-ARTE.md` e `docs/REGISTRO-DE-UPDATES.md`. Abra o jogo no servidor local e confira que o menu, o prólogo e um capítulo funcionam. Depois me diga o que falta e proponha a ordem, sem mudar o jogo publicado.
 
-- **Acessórios da conta** (mochila, capa, asas, violão...): `noir/acessorios.js` desenha, `noir/guarda-roupa.js` prende no osso (`em`) e `noir/atelie.js` mostra nas prévias. Tipo novo de acessório = função nova em `T`.
+- **Acessórios da conta** (mochila, capa, asas, violão...): `noir/aderecos.js` desenha, `noir/guarda-roupa.js` prende no osso (`em`) e `noir/atelie.js` mostra nas prévias. Tipo novo de acessório = função nova em `T`.

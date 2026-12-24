@@ -1,6 +1,6 @@
 // GUARDA-ROUPA: veste no corpo noir o que a pessoa tem na conta (roupa comprada, ganha no baú, no passe ou por nível).
 // Cada peça da conta tem um tipo e as próprias cores; aqui ela vira a peça equivalente do ateliê, com as mesmas cores.
-// Mochila, asas, cordão, violão e outros que o ateliê não tem são desenhados em acessorios.js e presos no osso certo.
+// Mochila, asas, cordão, violão e outros que o ateliê não tem são desenhados em aderecos.js e presos no osso certo.
 // Vale a última escolha: trocou na loja ou no vestiário, o personagem noir acompanha; mexeu em MEU PERSONAGEM, vale o de lá.
 "use strict";
 window.ROUPEIRO = (() => {
@@ -33,11 +33,11 @@ window.ROUPEIRO = (() => {
   }
   /** chamado por ATELIE.limpa: só passa peça que existe na conta e tem desenho próprio */
   function limpa(o, r) { r.ac = Array.isArray(o.ac) ? [...new Set(o.ac)].filter((k) => typeof k === "string" && typeof LOOK !== "undefined" && Object.hasOwn(I(), k) && !PECA[I()[k].slot + ":" + I()[k].kind]).slice(0, 4) : []; r.au = o.au === 1 || o.au === 2 ? o.au : 0; }
-  // ---------- o que se leva por cima da roupa: desenho de acessorios.js, preso no osso certo ----------
+  // ---------- o que se leva por cima da roupa: desenho de aderecos.js, preso no osso certo ----------
   const ARTE = {};
   /** pedaços da peça; p = lugar deles no atlas do boneco, dois pontos do atlas para cada ponto do desenho */
   function arte(id) {
-    if (ARTE[id]) return ARTE[id]; const L = ACESSORIOS.desenha(id, I()[id]) || [], B = PONTE.G.B; for (const q of L) { const [x, y] = B.reserva(q.w * 2, q.h * 2); B.ctx.imageSmoothingEnabled = false; B.ctx.drawImage(q.c, 0, 0, q.w, q.h, x, y, q.w * 2, q.h * 2); B.sobe(x, y, q.w * 2, q.h * 2); q.p = { c: [x, y, q.w * 2, q.h * 2], o: [q.ox * 2, q.oy * 2] }; } return ARTE[id] = L;
+    if (ARTE[id]) return ARTE[id]; const L = ADERECOS.desenha(id, I()[id]) || [], B = PONTE.G.B; for (const q of L) { const [x, y] = B.reserva(q.w * 2, q.h * 2); B.ctx.imageSmoothingEnabled = false; B.ctx.drawImage(q.c, 0, 0, q.w, q.h, x, y, q.w * 2, q.h * 2); B.sobe(x, y, q.w * 2, q.h * 2); q.p = { c: [x, y, q.w * 2, q.h * 2], o: [q.ox * 2, q.oy * 2] }; } return ARTE[id] = L;
   }
   const pedacos = (ap) => (ap.ac || []).flatMap(arte);
   const GIRO = { cabeca: Math.PI / 2, peito: Math.PI / 2, coxaP: -Math.PI / 2 }, SOBE = { cabeca: 0, peito: 9, coxaP: 0 };
