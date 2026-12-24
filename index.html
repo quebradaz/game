@@ -51955,7 +51955,7 @@ var HIST = (() => {
   function rede(d, who) {
     if (!Array.isArray(d)) return;
     const t = d[0];
-    if (t === "m") { if (!ONL.isHost()) { salaRec = { modo: d[1] === "inf" ? "inf" : d[1] === "camp" ? "camp" : null, dif: DIF[d[2]] ? d[2] : "normal" }; salaPinta(); } return; }
+    if (t === "m") { if (!ONL.isHost()) { salaRec = { modo: d[1] === "inf" ? "inf" : d[1] === "camp" ? "camp" : null, dif: DIF[d[2]] ? d[2] : "normal", mis: typeof d[3] === "string" ? d[3].slice(0, 12) : "" }; salaPinta(); } return; }
     if (t === "q") { if (!ONL.isHost()) HQ.rede(d[1] | 0); return; }
     if (t === "u") { if (anf() && camp()) usaRem(d[1], who); return; }
     if (!conv()) return;
@@ -51991,12 +51991,12 @@ var HIST = (() => {
         box.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => { salaSel.dif = D().dif = b.dataset.d; try { SAVE.save(); SFX.swap(); } catch (e) {} salaPinta(); });
       }
       const t = performance.now();
-      if (salaSel.env !== k || t - salaSel.envT > 3000) { salaSel.env = k; salaSel.envT = t; manda(["m", salaSel.modo, salaSel.dif]); }
+      if (salaSel.env !== k || t - salaSel.envT > 3000) { salaSel.env = k; salaSel.envT = t; manda(["m", salaSel.modo, salaSel.dif, window.MISSOES ? MISSOES.sala : ""]); }
     } else {
-      const r = salaRec, k = r ? r.modo + "|" + r.dif + "|" + m.id : "?|" + m.id;
+      const r = salaRec, mis = r && r.mis && window.MISSOES ? MISSOES.nomeSala(r.mis, m.id) : "", k = r ? r.modo + "|" + r.dif + "|" + mis + "|" + m.id : "?|" + m.id;
       if (box._k === k) return;
       box._k = k;
-      box.innerHTML = `<div class="lbRow"><span class="mzK">MODO</span><b class="hiSV">${!r ? "..." : r.modo === "inf" ? "INFINITO \xB7 " + DIF[r.dif].n : r.modo === "camp" ? "CAMPANHA \xB7 CAP. " + c.n + " \xB7 " + DIF[r.dif].n : "O DE SEMPRE"}</b></div><p class="lbNote">O anfitrião escolhe o modo.</p>`;
+      box.innerHTML = `<div class="lbRow"><span class="mzK">MODO</span><b class="hiSV">${!r ? "..." : mis ? mis : r.modo === "inf" ? "INFINITO \xB7 " + DIF[r.dif].n : r.modo === "camp" ? "CAMPANHA \xB7 CAP. " + c.n + " \xB7 " + DIF[r.dif].n : "O DE SEMPRE"}</b></div><p class="lbNote">O anfitrião escolhe o modo.</p>`;
     }
   }
   /** anfitrião: o que vai junto no "go" */
@@ -52101,7 +52101,7 @@ var HIST = (() => {
     }
   } catch (e) { console.warn("HIST criador", e); }
 
-  return { escolhe: (q) => { sel.modo = q; }, vai: () => sel.modo || (M() && CAP[M().id] ? modoDe(M()) : null), start, sai, ronda, pausa, segura, get libera() { return libera; }, avisa, chefe, morte, tec, alvo, genHit, perto, prompt, info, usa, update, draw, fim, painel, antes, dif, modo, camp, infOk, cardTag, CAP, DIF, lugares, get h() { return h; }, get cena() { return CENA.on || MIS.cenaOn; }, frente: (c) => { if (camp() && h.mx) MIS.frente(c); },
+  return { infOk, escolhe: (q) => { sel.modo = q; }, vai: () => sel.modo || (M() && CAP[M().id] ? modoDe(M()) : null), start, sai, ronda, pausa, segura, get libera() { return libera; }, avisa, chefe, morte, tec, alvo, genHit, perto, prompt, info, usa, update, draw, fim, painel, antes, dif, modo, camp, infOk, cardTag, CAP, DIF, lugares, get h() { return h; }, get cena() { return CENA.on || MIS.cenaOn; }, frente: (c) => { if (camp() && h.mx) MIS.frente(c); },
     X: { diz, cala: () => { fila.length = 0; if (falaOn) falaT = Math.min(falaT, 0.05); }, aviso, manda, conv, anf, net, jogadores, seta, setaBorda, objetivo, solta, venceu, chao, rodadaExtra, envia, D }, FALA,
     rede, salaPinta, go, sala, antesOn, get netRun() { return netRun; } };
 })();
