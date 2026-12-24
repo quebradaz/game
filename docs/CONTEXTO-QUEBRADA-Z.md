@@ -34,7 +34,9 @@ Jogo 2D de sobrevivência por ondas de zumbis nas favelas do Rio (campanha "Hell
 - Commits no formato `feat:`, `fix:`, `chore:`, `docs:`… Um hook do template pode bloquear commit sem pedido explícito: diga ao seu Claude "pode commitar".
 - Jogo para público jovem: compras com limite de gasto, devolução em 7 dias, baú de sorteio só 18+, termos/LGPD. Não criar mecânica de pagamento sem falar com o dono.
 
-## Visual noir (desde a v30.02)
+## Visual noir (v30.02, por enquanto só em /game/teste/)
+Enquanto o dono testa, o jogo no ar é a v30.01 e o noir abre em `teste/index.html` (montado por `tools/noir/teste.js`). O texto abaixo vale para esse jogo novo.
+
 A direção visual do jogo é noir, feita pelo Diego. O `index.html` continua sendo o jogo (regras, física, ondas, loja, rede) e a pasta `noir/` desenha por cima em WebGL2, com a história, os chefes, as missões com a galera e os menus. **Antes de mexer em qualquer coisa que o jogador vê, ler `noir/CONTINUACAO.md` e `noir/docs/REGRAS-DE-ARTE.md`.** Desenho novo feito só no canvas antigo não aparece para quem joga (só com `?noir=0`).
 
 ## O que existe hoje (v29.44, 19/12/2026)

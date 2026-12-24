@@ -173,14 +173,11 @@
       // 2) sons e mídia que o jogo usa
       const media = new Set(list.filter((u) => u !== "./").map((u) => new URL(u, GAME).href));
       html.replace(/["'(](media\/[^"')\s?#*]+\.(?:png|webp|jpg|mp3|ttf|woff2?|mp4|webm))/g, (m, u) => media.add(new URL(u, GAME).href));
-      // o visual noir: scripts da página e a lista do que a abertura desenha. Cenas e vozes baixam quando aparecem
-      html.replace(/(?:src|href)="(noir\/[^"]+)"/g, (m, u) => media.add(new URL(u, GAME).href));
-      try { for (const u of await (await fetch(new URL("noir/lista.json", GAME), { cache: "no-store" })).json()) media.add(new URL(u, GAME).href); } catch (e) {}
       const urls = [...media];
       const sizes = await Promise.all(urls.map((u) => fetch(u, { method: "HEAD" }).then((r) => +r.headers.get("content-length") || 0, () => 0)));
       total = got + sizes.reduce((a, b) => a + b, 0) || got + 1;
-      for (let i = 0; i < urls.length; i += 12) {
-        await Promise.all(urls.slice(i, i + 12).map(async (u) => {
+      for (let i = 0; i < urls.length; i += 4) {
+        await Promise.all(urls.slice(i, i + 4).map(async (u) => {
           // arquivo que falhou (ou nome montado que não existe) não trava: o jogo baixa na hora se precisar
           try {
             const b = await getBytes(u, tick);

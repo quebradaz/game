@@ -15,7 +15,7 @@ const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
 const OUT = args[0] || 'out', HTML = args[1] || 'index.html', RELAY = flags.includes('--relay'), THREE = flags.includes('--three'), OLD = flags.includes('--old');
 fs.mkdirSync(OUT, { recursive: true });
-const html = fs.readFileSync(HTML), ROOT = path.dirname(path.resolve(HTML));
+const html = fs.readFileSync(HTML), ROOT = path.resolve(process.env.QZ_ROOT || path.dirname(HTML)); // endereço de teste: QZ_ROOT=. node tools/qa/multi.js saida teste/index.html
 const SUPA = 'https://wjjuuqvdttjuzsgqueuj.supabase.co';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
