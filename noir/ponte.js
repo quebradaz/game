@@ -8,12 +8,14 @@
   /** o jogo novo ainda está baixando? Mostra o aviso, chama fn quando terminar e devolve true. Pronto (ou aparelho sem WebGL2, que joga no visual simples): devolve false */
   let espera = null;
   PT.falta = (fn) => {
-    if (PT.pronto || PT.erro > 3) return false;
+    if (PT.pronto || PT.erro > 3 && !PT.caiu) return false;
     const novo = !espera; espera = fn; if (!novo) return true;
-    const el = document.createElement("div"); el.id = "nmCarga"; el.innerHTML = "<b>Preparando a cidade</b><i></i>"; document.body.append(el);
-    const t = setInterval(() => { if (!PT.pronto && PT.erro < 4) return; clearInterval(t); el.remove(); const f = espera; espera = null; f(); }, 100);
+    const el = document.createElement("div"); el.id = "nmCarga"; el.innerHTML = "<b>Preparando a cidade</b><i></i><small></small>"; document.body.append(el); const pc = el.querySelector("small");
+    const t = setInterval(() => { if (PT.caiu) { clearInterval(t); el.innerHTML = "<b>A internet caiu no meio do carregamento</b>"; const b = document.createElement("button"); b.type = "button"; b.textContent = "TENTAR DE NOVO"; b.onclick = () => location.reload(); el.append(b); return; } if (!PT.pronto && PT.erro < 4) { pc.textContent = PT.anda(); return; } clearInterval(t); el.remove(); const f = espera; espera = null; f(); }, 100);
     return true;
   };
+  /** quanto da arte já chegou, para mostrar na tela */
+  PT.anda = () => { const q = window.PACOTE ? PACOTE.quanto() : 1; return q < 1 ? Math.floor(q * 100) + "%" : "quase lá"; };
   /** para a sala online: 1 = joga nos mapas novos, 0 = nos antigos (sem WebGL2), 2 = ainda baixando */
   PT.nv = () => PT.pronto ? 1 : PT.erro > 3 ? 0 : 2;
   if (!MOTOR || UR.get("noir") === "0") { PT.erro = 9; return; }
@@ -21,7 +23,7 @@
   const tela = document.getElementById("tela"), base = document.getElementById("game");
   document.head.insertAdjacentHTML("beforeend", "<style>#tela{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none;z-index:0}#gameWrap.noir #tela{display:block!important}#gameWrap.noir #game{position:absolute;left:0;top:0;z-index:1;background:transparent}</style>");
   base.parentNode.insertBefore(tela, base);
-  const imgDe = (u, vez = 0) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => vez < 3 ? setTimeout(() => imgDe(u, vez + 1).then(ok, no), 250 << vez) : no(Error("faltou " + u)); i.src = u; }), img = (u) => imgDe("noir/jogo/" + u), json = async (u) => (await fetch("noir/jogo/" + u)).json();
+  const imgDe = (u, vez = 0) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => vez < 5 ? setTimeout(() => imgDe(u, vez + 1).then(ok, no), 250 << vez) : no(Error("faltou " + u)); i.src = u; }), img = (u) => imgDe("noir/jogo/" + u), json = async (u, vez = 0) => { try { const r = await fetch("noir/jogo/" + u); if (!r.ok) throw Error("faltou " + u); return await r.json(); } catch (e) { if (vez > 4) throw e; await new Promise((f) => setTimeout(f, 300 << vez)); return json(u, vez + 1); } };
   const nrm = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
   // ---------- mundo do motor ----------
   const P = { x: 0, y: 0, vy: 0, z: 12, d: 1, hp: 1, max: 1, v: 0, rec: 0, dor: -9, morto: 0, lan: 1, mexe: 0, ws: [null, null], slot: 0, perks: {}, gran: {}, gt: "frag", mun: {}, branca: "faca", ferra: {}, ang: 0, tiroT: 9, tiroT2: 9, tranco: 0, golpe: 0, golpeT: 1, chuteT: 0, lancaT: 0, pente: 0, penteT: 1, pronto: 0, saque: 0, angLan: 0, insta: 0, dbl: 0, poeira: 0, agacha: 0, coT: 0, esqT: 0, esqD: 1, mirT: 0 };
@@ -54,7 +56,7 @@
     G = { P, som: nada, R, mix, cl, plano, tex, D, claro: [1.22, 1.18, 1.14, 0], ARS, imgArs: iA, linha: [], OMB: [-6, 64], onda: 1, abates: 0, arena: 0, barr: null, chefe: null, cam, cena: "jogo", esq: -400, larg: 1e6, get sangue() { return CONFIG.gore !== "off"; }, get tempo() { return tempo; }, get part() { return part; }, get Z() { return Z; }, ganha: nada, machuca: nada, mira: nada, congela: nada, aviso: nada, estouro: nada, somTiro: nada, somGiro: nada, vapor: nada, texArma(id) { if (window.PINTURA) { PINTURA.nova(id); const t = PINTURA.texArma(id); if (t) return t; } const o = CB.ARMA[id]; return o.tx || (o.tx = MOTOR.textura(o.q[0])); } };
     G.M = new Proxy({}, { get: () => nada });
     Object.assign(G, ARSENAL(G)); for (const k in G.GRANADA) tex["n_" + k] = MOTOR.textura(G.GRANADA[k].c);
-    G.B = B3 = BONECO(JP, { cor: iP, nor: iN }); G.PO = PO = POSES(G, B3, G.ARMA); B3.sobe(); G.RP = ROUPAS(G, B3); B3.sobe(); CB = G.CB = COMBATE(G); PT.G = G; F = PT.F = FASES({ tex, plano, fogo, lampada, tre, nrm, K, img: imgDe }); await F.carrega(); extras(); F.abre((d) => S.opened[d.id], () => { const l = []; if (S.player) l.push(S.player.x * K); for (const z of S.zs) if (z.state !== "dead" && z.state !== "out") l.push(z.x * K); return l; }, (x, ab) => { const pan = Math.max(-1, Math.min(1, (x / K - S.cam.x) / VW * 2 - 1)); if (Math.abs(pan) < 1) ruidoPorta(pan, ab); }); HS = HISTORIA({ tex, plano, pint, K, G0, F, tre }); HS.particula((p) => part.push(p)); PT.lugares = HS.lugares; if (window.NHUD) NHUD.alvo = HS.alvo; for (const id of F.ids) MAPA.campanha(id, F.mapa(id, id)); PT.G = G; PT.D = D; PT.tex = tex; if (window.PINTURA) PINTURA.liga(); PT.pronto = true;
+    G.B = B3 = BONECO(JP, { cor: iP, nor: iN }); G.PO = PO = POSES(G, B3, G.ARMA); B3.sobe(); G.RP = ROUPAS(G, B3); B3.sobe(); CB = G.CB = COMBATE(G); PT.G = G; PT.corpo = true; F = PT.F = FASES({ tex, plano, fogo, lampada, tre, nrm, K, img: imgDe }); await F.carrega(); extras(); F.abre((d) => S.opened[d.id], () => { const l = []; if (S.player) l.push(S.player.x * K); for (const z of S.zs) if (z.state !== "dead" && z.state !== "out") l.push(z.x * K); return l; }, (x, ab) => { const pan = Math.max(-1, Math.min(1, (x / K - S.cam.x) / VW * 2 - 1)); if (Math.abs(pan) < 1) ruidoPorta(pan, ab); }); HS = HISTORIA({ tex, plano, pint, K, G0, F, tre }); HS.particula((p) => part.push(p)); PT.lugares = HS.lugares; if (window.NHUD) NHUD.alvo = HS.alvo; for (const id of F.ids) MAPA.campanha(id, F.mapa(id, id)); PT.G = G; PT.D = D; PT.tex = tex; if (window.PINTURA) PINTURA.liga(); PT.pronto = true;
   }
   // ---------- quando a ponte vale ----------
   let F = null, HS = null, quadro = false, gente = [], era = null;
@@ -328,5 +330,5 @@
   const P0r = (c, x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
   PT.naTela = (x, y) => { const { w, h, k } = lente(); return [w / 2 + (x * K - cam.x) * k, h / 2 - ((G0 - y) * K - cam.y) * k - cam.sh * h / 2]; };
   PT.explode = (x, y, r) => { if (window.LENTE) LENTE.boom(x, y, r); if (!vale()) return false; const X = x * K, Y = Math.max(0, (G0 - y) * K); r *= K; CB.fx(r > 110 ? "expG" : r > 70 ? "expA" : "expQ", X, Math.max(Y - 20, 0), { s: 1, z: 20, em: .13, fps: 18 }); CB.luz(X, Y + 30, r * 3.4, [1, .46, .16], 4.2, .45, 26, 1); for (let i = 0; i < 22; i++) part.push({ x: X, y: Y + 6, z: rnd(-10, 30), s: rnd(.8, 1.8), c: [7, 2.6, .6], a: 1, vx: rnd(-240, 240), vy: rnd(40, 300), g: 330, vida: rnd(.4, 1.1), ch: 1 }); return true; };
-  carrega().catch((e) => { console.error("ponte: carga", e); PT.erro = 9; });
+  carrega().catch((e) => { console.error("ponte: carga", e); PT.erro = 9; PT.caiu = /faltou|fetch|network|load failed/i.test(e && e.message || "") || !!(window.PACOTE && PACOTE.falhou()); });
 })();

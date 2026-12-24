@@ -1,0 +1,39 @@
+// QA do carregamento e do jogo sem internet (endereço de teste). Uso: node tools/qa/offline.js <saida> [--celular] [--so=ruim,guarda,sem] [--falha=0.04]
+// 1) abre com a rede falhando em parte dos pedidos; 2) guarda tudo no aparelho; 3) derruba o servidor e joga: capítulo, mapas e os quatro minigames.
+// Sobe um servidor próprio, na mesma pasta do endereço de verdade (/game/teste/), porque o service worker não passa pelo page.route.
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http');
+const args = process.argv.slice(2), OUT = args.find((a) => !a.startsWith('--')) || 'out', op = (n, d) => (args.find((a) => a.startsWith('--' + n + '=')) || '').split('=')[1] || d, CEL = args.includes('--celular'), FALHA = +op('falha', .04), so = op('so', 'ruim,guarda,sem').split(',');
+const ROOT = path.join(__dirname, '../..'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+const PORTA = +op('porta', 8391); let falha = 0, fora = 0, pedidos = 0, sem = new Set(), semente = 7; const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/game\//, ''); if (p.endsWith('/') || !p) p += 'index.html'; pedidos++;
+  if (fora) { sem.add(p); return q.socket.destroy(); } if (falha && !/\.html$/.test(p) && sorte() < falha) { if (/\.bin$/.test(p) && sorte() < .5) { const d = fs.readFileSync(path.join(ROOT, p)); r.writeHead(200, { 'Content-Length': d.length }); r.write(d.subarray(0, d.length / 2 | 0)); return setTimeout(() => r.destroy(), 200); } r.writeHead(503); return r.end(); }
+  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(fs.readFileSync(f));
+});
+fs.mkdirSync(OUT, { recursive: true }); let ruins = 0; const ok = (c, m) => { console.log((c ? 'ok     ' : 'FALHOU ') + m); if (!c) ruins++; };
+(async () => {
+  await new Promise((f) => srv.listen(PORTA, '127.0.0.1', f)); const PERFIL = path.join(OUT, 'perfil'); fs.rmSync(PERFIL, { recursive: true, force: true });
+  const ctx = await chromium.launchPersistentContext(PERFIL, { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], viewport: CEL ? { width: 896, height: 414 } : { width: 960, height: 540 }, hasTouch: CEL, isMobile: CEL });
+  await ctx.addInitScript(() => { localStorage.setItem('qz_auth', JSON.stringify({ at: 'tok', rt: 'r', exp: Date.now() + 864e5 })); if (!localStorage.getItem('qz_save')) localStorage.setItem('qz_save', JSON.stringify({ created: 1, matches: 5, level: 10, coins: 500, onb: 1, hist: { cap: { adega: 1, lava: 1, quadra: 1, laje: 1, cristo: 1, copa: 1, lapa: 1 } }, won: { adega: 1, lava: 1, quadra: 1, laje: 1, cristo: 1, copa: 1, lapa: 1 } })); });
+  await ctx.route((u) => u.hostname.endsWith('supabase.co'), (r) => { if (fora) return r.abort(); const J = (x) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(x) }), u = r.request().url(); return u.includes('/profiles') ? J([{ id: 'u1', name: 'TESTE' }]) : u.includes('/rpc/') ? J(null) : J([]); });
+  const p = ctx.pages()[0]; p.setDefaultTimeout(90000); const erros = new Set(); p.on('pageerror', (e) => erros.add(e.message)); const foto = (n) => p.screenshot({ path: path.join(OUT, n + (CEL ? '-cel' : '') + '.jpg'), type: 'jpeg', quality: 80 });
+  const URL_ = 'http://localhost:' + PORTA + '/game/teste/', menu = async () => { await p.evaluate(() => { const e = document.getElementById('qmEntry'); if (e) e.click(); $('bQuit').onclick(); }); await p.waitForTimeout(500); };
+  const abre = async () => { const t = Date.now(); await p.goto(URL_, { waitUntil: 'load' }); for (let i = 0; i < 6; i++) try { await p.waitForFunction(() => document.readyState === 'complete' && !window.__denovo && window.PONTE && (PONTE.pronto || PONTE.erro > 3)); break; } catch (e) { await p.waitForTimeout(800); } return [Date.now() - t, await p.evaluate(() => PONTE.pronto)]; };
+  if (so.includes('ruim')) {
+    falha = FALHA; pedidos = 0; const [ms, pr] = await abre(); ok(pr, `abriu com ${FALHA * 100}% dos pedidos falhando (${ms} ms, ${pedidos} pedidos)`); await menu(); await p.evaluate(() => PROVADOR.abre()); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => !/Carregando/.test(document.querySelector('#qzPr .lado').textContent) && document.querySelectorAll('#qzPr button').length > 10), 'MEU PERSONAGEM abriu'); await foto('1-personagem'); await p.evaluate(() => PROVADOR.fecha()); falha = 0;
+  } else await abre();
+  if (so.includes('guarda')) {
+    await menu(); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await p.waitForFunction(() => OFFLINE.faz || OFFLINE.pronto('base')); await p.waitForTimeout(1500); await foto('2-guardando'); await p.waitForFunction(() => OFFLINE.pronto('base') || OFFLINE.erro); ok(await p.evaluate(() => OFFLINE.pronto('base')), 'base guardada'); await foto('3-pergunta');
+    await p.evaluate(() => { OFFLINE.baixaTudo(); }); await p.waitForFunction(() => OFFLINE.pronto('historia') || OFFLINE.erro); ok(await p.evaluate(() => OFFLINE.pronto('historia')), 'história guardada'); console.log('espaço', await p.evaluate(async () => Math.round((await navigator.storage.estimate()).usage / 1e6) + ' MB'));
+  }
+  if (so.includes('sem')) {
+    fora = 1; sem = new Set(); const [ms, pr] = await abre(); ok(pr, `abriu sem internet (${ms} ms)`); await p.waitForTimeout(1500); await foto('4-sem-internet'); ok(await p.evaluate(() => !document.getElementById('bOffline').classList.contains('hidden') || !document.getElementById('title').classList.contains('hidden')), 'dá para entrar sem internet'); await p.evaluate(() => { if (document.getElementById('title').classList.contains('hidden')) document.getElementById('bOffline').click(); });
+    for (const [n, f] of [['van', () => MISSOES.inicia({ k: 'van' }, 1)], ['horda', () => MISSOES.inicia({ k: 'horda', m: 'lava' }, 1)], ['battle', () => MISSOES.inicia({ k: 'battle', i: 2 }, 1)], ['defesa', () => MISSOES.inicia({ k: 'defesa', m: 'laje' }, 0)]]) {
+      await menu(); await p.evaluate(f); await p.waitForTimeout(4500); await p.evaluate(() => { for (let i = 0; i < 6; i++) window.CINE && CINE.pula && CINE.pula(); }); const st = await p.evaluate(async () => { const t = S.t; await new Promise((f) => setTimeout(f, 2500)); return { modo: S.mode, anda: S.t > t, erro: PONTE.erro, etapa: ETAPA.on ? ETAPA.id : '', mapa: M().id, missao: !!MISSOES.on }; }); await foto('5-' + n); ok(st.modo === 'play' && st.anda && !st.erro && (n === 'van') === !!st.etapa, 'minigame ' + n + ' sem internet ' + JSON.stringify(st));
+    }
+    for (let i = 0; i < 7; i++) { await menu(); const st = await p.evaluate(async (i) => { S.mi = i; S.period = 'noite'; startGame(); await new Promise((f) => setTimeout(f, 3500)); for (let k = 0; k < 6; k++) window.CINE && CINE.pula && CINE.pula(); return { m: M().id, modo: S.mode, erro: PONTE.erro }; }, i); ok(st.modo === 'play' && !st.erro && st.m !== 'vansf', 'mapa ' + st.m + ' sem internet'); if (i === 5) await foto('6-' + st.m); }
+    const L = [...sem].filter((q) => !/(^|\/)(sw|offline-lista)\.js$|index\.html$/.test(q)); ok(!L.length, 'nada faltou sem internet: ' + L.length + ' ' + L.slice(0, 12).join(' '));
+  }
+  console.log('erros de página', [...erros]); console.log(ruins ? ruins + ' falhas' : 'tudo ok'); await ctx.close(); srv.close(); fs.rmSync(PERFIL, { recursive: true, force: true }); process.exit(ruins ? 1 : 0);
+})();

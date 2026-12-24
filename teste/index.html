@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <base href="../">
 <meta name="robots" content="noindex">
+<script>
+// script do jogo que não chegou (internet caiu no meio): abre a página de novo sozinha, até 4 vezes
+addEventListener("error", (e) => { const t = e.target; if (!t || t.tagName !== "SCRIPT" || !/noir\//.test(t.src) || window.__denovo) return; let n = 0; try { n = +sessionStorage.getItem("qz_denovo") || 0; if (n > 3) return; sessionStorage.setItem("qz_denovo", n + 1); } catch (x) { return; } window.__denovo = 1; setTimeout(() => location.reload(), 600 * (n + 1)); }, true);
+addEventListener("load", () => { if (!window.__denovo) try { sessionStorage.removeItem("qz_denovo"); } catch (x) {} });
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0b14">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21603,11 +21608,12 @@ const ONL = (function () {
     return [L, E];
   }
   function charCanvas(m, scale) {
-    const noir = !!(window.MANEQUIM && MANEQUIM.lig()), key = noir + (m.no ? JSON.stringify(m.no) : "") + (m.name || "?") + "|" + JSON.stringify(m.look || {}) + JSON.stringify(m.eq || {}) + JSON.stringify(m.tint || {}) + "|" + scale;
+    const vem = window.MANEQUIM && MANEQUIM.vem(), noir = !!(window.MANEQUIM && MANEQUIM.lig()), key = noir + (m.no ? JSON.stringify(m.no) : "") + (m.name || "?") + "|" + JSON.stringify(m.look || {}) + JSON.stringify(m.eq || {}) + JSON.stringify(m.tint || {}) + "|" + scale;
     if (LKC[key]) return LKC[key];
     const cv = document.createElement("canvas");
     cv.width = 40 * scale; cv.height = 64 * scale;
     cv.className = "lbChar";
+    if (vem) { cv.width = 160; cv.height = 256; MANEQUIM.vem(() => { cv.getContext("2d").drawImage(charCanvas(m, scale), 0, 0); }, cv); return cv; } // pintado quando a arte chegar
     if (noir) { cv.width = 160; cv.height = 256; const o = m.no && ATELIE.limpa(m.no); if (o) { const q = MANEQUIM.tela(o, "para", 0), x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(q, 80 - 56 * 1.48, 250 - 171 * 1.48, 120 * 1.48, 178 * 1.48); return (LKC[key] = cv); } let sl = {}; try { sl = lookR(m, 1); } catch (e) {} if (MANEQUIM.pinta(cv.getContext("2d"), 80, 250, 3.4, sl[0], sl[1], m.tint)) return (LKC[key] = cv); }
     try {
       const x = cv.getContext("2d"), [L, E] = lookR(m);
@@ -22728,7 +22734,7 @@ const PROFILE = (function () {
       cv.width = 40 * sc; cv.height = 64 * sc;
       const x = cv.getContext("2d");
       x.imageSmoothingEnabled = false;
-      if (window.MANEQUIM && MANEQUIM.lig()) { cv.width = 240; cv.height = 384; MANEQUIM.pinta(x, 120, 376, 5.4, sl, eq, null); } else rigDrawFrame(x, 20 * sc, 62 * sc, LOOK.rigLook(sl), LOOK.eqItems(eq, sl), "Idle", 0, sc, {});
+      if (window.MANEQUIM && (MANEQUIM.lig() || MANEQUIM.vem())) { cv.width = 240; cv.height = 384; MANEQUIM.pinta(x, 120, 376, 5.4, sl, eq, null); } else rigDrawFrame(x, 20 * sc, 62 * sc, LOOK.rigLook(sl), LOOK.eqItems(eq, sl), "Idle", 0, sc, {});
       $("poChar").append(cv);
     } catch (e) {}
     const ib = $("poItems");
@@ -35278,6 +35284,7 @@ function startGame() {
   }
 }
 function toMenu() {
+  try { if (window.CHECK) CHECK.limpaEtapa(); } catch (e) {} // saiu no meio da van, do metrô, do trem: sem isto a próxima partida abria dentro dela
   try { if (window.HIST) HIST.sai(); } catch (e) {}
   ONL.quit();
   labEnd();
@@ -37449,7 +37456,7 @@ $("bHow").onclick = () => showHelp("settings");
 $("bHowOk").onclick = () => UI.show(helpBack);
 // v28.5: feedback dos jogadores (bug, ideia, elogio). Vai para a tabela feedback do Supabase; funciona sem conta.
 // v28.6: service worker (guarda o jogo no aparelho: abre sem baixar de novo e funciona offline)
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("teste/sw.js", { updateViaCache: "none" }).catch(() => {
 }));
 let fbKind = "bug";
 $("bFeed").onclick = () => {
@@ -55790,11 +55797,11 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
   };
 })();
 </script>
-<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/motor.js?v=30.02-268f66a"></script><script src="noir/boneco.js?v=30.02-268f66a"></script><script src="noir/armas.js?v=30.02-268f66a"></script><script src="noir/poses.js?v=30.02-268f66a"></script><script src="noir/roupas.js?v=30.02-268f66a"></script><script src="noir/combate.js?v=30.02-268f66a"></script><script src="noir/mecanicas.js?v=30.02-268f66a"></script><script src="noir/espelhos.js?v=30.02-268f66a"></script><script src="noir/fases.js?v=30.02-268f66a"></script><script src="noir/historia.js?v=30.02-268f66a"></script><script src="noir/ponte.js?v=30.02-268f66a"></script><script src="noir/casas.js?v=30.02-268f66a"></script><script src="noir/ajuda.js?v=30.02-268f66a"></script><script src="noir/pinturas.js?v=30.02-268f66a"></script><script src="noir/hud.js?v=30.02-268f66a"></script><script src="noir/roteiro.js?v=30.02-268f66a"></script><script src="noir/particulas.js?v=30.02-268f66a"></script>
-<script src="noir/cinema.js?v=30.02-268f66a"></script><script src="noir/etapas.js?v=30.02-268f66a"></script>
-<script src="noir/palco.js?v=30.02-268f66a"></script><script src="noir/momentos.js?v=30.02-268f66a"></script><script src="noir/viagem.js?v=30.02-268f66a"></script><script src="noir/final.js?v=30.02-268f66a"></script><script src="noir/controle.js?v=30.02-268f66a"></script><script src="noir/telas.js?v=30.02-268f66a"></script><script src="noir/ator.js?v=30.02-268f66a"></script><script src="noir/rede.js?v=30.02-268f66a"></script><script src="noir/golpes.js?v=30.02-268f66a"></script><script src="noir/mecha.js?v=30.02-268f66a"></script><script src="noir/estilos.js?v=30.02-268f66a"></script><script src="noir/missoes.js?v=30.02-268f66a"></script>
-<script src="noir/atelie.js?v=30.02-268f66a"></script><script src="noir/provador.js?v=30.02-268f66a"></script><script src="noir/guarda-roupa.js?v=30.02-268f66a"></script><script src="noir/conta.js?v=30.02-268f66a"></script><script src="noir/menu.js?v=30.02-268f66a"></script><script src="noir/menusom.js?v=30.02-268f66a"></script><script src="noir/manequim.js?v=30.02-268f66a"></script><link rel="stylesheet" href="noir/menus.css?v=30.02-268f66a"><script src="noir/menus.js?v=30.02-268f66a"></script><script src="noir/acessorios.js?v=30.02-268f66a"></script>
-<script src="noir/lente.js?v=30.02-268f66a"></script><script src="noir/paredevan.js?v=30.02-268f66a" defer></script><script src="noir/motivos.js?v=30.02-268f66a"></script><script defer src="noir/pergaminho.js?v=30.02-268f66a"></script><script defer src="noir/toque.js?v=30.02-268f66a"></script>
-<script defer src="noir/leve.js?v=30.02-268f66a"></script><script src="noir/corpos.js?v=30.02-268f66a"></script><script src="noir/figura.js?v=30.02-268f66a"></script><script src="noir/feridas.js?v=30.02-268f66a"></script><script src="noir/agente.js?v=30.02-268f66a"></script><script src="noir/lojistas.js?v=30.02-268f66a"></script><script src="noir/viloes.js?v=30.02-268f66a"></script><script src="noir/herdados.js?v=30.02-268f66a"></script><script src="noir/guia.js?v=30.02-268f66a"></script><script src="noir/ademir.js?v=30.02-268f66a"></script><script src="noir/entradas.js?v=30.02-268f66a"></script><script src="noir/duvida.js?v=30.02-268f66a"></script><script src="noir/humano.js?v=30.02-268f66a"></script><script src="noir/respeito.js?v=30.02-268f66a"></script><script src="noir/dano.js?v=30.02-268f66a"></script><script src="noir/socorro.js?v=30.02-268f66a"></script><script src="noir/checkpoint.js?v=30.02-268f66a"></script><script src="noir/golpesom.js?v=30.02-268f66a"></script><script src="noir/despedidas.js?v=30.02-268f66a"></script>
+<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.02-ebba864"></script><script src="noir/pacote.js?v=30.02-ebba864"></script><script src="noir/motor.js?v=30.02-ebba864"></script><script src="noir/boneco.js?v=30.02-ebba864"></script><script src="noir/armas.js?v=30.02-ebba864"></script><script src="noir/poses.js?v=30.02-ebba864"></script><script src="noir/roupas.js?v=30.02-ebba864"></script><script src="noir/combate.js?v=30.02-ebba864"></script><script src="noir/mecanicas.js?v=30.02-ebba864"></script><script src="noir/espelhos.js?v=30.02-ebba864"></script><script src="noir/fases.js?v=30.02-ebba864"></script><script src="noir/historia.js?v=30.02-ebba864"></script><script src="noir/ponte.js?v=30.02-ebba864"></script><script src="noir/casas.js?v=30.02-ebba864"></script><script src="noir/ajuda.js?v=30.02-ebba864"></script><script src="noir/pinturas.js?v=30.02-ebba864"></script><script src="noir/hud.js?v=30.02-ebba864"></script><script src="noir/roteiro.js?v=30.02-ebba864"></script><script src="noir/particulas.js?v=30.02-ebba864"></script>
+<script src="noir/cinema.js?v=30.02-ebba864"></script><script src="noir/etapas.js?v=30.02-ebba864"></script>
+<script src="noir/palco.js?v=30.02-ebba864"></script><script src="noir/momentos.js?v=30.02-ebba864"></script><script src="noir/viagem.js?v=30.02-ebba864"></script><script src="noir/final.js?v=30.02-ebba864"></script><script src="noir/controle.js?v=30.02-ebba864"></script><script src="noir/telas.js?v=30.02-ebba864"></script><script src="noir/ator.js?v=30.02-ebba864"></script><script src="noir/rede.js?v=30.02-ebba864"></script><script src="noir/golpes.js?v=30.02-ebba864"></script><script src="noir/mecha.js?v=30.02-ebba864"></script><script src="noir/estilos.js?v=30.02-ebba864"></script><script src="noir/missoes.js?v=30.02-ebba864"></script>
+<script src="noir/atelie.js?v=30.02-ebba864"></script><script src="noir/provador.js?v=30.02-ebba864"></script><script src="noir/guarda-roupa.js?v=30.02-ebba864"></script><script src="noir/conta.js?v=30.02-ebba864"></script><script src="noir/menu.js?v=30.02-ebba864"></script><script src="noir/menusom.js?v=30.02-ebba864"></script><script src="noir/manequim.js?v=30.02-ebba864"></script><link rel="stylesheet" href="noir/menus.css?v=30.02-ebba864"><script src="noir/menus.js?v=30.02-ebba864"></script><script src="noir/acessorios.js?v=30.02-ebba864"></script>
+<script src="noir/lente.js?v=30.02-ebba864"></script><script src="noir/paredevan.js?v=30.02-ebba864" defer></script><script src="noir/motivos.js?v=30.02-ebba864"></script><script defer src="noir/pergaminho.js?v=30.02-ebba864"></script><script defer src="noir/toque.js?v=30.02-ebba864"></script>
+<script defer src="noir/leve.js?v=30.02-ebba864"></script><script defer src="teste/offline-lista.js?v=93e183d8"></script><script defer src="noir/offline.js?v=30.02-ebba864"></script><script src="noir/corpos.js?v=30.02-ebba864"></script><script src="noir/figura.js?v=30.02-ebba864"></script><script src="noir/feridas.js?v=30.02-ebba864"></script><script src="noir/agente.js?v=30.02-ebba864"></script><script src="noir/lojistas.js?v=30.02-ebba864"></script><script src="noir/viloes.js?v=30.02-ebba864"></script><script src="noir/herdados.js?v=30.02-ebba864"></script><script src="noir/guia.js?v=30.02-ebba864"></script><script src="noir/ademir.js?v=30.02-ebba864"></script><script src="noir/entradas.js?v=30.02-ebba864"></script><script src="noir/duvida.js?v=30.02-ebba864"></script><script src="noir/humano.js?v=30.02-ebba864"></script><script src="noir/respeito.js?v=30.02-ebba864"></script><script src="noir/dano.js?v=30.02-ebba864"></script><script src="noir/socorro.js?v=30.02-ebba864"></script><script src="noir/checkpoint.js?v=30.02-ebba864"></script><script src="noir/golpesom.js?v=30.02-ebba864"></script><script src="noir/despedidas.js?v=30.02-ebba864"></script>
 </body>
 </html>

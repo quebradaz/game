@@ -65,6 +65,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | `cenas/` | ilustrações das cenas, `voz/` (falas e `lista.json`), `cam/` (cenas em camadas) |
 | `jogo/` | dados e atlas do motor |
 | `skins/` | skins prontas |
+| `pacote/` `pacote.js` `pacote-lista.js` | a arte de abrir junta em poucos arquivos (feito por `tools/noir/pacote.js`, não editar) |
+| `offline.js` `offline-sw.js` | guarda o jogo no aparelho e joga sem internet (lista feita por `tools/noir/offline.js`) |
 | `media/sfx/`, `audio/` | só os sons novos ou trocados. O resto vem da raiz do repositório |
 
 ## 4. Online
