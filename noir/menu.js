@@ -2,7 +2,7 @@
 // Também dá a capa de cada capítulo na tela de campanha.
 "use strict";
 window.QZMENU = (() => {
-  const P = "prototypes/noir/cenas/", CAPA = { adega: "z3_adega_festa", lava: "l1_ruas", quadra: "q1_torcida", laje: "p02b_beco", cristo: "a3_escadaria", copa: "o1_helicoptero", lapa: "a2_bonde" }, ok = {};
+  const P = "noir/cenas/", CAPA = { adega: "z3_adega_festa", lava: "l1_ruas", quadra: "q1_torcida", laje: "p02b_beco", cristo: "a3_escadaria", copa: "o1_helicoptero", lapa: "a2_bonde" }, ok = {};
   const MODOS = [
     { k: "van", n: "VAN SEM FIM", d: "Um dirige, os outros atiram. A avenida só acaba quando a van acabar.", im: "v2_avenida" },
     { k: "horda", n: "HORDAS", d: "Escolha o lugar e aguente até onde der. Não tem onda final.", im: "a3b_escadaria" },

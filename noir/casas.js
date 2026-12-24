@@ -14,7 +14,7 @@ window.CASAS = (() => {
   let run = null, pedido = 0;
   const vale = () => !!(window.HIST && HIST.camp() && window.PONTE && PONTE.on && PONTE.F && !(window.ETAPA && ETAPA.on) && !(window.CINE && CINE.on) && !ONL.live());
   const pode = (v) => { const L = ABRE[M().id]; return L && L.includes(v.casa) && SALA[v.casa]; };
-  function arte() { if (pedido) return; pedido = 1; for (const s of new Set(Object.values(SALA))) { const i = new Image(); i.onload = () => { PONTE.G.tex["e_casa-" + s] = MOTOR.textura(i); }; i.src = "prototypes/noir/pecas/etapas/casa-" + s + ".png"; } }
+  function arte() { if (pedido) return; pedido = 1; for (const s of new Set(Object.values(SALA))) { const i = new Image(); i.onload = () => { PONTE.G.tex["e_casa-" + s] = MOTOR.textura(i); }; i.src = "noir/pecas/etapas/casa-" + s + ".png"; } }
   const guarda = (h) => C.feito[h.id] || (C.feito[h.id] = COISA[h.n].map(() => 0)), lugar = (h, i) => h.x0 + (h.x1 - h.x0) * COISA[h.n][i][1];
   /** monta a ficha da casa a partir da porta desenhada */
   const ficha = (v) => ({ id: v.id, v, n: v.casa, sala: SALA[v.casa], porta: v.x, x0: v.cx0 + 18, x1: v.cx1 - 18 });

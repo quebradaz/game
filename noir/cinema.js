@@ -1,7 +1,7 @@
 // CINEMA: toca o roteiro.js. Três coisas: filme (quadros ilustrados com profundidade), conversa travada dentro do jogo e entrada de chefe.
 // Só apresentação: regra, onda e objetivo continuam no jogo. Em partida online nada trava, a fala vai para o rádio.
 var CINE = window.CINE = (() => {
-  const R = window.ROTEIRO, BASE = "prototypes/noir/cenas/", cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, suave = (t) => t * t * (3 - 2 * t), rampa = (t, dur, tipo) => { const a = tipo === "lento" ? .12 : tipo === "acao" ? .72 : .46, e = Math.min(1, t / 1.15), r = 1 - Math.pow(1 - e, 4), l = cl(t / Math.max(5, dur), 0, 1); return a * r + (1 - a) * (l * .55 + suave(l) * .45); };
+  const R = window.ROTEIRO, BASE = "noir/cenas/", cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, suave = (t) => t * t * (3 - 2 * t), rampa = (t, dur, tipo) => { const a = tipo === "lento" ? .12 : tipo === "acao" ? .72 : .46, e = Math.min(1, t / 1.15), r = 1 - Math.pow(1 - e, 4), l = cl(t / Math.max(5, dur), 0, 1); return a * r + (1 - a) * (l * .55 + suave(l) * .45); };
   const solo = () => !(typeof ONL !== "undefined" && ONL.live()), menos = () => { try { return matchMedia("(prefers-reduced-motion:reduce)").matches; } catch (e) { return false; } };
   // ---------- tela ----------
   const st = document.createElement("style"); st.textContent = `

@@ -1621,9 +1621,9 @@ body.hudEditing #hud *{pointer-events:none!important}
 #compass{font-size:13px}
 /* HUD no PC/tablet: a barra de baixo e o topo crescem com a tela (só no layout padrão, sem HUD personalizado) */
 @media (min-width:1000px) and (min-height:700px){
-  body:not(.noBar):not(:has([data-hud][style*="fixed"])) #strip{zoom:var(--auto);height:calc(54px + var(--sab) / var(--auto))}
-  body.playing:not(.noBar):not(:has([data-hud][style*="fixed"])) #gameWrap{height:calc(100% - 54px * var(--auto) - var(--sab))}
-  body:not(:has([data-hud][style*="fixed"])) #topC{zoom:var(--auto)}
+  body:not(.noBar):not(.hudFixo) #strip{zoom:var(--auto);height:calc(54px + var(--sab) / var(--auto))}
+  body.playing:not(.noBar):not(.hudFixo) #gameWrap{height:calc(100% - 54px * var(--auto) - var(--sab))}
+  body:not(.hudFixo) #topC{zoom:var(--auto)}
   #prompt,#wHint,#powers,#banner{zoom:var(--auto)}
 }
 /* imersão: títulos com sombra dura de pixel; subtítulo verde neon de letreiro */
@@ -3092,7 +3092,7 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
     <div class="mzPanel">
       <div class="mzTop"><small class="yo" id="mzCamp">HELL DE JANEIRO</small><b class="yo" id="mzName">ADEGA</b><i id="mzSub"></i></div>
       <p class="mzLore" id="mzLore"></p>
-      <div class="mzRow"><span class="mzK">HORÁRIO</span><span class="mzV">Sorteado na hora: dia, tarde ou noite</span></div>
+      <div class="mzRow"><span class="mzK">HORÁRIO</span><span class="mzV" id="mzHora">Sorteado na hora: dia, tarde ou noite</span></div>
       <div class="mzRow mzBotsRow"><span class="mzK">PARCEIROS</span><div class="mzBots" id="mzBots" role="radiogroup" aria-label="Parceiros bot"></div></div>
       <div class="mzDiff" id="mzDiff"></div>
       <div id="hiModo" class="hidden"></div>
@@ -3280,7 +3280,7 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
     <div class="mixer" id="mixer">
       <label><span>Geral</span><input type="range" id="mxG" min="0" max="100" step="5"><b id="mxGv"></b></label>
       <label><span>Trilha sonora</span><input type="range" id="mxM" min="0" max="100" step="5"><b id="mxMv"></b></label>
-      <label><span>Ambiente (menus)</span><input type="range" id="mxA" min="0" max="100" step="5"><b id="mxAv"></b></label>
+      <label><span>Ambiente e lugares</span><input type="range" id="mxA" min="0" max="100" step="5"><b id="mxAv"></b></label>
       <label><span>Efeitos</span><input type="range" id="mxE" min="0" max="100" step="5"><b id="mxEv"></b></label>
       <label><span>Vozes dos zumbis</span><input type="range" id="mxV" min="0" max="100" step="5"><b id="mxVv"></b></label>
     </div>
@@ -3376,7 +3376,7 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
         <div class="sumC sumR"><div class="sumK">ARMA FAVORITA</div><div id="sumFav"><canvas></canvas><b></b><small></small></div><div class="sumK">PERKS</div><div id="sumPerks"></div></div></div></div>
     <div class="ovLvl"><span class="lvl yo">NÍVEL <i id="ovLvl">1</i></span><div class="xp big"><i id="ovXp"></i></div><p id="ovXpTx"></p></div>
     <div id="unlockMsg"></div>
-    <div class="row" style="justify-content:center"><button class="btn yo" id="bAgain">DE NOVO</button><button class="btn alt yo" id="bMenu">MENU</button></div>
+    <div class="row" style="justify-content:center"><button class="btn yo hidden" id="bProx">PRÓXIMA MISSÃO</button><button class="btn yo" id="bAgain">DE NOVO</button><button class="btn alt yo" id="bMenu">MENU</button></div>
   </div>
 </div>
 
@@ -3832,7 +3832,7 @@ const CONFIG = {
   },
   // ---- Capitão Caveira: boss of wave `wave` (7); the Observador is the final boss (CONFIG.boss.final) ----
   // ---- camera: zoom > 1 shows the world bigger (same scale on both axes, never stretched); the frame follows Marcus up and down ----
-  view: { zoom: 1.22, anchor: 0.8, follow: 5 },
+  view: { zoom: 1.6, zoomLeve: 1.22, anchor: 0.8, follow: 5 }, // zoomLeve: sem o motor noir (aparelho sem WebGL2, mapa do criador)
   cap: {
     wave: 7,
     hpMul: 45,
@@ -4744,9 +4744,22 @@ const SFX = /* @__PURE__ */ (() => {
     return zpans[Math.round((clamp(pan, -1, 1) + 1) * 4)] || zG || master;
   }
   // v26.4: trilha (partida) e ambiência (menus) tocadas em streaming por <audio>, sem decodificar o arquivo inteiro
+  /** Música em laço exato: decodifica o arquivo e repete na amostra certa. O <audio loop> deixa um buraquinho na emenda. */
+  class Laco {
+    constructor(src) { this.src = src; this.paused = true; this.volume = 1; this.pos = 0; }
+    setAttribute() {}
+    no(c) { this.c = c; this.g = c.createGain(); this.vai(); return this.g; }
+    play() { this.paused = false; this.vai(); return Promise.resolve(); }
+    pause() { this.paused = true; if (this.s) { this.pos = (this.c.currentTime - this.t0) % this.b.duration; try { this.s.stop(); } catch (e) {} this.s = null; } }
+    vai() {
+      if (this.paused || !this.c || this.s) return;
+      if (!this.b) { if (!this.pega) this.pega = fetch(this.src).then((r) => r.arrayBuffer()).then((a) => new Promise((ok, no) => this.c.decodeAudioData(a, ok, no))).then((b) => { this.b = b; this.vai(); }).catch(() => { this.pega = null; }); return; }
+      const s = this.s = this.c.createBufferSource(); s.buffer = this.b; s.loop = true; s.connect(this.g); this.t0 = this.c.currentTime - this.pos; s.start(0, this.pos);
+    }
+  }
   const MUS = {
     // v29.14: uma trilha por período da partida (noite = a de sempre)
-    T: { amb: { src: "audio/menu.mp3", base: 0.42 }, trilha: { src: "audio/trilha.mp3", base: 0.4 }, trilha_dia: { src: "audio/trilha-dia.mp3", base: 0.4, lazy: 1 }, trilha_tarde: { src: "audio/trilha-tarde.mp3", base: 0.4, lazy: 1 }, chuva: { src: "audio/clima-chuva.mp3", base: 0.14, lazy: 1, wx: 1 }, areia: { src: "audio/clima-areia.mp3", base: 0.11, lazy: 1, wx: 1 } },
+    T: { amb: { src: "noir/audio/menu.ogg", base: 0.34, laco: 1 }, trilha: { src: "audio/trilha.mp3", base: 0.4 }, trilha_onda1: { src: "noir/audio/onda1.ogg", base: 0.42, lazy: 1 }, trilha_onda2: { src: "noir/audio/onda2.ogg", base: 0.42, lazy: 1 }, trilha_onda3: { src: "noir/audio/onda3.ogg", base: 0.42, lazy: 1 }, trilha_chefe1: { src: "noir/audio/chefe1.ogg", base: 0.46, lazy: 1 }, trilha_chefe2: { src: "noir/audio/chefe2.ogg", base: 0.46, lazy: 1 }, trilha_tensao1: { src: "noir/audio/tensao1.ogg", base: 0.4, lazy: 1 }, trilha_tensao2: { src: "noir/audio/tensao2.ogg", base: 0.4, lazy: 1 }, trilha_van: { src: "noir/audio/van.ogg", base: 0.42, lazy: 1 }, trilha_metro: { src: "noir/audio/metro.ogg", base: 0.42, lazy: 1 }, trilha_defesa: { src: "noir/audio/defesa.ogg", base: 0.42, lazy: 1 }, trilha_momo: { src: "noir/audio/momo.ogg", base: 0.46, lazy: 1 }, trilha_agente: { src: "noir/audio/agente.ogg", base: 0.46, lazy: 1 }, trilha_dia: { src: "audio/trilha-dia.mp3", base: 0.4, lazy: 1 }, trilha_tarde: { src: "audio/trilha-tarde.mp3", base: 0.4, lazy: 1 }, chuva: { src: "audio/clima-chuva.mp3", base: 0.14, lazy: 1, wx: 1 }, areia: { src: "audio/clima-areia.mp3", base: 0.11, lazy: 1, wx: 1 } },
     xf: 0,
     wxk: null,
     wxv: 1,
@@ -4766,7 +4779,7 @@ const SFX = /* @__PURE__ */ (() => {
     el(k) {
       const T = this.T[k];
       if (T.a) return T;
-      const a = new Audio();
+      const a = T.laco && this.wa ? new Laco(T.src) : new Audio();
       a.loop = true;
       a.preload = T.lazy ? "metadata" : "auto";
       a.src = T.src;
@@ -4780,7 +4793,7 @@ const SFX = /* @__PURE__ */ (() => {
       const T = this.T[k];
       if (!T.a || T.g || !ac || !this.wa) return;
       try {
-        T.n = ac.createMediaElementSource(T.a);
+        T.n = T.a.no ? T.a.no(ac) : ac.createMediaElementSource(T.a);
         T.g = ac.createGain();
         T.g.gain.value = 0;
         T.n.connect(T.g);
@@ -4798,7 +4811,7 @@ const SFX = /* @__PURE__ */ (() => {
       const T = this.T[k], tr = k.indexOf("trilha") === 0, mv = tr || k === "amb" ? MIX.m : MIX.a;
       if (T.wx) return this.wxk !== k || document.hidden ? 0 : T.base * this.wxv * MIX.a * MIX.g * (typeof S !== "undefined" && S.mode === "pause" ? 0.5 : 1);
       if (this.want !== k || document.hidden) return 0;
-      return T.base * mv * MIX.g * (tr && typeof S !== "undefined" && S.mode === "pause" ? 0.5 : 1) * (tr ? this.duck || 1 : 1);
+      return T.base * mv * MIX.g * (tr && typeof S !== "undefined" && S.mode === "pause" ? 0.5 : 1) * (tr ? (this.duck || 1) * (window.CINE && CINE.on ? 0.3 : 1) : 1);
     },
     apply() {
       for (const k in this.T) {
@@ -4941,6 +4954,7 @@ const SFX = /* @__PURE__ */ (() => {
     get ready() {
       return ready === 1;
     },
+    noirSaida: () => ac && master ? { ac, master } : null,
     setVolume(v) {
       vol = v;
       if (master) master.gain.value = 0.55 * v * MIX.g;
@@ -5382,14 +5396,29 @@ document.addEventListener("click", (e) => {
   } catch (er) {
   }
 }, true);
+// noir: respiro entre ondas = trilha calma; onda = pancada (três temas em rodízio); chefe vivo = tema de chefe
+function musicaNoir() {
+  if (!(window.PONTE && PONTE.on) || S.attract) return "trilha";
+  const calma = S.period !== "noite" ? "trilha" : S.mi % 2 ? "trilha_tensao2" : "trilha_tensao1";
+  if (window.ETAPA && ETAPA.on) return { van: "trilha_van", metro: "trilha_metro", trem: "trilha_metro", tunel: "trilha_tensao1", posto: "trilha_tensao2" }[ETAPA.id] || (/festa|espera|leva/.test(ETAPA.fase) ? "trilha" : "trilha_tensao2");
+  if (S.buyPhase.active || S.round < 1 || S.inter > 0 || !S.player) return calma;
+  const b = S.boss && S.boss.state !== "dead" && S.zs.includes(S.boss) ? S.boss : window.VILOES && VILOES.V && !VILOES.V.caiu ? VILOES.V.z : null;
+  const vk = window.VILOES && VILOES.V && VILOES.V.id;
+  if (b && vk === "lapa") return "trilha_momo";
+  if (window.AGENTE && AGENTE.A) return "trilha_agente";
+  if (!b && window.MISSOES && MISSOES.A && MISSOES.A.k === "defesa") return "trilha_defesa";
+  if (b) return (S.mi + (b.boss ? 1 : 0)) % 2 ? "trilha_chefe2" : "trilha_chefe1";
+  return "trilha_onda" + ((S.round - 1 + S.mi) % 3 + 1);
+}
 setInterval(() => {
   try {
     if (typeof S === "undefined" || S.mode === "boot") return;
     // no criador de mapas e na partida de teste não toca música (pedido do dono); efeitos e som de ambiente continuam
-    SFX.mus(typeof MAPA !== "undefined" && MAPA.calado() ? null : S.mode === "play" || S.mode === "pause" ? "trilha" : "amb");
+    SFX.mus(typeof MAPA !== "undefined" && MAPA.calado() || window.CINE && CINE.filmeOn ? null : // cutscene tem som próprio: nem música do menu, nem da partida, nem chuva da rua por cima
+      S.mode === "play" || S.mode === "pause" ? musicaNoir() : "amb");
     // v29.14: chuva/tempestade em qualquer mapa, tempestade de areia na praia; abafado dentro de sala
     if (SFX.musWx) {
-      const live = S.mode === "play" || S.mode === "pause", wx = live && typeof FXV !== "undefined" ? FXV.st.wx : null;
+      const live = S.mode === "play" || S.mode === "pause", wx = live && !(window.CINE && CINE.filmeOn) && typeof FXV !== "undefined" ? FXV.st.wx : null;
       const k = wx === "rain" || wx === "storm" ? "chuva" : wx === "sand" ? "areia" : null;
       // v29.27: clima bem abaixo da música (chuva ~10 dB mais baixa)
       let v = (wx === "storm" ? 1.15 : 1) * FXV.st.k;
@@ -5505,7 +5534,7 @@ const RANKS = {
 function wst(w2) {
   const W = WEAP[w2.id], K2 = RANKS[w2.rk || "blue"];
   const am = typeof S !== "undefined" && S.player && S.player.perks && S.player.perks.rodada ? 1.25 : 1;
-  return { dmg: W.dmg * K2.dmg, rate: W.rate * (K2.rate || 1), mag: Math.round(W.mag * (K2.mag || 1) * am), res: Math.round(W.res * (K2.mag || 1) * am), rel: W.rel * (K2.rel || 1), pierce: (W.pierce || 0) + (K2.pierce || 0) };
+  return { dmg: W.dmg * K2.dmg, rate: W.rate * (K2.rate || 1), mag: Math.round(W.mag * (K2.mag || 1) * am * (w2.ext ? 1.5 : 1)), res: Math.round(W.res * (K2.mag || 1) * am * (window.ACESS ? ACESS.res() : 1)), rel: W.rel * (K2.rel || 1), pierce: (W.pierce || 0) + (K2.pierce || 0) };
 }
 function dps(w2) {
   const W = WEAP[w2.id], s = wst(w2);
@@ -13669,7 +13698,7 @@ window.VIDRO = (() => {
   };
   return V;
 })();
-const cv = document.getElementById("game"), cx = cv.getContext("2d", { alpha: false });
+const cv = document.getElementById("game"), cx = cv.getContext("2d");
 let [low, g] = mkCanvas(VW, VH), [lc, lx] = mkCanvas(VW, VH);
 const CHARS = [{ n: 3, name: "SOBREVIVENTE", role: "Sobrevivente da quebrada", arm: { up: "#2a2840", upD: "#191726", fore: "#2a2840", foreD: "#191726", cuff: "#73172d", skin: "#fca570", skinD: "#bd6a62", sl: 1 }, speed: CONFIG.player.speed, pts: 1, rep: 1, rel: 1 }];
 const SKIN_SRC = ["#242234", "#14121d", "#73172d", "#3b1725"];
@@ -16121,7 +16150,7 @@ function buildMap(mi) {
     console.warn("ink", e);
   }
   try {
-    SCN.decay(mx, m, RNG(404 + sm));
+    if (!(window.NOIR && NOIR.on)) SCN.decay(mx, m, RNG(404 + sm));
   } catch (e) {
     console.warn("decay", e);
   }
@@ -16621,6 +16650,7 @@ function resetWorld(attract) {
 let PLC = null, PLK = null, PLN = -1, PLM = -1;
 // há parede (ou porta fechada) entre x1 e x2 na altura dos pés y?
 function wallBetween(x1, x2, y, thru) {
+  if (window.PONTE && PONTE.parede && PONTE.parede(x1, x2)) return true;
   const a = Math.min(x1, x2), b = Math.max(x1, x2);
   for (const w of M().walls) {
     if (w.x <= a || w.x >= b) continue;
@@ -16801,19 +16831,27 @@ function tierOf(n2) {
 const ZNEAR = { range: 1.35, floorW: 1.8 };
 // v26.1: o golpe pega se o corpo do jogador cruza a altura do zumbi (pular na frente dele não escapa mais;
 // só passa ileso quem pula POR CIMA da cabeça)
+// quem ainda está saindo da porta ou atrás da parede não alcança ninguém
+function zAtras(z) {
+  const b = z._nr;
+  if (!(window.PONTE && PONTE.on) || !b || z.boss || window.ETAPA && ETAPA.on) return false;
+  return z.emerge > 0 || b.z < -26 && !(z.casa && S.player && S.player.zc < -10);
+}
 function zBodyHit(z, p) {
+  if (zAtras(z)) return false;
   const top = z.y - z.h - 4;
   return p.y > top && p.y - 50 < z.y + 2;
 }
 // v29.7: alvo do zumbi = ator de pé mais perto (mesmo andar pesa menos), revisto a cada 0,35 s; sem parceiro é sempre o S.player
 function zTarget(z) {
   if (window.HIST && HIST.camp()) { const g = HIST.alvo(z); if (g) return g; }
+  if (window.MISSOES && MISSOES.A) { const g = MISSOES.alvo(z); if (g) return g; }
   const L = S.players;
   if (!L || L.length < 2 || !S.player) return S.player;
-  if (z.tg && S.t - z.tgT < 0.35 && !(z.tg.down > 0) && !z.tg.out && !z.tg.dead) return z.tg;
+  if (z.tg && S.t - z.tgT < 0.35 && !(z.tg.down > 0) && !z.tg.out && !z.tg.dead && (!window.CASAS || CASAS.junto(z, z.tg))) return z.tg;
   let best = null, bd = 1e9;
   for (const a of L) {
-    if (a.dead || a.out || a.down > 0) continue;
+    if (a.dead || a.out || a.down > 0 || window.CASAS && !CASAS.junto(z, a)) continue;
     const d = Math.abs(a.x - z.x) + Math.abs(a.y - z.y) * 2.2 + (a === z.tg ? -30 : 0);
     if (d < bd) { bd = d; best = a; }
   }
@@ -16823,8 +16861,9 @@ function zTarget(z) {
 }
 function hurtActor(a, d, kb) {
   FXP.garra(a);
-  if (a && a.gen) return HIST.genHit(d);
+  if (a && a.gen) return a.mz ? MISSOES.hit(d) : HIST.genHit(d);
   if (a && a.bot) return COOP.hurt(a, d, kb);
+  if (window.ACESS && ACESS.apara()) return; // aparou no tempo certo
   return hurtPlayer(d, kb);
 }
 function zNear(z) {
@@ -16919,6 +16958,7 @@ function spawnZombie(sp, state, vid) {
   if (v.ab === "regen") z.elite = z.elite || 2;
   if (window.HIST && HIST.modo()) { z.hp *= HIST.dif("hp"); z.atk = Math.round((z.atk || 25) * HIST.dif("atk")); }
   z.maxHp = z.hp;
+  if (window.PONTE && PONTE.nasce) PONTE.nasce(z);
   S.zs.push(z);
   ONL.zNew(z);
   return z;
@@ -17066,6 +17106,7 @@ function placeAtSpawn(z, sp) {
     z.vy = 0;
     if (telaDeAlguem(z.x, z.y)) z.emerge = CHEGA;
   }
+  if (window.PONTE && PONTE.nasce) PONTE.nasce(z);
   z.gy = z.y;
   z.plat = null;
   z.stT = 0;
@@ -17103,6 +17144,7 @@ function stuckCheck(z, dt) {
     z.stT = 0;
   } else z.stT = (z.stT || 0) + dt;
   if (!(far && z.stT >= C.time || z.mvT >= C.stuckTime)) return false;
+  if (window.ETAPA && ETAPA.on) return ETAPA.perdido ? ETAPA.perdido(z) : false;
   const sp = nearestSpawn(on && (p.gen || p.out || p.down > 0) ? TROPA.foco() : p);
   if (!sp) return false;
   const q = spawnPos(sp);
@@ -17139,7 +17181,7 @@ function startRound(n2) {
   S.spawnT = 1.5;
   S.powDrops = 0;
   if (window.HIST) HIST.ronda(n2);
-  UI.round(n2, S.bossLvl ? n2 >= CONFIG.boss.final ? "O CAPIT\xC3O CAVEIRA VOLTOU \xB7 EM F\xDARIA \xB7 \xDALTIMA ONDA" : (window.MIS && MIS.qual(n2) !== undefined ? MIS.qual(n2) === "cap" : n2 === CONFIG.cap.wave) ? "O CAPIT\xC3O CAVEIRA EST\xC1 VINDO" : "O OBSERVADOR EST\xC1 VINDO" : S.special ? "NOITE DOS SELVAGENS" : n2 === 1 ? M().sub + " \xB7 " + periodCfg().label + ": " + periodCfg().mod : "");
+  UI.round(n2, S.bossLvl && window.PONTE && PONTE.on && window.VILOES ? VILOES.nome(n2) + " EST\xC1 VINDO" : S.bossLvl ? n2 >= CONFIG.boss.final ? "O CAPIT\xC3O CAVEIRA VOLTOU \xB7 EM F\xDARIA \xB7 \xDALTIMA ONDA" : (window.MIS && MIS.qual(n2) !== undefined ? MIS.qual(n2) === "cap" : n2 === CONFIG.cap.wave) ? "O CAPIT\xC3O CAVEIRA EST\xC1 VINDO" : "O OBSERVADOR EST\xC1 VINDO" : S.special ? "NOITE DOS SELVAGENS" : n2 === 1 ? M().sub + " \xB7 " + periodCfg().label + ": " + periodCfg().mod : "");
   SFX.round();
 }
 function roundCleared() {
@@ -17166,7 +17208,7 @@ function updateRounds(dt) {
     return;
   }
   if (S.buyPhase.active) {
-    if (!(window.ARM && ARM.segura && ARM.segura()) && !(window.HIST && HIST.segura())) S.buyPhase.t += dt;
+    if (!(window.ARM && ARM.segura && ARM.segura()) && !(window.HIST && HIST.segura()) && !(window.MOTIVO && MOTIVO.segura())) S.buyPhase.t += dt;
     if (S.buyPhase.t >= S.buyPhase.duration) skipPause();
     return;
   }
@@ -17300,6 +17342,7 @@ function pickStall(n2) {
   return null;
 }
 function updateStall(dt) {
+  if (window.LOJISTAS && LOJISTAS.manda(dt)) return;
   const st = S.stall;
   if (!st) return;
   const sp = st.target > st.open ? 1 / 1.4 : 1 / 0.9;
@@ -17403,6 +17446,7 @@ function exitShop() {
 function skipPause() {
   if (!S.buyPhase.active || S.wait) return;
   if (window.HIST && HIST.segura() && !HIST.libera) { HIST.avisa(); return; }
+  if (window.MOTIVO && MOTIVO.trava()) { const v = MOTIVO.vou; if (v) { try { SFX.deny(); } catch (e) {} UI.toast(v.p.ir, "#ffd84a"); } return; } // alguém chamou: a horda espera a pessoa chegar
   if (!ONL.skipOk()) return;
   S.buyPhase.active = false;
   S.buyPhase.t = 0;
@@ -17433,7 +17477,7 @@ const MISSION_POOL = [
   { k: "box", t: "USE A GELADEIRA {n}X", n: [1, 2, 3], r: [900, 1400, 2e3] }
 ];
 function newMission() {
-  const act = (S.missions || []).map((m) => m && m.k), opts = MISSION_POOL.filter((m) => !act.includes(m.k)), M_ = pick(opts), tier = Math.min(2, S.mTier || 0);
+  const act = (S.missions || []).map((m) => m && m.k), opts = MISSION_POOL.filter((m) => !act.includes(m.k)), M_ = pick(opts), tier = Math.min(2, Math.floor(S.mTier || 0));
   return { k: M_.k, t: M_.t.replace("{n}", M_.n[tier]), n: M_.n[tier], r: M_.r[tier], p: 0 };
 }
 function initMissions() {
@@ -17569,6 +17613,7 @@ function relPhase(p) {
   return p.relT > 0 ? 1 - p.relT / p.relMax : 0;
 }
 function gunPoints(p) {
+  if (window.PONTE) { const q = PONTE.cano(p); if (q) return q; }
   const w2 = curW(p), G = GUNS[w2.id], H = HOLD[WEAP[w2.id].kind] || HOLD.rifle;
   const ns = rigPt(p, RIG.ns[0], RIG.ns[1]), fs = rigPt(p, RIG.fs[0], RIG.fs[1]);
   const ph = relPhase(p);
@@ -17670,6 +17715,7 @@ function zBox(z) {
 const ZHEAD = {"tam":{"zm":[14,15],"zw":[14,15],"zx":[11,13],"zr":[15,14],"zc":[14,15],"zd":[14,13],"zb":[13,15],"zs":[19,19],"zf":[13,15],"zq":[11,13],"zv":[14,15],"zh":[14,15],"zk1":[18,20],"zk2":[20,19],"zk3":[19,21]},"q":{"zm_Attack_2":[44,15,45,13,42,14,44,15],"zm_Attack_3":[44,15,45,14,43,14,42,14,44,15],"zm_Bite":[41,14,45,14,48,16,51,16,53,17,56,22,56,21,54,20,51,17,47,15,41,14],"zm_Jump":[45,19,45,19,38,12,38,12,37,12,37,12,35,12,35,12],"zm_Attack_1":[44,15,45,14,43,14,42,14,44,15],"zm_Idle":[44,15,45,14,45,14,45,14,45,14,45,14,44,13,44,13,43,14,43,14,43,14,42,14,42,14,42,14,44,14,44,15],"zm_Dead":[26,18,31,46,11,46,35,60,35,60],"zm_Hurt":[34,14,21,16,34,14],"zm_Walk":[46,16,46,17,47,18,46,18,46,16,45,15,44,15,45,15,46,16,46,17,47,17,45,16,45,15,44,14,43,14,44,14],"zm_Run":[46,14,47,16,47,17,47,17,47,16,45,13,45,13,46,14,47,16,47,17,47,17,47,16,45,13,45,13],"zw_Attack_2":[44,15,45,13,42,14,44,15],"zw_Attack_3":[44,15,45,13,42,14,44,15],"zw_Scream":[36,13,29,13,25,14,29,13,36,13],"zw_Jump":[45,19,38,12,38,12,37,12,35,12,35,12],"zw_Attack_1":[44,15,45,13,42,14,44,15],"zw_Idle":[44,15,45,14,45,14,45,14,44,13,43,14,43,14,42,14,42,14,44,15],"zw_Dead":[26,18,10,29,11,46,7,61,35,60],"zw_Hurt":[34,14,21,16,34,14],"zw_Walk":[46,16,46,17,47,18,46,18,45,15,44,15,45,15,46,16,45,17,46,16,45,16,44,14,43,14,44,14],"zw_Run":[47,14,48,16,47,17,47,17,48,16,45,13,45,13,47,14,48,16,47,17,47,17,48,16,45,13,45,13],"zx_Attack_2":[55,28,56,28,52,26,55,28],"zx_Attack_3":[55,28,56,28,52,26,55,28],"zx_Eating":[62,38,64,44,60,36,60,36,64,44,62,38,60,34,64,41,64,41,60,34,62,38],"zx_Jump":[56,33,56,33,61,28,61,28,61,28,56,33],"zx_Attack_1":[55,28,56,28,52,26,55,28],"zx_Idle":[55,28,55,28,56,28,56,28,56,28,56,28,56,28,55,28,54,27,53,27,53,27,52,26,52,26,52,26,52,26,53,26,53,27,55,28],"zx_Dead":[26,19,12,30,8,48,9,63,9,63],"zx_Hurt":[50,23,40,22,37,21,40,22,50,23],"zx_Walk":[55,27,57,29,57,30,57,30,57,29,55,27,54,25,53,24,53,24,54,25,55,27,57,29,57,30,57,30,57,29,55,27,54,25,53,24,53,24,54,25],"zx_Run":[58,30,60,33,60,35,60,33,58,30,57,27,57,26,57,27,58,30,60,33,60,35,60,33,58,30,57,27,57,26,57,27],"zr_Attack_1":[44,16,45,15,44,14,43,15,42,15,44,16],"zr_Dead":[26,19,44,61,10,47,10,47,42,62,60,66],"zr_Hurt":[34,15,23,16,23,16,34,15],"zr_Idle":[44,16,45,15,45,15,45,15,45,14,44,14,43,15,43,15,42,15,42,15,42,15,44,16],"zr_Jump":[46,19,38,13,37,13,35,14],"zr_Run":[47,15,48,17,48,18,48,17,48,17,47,16,45,14,45,14,47,15,48,17,48,18,48,17,48,17,47,16,45,14,45,14],"zr_Walk":[46,17,46,18,47,19,46,19,46,17,45,16,44,16,45,16,46,17,46,18,47,18,45,17,45,16,44,15,43,15,44,15],"zc_Attack_1":[63,54,63,54,63,54,63,54,63,54,63,54],"zc_Dead":[63,54,64,55,47,60,49,61,45,62,39,62],"zc_Hurt":[63,54,56,46,56,47,63,54],"zc_Idle":[63,54,63,54,63,54,63,54,63,54,63,54,63,54,63,54,63,54,63,54,63,54,63,54],"zc_Walk":[63,54,63,54,63,54,64,55,64,54,64,54,63,54,63,54,63,54,62,54,62,54,62,53,62,54,62,54,62,54,62,54],"zd_Attack_1":[53,45,53,45,53,45,53,45,53,45,53,45],"zd_Dead":[53,45,53,49,53,52,53,57,53,60,53,64],"zd_Hurt":[53,45,51,42,51,42,53,45],"zd_Idle":[53,45,53,45,53,46,53,46,53,46,53,45,53,45,53,44,53,44,53,44,53,44,53,44],"zd_Jump":[53,45,53,39,53,39,53,45],"zd_Run":[53,45,53,46,53,47,53,46,53,45,53,44,53,43,53,44,53,45,53,46,53,47,53,46,53,45,53,44,53,43,53,44],"zd_Walk":[53,45,53,46,53,46,53,46,53,45,53,44,53,44,53,44,53,45,53,46,53,46,53,46,53,45,53,44,53,44,53,44],"zb_Attack_1":[43,15,44,14,43,13,42,14,41,14,43,15],"zb_Attack_2":[43,15,44,14,43,13,42,14,41,14,43,15],"zb_Dead":[25,18,12,28,11,46,11,46,41,62,34,58],"zb_Hurt":[33,14,22,15,22,15,33,14],"zb_Idle":[43,15,44,14,44,14,44,14,44,13,43,13,42,14,42,14,41,14,41,14,41,14,43,15],"zb_Run":[46,14,47,16,47,16,47,16,46,16,46,15,44,13,44,13,46,14,47,16,47,16,47,16,46,16,46,15,44,13,44,13],"zb_Walk":[45,16,45,17,46,18,45,18,45,16,44,15,43,15,44,15,45,16,45,17,46,17,44,16,44,15,43,14,42,14,43,14],"zs_Attack_1":[39,11,40,10,39,9,37,10,37,10,39,11],"zs_Attack_2":[39,11,40,10,39,9,37,10,37,10,39,11],"zs_Dead":[18,16,3,27,10,49,10,49,28,61,28,61],"zs_Hurt":[27,11,14,15,14,15,27,11],"zs_Idle":[39,11,40,10,40,10,40,10,39,10,39,9,37,10,37,10,36,10,37,10,37,11,39,11],"zs_Walk":[41,12,41,13,43,14,42,13,41,12,40,11,39,11,40,11,41,12,41,13,41,14,40,13,40,11,38,10,38,10,39,10],"zf_Attack_1":[43,15,44,13,41,14,43,15],"zf_Dead":[25,18,12,28,10,46,41,62,35,59],"zf_Hurt":[33,14,22,15,22,15,33,14],"zf_Idle":[43,15,44,14,44,14,44,14,44,13,43,13,42,14,42,14,41,14,41,14,41,14,43,15],"zf_Walk":[45,16,45,17,46,18,45,18,45,16,44,15,43,15,44,15,45,16,45,17,46,17,44,16,44,15,43,14,42,14,43,14],"zq_Attack_1":[45,17,46,16,45,15,43,17,43,16,45,17],"zq_Dead":[27,19,13,30,13,30,6,49,9,64,9,64,34,63],"zq_Hurt":[35,16,27,17,22,18,22,18,27,17,35,16],"zq_Idle":[39,15,39,14,39,14,39,14,39,14,39,14,39,14,39,14,39,15,39,15,39,15,39,15,39,15,39,15,39,15,39,15],"zq_Walk":[39,16,39,17,39,18,39,17,39,16,39,15,39,15,39,15,39,16,39,17,39,18,39,17,39,16,39,15,39,15,39,15],"zv_Attack_1":[44,15,45,14,45,14,44,13,43,14,42,14,43,14,44,15],"zv_Dead":[26,18,13,28,10,46,35,60,35,60],"zv_Hurt":[34,14,23,15,23,15,34,14],"zv_Idle":[44,15,45,14,45,14,45,14,45,13,44,13,43,14,43,14,42,14,42,14,42,14,44,15],"zv_Walk":[46,16,46,17,47,18,46,18,46,16,45,15,44,15,45,15,46,16,46,17,47,17,45,16,45,15,44,14,43,14,44,14],"zh_Attack_1":[44,15,45,14,43,14,42,14,44,15],"zh_Dead":[26,18,10,29,10,46,7,61,7,61],"zh_Hurt":[34,14,22,16,22,16,34,14],"zh_Idle":[44,15,45,14,45,14,45,14,45,13,44,13,43,14,42,14,42,14,42,14,42,14,44,15],"zh_Walk":[46,16,46,17,47,19,46,18,46,17,45,15,44,15,45,15,46,16,46,17,47,17,45,16,45,15,44,14,43,14,44,14],"zk1_Attack_1":[67,85,66,85,66,85,67,85],"zk1_Attack_2":[64,84,68,85,72,85,71,85],"zk1_Dead":[73,86,74,97,48,88,56,146],"zk1_Hurt":[56,86,59,86,64,85],"zk1_Idle":[68,86,68,85,68,85,68,85,67,86,67,86,67,86],"zk1_Jump":[71,91,70,87,69,83,70,83,70,83,69,83,69,86,71,91],"zk1_Reload":[68,85,68,85,68,85,68,85,68,85,68,85],"zk1_Run":[75,90,75,85,75,90,75,85,75,90,75,85,75,90,75,85],"zk1_Special":[68,85,65,84,62,84,61,85,62,84,65,84,68,85],"zk1_Walk":[68,86,68,84,68,86,68,84,68,86,68,84,68,86,68,84],"zk2_Attack_1":[65,88,64,88,64,88,65,88],"zk2_Attack_2":[63,88,66,88,70,89,69,89],"zk2_Dead":[71,90,73,101,43,89,54,143],"zk2_Hurt":[55,88,57,88,63,89],"zk2_Idle":[66,89,66,88,67,88,66,88,66,89,65,89,66,89],"zk2_Jump":[69,95,68,90,68,87,68,87,68,87,68,87,68,89,69,95],"zk2_Reload":[66,88,66,88,66,88,66,88,66,88,66,88],"zk2_Run":[73,94,73,89,73,94,73,89,73,94,73,89,73,94,73,89],"zk2_Special":[66,88,64,88,61,88,60,87,61,88,64,88,66,88],"zk2_Walk":[67,90,67,87,67,90,67,87,67,90,67,87,67,90,67,87],"zk3_Attack_1":[75,81,80,83,80,83,77,82],"zk3_Attack_2":[72,81,79,83,87,93,85,89],"zk3_Dead":[82,84,82,89,83,94,84,99,63,78,54,110,49,131,91,147],"zk3_Hurt":[65,82,68,82,73,82],"zk3_Idle":[77,83,77,82,77,82,77,82,76,83,76,83,76,83],"zk3_Jump":[80,89,78,81,79,81,78,81,80,89],"zk3_Reload":[84,88,85,88,85,88,84,88,83,89,83,89],"zk3_Run":[84,88,84,84,84,88,84,84,84,88,84,84,84,88,84,84],"zk3_Special":[77,82,74,80,71,79,70,79,71,79,74,80,77,82],"zk3_Walk":[77,84,77,81,77,84,77,81,77,84,77,81,77,84,77,81]}};
 // retângulo da cabeça no mundo [x0, y0, x1, y1], igual ao que está desenhado (pé em z.x/z.y, lado, escala)
 function zHead(z) {
+  if (z.vil === "mecha") return [z.x + z.face * 12 - 13, z.y - z.h, z.x + z.face * 12 + 13, z.y - z.h + 22];
   const [kk, fr, s] = zFrame(z), q = ZHEAD.q[kk], tm = ZHEAD.tam[z.type], sc = z.sc || 1;
   if (!q || !tm || q.length < fr * 2 + 2) {
     // sem mapa (arte nova ainda não gerada): o jeito antigo, faixa no alto da caixa
@@ -17702,7 +17748,7 @@ function zAlpha(kk, fr) {
 // mirou na cabeça, pega na cabeça. Já o tiro que sobe atravessando pernas ou barriga, ou que pega as costas do
 // rastejante longe da cabeça, fica no corpo.
 function zHeadFirst(z, ox, oy, dx, dy, t, th, hb) {
-  if (th <= t) return true;
+  if (th <= t || z.vil === "mecha") return true;
   const [kk, fr, s] = zFrame(z), sc = z.sc || 1, m = zAlpha(kk, fr), f = s.f, K = CONFIG.hitbox.near * sc;
   if (!m) return oy + dy * t <= hb[3];
   const st = 0.5 * sc;
@@ -17795,11 +17841,11 @@ function fire() {
     return;
   }
   for (let i = 0; i < W.pellets; i++) {
-    const spr = zr ? 0 : W.spread * (p.perks.acai ? 0.6 : 1), a = gp.a + rnd(-spr, spr), dx = Math.cos(a), dy = Math.sin(a), range = W.range || 720;
+    const spr = zr ? 0 : W.spread * (p.perks.acai ? 0.6 : 1) * (p.laser ? 0.5 : 1), a = gp.a + rnd(-spr, spr), dx = Math.cos(a), dy = Math.sin(a), range = W.range || 720;
     let end = Math.min(range, wallT(mx, my, dx, dy));
     const hits = [];
     for (const z of S.zs) {
-      if (z.state === "dead") continue;
+      if (z.state === "dead" || window.CASAS && !CASAS.junto(z, p)) continue;
       // corpo: a caixa de sempre, mas sem o ar acima da cabeça (o tiro que passa por cima não pega)
       const hb = zHead(z), b = zBox(z);
       b[1] = Math.max(b[1], hb[1]);
@@ -17812,6 +17858,7 @@ function fire() {
       const head = th < Infinity && zHeadFirst(z, mx, my, dx, dy, t, th, hb), ht = head ? th : t, hy = my + dy * ht;
       let dmg = st.dmg * dm * mul * (head ? critMul(W.kind) * (p.perks.acai ? CONFIG.crit.acai : 1) : 1);
       if (W.kind === "shotgun") dmg *= clamp(1.25 - t / range, 0.35, 1.1);
+      if (window.PESO_GOLPE) dmg = PESO_GOLPE.tiro(z, dmg, head, st, W, mul * (W.kind === "shotgun" ? clamp(1.25 - t / range, 0.35, 1.1) : 1));
       S.hitA = a;
       S.dmgRk = w2.rk;
       hurtZ(z, dmg, head, "gun", dx, mx + dx * ht, hy);
@@ -17823,6 +17870,7 @@ function fire() {
       mul *= typeof AMMO !== "undefined" ? AMMO.fall(W, ++hitN) : 0.6;
     }
     if (M().criador) MAPA.VIDA.tiro(mx, my, dx, dy, stop, st.dmg);
+    if (window.LENTE) LENTE.tiro(mx, my, dx, dy, stop);
     for (const o of S.dynp) {
       if (!o.alive) continue;
       const t = rayBox(mx, my, dx, dy, o.x, o.y - o.h, o.x + o.w, o.y);
@@ -17861,7 +17909,7 @@ function buttHit(p) {
       continue;
     }
     const big = z.ab === "brute";
-    hurtZ(z, big ? 30 : 60, false, "melee", p.face, z.x - p.face * 4, z.y - z.h * 0.72);
+    hurtZ(z, window.PESO_GOLPE ? PESO_GOLPE.golpe(z, big ? 30 : 60, "coronha") : big ? 30 : 60, false, "melee", p.face, z.x - p.face * 4, z.y - z.h * 0.72);
     if (z.state !== "dead") {
       z.hurtT = big ? 0.12 : 0.42;
       z.anim = "Hurt";
@@ -17906,7 +17954,8 @@ function akimbo(p = S.player) {
 function swapW() {
   const p = S.player;
   if (p.swapT > 0 || p.melT > 0) return;
-  const has = [0, 1, 2].filter((i) => i === 2 || p.ws[i]);
+  // no noir a roda e o Q só passam pelas armas de fogo; a mão livre fica na tecla 3
+  const has = [0, 1, 2].filter((i) => i === 2 ? !(window.PONTE && PONTE.on) || p.cur === 2 : p.ws[i]);
   if (has.length < 2) return;
   const k = has.indexOf(p.cur);
   if (p.cur !== 2) p.lastGun = p.cur;
@@ -18001,7 +18050,7 @@ function kickHit(p) {
     z.block = 0;
     S.chuteNow = 1;
     try {
-      hurtZ(z, typeof AMMO !== "undefined" ? AMMO.kickDmg(z, K2.dmg, p) : K2.dmg, false, "melee", p.face, z.x - p.face * 4, z.y - z.h * 0.45);
+      hurtZ(z, typeof AMMO !== "undefined" ? AMMO.kickDmg(z, K2.dmg, p) : window.PESO_GOLPE ? PESO_GOLPE.golpe(z, K2.dmg, "chute") : K2.dmg, false, "melee", p.face, z.x - p.face * 4, z.y - z.h * 0.45);
     } finally {
       S.chuteNow = 0;
     }
@@ -18076,6 +18125,7 @@ function giveWeapon(id, rk = "blue", slotForce, ammo) {
 }
 function giveAndDrop(id, rk, slotForce, ammo) {
   const p = S.player, old = giveWeapon(id, rk, slotForce, ammo);
+  if (old && window.ACESS && ACESS.guarda(old)) return null; // foi para a mochila
   if (old) spawnItem(old.id, old.rk || "blue", p.x + p.face * 12, p.y - 24, { mag: old.mag, res: old.res, np: CONFIG.items.repick, vx: p.face * 60, mine: 1 });
   return old;
 }
@@ -18722,6 +18772,7 @@ window.FXP = FXP;
 function boom(x, y, r, small) {
   const fy = groundBelow(x, y - 4);
   if (!small) candleBlast(x, y, r);
+  if (window.PONTE && PONTE.explode) PONTE.explode(x, y, r);
   S.booms.push({ x, y, r, t: 0, life: small ? 0.55 : 0.9, seed: Math.random() * 1e4 | 0, fy, small: !!small });
   FXP.explosao(S.booms[S.booms.length - 1]);
   if (!small) splat(x, fy, { scorch: 1, r: Math.round(r * 0.45), life: 14, max: 14 });
@@ -18815,9 +18866,13 @@ function critFx(z, hx, hy, kill) {
   if (kill && !fxReduced()) hitStopReq(CONFIG.crit.hitstop);
 }
 function hurtZ(z, dmg, head, src, dirx = 0, hx = z.x, hy = z.y - 30) {
-  if (z.state === "dead") return;
+  if (z.state === "dead" || z.fora) return;
+  if (window.CASAS && (src === "gun" || src === "melee" || src === "ray" || src === "pet") && !CASAS.junto(z, S.byBot || S.player)) return; // parede no meio
+  if (window.PONTE) PONTE.dano && PONTE.dano(z, dmg, head, src, dirx, hx, hy);
   if (z.nid) ONL.hitOut(z, dmg, head, src, dirx, hx, hy);
   z.hitT = S.t;
+  if (z.vil && window.VILOES) dmg = VILOES.dano(z, dmg, src);
+  if (z.boss && window.LENTE) dmg = LENTE.dano(z, dmg, src);
   if (z.boss) {
     if (S.dmgRk === "diamond") dmg *= CONFIG.pap.bossKeep;
     if (z.immune > 0 || z.emerge > 0.4) {
@@ -18879,7 +18934,7 @@ function hurtZ(z, dmg, head, src, dirx = 0, hx = z.x, hy = z.y - 30) {
   const pan = (z.x - S.cam.x) / VW * 2 - 1;
   if (z.hp <= 0) {
     try {
-      GIB.morte(z, head, src, hx, hy, S.hitA, S.hitW, dmg);
+      if (!(window.PONTE && PONTE.on && z._nr)) GIB.morte(z, head, src, hx, hy, S.hitA, S.hitW, dmg);
     } catch (e) {
       console.warn("gib", e);
     }
@@ -18973,6 +19028,7 @@ function hurtPlayer(d, kb = 0) {
   var _a;
   const p = S.player;
   if (!p || p.dead || p.down > 0 || p.iT > 0) return;
+  if (window.CASAS && !CASAS.pega(p)) return; // dentro de casa só machuca quem está dentro
   let actualDmg = d;
   if (p.armor > 0) {
     const armorDmg = Math.ceil(d * 0.35);
@@ -19508,6 +19564,10 @@ function revBtn() {
 function nearInteract() {
   const p = S.player, m = M();
   if (!p || p.dead || p.down > 0) return null;
+  if (window.ETAPA && ETAPA.on) { const a = ETAPA.perto(p), q = window.SOCORRO && SOCORRO.perto(p); return q && (!a || Math.abs(a.x - p.x) + (a.b.longe || 0) > q.d) ? q : a; }
+  if (window.AGENTE) { const q = AGENTE.perto(p); if (q) return q; }
+  if (window.MECHA) { const q = MECHA.perto(p); if (q) return q; }
+  if (window.LOJISTAS) { const q = LOJISTAS.perto(p); if (q) return q; }
   const lvl = (y) => Math.abs(p.y - y) < 10;
   {
     const r = COOP.reviveNear(p);
@@ -19528,7 +19588,7 @@ function nearInteract() {
   });
   if (m.criador) MAPA.VIDA.chavePerto(p, cand);
   for (const d of m.doors) {
-    if (S.opened[d.id] || d.trava || !lvl(d.y)) continue;
+    if (S.opened[d.id] || d.trava || !lvl(d.y) || window.PONTE && PONTE.semPorta && PONTE.semPorta(d)) continue;
     const dd = Math.abs(p.x - d.x);
     if (dd < 44) cand({ k: "door", d }, dd);
   }
@@ -19563,13 +19623,21 @@ function nearInteract() {
       cand({ k: "item", list, sel }, Math.abs(p.x - sel.x) - 8);
     }
   }
+  if (window.CASAS) { if (CASAS.at || CASAS.tr) { best = null; bd = 1e9; CASAS.perto(p, cand); return best; } CASAS.perto(p, cand); }
+  if (window.SOCORRO) { const q = SOCORRO.perto(p); if (q) cand(q, q.d - 6); }
+  if (window.PONTE && PONTE.perto) PONTE.perto(p, cand);
   if (window.HIST && HIST.camp()) HIST.perto(p, cand, lvl);
+  if (window.MISSOES && MISSOES.A) { const q = MISSOES.perto(p); if (q) { best = null; bd = 1e9; cand(q, 0); } }
   return best;
 }
 function promptFor(it) {
   const p = S.player;
   if (!it) return "";
   if (it.k === "hist") return HIST.prompt(it);
+  if (it.k === "rolo") return PONTE.rolo(it).main;
+  if (it.k === "socorro") return SOCORRO.info(it).main;
+  if (it.k === "casa") return CASAS.prompt(it);
+  if (it.k === "etapa") return it.b.nome;
   if (it.k === "chave" || it.k === "trava") { const q = MAPA.VIDA.info(it); return q.top + " \xB7 <b>" + q.main + "</b>"; }
   if (it.k === "bar") return `Segure a <b>A\xC7\xC3O</b> pra pregar t\xE1bua <b>+R$10</b>`;
   if (it.k === "revive") return `Segure a <b>A\xC7\xC3O</b> pra levantar <b>${it.b.name}</b>`;
@@ -19596,8 +19664,16 @@ function actInfo(it) {
   const p = S.player;
   if (!it) return null;
   if (it.k === "hist") return HIST.info(it);
+  if (it.k === "rolo") return PONTE.rolo(it);
+  if (it.k === "socorro") return SOCORRO.info(it);
+  if (it.k === "casa") return CASAS.info(it);
+  if (it.k === "etapa") return ETAPA.info(it);
+  if (it.k === "maleta") return AGENTE.info(it);
+  if (it.k === "mecha") return MECHA.info(it);
+  if (it.k === "mz") return MISSOES.info(it);
+  if (it.k === "nerd") return LOJISTAS.info(it);
   if (it.k === "chave" || it.k === "trava") return MAPA.VIDA.info(it);
-  if (it.k === "shop") return S.buyPhase.active && S.stall.open > 0.95 ? { icon: "merchant", top: "MERCADOR MASCARADO", main: "ABRIR A LOJA", price: null } : { icon: "merchant", top: "LOJA FECHADA", main: "ABRE NA PAUSA", price: null };
+  if (it.k === "shop") return S.buyPhase.active && S.stall.open > 0.95 ? { icon: "merchant", top: window.LOJISTAS && LOJISTAS.on() ? "VENDO ARMAS" : "MERCADOR MASCARADO", main: "ABRIR A LOJA", price: null } : { icon: "merchant", top: "BANQUINHA FECHADA", main: window.LOJISTAS && LOJISTAS.on() ? LOJISTAS.L && S.buyPhase.active ? "O VENDEDOR T\xC1 CHEGANDO" : "SEM VENDEDOR. S\xD3 NA PAUSA" : "ABRE NA PAUSA", price: null };
   if (it.k === "bar") return { icon: "hammer", top: "BARRICADA", main: "SEGURE PRA PREGAR", price: "+R$10", hold: 1 };
   if (it.k === "revive") return { icon: "hammer", top: it.b.name + " CAIU \xB7 " + Math.ceil(it.b.down) + " s", main: "SEGURE PRA LEVANTAR", price: null, hold: 1 };
   if (it.k === "door") return { icon: "door", top: "ABRIR PASSAGEM", main: it.d.name, price: it.d.price };
@@ -19654,6 +19730,14 @@ function doInteract(it, held, dt) {
   const p = S.player;
   if (!it) return;
   if (it.k === "hist") return HIST.usa(it, held, dt);
+  if (it.k === "socorro") { SOCORRO.usa(it, held); return; }
+  if (it.k === "casa") { CASAS.usa(it, held); return; }
+  if (it.k === "rolo") { if (held === "edge") PONTE.usaRolo(it); return; }
+  if (it.k === "etapa") { ETAPA.usa(it, held); return; }
+  if (it.k === "maleta") { AGENTE.usa(it, held); return; }
+  if (it.k === "mecha") { MECHA.usa(it, held); return; }
+  if (it.k === "mz") { if (held) MISSOES.usa(dt); return; }
+  if (it.k === "nerd") { if (held === "edge") { const f = LOJISTAS.usa(); doInteract({ k: "pap" }, held, dt); f(); } return; }
   if (it.k === "revive") {
     if (held) COOP.revStep(it.b, dt, p);
     return;
@@ -19679,6 +19763,7 @@ function doInteract(it, held, dt) {
   if (held !== "edge") return;
   if (it.k === "chave" || it.k === "trava") return MAPA.VIDA.usa(it);
   if (it.k === "item") {
+    if (p.onGround) p.pegaT = S.t + 0.42; // noir: agacha e estica a mao ate o chao
     takeItem(it.sel);
     return;
   }
@@ -19836,6 +19921,9 @@ function updateZ(z, dt) {
     return;
   }
   zBleedTick(z, dt);
+  if (window.CASAS && CASAS.z(z, dt)) return;
+  if (z.etapa && window.ETAPA && ETAPA.on && ETAPA.z) return ETAPA.z(z, dt);
+  if (z.vil && window.VILOES && VILOES.z(z, dt)) return;
   if (z.tec && window.HIST && HIST.tec(z, dt)) return;
   if (z.boss) {
     // chefe: rosnado periódico que ecoa pela tela toda (sem atenuação)
@@ -19928,7 +20016,7 @@ function updateZ(z, dt) {
       if (Math.abs(z.x - front) < 5) {
         act = "tear";
       }
-      if (p && !p.dead && Math.abs(p.y - z.y) < 10 && Math.abs(p.x - z.x) < 30) act = "attack";
+      if (p && !p.dead && Math.abs(p.y - z.y) < 10 && Math.abs(p.x - z.x) < 30 && !zAtras(z)) act = "attack";
     } else {
       wantX = b.dir === 0 ? b.x : b.x + b.dir * 22;
       if (b.dir === 0 || Math.sign(z.x - b.x) === b.dir) {
@@ -20148,7 +20236,7 @@ function updateZ(z, dt) {
       }
     }
   }
-  if (act === "attack" && p && !p.dead) {
+  if (act === "attack" && p && !p.dead && !zAtras(z)) {
     z.vx = 0;
     z.face = Math.sign(p.x - z.x) || z.face;
     if (z.atkT <= 0) {
@@ -20232,7 +20320,7 @@ const COOP = (function () {
     lava: "O lava-rápido do Juninho virou trincheira: mangueira de pressão, cera e chumbo. Os primeiros infectados vieram pela avenida, e o Juninho jura que viu farda preta no meio deles.",
     quadra: "Era final de campeonato quando o apagão chegou. A torcida não foi embora: virou horda. Segura a quadra até o apito final, porque ninguém mais vai apitar.",
     laje: "O paredão do baile nunca desligou. O gerador segura o som, e o som chama eles. Da laje dá pra ver o morro inteiro queimando, e foi aqui que o Observador abriu o olho pela primeira vez.",
-    cristo: "No alto do Corcovado, onde a cidade inteira vinha rezar, a neblina não levanta mais. Quem subiu pra pedir proteção não desceu. Os braços do Cristo seguem abertos, mas o Capitão Caveira chegou primeiro.",
+    cristo: "No alto do Corcovado, de onde a cidade inteira cabia num olhar, a neblina não levanta mais. Quem subiu pra se esconder não desceu. O Capitão Caveira chegou primeiro.",
     copa: "Na praia mais famosa do mundo não sobrou turista, só o que a maré devolve. Hotel, calçadão e areia viraram linha de frente. Dizem que os helicópteros só passaram por Copacabana pra ir embora.",
     lapa: "Nos Arcos a noite nunca acaba: o bonde parou lotado e o samba virou grito. É daqui que a rádio pirata manda o último aviso: o Hell de Janeiro foi só o começo."
   };
@@ -20357,9 +20445,23 @@ const COOP = (function () {
       ONL.begin();
       return;
     }
-    const n = getWant();
+    // na história ninguém vem junto de graça: ajudante se acha trancado dentro das casas (noir/ajuda.js)
+    const n = window.AJUDA && AJUDA.camp() ? 0 : getWant();
     for (let i = 0; i < n; i++) S.bots.push(makeBot(i));
     S.players.push(...S.bots);
+  }
+  /** entra no meio da partida, no lugar x; o = { id, look, name }. Devolve o parceiro, ou nulo se já está cheio */
+  function recruta(o, x) {
+    if (!S.player || ONL.live() || bots().length >= C().maxBots) return null;
+    const b = Object.assign(makeBot(bots().length), o), p = S.player;
+    b.x = x;
+    b.y = b.gy = p.gy != null ? p.gy : p.y;
+    b.plat = p.plat;
+    b.onGround = true;
+    b.face = Math.sign(p.x - x) || 1;
+    S.bots.push(b);
+    if (!S.players.includes(b)) S.players.push(b);
+    return b;
   }
   function place(b, p) {
     b.x = p.x - (p.face || 1) * (C().slots[b.idx] || 40);
@@ -20464,12 +20566,12 @@ const COOP = (function () {
     }
   }
   function reviveNear(p) {
-    for (const b of bots()) if (b.down > 0 && !b.out && Math.abs(b.x - p.x) < 46 && Math.abs(b.y - p.y) < 40) return b;
+    for (const b of bots()) if (b.down > 0 && !b.out && Math.abs(b.x - p.x) < 46 && Math.abs(b.y - p.y) < 40 && (!window.CASAS || CASAS.junto(b, p))) return b;
     return null;
   }
   function hurt(b, d, kb) {
     if (b.remote) return ONL.hurtRemote(b, d, kb);
-    if (b.out || b.down > 0 || b.iT > 0) return;
+    if (b.out || b.down > 0 || b.iT > 0 || window.CASAS && !CASAS.pega(b)) return;
     b.hp -= d * C().botTaken;
     b.hurtT = 0.3;
     b.iT = 0.35;
@@ -20591,7 +20693,7 @@ const COOP = (function () {
     const p = S.player, R = C().range;
     let best = null, bs = 1e9;
     for (const z of S.zs) {
-      if (z.state === "dead" || z.emerge > 0.2 || z.lab) continue;
+      if (z.state === "dead" || z.emerge > 0.2 || z.lab || window.CASAS && !CASAS.junto(z, b)) continue;
       if (z.state === "out" && Math.abs(z.x - b.x) > 120) continue;
       const dx = Math.abs(z.x - b.x), dy = Math.abs(z.y - b.y);
       if (dx > R || dy > 120) continue;
@@ -20693,6 +20795,7 @@ const COOP = (function () {
       }
       return;
     }
+    if (window.ETAPA && ETAPA.on && ETAPA.bot && ETAPA.bot(b, dt)) return;
     b.regenT -= dt;
     if (b.regenT <= 0 && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + K.regen * dt);
     if (b.relT > 0) {
@@ -20706,7 +20809,7 @@ const COOP = (function () {
     // 1) levantar quem caiu (você primeiro); o outro bot só se estiver perto de você
     let rv = null;
     if (p.down > 0) rv = p;
-    else for (const o of bots()) if (o !== b && o.down > 0 && Math.abs(o.x - p.x) < VW * 0.6) rv = o;
+    else for (const o of bots()) if (o !== b && o.down > 0 && Math.abs(o.x - p.x) < VW * 0.6 && (!window.CASAS || CASAS.junto(b, o))) rv = o;
     const spd = CONFIG.player.speed;
     let goal, tgtObj, run = false;
     if (rv) {
@@ -20743,12 +20846,12 @@ const COOP = (function () {
       if (!rv || Math.abs(rv.x - b.x) > 60) think(b);
       else b.tgt = null;
     }
-    const z = b.tgt && b.tgt.state !== "dead" ? b.tgt : null;
+    const z = b.tgt && b.tgt.state !== "dead" && (!window.CASAS || CASAS.junto(b.tgt, b)) ? b.tgt : null;
     if (!z) b.tgt = null;
     if (b.react > 0) b.react -= dt;
     // zumbi colado: dá um passo pra trás (pra perto de você)
     let near = null;
-    for (const q of S.zs) if (q.state === "in" && Math.abs(q.x - b.x) < 26 && Math.abs(q.y - b.y) < 12) { near = q; break; }
+    for (const q of S.zs) if (q.state === "in" && Math.abs(q.x - b.x) < 26 && Math.abs(q.y - b.y) < 12 && (!window.CASAS || CASAS.junto(q, b))) { near = q; break; }
     const [wx, same] = nav(b, tgtObj, spd);
     let vx = 0;
     if (b.onGround && !(b.navJ > 0) && !(b.kbT > 0)) {
@@ -20846,7 +20949,7 @@ const COOP = (function () {
   }
   function drawTags(g) {
     const L = S.players;
-    if (!L || L.length < 2) return;
+    if (!L || L.length < 2 || window.CINE && CINE.on) return; // nada de nome por cima de cena
     const x0 = S.cam.x - 40, x1 = S.cam.x + VW + 40;
     for (const a of L) {
       if (a.out || a.dead || a.x < x0 || a.x > x1) continue;
@@ -20963,7 +21066,7 @@ const COOP = (function () {
     if (e.code === "Escape") { e.preventDefault(); closeMap(); }
   });
 
-  return { BOTS, LORE, party, mul, add, lvl, reset, round, fall, downTick, revStep, reviveNear, hurt, update, draw, drawTags, openMap, closeMap, prepare, want: getWant, setWant, standing, look, lookAs };
+  return { BOTS, LORE, party, mul, add, lvl, reset, round, fall, downTick, revStep, reviveNear, hurt, update, draw, drawTags, openMap, closeMap, prepare, want: getWant, setWant, standing, look, lookAs, recruta };
 })();
 // =====================================================================
 //  v29.11 CO-OP ONLINE: sala (lobby) com código, convite de amigo, partida com jogadores reais (sem bots).
@@ -21176,7 +21279,7 @@ const ONL = (function () {
       case "dyn": try { dynIn(m.d, who); } catch (e) { console.warn("dyn", e); } break;
       case "gr": try { GRAN.rede(m.d, who); } catch (e) { console.warn("granada online", e); } break;
       case "fx": try { FXP.rede(m.d, pup(who)); } catch (e) { console.warn("fx", e); } break;
-      case "mz": try { MAPA.VIDA.rede(m.d, who); } catch (e) { console.warn("mapa online", e); } break;
+      case "mz": try { if (m.d && /^qz/.test(m.d[0]) && window.MISSOES) { MISSOES.rede(m.d); break; } MAPA.VIDA.rede(m.d, who); } catch (e) { console.warn("mapa online", e); } break;
       case "hi": try { if (window.HIST) HIST.rede(m.d, who); } catch (e) { console.warn("historia online", e); } break;
       case "rdy": pollSoon(); break;
       case "map": if (!isHost() && m.src == null && from === 0) cmRecebe(m); break;
@@ -21233,14 +21336,15 @@ const ONL = (function () {
       o.eq[s] = k;
       if (typeof C[k] === "string" && LOOK.tintOk(k, C[k])) o.tint[k] = C[k];
     }
+    if (d.no && window.ATELIE) o.no = ATELIE.limpa(d.no); // visual da versão noir, conferido peça por peça
     return o;
   }
-  const lkMeu = (n) => lkLimpa({ n, look: SAVE.d.look, eq: SAVE.d.eq, tint: SAVE.d.tint });
+  const lkMeu = (n) => lkLimpa({ n, look: SAVE.d.look, eq: SAVE.d.eq, tint: SAVE.d.tint, no: window.ATELIE && ATELIE.usa ? ATELIE.enxuto(ATELIE.AP) : null });
   /** Põe em cada pessoa da lista o visual mais novo que este aparelho conhece. */
   function lkVeste(M) {
     for (const m of M || []) {
       const o = m.slot === st.me ? SAVE.d.look && SAVE.d.eq && lkMeu(m.name) : (st.lk || {})[m.slot];
-      if (o && o.n === m.name) { m.look = o.look; m.eq = o.eq; m.tint = o.tint; }
+      if (o && o.n === m.name) { m.look = o.look; m.eq = o.eq; m.tint = o.tint; m.no = o.no; }
     }
   }
   function lkRecebe(who, d) {
@@ -21376,6 +21480,7 @@ const ONL = (function () {
     NET.rpc("lobby_start", { p_lobby: st.id, p_seed: seed }).then((gen) => {
       const d = { seed, map: st.L.map, camp: st.L.camp, gen };
       try { if (window.HIST) Object.assign(d, HIST.go(st.L.map)); } catch (e) {}
+      try { if (window.MISSOES) MISSOES.vaiNaSala(d); } catch (e) {}
       send(-1, { k: "go", d });
       goMatch(d);
     }, (e) => { $("lbGo").disabled = false; lobbyMsg(err(e)); });
@@ -21403,6 +21508,7 @@ const ONL = (function () {
     curCamp = cmE(d.map) ? 0 : d.camp | 0;
     S.mi = mi;
     try { if (window.HIST) HIST.sala(d); } catch (e) {}
+    try { if (window.MISSOES) MISSOES.escolhe(MISSOES.limpa(d.qz)); } catch (e) {}
     const vai = () => countdown(() => {
       st.match = d.gen;
       st.nid = 0; st.zq = []; st.zmap = {}; st.votes = {}; st.ev = {}; st.iid = 0; st.imap = {}; st.pid = 0; st.pwDone = {}; st.snapT = 0; st.stateT = 0; st.lastSnapAt = now(); st.lostT = 0; st.warned = 0; st.shot0 = 0; st.over = 0;
@@ -21632,6 +21738,7 @@ const ONL = (function () {
       b.cur = 1;
       b.maxHp = b.hp;
       try { b.lk = COOP.lookAs("net:" + m.slot + ":" + m.name, L, E); } catch (e) {}
+      b.noVisual = m.no || (window.ROUPEIRO && window.ATELIE ? ATELIE.limpa(ROUPEIRO.converte(m.look, m.eq, m.tint)) : null);
       out.push(b);
     }
     return out;
@@ -22684,7 +22791,7 @@ function updatePlayer(dt) {
     }
   } else {
     const [sx, sy] = shoulder(p);
-    p.aim = Math.atan2(I.my - sy, I.mx - (sx - S.cam.x));
+    if (window.PONTE && PONTE.on && I.rx != null) { const q = PONTE.mouse(I.rx, I.ry); p.aim = Math.atan2(q[1] - sy, q[0] - sx); } else p.aim = Math.atan2(I.my - sy, I.mx - (sx - S.cam.x));
   }
   if (p.flashT > 0) p.flashT -= dt;
   if (p.land > 0) p.land -= dt;
@@ -22768,7 +22875,7 @@ function updatePlayer(dt) {
   if (p.onGround && !(p.dodgeT > 0)) {
     let wade = false;
     for (const z of S.zs) {
-      if (z.state !== "in" || !z.onGround || Math.abs(z.y - p.y) > 10) continue;
+      if (z.state !== "in" || !z.onGround || Math.abs(z.y - p.y) > 10 || window.CASAS && !CASAS.junto(z, p)) continue;
       const min = (z.w + p.w) * 0.36, d = p.x - z.x;
       if (Math.abs(d) >= min) continue;
       const s = d === 0 ? -p.face : Math.sign(d), pen = min - Math.abs(d), into = Math.sign(p.vx) === -s && Math.abs(p.vx) > 10;
@@ -22852,7 +22959,8 @@ function updatePlayer(dt) {
           z.block = 0;
           continue;
         }
-        hurtZ(z, meleeDmg(), false, "melee", p.face);
+        hurtZ(z, window.PESO_GOLPE ? PESO_GOLPE.golpe(z, meleeDmg(), p.melee) : meleeDmg(), false, "melee", p.face);
+        if (window.PESO_GOLPE) PESO_GOLPE.tonteia(z, 0.3);
         if (z.boss) {
           if (Mw.heavy && z.state !== "dead" && z.bs !== "dash" && z.bs !== "charge" && z.bs !== "phase" && z.bs !== "enter") z.stun = 0.35;
           continue;
@@ -23184,6 +23292,11 @@ function drawObstacles(c) {
 }
 function update(dt) {
   if (window.HIST && HIST.cena) return;
+  if (window.CINE && CINE.passo(dt)) { if (!update.cena) { update.cena = 1; soltaTudo(); } return; }
+  update.cena = 0;
+  if (window.FINAL && FINAL.passo(dt)) return;
+  if (window.VILOES) VILOES.passo(dt);
+  if (window.ETAPA && ETAPA.on) ETAPA.passo(dt);
   if (DEV.on) devTick();
   if (CUT.on) return cutUpdate(dt);
   S.t += dt;
@@ -23197,7 +23310,7 @@ function update(dt) {
   for (const t of S.tracers) t.life -= dt;
   S.tracers = S.tracers.filter((t) => t.life > 0);
   if (S.mode === "play" || S.mode === "pause" && ONL.live()) {
-    updatePlayer(dt);
+    updatePlayer(dt); if (window.CASAS) CASAS.passo(dt); if (window.ETAPA && ETAPA.on && ETAPA.depois) ETAPA.depois(dt);
     COOP.update(dt);
     if (typeof DEUS !== "undefined") DEUS.update(dt);
     if (typeof AMMO !== "undefined") AMMO.update(dt);
@@ -23227,10 +23340,11 @@ function update(dt) {
     for (const z of S.zs) ONL.zTick(z, dt);
     ONL.hazTick(dt);
   } else for (const z of S.zs) updateZ(z, dt);
+  if (window.CASAS) CASAS.agora = null;
   S.zs = S.zs.filter((z) => !(z.state === "dead" && z.deadT > 4.5));
   {
     const L = ONL.guest() ? [] : S.zs.filter((z) => z.state === "in" && z.onGround);
-    HORDA.passo(L, dt, M().inner, CONFIG.crowd.space);
+    HORDA.passo(L, dt, M().inner, window.PONTE && PONTE.on ? 0.68 : CONFIG.crowd.space);
   }
   for (const pw of S.pows) {
     const left0 = pw.life - pw.t;
@@ -23424,6 +23538,7 @@ function drawNPCs(c) {
   }
 }
 function drawPlayer(c, p) {
+  if (window.PONTE && PONTE.gente(c, p)) return;
   const ch = CHARS[S.ci], A = ch.arm;
   if (p.onGround) {
     c.fillStyle = "rgba(0,0,0,.35)";
@@ -23659,6 +23774,7 @@ function zFrame(z) {
   return [kk, fr, s];
 }
 function drawZ0(c, z) {
+  if (window.PONTE && PONTE.zumbi(z)) return;
   if (z.gib) return;
   const [kk, fr, s] = zFrame(z);
   const a = (z.state === "dead" ? clamp((4.5 - z.deadT) / 1, 0, 1) : 1) * (z.emerge > 0 ? clamp(1 - z.emerge / 0.8, 0, 1) * 0.9 + 0.05 : 1), sc = z.sc || 1;
@@ -27683,7 +27799,7 @@ const SCN = (() => {
   // depois da luz: cone das lâmpadas, risco de luz refletido no chão e névoa baixa
   function fx(g2, m, camX) {
     const p = per(), P = PAL[p], wet = FXV.wet(), lampK = periodCfg().lamps, hi = QFX.heavyLight() && !fxReduced();
-    if (P.mist && !FXV.st.beach) {
+    if (P.mist && !FXV.st.beach && !(window.NOIR && NOIR.on)) {
       const sp = mistSpr(p), w = AMB.wind || 1;
       for (let k = 0; k < (QUAL.tier ? 1 : 2); k++) {
         const off = ((S.t * (5 + k * 4) * w + camX * (0.5 + k * 0.3) + k * 190) % 512 + 512) % 512;
@@ -27719,6 +27835,7 @@ const SCN = (() => {
 // a câmera vai até o chefe, entram as faixas de cinema, o nome e um close do chefe. Toque ou tecla pula depois de 1 s.
 const CUT = { on: 0, t: 0, T: 4.6, z: null, name: "", sub: "", hit: 0, anim: "" };
 function cutStart(z, name, sub) {
+  if (window.CINE && z && !attractMode() && CINE.chefe(z, name, sub)) return;
   FXP.chefeVem(z);
   if (!z || attractMode()) return;
   CUT.on = 1;
@@ -28021,7 +28138,7 @@ const FXV = (() => {
     const w = NUV.passo((AMB.wind || 1) * (st.wx === "storm" ? 1 + 0.6 * K : 1));
     if (QFX.parallax()) {
       // v29.14: nuvem leve some enquanto a pesada chega (e o contrário quando o tempo abre)
-      for (const [cl, f] of heavy && K < 0.99 ? [[cloudSpr(p, 0), 1 - K], [cloudSpr(p, 1), K]] : [[cloudSpr(p, heavy), 1]]) {
+      for (const [cl, f] of heavy && K < 0.99 ? [[cloudSpr(p, 0), 1 - K], [cloudSpr(p, 1), K]] : window.NOIR && NOIR.on ? [] : [[cloudSpr(p, heavy), 1]]) {
         if (f < 0.01) continue;
         g2.globalAlpha = 0.6 * f;
         tile(g2, cl, NUV.d * 1.6 + camX * 0.04 + 300, 34, 640);
@@ -28196,6 +28313,7 @@ function cena(luz) {
   const m = M(), L = LAYERS[S.mi];
   if (!L) return;
   const sh = fxReduced() ? 0 : S.cam.shake, camX = Math.round(S.cam.x + sh * 0.5 * Math.sin(S.t * 67.3) * Math.cos(S.t * 23.9)), oy = Math.round(sh * 0.4 * Math.sin(S.t * 53.1 + 1.7));
+  if (window.PONTE && PONTE.nativa && PONTE.nativa()) return PONTE.quadro(m, L, camX);
   const LZ = luz && LUZ3.comeca(camX, oy), V = LZ ? LUZ3.vai : () => {};
   if (!LZ) try { FXV.grab(g, S.camX); } catch (e) {}
   S.camX = camX;
@@ -28575,12 +28693,12 @@ function rectL(el) {
 }
 function resize() {
   rotlApply();
-  const r = ROTL.a ? { width: cv.parentNode.offsetWidth, height: cv.parentNode.offsetHeight } : cv.parentNode.getBoundingClientRect(), cw = r.width || LW(), ch = r.height || LH(), zp = document.body.classList.contains("playing") ? CONFIG.view.zoom : 1;
+  const r = ROTL.a ? { width: cv.parentNode.offsetWidth, height: cv.parentNode.offsetHeight } : cv.parentNode.getBoundingClientRect(), cw = r.width || LW(), ch = r.height || LH(), zp = document.body.classList.contains("playing") ? window.PONTE && PONTE.on ? CONFIG.view.zoom : CONFIG.view.zoomLeve : 1;
   // v26.6: o enquadramento nunca muda com a qualidade (antes o auto-ajuste trocava o VW no meio da horda e dava zoom)
   const rk = cw + "|" + ch + "|" + zp;
   if (resize.k === rk && cv.width > 0) return;
   resize.k = rk;
-  VW = clamp(Math.round(VH / zp * cw / ch), 480, 780);
+  VW = clamp(Math.round(VH / zp * cw / ch), window.PONTE && PONTE.on ? 400 : 480, window.PONTE && PONTE.on ? 1240 : 780);
   const sc = cw / VW, h = VH * sc;
   VIEW.sc = sc;
   VIEW.ch = ch;
@@ -28995,7 +29113,7 @@ function lootLights(all) {
 function ptrAim(p) {
   const P_ = S.input.ptr;
   if (!P_) return null;
-  const [lx2, ly] = toLow(P_.x, P_.y), wx = lx2 + S.cam.x, wy = ly, [sx, sy] = shoulder(p);
+  const nr = window.PONTE && PONTE.on, [lx2, ly] = nr ? PONTE.mouse(P_.x, P_.y) : toLow(P_.x, P_.y), wx = nr ? lx2 : lx2 + S.cam.x, wy = ly, [sx, sy] = shoulder(p);
   P_.wx = wx;
   P_.wy = wy;
   P_.d = clamp(Math.abs(wx - p.x) / (VW * 0.5), 0, 1);
@@ -30092,6 +30210,11 @@ function chefeParede(z, p, dt) {
   }
 }
 function bossLevel(n2) {
+  // missões avulsas (Battle, Defense): a própria missão diz se a onda tem chefe
+  const mzN = window.MISSOES && !attractMode() ? MISSOES.nivel(n2) : undefined;
+  if (mzN !== undefined && mzN !== null) return mzN;
+  // noir: um chefe por fase, na onda 14 (na Lapa, o Dono do Escuro na 15)
+  if (window.PONTE && PONTE.on && window.HIST && HIST.camp() && !attractMode()) return M().id === "lapa" ? (n2 === 15 ? 3 : 0) : n2 === 14 ? 2 : 0;
   const B = CONFIG.boss, hq = window.MIS && !attractMode() ? MIS.qual(n2) : undefined;
   if (hq !== undefined) return hq ? (n2 >= 14 ? 2 : 1) : 0;
   if (n2 === B.final) return 3;
@@ -30167,8 +30290,11 @@ function bossAlive() {
 }
 function spawnBoss() {
   var _a, _b;
+  const vk = window.PONTE && PONTE.on && window.VILOES && !attractMode() ? VILOES.tipo(S.round) : "";
+  if (vk === "cap") return spawnCapitao();
+  if (vk && vk !== "obs") { const v = VILOES.chama(vk); if (v) return v; }
   const hq = window.MIS ? MIS.qual(S.round) : undefined;
-  if (hq !== undefined ? hq === "cap" : S.round === CONFIG.cap.wave || S.round >= CONFIG.boss.final) return spawnCapitao();
+  if (!vk) if (hq !== undefined ? hq === "cap" : S.round === CONFIG.cap.wave || S.round >= CONFIG.boss.final) return spawnCapitao();
   const B = CONFIG.boss, p = S.player, m = M(), lvl = S.bossLvl || 1;
   let x = p.x + (p.x > (m.inner[0] + m.inner[1]) / 2 ? -1 : 1) * 300;
   x = clamp(x, m.inner[0] + 40, m.inner[1] - 40);
@@ -30300,6 +30426,7 @@ function bossChoose(z) {
 function updateBoss(z, dt) {
   var _a, _b;
   if (z.cap) return updateCap(z, dt);
+  if (window.ESTILO && ESTILO.antes(z, dt)) return;
   const B = CONFIG.boss, p = bossTgt(z), m = M(), pan = (z.x - S.cam.x) / VW * 2 - 1, f2 = z.hp / z.maxHp, ph = f2 > 0.66 ? 1 : f2 > 0.33 ? 2 : 3, enr = ph >= 3 ? B.enrage : 1;
   z.at += 0;
   for (const k in z.cd) z.cd[k] -= dt;
@@ -30506,6 +30633,7 @@ function updateBoss(z, dt) {
       break;
     }
     case "vanish": {
+      if (window.PONTE && PONTE.on && window.VILOES) { VILOES.salto(z, p, dt); break; }
       z.vx = 0;
       if (z.bt > 1) {
         z.emerge = Math.min(0.8, (1.6 - z.bt) / 0.6 * 0.8);
@@ -30669,7 +30797,7 @@ function bossDefeated(z) {
   const B = CONFIG.boss, p = S.player;
   S.stats.boss = (S.stats.boss || 0) + 1;
   UI.bossHide();
-  UI.toast("O OBSERVADOR CAIU!", "#ffd84a");
+  UI.toast((z.nome || "O OBSERVADOR") + " CAIU!", "#ffd84a");
   SFX.roar((z.x - S.cam.x) / VW * 2 - 1);
   if (!fxReduced()) {
     S.slow = 1;
@@ -32091,7 +32219,7 @@ const UI = {
   },
   pauseStart() {
     const l = mmss(S.buyPhase.duration);
-    $("banner").innerHTML = S.stall ? `<div class="stamp pz"><small>PAUSA \xB7 ${l}</small>A LOJA ABRIU<em>SIGA A B\xDASSOLA AT\xC9 O MERCADOR</em></div>` : `<div class="stamp pz"><small>PAUSA \xB7 ${l}</small>SE PREPARA<em>${S.round < CONFIG.shop.firstWave ? "O MERCADOR CHEGA NA ONDA " + CONFIG.shop.firstWave : "PREGUE T\xC1BUAS \xB7 COMPRE NA PAREDE"}</em></div>`;
+    $("banner").innerHTML = S.stall && (S.round >= CONFIG.shop.firstWave || !(window.LOJISTAS && LOJISTAS.on())) ? `<div class="stamp pz"><small>PAUSA \xB7 ${l}</small>${window.LOJISTAS && LOJISTAS.on() ? "VENDO ARMAS<em>O FORT\xC3O E A NERD EST\xC3O CHEGANDO</em>" : "A LOJA ABRIU<em>SIGA A B\xDASSOLA AT\xC9 O MERCADOR</em>"}</div>` : `<div class="stamp pz"><small>PAUSA \xB7 ${l}</small>SE PREPARA<em>${S.round < CONFIG.shop.firstWave ? (window.LOJISTAS && LOJISTAS.on() ? "OS VENDEDORES CHEGAM NA ONDA " : "O MERCADOR CHEGA NA ONDA ") + CONFIG.shop.firstWave : "PREGUE T\xC1BUAS \xB7 COMPRE NA PAREDE"}</em></div>`;
     clearTimeout(UI.bt);
     UI.bt = setTimeout(() => $("banner").innerHTML = "", 2600);
   },
@@ -32393,7 +32521,7 @@ const UI = {
       $("bSkip").innerHTML = `ADIANTAR \u25B6 <b>${mmss(left)}</b>`;
       L.pb = pk;
     }
-    UI.compass(pb && !!S.stall);
+    UI.compass(pb && !!S.stall && (S.round >= CONFIG.shop.firstWave || !(window.LOJISTAS && LOJISTAS.on())));
   },
   // shop compass: a strip under the action prompt; the $ marker slides toward the merchant, arrows when he's off the strip
   compass(on) {
@@ -32911,6 +33039,8 @@ const UI = {
   },
   over(win) {
     if (S.mode !== "play") return;
+    if (window.MISSOES && MISSOES.van && window.ETAPA && ETAPA.on && ETAPA.fimVan && ETAPA.fimVan()) return;
+    if (window.CHECK && CHECK.fim(win)) return;
     S.mode = "over";
     ONL.over(win);
     const hiModo = window.HIST ? HIST.modo() : null;
@@ -32919,7 +33049,9 @@ const UI = {
     SAVE.d.best[m.id] = best;
     const W_ = win ? CONFIG.boss.win : null, coins = Math.round(S.round * C.coinsWave + S.stats.kills * C.coinsKill) + (win ? W_.coins : 0), xp = Math.round(S.round * C.xpWave + S.stats.kills * C.xpKill) + (win ? W_.xp : 0), lv0 = D.level, xp0 = D.xp;
     const wasWon = mapWon(m.id) && !S.unlockedNow;
-    if (win) {
+    const mzA = window.MISSOES && MISSOES.A;
+    if (mzA) try { MISSOES.acabou(); } catch (e) {}
+    if (win && !mzA) { // missão avulsa não libera capítulo
       D.wins = (D.wins || 0) + 1;
       D.won = D.won || {};
       D.won[m.id] = 1;
@@ -32958,7 +33090,8 @@ const UI = {
     const oT = $("overT");
     oT.textContent = win ? "vit\xF3ria" : "fim da linha";
     oT.classList.toggle("win", !!win);
-    $("overSub").textContent = win ? `O Observador caiu. A ${m.name} \xE9 sua (${periodCfg().label.toLowerCase()}). B\xF4nus: +${W_.coins} moedas.` : `${NET.st.name || "Você"} caiu na ${m.name} (${periodCfg().label.toLowerCase()}). Recorde aqui: onda ${best}.`;
+    const mzF = mzA && MISSOES.resumo ? MISSOES.resumo(win) : "";
+    $("overSub").textContent = mzF ? mzF + (win ? ` B\xF4nus: +${W_.coins} moedas.` : "") : win && hiModo === "camp" ? `Capítulo completo: ${m.name}. B\xF4nus: +${W_.coins} moedas.` : win ? `O Observador caiu. A ${m.name} \xE9 sua (${periodCfg().label.toLowerCase()}). B\xF4nus: +${W_.coins} moedas.` : `${NET.st.name || "Você"} caiu na ${m.name} (${periodCfg().label.toLowerCase()}). Recorde aqui: onda ${best}.`;
     $("ovLvl").textContent = D.level;
     const bar = $("ovXp");
     bar.style.transition = "none";
@@ -32969,6 +33102,12 @@ const UI = {
     $("ovXpTx").textContent = (ups ? `Subiu pro n\xEDvel ${D.level}! ` : "") + (D.level >= LEVEL.max() ? "N\xEDvel m\xE1ximo" : `${D.xp} / ${lvlNeed(D.level)} XP`);
     const mi = MAPS.findIndex((x) => x.id === m.id);
     const ord = campMaps(curCamp), oi = ord.indexOf(mi), nx = oi >= 0 && oi < ord.length - 1 ? MAPS[ord[oi + 1]] : null;
+    // venceu um capítulo da história: o caminho principal é seguir, não repetir
+    const segue = !!(win && nx && !mzA && hiModo === "camp" && !ONL.inLobby());
+    $("bProx").classList.toggle("hidden", !segue);
+    $("bProx").dataset.mi = segue ? ord[oi + 1] : "";
+    $("bProx").textContent = "PRÓXIMA MISSÃO";
+    $("bAgain").classList.toggle("alt", segue);
     if (nx && (win || S.unlockedNow) && !wasWon) LOOT.add("map", 1, { id: nx.id, sub: nx.name });
     $("unlockMsg").textContent = !nx ? win ? "Campanha HELL DE JANEIRO: \xFAltima quebrada vencida!" : "" : (win || S.unlockedNow) && !wasWon ? `Nova quebrada liberada: ${nx.name}` : !mapWon(m.id) && !SAVE.d.unlockAll && !(SAVE.d.legacy && SAVE.d.legacy[nx.id]) ? `Ven\xE7a o chefe da onda ${CONFIG.boss.unlock} aqui pra liberar ${nx.name}` : "";
     try {
@@ -33398,7 +33537,9 @@ function buildSelect() {
     const lk = !unlocked(i);
     d.className = "card" + (S.mi === i ? " sel" : "") + (lk ? " lock" : "");
     d.dataset.mi = i;
-    const pv = scenePreview(i, 320, 180);
+    const capa = window.QZMENU && QZMENU.capa(m.id); // noir: a capa do capítulo é a cena dele
+    const pv = capa ? Object.assign(new Image(), { src: capa, alt: "" }) : scenePreview(i, 320, 180);
+    if (capa) pv.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:cover;display:block";
     d.append(pv);
     const best = SAVE.d.best[m.id] || 0;
     const prevN = k > 0 ? MAPS[ord[k - 1]].name : "";
@@ -33501,6 +33642,7 @@ function drawPeriod(seed) {
 }
 function roulette() {
   S.matchSeed = ONL.seed() || (Math.random() * 2147483646 | 0) + 1;
+  if (window.HIST && !ONL.live() && !(window.MISSOES && MISSOES.q) && (HIST.modo() || HIST.vai()) === "camp") { S.period = "noite"; return startGame(); } // na história é sempre noite: não há o que sortear
   const per = drawPeriod(S.matchSeed), K2 = ["dia", "tarde", "noite"], ti = K2.indexOf(per);
   const box = $("rlCards");
   box.innerHTML = "";
@@ -34522,6 +34664,21 @@ const LOOK = (function () {
     try { x.drawImage(thumbCanvas(keys, opt), 0, 0); } catch (e) { console.warn("thumb", e); }
   }
   const thumbInfo = (keys, opt) => { thumbCanvas(keys, opt); const look = rigLook(opt && opt.look); return THS[JSON.stringify(look) + "|" + keys.join(",") + (opt && opt.full ? "|f" : "")]; };
+  /** só os pixels de uma peça, no quadro de 128 (pés em y 125, meio em x 64): o motor noir prende no corpo novo */
+  function recorte(k) {
+    const look = rigLook(), F = typeof RIG_F !== "undefined" ? RIG_F : 128, c0 = thFrame(look, MANNEQ), c1 = thFrame(look, thEq([k], look)).slice();
+    // pele e cabelo que aparecem junto mudam com o tom: não são da peça
+    const l0 = defLook(), outro = rigLook(Object.assign({}, l0, { skin: ((l0.skin | 0) + 4) % SKIN_TONES.length, hairColor: ((l0.hairColor | 0) + 3) % HAIR_COLS.length })), c2 = thFrame(outro, thEq([k], outro)), cl = rigLook(l0), c3 = thFrame(cl, thEq([k], cl));
+    for (let i = 0; i < c1.length; i++) if (c2[i] !== c3[i]) c1[i] = 0;
+    let x0 = F, y0 = F, x1 = -1, y1 = -1;
+    for (let i = 0; i < c1.length; i++) if (c1[i] >>> 24 && c1[i] !== c0[i]) { const X = i % F, Y = i / F | 0; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+    if (x1 < 0) return null;
+    const c = document.createElement("canvas"); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+    const x = c.getContext("2d"), id = x.createImageData(c.width, c.height), o = new Uint32Array(id.data.buffer);
+    for (let y = y0; y <= y1; y++) for (let q = x0; q <= x1; q++) { const i = y * F + q; if (c1[i] >>> 24 && c1[i] !== c0[i]) o[(y - y0) * c.width + q - x0] = c1[i]; }
+    x.putImageData(id, 0, 0);
+    return { c, x: x0, y: y0 };
+  }
   const animFrames = (a) => typeof RIG_ANIMS !== "undefined" && RIG_ANIMS[a] ? RIG_ANIMS[a].n : ({ Idle: 6, Walk: 8, Run: 8, Kick: 5 })[a] || 6;
   const animMs = (a) => typeof RIG_ANIMS !== "undefined" && RIG_ANIMS[a] && RIG_ANIMS[a].ms ? RIG_ANIMS[a].ms : ({ Idle: 150, Walk: 100, Run: 80, Kick: 90 })[a] || 120;
 
@@ -34943,7 +35100,7 @@ const LOOK = (function () {
     if (fresh.length && typeof LOOT !== "undefined") LOOT.items(fresh);
     return fresh.map((k) => ITEMS[k].name);
   }
-  return { rigDef, SPRAY, tintOk, tintPal, SLOT_NAME, RAR, owns, isOn, BODIES, bodyName, ITEMS, KITS, OUTFITS, SLOTS, SKIN_TONES, EYES, HAIR_NAMES, HAIR_COLS, sanitize, canEquip, equipInto, kitPrice, apply, drawPreview, open, wire, shopGrid, checkUnlocks, rigLook, eqItems, defLook, defEq, thumb, thumbInfo, REGION, RSLOT };
+  return { rigDef, SPRAY, tintOk, tintPal, SLOT_NAME, RAR, owns, isOn, BODIES, bodyName, ITEMS, KITS, OUTFITS, SLOTS, SKIN_TONES, EYES, HAIR_NAMES, HAIR_COLS, sanitize, canEquip, equipInto, kitPrice, apply, drawPreview, open, wire, shopGrid, checkUnlocks, rigLook, eqItems, defLook, defEq, thumb, recorte, thumbInfo, REGION, RSLOT };
 })();
 
 LOOK.wire();
@@ -35046,8 +35203,11 @@ function startGame() {
   } catch (e) {
   }
   S.mode = "play";
+  S.runId = (S.runId | 0) + 1; // cada partida tem o seu número: entradas de chefe e falas recomeçam com ela
   resetWorld(false);
   try { if (window.HIST) HIST.start(); } catch (e) { console.warn("hist", e); }
+  try { if (window.MISSOES) MISSOES.comeca(); } catch (e) { console.warn("missao", e); }
+  if (window.HIST && HIST.modo() === "camp" || window.ETAPA && ETAPA.on) S.period = "noite"; // a história é sempre à noite; dia e tarde são da sobrevivência
   UI.last = {};
   UI.perks();
   $("banner").innerHTML = "";
@@ -35089,6 +35249,7 @@ function toMenu() {
 $("bPlay").onclick = () => {
   SFX.init();
   SFX.resume();
+  if (window.MISSOES) MISSOES.larga();
   buildCampaign();
   UI.show("campaign");
 };
@@ -37465,7 +37626,7 @@ $("nadeChip").onclick = () => {
   GRAN.prox();
 };
 $("pauseBtn").onclick = () => {
-  if (S.mode !== "play") return;
+  if (S.mode !== "play" || window.CINE && CINE.on) return;
   S.mode = "pause";
   UI.show("pause");
 };
@@ -37514,8 +37675,27 @@ $("bAgain").onclick = () => {
   $("hud").classList.add("hidden");
   roulette();
 };
+$("bProx").onclick = () => {
+  const mi = parseInt($("bProx").dataset.mi, 10);
+  if (!MAPS[mi]) return;
+  $("bProx").classList.add("hidden");
+  $("hud").classList.add("hidden");
+  S.mi = mi;
+  if (window.HIST) HIST.escolhe("camp"); // o fim do capítulo limpa o modo; sem isto a próxima abriria como sobrevivência
+  if (window.HIST && HIST.antes(roulette)) return;
+  roulette();
+};
 $("bMenu").onclick = toMenu;
 const K = {};
+/** começo de cena: nenhuma tecla, gatilho ou analógico continua valendo de antes dela */
+function soltaTudo() {
+  for (const k in K) K[k] = false;
+  sticksReset();
+  const I = S.input;
+  I.sprint = I.jump = I.jumpEdge = I.down = I.downEdge = I.act = I.actEdge = I.melee = I.kick = I.dodge = I.nade = I.reload = I.swap = I.syr = false;
+  if (S.player) { S.player.vx = 0; S.player.running = false; }
+}
+addEventListener("blur", soltaTudo);
 addEventListener("keydown", (e) => {
   if (e.repeat && !["KeyA", "KeyD", "ArrowLeft", "ArrowRight"].includes(e.code)) {
   }
@@ -37612,6 +37792,8 @@ cv.addEventListener("mousemove", (e) => {
   const [x, y] = toLow(e.clientX, e.clientY);
   S.input.mx = x;
   S.input.my = y;
+  S.input.rx = e.clientX;
+  S.input.ry = e.clientY;
 });
 const fakeMouse = (e) => e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents || performance.now() - (S.touchT || 0) < 1200;
 cv.addEventListener("mousedown", (e) => {
@@ -37944,7 +38126,7 @@ holdBtn("bSyr", () => S.input.syr = true);
   b.addEventListener("pointerleave", up);
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && S.mode === "play") {
+  if (document.hidden && S.mode === "play" && !(window.CINE && CINE.on)) { // em cena não abre menu: ela só congela e continua na volta
     S.mode = "pause";
     UI.show("pause");
   }
@@ -39609,7 +39791,7 @@ document.addEventListener("visibilitychange", () => {
   }
   function center(r) { return [r.left + r.width / 2, r.top + r.height / 2]; }
   function pickDefault(list) {
-    const pri = list.find((e) => /^(bPlay|bResume|bAgain|dyGo|dsGo|cfOk|ltGo)$/.test(e.id) || e.classList.contains('dyGo') || e.classList.contains('dsGo'));
+    const pri = list.find((e) => /^(bPlay|bResume|bProx|bAgain|dyGo|dsGo|cfOk|ltGo)$/.test(e.id) || e.classList.contains('dyGo') || e.classList.contains('dsGo'));
     if (pri) return pri;
     let best = null, ba = -1;
     for (const e of list) { const r = e.getBoundingClientRect(); const a = Math.min(r.width, 420) * Math.min(r.height, 120); if (a > ba) { ba = a; best = e; } }
@@ -43659,7 +43841,7 @@ const PET = (() => {
       return ok;
     };
   }
-  return { reset, update, draw, buy, items, netIn, remote: REM, get: () => pet, tiers: TIERS, K, fetchTarget: (p) => pet && fetchTarget(p || S.player) };
+  return { poe: spawn, reset, update, draw, buy, items, netIn, remote: REM, get: () => pet, tiers: TIERS, K, fetchTarget: (p) => pet && fetchTarget(p || S.player) };
 })();
 </script>
 <script>
@@ -44951,6 +45133,13 @@ window.BUYPOP = BUYPOP;
   function ambKey() {
     const p = S.player, r = p && room(p.x), out = !r || (r.T && r.T.out), q = r && MAPA.VIDA.som(r);
     if (q && q[0]) return q[0];
+    // noir: cada lugar tem a própria ambiência (gravada para ele)
+    if (window.PONTE && PONTE.on && SOM.idx) {
+      if (window.CINE && CINE.filmeOn) return "nada";
+      const E = window.ETAPA && ETAPA.on ? ETAPA.id : "", c = window.CASAS && CASAS.at, m = M().id;
+      const k = E ? E === "prologo" ? /festa|espera|leva/.test(ETAPA.fase) ? "festa" : "quadra" : E === "tunel" ? "metro" : E : c ? "casa" : !out ? m === "adega" || m === "lava" ? m : "casa" : S.period === "noite" || m === "copa" ? m : S.period;
+      if (SOM.idx["lugar_" + k]) return "lugar_" + k;
+    }
     if (!out) return "amb_interior";
     try { if (M().id === "copa" && r && /cp_(orla|praia|volei|calcadao)/.test(r.t)) return "amb_praia"; } catch (e) {}
     return S.period === "noite" ? "amb_noite" : "amb_dia";
@@ -45001,8 +45190,7 @@ window.BUYPOP = BUYPOP;
         play(L[(Math.random() * L.length) | 0], { cat: "longe", max: 1, pan: Math.random() * 1.6 - 0.8, vol: 0.6 + Math.random() * 0.4 });
       }
     }
-    stepPlayer(dt);
-    stepZombies(dt);
+    if (!(window.CINE && CINE.filmeOn)) { stepPlayer(dt); stepZombies(dt); }
     // coração com pouca vida (abaixo de 30%) e respiração cansada sem fôlego
     const mh = p.maxHp || p.hpMax || 150, low = p.hp > 0 && p.hp / mh < 0.3;
     hb -= dt;
@@ -45727,7 +45915,8 @@ const MAPA = window.MAPA = (() => {
   const ruido = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296 - 0.5; };
   const fundura = (j, FH) => PROFUND * (1 - 1 / (1 + PROF.CFG.K * j / FH));
   /** Função de cor do chão: (x no cômodo, linha j, altura FH) -> [r, g, b] de 0 a 1. */
-  function texChao(ch) {
+  function texChao(ch) { const f = texChao0(ch); return window.NOIR ? NOIR.piso(f) : f; }
+  function texChao0(ch) {
     const A = rgb(ch.cor), B = rgb(ch.cor2), t = ch.tipo, M = Math.floor, vz = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mix = (k) => [0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * k);
     const mod = (a, n) => ((a % n) + n) % n, liso = t === "wood" || t === "taco" || t === "carpete";
     return (x, j, FH) => {
@@ -45778,7 +45967,7 @@ const MAPA = window.MAPA = (() => {
     if (p.z) SOLTA.repete(c, SOLTA.fundo(p.z), X, w);
     else if (s.fora) {
       c.save(); SAI.fura(c, r.T.sai, p.tipo, X, w);
-      if (p.tipo === "muro") muro(c, R, X, WB - 64, w, 64, p.cor);
+      if (window.NOIR && NOIR.fora(c, R, p, X, w)) {} else if (p.tipo === "muro") muro(c, R, X, WB - 64, w, 64, p.cor);
       else if (p.tipo === "tijolo") { P.bricks(c, R, X, 150, w, WB - 150, "#8a4430", "#4b2c24", 10, 5); P.grime(c, X, WB - 50, w, 50, "#120a08", 0.5); P.r(c, X, 147, w, 3, "#8a857c"); }
       else if (p.tipo === "grade") fence(c, X, X + w, WB, 120);
       else if (p.tipo === "casas") {
@@ -45805,6 +45994,7 @@ const MAPA = window.MAPA = (() => {
       if (rod) { P.tiles(c, R, X, WB - rod, w, rod, p.r1, p.r2, 6); P.r(c, X, WB - rod - 1, w, 1, shade(p.r2, -0.5)); P.r(c, X, WB - rod - 2, w, 1, shade(p.r1, 0.2)); }
       if (p.tipo !== "reboco" && p.tipo !== "tijolo" || rod) { P.r(c, X, WB - 3, w, 3, shade(p.cor, -0.55)); P.r(c, X, WB - 3, w, 1, shade(p.cor, -0.3)); }
     }
+    if (window.NOIR && !s.fora) NOIR.dentro(c, s, X, w);
     c.clearRect(X, G0, w, VH - G0); // o piso em perspectiva entra aqui embaixo (PROF no jogo, a tela no editor)
     if (p.z && p.z === s.chao.z && s.chao.cor === SOLTA.Z[p.z].cor) return; // a tira de trás já veio com a parede
     c.drawImage(folhaChao(texDe(s), 0, w, WB - G0, 0), X, WB);
@@ -46028,7 +46218,7 @@ const MAPA = window.MAPA = (() => {
     j.salas.forEach((s, i) => {
       const r = m.rooms[i], X = r.x0;
       andares(m, r, s);
-      r.t = s.base || s.chao.z || chaoDe(s.chao.tipo)[4];
+      r.t = s.base && ZONES[s.base].noir0 || s.base || s.chao.z || chaoDe(s.chao.tipo)[4];
       s.itens.forEach((o, item) => {
         const y = o.y == null ? G0 : cai(o) ? o.y : assenta(s, o), solta = (fig, f) => m.soltos.push({ k: o.k, pe: y + pe(o), x: X + o.x, y, w: f.w, q: o.q, vira: o.vira, x0: o.k === "obj" ? X + o.x - f.w / 2 : X + o.x - 14 + f.ox, y0: o.k === "obj" ? topoObj(o, f) : y + f.oy, fig });
         const cam1 = o.cam && !soltaveis[i].has(o);
@@ -48603,7 +48793,7 @@ const FUNDO = window.FUNDO = (() => {
     const est = fd.est || "a", W = larg(w, n), P = paleta(per, est), [c, x] = mkCanvas(W, VH), tema = fd[NOMES[n]], V = [], sobe = fd.dy ? fd.dy[n] : 0;
     x.imageSmoothingEnabled = false;
     if (tema !== "nada") {
-      try { T[tema](x, RNG(fd.s * 31 + n * 977 + 5), W, P, DEP[n], V); } catch (e) { console.warn("fundo", tema, e); }
+      try { if (!(window.NOIR && NOIR.fundo(x, NOMES[n] + "_" + tema, W, per))) T[tema](x, RNG(fd.s * 31 + n * 977 + 5), W, P, DEP[n], V); } catch (e) { console.warn("fundo", tema, e); }
       estraga(x, RNG(fd.s * 17 + n * 71), W, est, n, V, P, NATURAL[tema]);
       if (sobe) { const [c2, x2] = mkCanvas(W, VH); x2.drawImage(c, 0, -sobe); if (sobe > 0) x2.drawImage(c, 0, VH - 2, W, 1, 0, VH - sobe - 1, W, sobe + 1); x.clearRect(0, 0, W, VH); x.drawImage(c2, 0, 0); c2.width = 1; for (const v of V) { v.y -= sobe; if (v.y1 != null) v.y1 -= sobe; } }
     }
@@ -49793,7 +49983,7 @@ const FUNDO = window.FUNDO = (() => {
       const meus = MAPA.MEUS.le();
       if (meus.length) { const g = grade("MEUS CÔMODOS"); meus.forEach((q, i) => { const c = cartao({ sala: q }, q.nome, () => miniSala(q), "larga"); c.oncontextmenu = (e) => { e.preventDefault(); }; const x = botao("TIRAR", () => { if (!x.dataset.ok) { x.dataset.ok = 1; x.textContent = "TIRAR MESMO?"; return; } const K = MAPA.MEUS.le(); K.splice(i, 1); MAPA.MEUS.grava(K); pintaPaleta(); }, "bad"), d = h("div", "mzMeu"); d.append(c, x); g.append(d); }); }
       L.append(h("p", "mzNota", "Prontos: toque para pôr depois do cômodo atual."));
-      for (const v of MAPA.VIS) { const g = grade(v.nome); for (const q of Object.values(MAPA.PRONTOS)) if (q.mapa === v.id) g.append(cartao({ sala: q.z }, q.nome, () => miniSala(q.z), "larga")); }
+      for (const nr of [1, 0]) for (const v of MAPA.VIS) { const K = Object.values(MAPA.PRONTOS).filter((q) => q.mapa === v.id && !q.noir === !nr); if (!K.length) continue; const g = grade(v.nome + (nr ? " · NOIR" : "")); for (const q of K) g.append(cartao({ sala: q.z }, q.nome, () => miniSala(q.z), "larga")); }
     } else if (E.aba === "jogo") { const g = grade(); for (const [t, n] of JOGO) g.append(cartao(t, n, () => miniItem(t))); }
     else if (E.aba === "luz") paletaLuz(L, grade);
     else if (E.aba === "andar") { L.append(h("p", "mzNota", "Ponha o andar na altura que quiser. A escada gruda sozinha na ponta dele.")); for (const [t, K] of ANDARES) { const g = grade(t); for (const [q, n] of K) g.append(cartao(q, n, () => miniItem(q))); } }
@@ -50346,6 +50536,7 @@ const FUNDO = window.FUNDO = (() => {
       const gs = h("div", "mzLinha");
       gs.remove();
       for (const q of CEN.MAPAS) { const l = h("div", "mzLinha mzSetor"); l.append(h("b", "", q.nome)); for (const [e, n] of CEN.ESTADOS) l.append(botao(n.toUpperCase(), () => { fechaJ(); if (carrega(q.mapa(e), 1)) diz(q.nome + ". Tudo solto: mude o que quiser."); })); c.append(l); }
+      if (window.NOIR && NOIR.MAPAS && NOIR.MAPAS.length) { c.append(h("h4", "", "COMEÇAR DE UM MAPA NOIR")); const gn = h("div", "mzLinha"); for (const v of NOIR.MAPAS) gn.append(botao(v.nome, () => { fechaJ(); if (carrega(v.copia(), 1)) diz(v.nome + " noir aberto para editar."); }, "go")); c.append(gn); }
       c.append(h("h4", "", "COMEÇAR DE UM MAPA DO JOGO"));
       const g = h("div", "mzLinha");
       for (const v of MAPA.VIS) g.append(botao(v.nome, () => { fechaJ(); if (carrega(MAPA.daCampanha(v.id), 1)) diz("Cópia de " + v.nome + ". O mapa original não muda."); }));
@@ -50735,8 +50926,8 @@ const INSP = (() => {
   registra();
 
   // ---------- regra: o que precisa inspecionar antes ----------
-  const DIRETO = { item: 1, shop: 1, bar: 1, revive: 1, hist: 1 };
-  const precisa = (it) => !!it && !DIRETO[it.k] && !(it.k === "box" && S.box && S.box.state === "ready");
+  const DIRETO = { item: 1, shop: 1, bar: 1, revive: 1, hist: 1, etapa: 1, casa: 1, rolo: 1 }; // conversa, casa e porta de rolo: um toque só
+  const precisa = (it) => !!it && !(window.PONTE && PONTE.on) && !DIRETO[it.k] && !(it.k === "box" && S.box && S.box.state === "ready");
   const ref = (it) => it.pk || it.b || it.d || it.sel || it.c || it.o || it.k;
   // tipo do objeto (o que fica "descoberto"): cada bebida e cada arma é uma; porta, geladeira, mesa, alavanca são um só
   function tipo(it) {
@@ -50997,6 +51188,7 @@ var RADIO = (() => {
   function sintoniza(longe) {
     const c = ctx(); if (!c) return;
     para();
+    if (window.CINE && CINE.som.grava("radio", 0.5)) return; // chiado gravado
     const t = c.currentTime + 0.01;
     bip(c, t, 2600, 0.025, 0.05);
     chia(c, t + 0.02, 0.48, 3200, 700, 1.4, longe ? 0.2 : 0.14);
@@ -51044,7 +51236,40 @@ var RADIO = (() => {
     try { const c = ctx(); chiado.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.03); chiado.s.stop(c.currentTime + 0.2); } catch (e) {}
     chiado = null;
   }
-  return { sintoniza, voz, cala, para };
+  // ---------- a voz de verdade da pessoa, passada pelo walkie-talkie: banda estreita, um pouco estourada, dentro do chiado ----------
+  let vozes = {}, tocando = null; const gravadas = new Map(), chave = (q, t) => (String(q) + "|" + String(t)).replace(/[<>&"]/g, "").slice(0, 200);
+  function lista(j) { vozes = {}; for (const k in j) vozes[chave(k.slice(0, k.indexOf("|")), k.slice(k.indexOf("|") + 1))] = j[k]; }
+  /** carrega antes: a próxima fala da fila já fica pronta */
+  function prepara(q, t) { const c = ctx(), id = vozes[chave(q || "NARRADOR", t)]; if (!c || !id || !/^\w+$/.test(id)) return null; if (!gravadas.has(id)) { if (gravadas.size > 40) gravadas.delete(gravadas.keys().next().value); gravadas.set(id, fetch("noir/cenas/voz/" + id + ".mp3").then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => c.decodeAudioData(b)).catch(() => null)); } return gravadas.get(id); }
+  function calaVoz() { if (!tocando) return; const v = tocando; tocando = null; volta(); try { v.g.gain.setTargetAtTime(0.0001, ctx().currentTime, 0.02); v.s.stop(ctx().currentTime + 0.1); } catch (e) {} }
+  // enquanto alguém fala no combate, tiro e zumbi baixam: a voz sai por fora do canal dos efeitos e dá para entender sem ler
+  let baixo = null;
+  function abaixa() { try { const B = SFX.buses, t = ctx().currentTime; if (!baixo) { baixo = { fx: B.fx.gain.value, z: B.z.gain.value }; B.fx.gain.setTargetAtTime(baixo.fx * 0.42, t, 0.08); B.z.gain.setTargetAtTime(baixo.z * 0.42, t, 0.08); } } catch (e) { baixo = null; } }
+  function volta() { if (!baixo) return; try { const B = SFX.buses, t = ctx().currentTime; for (const k of ["fx", "z"]) if (Math.abs(B[k].gain.value - baixo[k]) > 0.001) B[k].gain.setTargetAtTime(baixo[k], t, 0.25); } catch (e) {} baixo = null; }
+  // eco do lugar: cada ambiente devolve a voz de um jeito. [segundos de cauda, quanto do eco entra, abafado em Hz, quanto do grave sai]
+  const ECO = { sala: [0.38, 0.2, 4200], azulejo: [1.0, 0.3, 6500], tunel: [2.3, 0.36, 3400], carro: [0.12, 0.3, 2600], rua: [0.55, 0.09, 2400], seco: null }, IR = {};
+  function sala(c, k) { const e = ECO[k], ch = k + c.sampleRate; if (IR[ch]) return IR[ch]; const n = c.sampleRate * e[0] | 0, b = c.createBuffer(2, n, c.sampleRate); for (let j = 0; j < 2; j++) { const d = b.getChannelData(j); let y = 0; const a = Math.min(1, e[2] * 6.283 / c.sampleRate); for (let i = 0; i < n; i++) { y += a * ((Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6) - y); d[i] = i < c.sampleRate * 0.006 ? 0 : y; } if (k === "rua") for (const t of [0.09, 0.17]) { const i = c.sampleRate * t | 0; for (let m = 0; m < 200 && i + m < n; m++) d[i + m] += 0.5 * (1 - m / 200) * (Math.random() * 2 - 1); } } return (IR[ch] = b); }
+  /** onde a conversa acontece agora, para o eco da voz de quem está ali */
+  function lugar() { try { const E = window.ETAPA && ETAPA.on ? ETAPA.id : ""; if (E === "tunel" || M().id === "metro") return "tunel"; if (/^van/.test(E) && /^(vai|encosta)$/.test(ETAPA.fase)) return "carro"; const r = S.player && room(S.player.x); return !r || r.T && r.T.out ? "rua" : "sala"; } catch (e) { return "rua"; } }
+  /** liga uma fonte de voz ao som do jogo: "radio", "longe" (rádio de fora) ou o eco de um lugar. Usado no combate, na conversa e na cutscene */
+  function liga(c, s, modo, vol, o) {
+    const g = c.createGain(), k = c.createDynamicsCompressor(); k.threshold.value = -26; k.ratio.value = 6; g.connect(o);
+    if (modo === "radio" || modo === "longe") {
+      const longe = modo === "longe", a = c.createBiquadFilter(), z = c.createBiquadFilter(), m = c.createBiquadFilter(), w = c.createWaveShaper(), n = 256, cv = new Float32Array(n), f = longe ? 5 : 2.6; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(x * f) / Math.tanh(f); }
+      a.type = "highpass"; a.frequency.value = longe ? 480 : 340; z.type = "lowpass"; z.frequency.value = longe ? 2500 : 3300; m.type = "peaking"; m.frequency.value = 1700; m.Q.value = 0.9; m.gain.value = 6; w.curve = cv; g.gain.value = (longe ? 0.85 : 0.95) * vol;
+      s.connect(a); a.connect(z); z.connect(m); m.connect(k); k.connect(w); w.connect(g);
+    } else { g.gain.value = 1.05 * vol; s.connect(k); k.connect(g); const e = ECO[modo]; if (e) { const v = c.createConvolver(), h = c.createGain(); v.buffer = sala(c, modo); h.gain.value = e[1]; k.connect(v); v.connect(h); h.connect(g); } }
+    return g;
+  }
+  const volFx = () => { const o = saida(); return baixo ? baixo.fx : o ? o.gain.value : 1; };
+  /** voz da conversa e da cutscene, que toca por um <audio> */
+  function daTela(el, modo) { const c = ctx(); if (!c || c.state !== "running" || !saida()) return false; try { const s = c.createMediaElementSource(el); el.volume = 1; const an = c.createAnalyser(); an.fftSize = 512; s.connect(an); el.an = an; liga(c, s, modo, volFx(), SFX.buses.master || saida()); return true; } catch (e) { return false; } }
+  function falaGravada(b, longe, perto) {
+    const c = ctx(); let o = saida(); if (!c || !o || !b) return 0; calaVoz(); const vol = baixo ? baixo.fx : o.gain.value; o = SFX.buses.master || o; abaixa(); try { SFX.duck(0.45, b.duration + 0.3); } catch (e) {}
+    const s = c.createBufferSource(); s.buffer = b; const g = liga(c, s, perto ? perto === 2 ? "seco" : lugar() : longe ? "longe" : "radio", vol, o);
+    s.start(); tocando = { s, g }; s.onended = () => { if (tocando && tocando.s === s) { tocando = null; volta(); } }; return b.duration;
+  }
+  return { sintoniza, voz, cala, para: () => { calaVoz(); para(); }, lista, prepara, falaGravada, daTela, lugar, get tocando() { return !!tocando; } };
 })();
 
 var HIST = (() => {
@@ -51056,7 +51281,7 @@ var HIST = (() => {
     laje: { n: 4, t: "O PAREDÃO", sin: "A transmissão chamou a horda pra dentro da Laje. O Marcos volta pra casa pra segurar os 37." },
     cristo: { n: 5, t: "ONDE A CIDADE REZAVA", sin: "Do alto do Corcovado dá pra achar o sinal do helicóptero que caiu com a amostra. O Capitão Caveira chegou primeiro." },
     copa: { n: 6, t: "O QUE A MARÉ DEVOLVE", sin: "Os destroços do helicóptero estão na areia. A maleta não. Alguém andou ferido até a Lapa." },
-    lapa: { n: 7, t: "O MENSAGEIRO", sin: "O bonde parou lotado em cima dos Arcos. No fim da escadaria, alguém espera com a maleta no colo." }
+    lapa: { n: 7, t: "O DONO DO ESCURO", sin: "O bonde parou lotado em cima dos Arcos. No fim da escadaria, o homem que apagou o Rio espera de pé." }
   };
   // falas do capítulo 1 (as outras quebradas usam as genéricas até ganharem roteiro)
   const FALA = {
@@ -51085,6 +51310,11 @@ var HIST = (() => {
       15: [["DUDA", "Tem um técnico apagado fugindo com uma placa! Pega ele!"]],
       placa: [["MARCOS", "Placa na mão. Pro rádio!"]]
     }
+  };
+  // o que fazer, em uma linha, embaixo do título
+  const OBJD = {
+    antena: "Ela voou para o alto do quintal. Siga a seta e encoste nela.", entregaA: "O rádio fica dentro da adega. Siga a seta.", chave: "Caiu do bolso dele, no chão. Siga a seta.", gerador: "Segure AÇÃO ao lado do gerador. Vai fazer barulho.",
+    defesa: "Não deixe a horda encostar nele até ela acabar.", bateria: "Ela está no chão, ao lado do gerador.", entregaB: "O rádio fica dentro da adega. Siga a seta.", tecnico: "O seu Jorge foge de você. Encurrale numa ponta.", placa: "Caiu no chão, onde ele parou.", instalar: "Segure AÇÃO ao lado do rádio."
   };
   const OBJ = {
     antena: "PEGUE A ANTENA DO RÁDIO",
@@ -51167,6 +51397,7 @@ var HIST = (() => {
     return Object.assign(lugaresBase(m), marcados(m));
   }
   function lugaresBase(m) {
+    const nr = window.PONTE && PONTE.lugares && PONTE.lugares(m); if (nr) return nr;
     const R = m.rooms || [], r0 = R[0] || { x0: 0, x1: m.w }, rN = R[Math.min(R.length - 1, 1)] || r0, rG = R[Math.min(R.length - 1, 2)] || rN;
     if (m.id === "adega" && m.criador) {
       const bar = comodo(m, "BAR") || rN, q = comodo(m, "QUINTAL") || rG;
@@ -51193,16 +51424,20 @@ var HIST = (() => {
     if (F) for (const f of F) fila.push(f);
     if (F && anf()) manda(["f", chave]);
   }
+  // quem está ali de verdade (na van junto, em cena, ou o chefe na frente dele) fala sem rádio
+  const VILAO = /^(OBSERVADOR|AGENTE 000|SEU ADEMIR|WAGNER|TONINHO RECIBO|DEDÉ|MOMO|DONO DO ESCURO|MAQUINISTA|SHEILA PEDÁGIO|DRA\. HELENA|GUARÁ-01|ELIAS|SEU MOACIR|CLÁUDIO|SEU NILTON|RAFAEL|CAPITÃO)$/;
+  function pertinho(q) { try { return VILAO.test(q) || window.PALCO && PALCO.tem(q) || window.ETAPA && ETAPA.on && /^van/.test(ETAPA.id) && /^(JUNINHO|LUANA|DUDA|SEU TIÃO)$/.test(q); } catch (e) { return false; } }
   function diz(quem, txt) { fila.push([limpa(quem), limpa(txt)]); if (anf()) manda(["d", quem, txt]); }
   function falaTick(dt) {
     const el = $("hiRadio");
     if (!el) return;
     if (falaOn) {
       falaT -= dt;
-      const t = falaOn.d - falaT, n = Math.max(0, Math.min(falaOn[1].length, Math.floor((t - SINT) * 45)));
+      const t = falaOn.d - falaT, n = Math.max(0, Math.min(falaOn[1].length, Math.floor((t - SINT) * (falaOn.dv ? Math.max(14, falaOn[1].length / falaOn.dv * 1.15) : 45))));
+      if (falaOn.b && !falaOn.dv && t >= SINT && t < SINT + 1) { falaOn.dv = RADIO.falaGravada(falaOn.b, falaOn.longe, falaOn.perto); if (falaOn.dv) falaT = falaOn.dv + 0.9; falaOn.d = falaT + t; } // a voz manda no tempo do balão: ninguém precisa parar para ler
       if (t >= SINT && el.classList.contains("sint")) el.classList.remove("sint");
-      if (n !== falaOn.n) { falaOn.n = n; el.querySelector(".hrTx").textContent = falaOn[1].slice(0, n); if (n < falaOn[1].length) RADIO.voz(falaOn[1][n - 1]); }
-      if (n >= falaOn[1].length && !falaOn.ok) { falaOn.ok = 1; RADIO.cala(); el.classList.add("fim"); }
+      if (n !== falaOn.n) { falaOn.n = n; el.querySelector(".hrTx").textContent = falaOn[1].slice(0, n); if (n < falaOn[1].length && !falaOn.dv) RADIO.voz(falaOn[1][n - 1]); }
+      if (n >= falaOn[1].length && !falaOn.ok && !(falaOn.dv && RADIO.tocando)) { falaOn.ok = 1; if (!falaOn.perto) RADIO.cala(); el.classList.add("fim"); }
       if (falaT <= 0) { falaOn = null; el.classList.add("hidden"); RADIO.para(); }
       return;
     }
@@ -51214,15 +51449,16 @@ var HIST = (() => {
     el.innerHTML = `<div class="hrWt"><i></i></div><div class="hrBox"><div class="hrTop"><span>CANAL 7 \xB7 LAJE</span><em><s></s><s></s><s></s><s></s></em></div><b style="color:${cor}">${q}</b><p class="hrTx"></p><div class="hrSt"></div></div>`;
     el.className = "sint" + (q === "RÁDIO" || q === "DR. OTÁVIO" ? " longe" : "");
     el.style.setProperty("--hc", cor);
-    RADIO.sintoniza(q === "RÁDIO" || q === "DR. OTÁVIO");
+    const on = falaOn, pv = RADIO.prepara(q, on[1]); on.longe = q === "RÁDIO" || q === "DR. OTÁVIO"; on.b = on.dv = 0; if (pv) pv.then((b) => { on.b = b; }); if (fila[0]) RADIO.prepara(fila[0][0], fila[0][1]);
+    on.perto = q === "NARRADOR" || !q ? 2 : q === "MARCOS" || pertinho(q) ? 1 : 0; if (!on.perto) RADIO.sintoniza(on.longe); // quem está ali não passa pelo rádio
   }
   function objetivo() {
     const el = $("hiObj");
     if (!el) return;
     const t = camp() ? (h.mx ? MIS.objetivo() : OBJ[h.fase]) : "";
-    let s = t ? t : "";
+    let s = t ? t : "", dica = t && !h.mx && OBJD[h.fase] ? `<em class="hiDica">${OBJD[h.fase]}</em>` : "";
     if (t && h.fase === "defesa" && h.gen) s += ` <i>${Math.max(0, Math.ceil(h.gen.hp / h.gen.max * 100))}%</i>`;
-    if (el._s !== s) { el._s = s; el.innerHTML = s ? `<small>CAPÍTULO ${(CAP[M().id] || {}).n || ""}</small>${s}` : ""; el.classList.toggle("hidden", !s); }
+    if (el._s !== s) { el._s = s; el.innerHTML = s ? `<small>CAPÍTULO ${(CAP[M().id] || {}).n || ""}</small>${s}${dica}` : ""; el.classList.toggle("hidden", !s); }
   }
 
   // ---------- início, rodadas e pausas ----------
@@ -51232,7 +51468,7 @@ var HIST = (() => {
     fila.length = 0; falaOn = null; RADIO.para();
     const el = $("hiRadio");
     if (el) el.classList.add("hidden");
-    if (off()) { modoRun = null; objetivo(); return; }
+    if (off() || window.ETAPA && ETAPA.on) { modoRun = null; objetivo(); return; }
     const m = M();
     if (net()) {
       // online: vale o que o anfitrião escolheu na sala (mapa do criador ou anfitrião com versão antiga = jogo de sempre)
@@ -51241,6 +51477,7 @@ var HIST = (() => {
     } else {
       modoRun = sel.modo || modoDe(m);
       if (modoRun === "inf" && !infOk(m)) modoRun = "camp";
+      if (window.MISSOES && MISSOES.q && MISSOES.q.m === m.id) modoRun = "inf";
     }
     if (modoRun === "inf") {
       finalBak = CONFIG.boss.final;
@@ -51249,7 +51486,7 @@ var HIST = (() => {
       h = { fase: "ondas", got: {}, itens: [], L: lugares(m), gen: null, tec: null, inst: 0, fim: 0 };
       h.mx = MIS.cria(m.id);
       estS = ""; remH = -9;
-      if (!conv()) setTimeout(() => { if (camp()) fala(1); }, 1200);
+      if (!conv()) setTimeout(() => { if (camp() && S.round < 2) fala(1); }, 1200);
     }
     objetivo();
   }
@@ -51458,7 +51695,7 @@ var HIST = (() => {
     setTimeout(() => { if (camp() && S.buyPhase.active) solta(); }, 900);
   }
   function update(dt) {
-    falaTick(dt);
+    falaTick(S.slow ? dt * 5 : dt);
     if (!camp() || S.mode !== "play") return;
     if (h.mx) {
       MIS.update(dt);
@@ -51732,7 +51969,7 @@ var HIST = (() => {
     if (host) {
       if (salaSel.map !== m.id) { salaSel.map = m.id; salaSel.modo = modoDe(m); salaSel.dif = D().dif || "normal"; }
       if (salaSel.modo === "inf" && !infOk(m)) salaSel.modo = "camp";
-      const ok = infOk(m), k = salaSel.modo + "|" + salaSel.dif + "|" + m.id + "|" + ok;
+      const ok = infOk(m), k = salaSel.modo + "|" + salaSel.dif + "|" + m.id + "|" + ok + "|" + (window.MISSOES ? MISSOES.sala : "");
       if (box._k !== k) {
         box._k = k;
         box.innerHTML = `<div class="lbRow"><span class="mzK">MODO</span><div class="lbChips hiSM">
@@ -51740,6 +51977,7 @@ var HIST = (() => {
           <button class="lbChip${salaSel.modo === "inf" ? " sel" : ""}${ok ? "" : " lock"}" data-m="inf" ${ok ? "" : "disabled"}>${ok ? "INFINITO" : "🔒 INFINITO"}</button></div></div>` +
           `<div class="lbRow"><span class="mzK">DIFICULDADE</span><div class="lbChips hiSM">` + Object.keys(DIF).map((q) => `<button class="lbChip${salaSel.dif === q ? " sel" : ""}" data-d="${q}">${DIF[q].n}</button>`).join("") + `</div></div>` +
           `<p class="lbNote">${DIF[salaSel.dif].d} ${salaSel.modo === "camp" ? "Capítulo da história, com o rádio do Marcos." : "Sem limite de onda."}${ok ? "" : " Vença este capítulo pra liberar o infinito."}</p>`;
+        if (window.MISSOES) { box.insertAdjacentHTML("beforeend", MISSOES.salaHtml(m.id)); box.querySelectorAll("[data-qz]").forEach((b) => b.onclick = () => { MISSOES.sala = b.dataset.qz; try { SFX.swap(); } catch (e) {} salaPinta(); }); }
         box.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { if (b.disabled) return; salaSel.modo = b.dataset.m; D().modo[m.id] = salaSel.modo; try { SAVE.save(); SFX.swap(); } catch (e) {} salaPinta(); });
         box.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => { salaSel.dif = D().dif = b.dataset.d; try { SAVE.save(); SFX.swap(); } catch (e) {} salaPinta(); });
       }
@@ -51806,6 +52044,8 @@ var HIST = (() => {
         try { SFX.swap(); } catch (e) {}
         pinta();
       });
+      { const lin = document.querySelector(".mzBotsRow"); if (lin) lin.style.display = sel.modo === "camp" ? "none" : ""; if (sel.modo === "camp" && $("mzDiff")) $("mzDiff").textContent = "Na história você começa sozinho. Quem sobreviveu está preso em alguma casa."; }
+      if ($("mzHora")) $("mzHora").textContent = sel.modo === "camp" ? "Sempre à noite na campanha" : "Sorteado na hora: dia, tarde ou noite";
       $("mzSub").textContent = sel.modo === "camp" ? "CAPÍTULO " + c.n + " \xB7 " + (c.t || "") : m.sub || "";
       $("mzLore").textContent = sel.modo === "camp" && c.sin ? c.sin : (COOP.LORE && COOP.LORE[m.id]) || m.sub || "";
     };
@@ -51852,8 +52092,8 @@ var HIST = (() => {
     }
   } catch (e) { console.warn("HIST criador", e); }
 
-  return { start, sai, ronda, pausa, segura, get libera() { return libera; }, avisa, chefe, morte, tec, alvo, genHit, perto, prompt, info, usa, update, draw, fim, painel, antes, dif, modo, camp, infOk, cardTag, CAP, DIF, lugares, get h() { return h; }, get cena() { return CENA.on || MIS.cenaOn; }, frente: (c) => { if (camp() && h.mx) MIS.frente(c); },
-    X: { diz, aviso, manda, conv, anf, net, jogadores, seta, setaBorda, objetivo, solta, venceu, chao, rodadaExtra, envia, D }, FALA,
+  return { escolhe: (q) => { sel.modo = q; }, vai: () => sel.modo || (M() && CAP[M().id] ? modoDe(M()) : null), start, sai, ronda, pausa, segura, get libera() { return libera; }, avisa, chefe, morte, tec, alvo, genHit, perto, prompt, info, usa, update, draw, fim, painel, antes, dif, modo, camp, infOk, cardTag, CAP, DIF, lugares, get h() { return h; }, get cena() { return CENA.on || MIS.cenaOn; }, frente: (c) => { if (camp() && h.mx) MIS.frente(c); },
+    X: { diz, cala: () => { fila.length = 0; if (falaOn) falaT = Math.min(falaT, 0.05); }, aviso, manda, conv, anf, net, jogadores, seta, setaBorda, objetivo, solta, venceu, chao, rodadaExtra, envia, D }, FALA,
     rede, salaPinta, go, sala, antesOn, get netRun() { return netRun; } };
 })();
 
@@ -51913,7 +52153,7 @@ var CENA = (() => {
   const ROT = [
     [0.5, 4.2, "RÁDIO", "...kssshh... aqui é o Instituto Butantan, em São Paulo. Alguém na escuta?"],
     [4.4, 7.4, "MARCOS", "Aqui é o Marcos, da favela da Laje, no Rio. A gente tá vivo!"],
-    [7.6, 11.8, "DR. OTÁVIO", "Graças a Deus... Escuta: a cura existe. A gente conseguiu."],
+    [7.6, 11.8, "DR. OTÁVIO", "Que bom te ouvir... Escuta: a cura existe. A gente conseguiu."],
     [12.0, 16.4, "DR. OTÁVIO", "Mandamos uma amostra de helicóptero pro Rio. Ele caiu perto dos Arcos da Lapa."],
     [16.6, 19.6, "DR. OTÁVIO", "Se vocês acharem a maleta, tragam pra São Paulo. É a nossa única..."],
     [19.8, 21.4, "", "(BOOOM)"],
@@ -54517,7 +54757,7 @@ var CAPS = {
         { t: "zona", obj: "SEGURE O MEIO DE CAMPO", sub: "PRORROGAÇÃO", dica: "Fique dentro do círculo do meio. Se todos saírem, o tempo para.", areas: [[1, 500, 840]], T: 42, mul: 1.1,
           fala: [["LUANA", "Tão vindo pelos dois gols! Segura o meio de campo, não deixa fecharem vocês!"]],
           meio: { 0.33: [["LUANA", "Eu tenho uma filha. Em São Paulo. Dois anos sem saber se ela tá viva."]], 0.66: [["MARCOS", "A cura tá indo pra São Paulo. A gente também."]] },
-          ok: [["LUANA", "Se essa cura existe, eu levo vocês até o inferno."]], av: "O MEIO DE CAMPO É NOSSO" }
+          ok: [["LUANA", "Se essa cura existe, eu levo vocês até o fim do mundo."]], av: "O MEIO DE CAMPO É NOSSO" }
       ],
       15: [
         { t: "foge", obj: "PEGUE A CHAVE COM O CAMISA 10", nome: "CAMISA 10", item: "chave", dica: "Ele corre de você. Encurrale na ponta da quadra.",
@@ -54840,7 +55080,7 @@ var MIS = (() => {
     try { SFX.perk(); } catch (e) {}
     for (const z of S.zs) if (z.state !== "dead") { z.hp = 0; killZ(z, false, "nuke"); }
     S.toSpawn = S.spawned;
-    cena(() => H().venceu());
+    MIS.cena(() => H().venceu()); // por fora, para o filme noir (cinema.js) poder trocar a cena
   }
   const cena = (fim) => roda(x.d.cena, fim);
 
@@ -55495,5 +55735,10 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
   };
 })();
 </script>
+<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/motor.js"></script><script src="noir/boneco.js"></script><script src="noir/armas.js"></script><script src="noir/poses.js"></script><script src="noir/roupas.js"></script><script src="noir/combate.js"></script><script src="noir/mecanicas.js"></script><script src="noir/espelhos.js"></script><script src="noir/fases.js"></script><script src="noir/historia.js"></script><script src="noir/ponte.js"></script><script src="noir/casas.js"></script><script src="noir/ajuda.js"></script><script src="noir/pinturas.js"></script><script src="noir/hud.js"></script><script src="noir/roteiro.js"></script><script src="noir/particulas.js"></script>
+<script src="noir/cinema.js"></script><script src="noir/etapas.js"></script>
+<script src="noir/palco.js"></script><script src="noir/momentos.js"></script><script src="noir/viagem.js"></script><script src="noir/final.js"></script><script src="noir/controle.js"></script><script src="noir/telas.js"></script><script src="noir/ator.js"></script><script src="noir/golpes.js"></script><script src="noir/mecha.js"></script><script src="noir/estilos.js"></script><script src="noir/missoes.js"></script>
+<script src="noir/atelie.js"></script><script src="noir/provador.js"></script><script src="noir/guarda-roupa.js"></script><script src="noir/menu.js"></script><script src="noir/menusom.js"></script><script src="noir/acessorios.js"></script>
+<script src="noir/lente.js"></script><script src="noir/paredevan.js" defer></script><script src="noir/motivos.js"></script><script defer src="noir/pergaminho.js"></script><script src="noir/corpos.js"></script><script src="noir/figura.js"></script><script src="noir/feridas.js"></script><script src="noir/agente.js"></script><script src="noir/lojistas.js"></script><script src="noir/viloes.js"></script><script src="noir/herdados.js"></script><script src="noir/guia.js"></script><script src="noir/ademir.js"></script><script src="noir/entradas.js"></script><script src="noir/duvida.js"></script><script src="noir/humano.js"></script><script src="noir/respeito.js"></script><script src="noir/dano.js"></script><script src="noir/socorro.js"></script><script src="noir/checkpoint.js"></script><script src="noir/golpesom.js"></script><script src="noir/despedidas.js"></script>
 </body>
 </html>

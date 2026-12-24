@@ -2,7 +2,7 @@
 // mostra onde a gente está, a fase e quanto dela já foi feito.
 "use strict";
 (() => {
-  const P = "prototypes/noir/pecas/etapas/", ROTA = [["adega", "A ADEGA", 19, 77], ["lava", "LAVA-RÁPIDO", 30, 53], ["quadra", "A QUADRA", 18, 30], ["laje", "A LAJE", 34, 25], ["van", "A ESTRADA", 47, 50], ["posto", "O POSTO", 44, 78], ["cristo", "O CRISTO", 59, 27], ["copa", "COPACABANA", 66, 74], ["metro", "O METRÔ", 77, 53], ["lapa", "A LAPA", 82, 28]];
+  const P = "noir/pecas/etapas/", ROTA = [["adega", "A ADEGA", 19, 77], ["lava", "LAVA-RÁPIDO", 30, 53], ["quadra", "A QUADRA", 18, 30], ["laje", "A LAJE", 34, 25], ["van", "A ESTRADA", 47, 50], ["posto", "O POSTO", 44, 78], ["cristo", "O CRISTO", 59, 27], ["copa", "COPACABANA", 66, 74], ["metro", "O METRÔ", 77, 53], ["lapa", "A LAPA", 82, 28]];
   const st = document.createElement("style"); st.textContent = `
 #qzPer{position:fixed;left:max(3vw,calc((100vw - 205vh)/2));top:3.2vh;z-index:38;display:none;font-family:"Century Gothic","Futura","Segoe UI",sans-serif}
 body.noir.playing #qzPer.on{display:block}#qzPer img{image-rendering:pixelated;display:block}

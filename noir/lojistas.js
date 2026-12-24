@@ -13,10 +13,10 @@ window.LOJISTAS = (() => {
   let placaT = null, placaI = null; /** cartolina escrita à mão: o papel é a arte, a letra é do jogo */
   function oPlaca() { const papel = (i) => { const c = document.createElement("canvas"); c.width = 74; c.height = 40; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; if (i) x.drawImage(i, 0, 0, 74, 40); else { x.fillStyle = "#b89a6a"; x.fillRect(0, 0, 74, 40); x.fillStyle = "#d3b684"; x.fillRect(1, 1, 72, 37); x.fillStyle = "#a88a5c"; x.fillRect(24, 1, 1, 37); x.fillRect(49, 1, 1, 37); x.fillStyle = "#e6dcc0"; x.fillRect(0, 0, 8, 4); x.fillRect(66, 0, 8, 4); }
       const l = (t, y, k) => { const w = textW(t, 2), X = Math.round((74 - w) / 2); let q = X; for (const [n, ch] of [...t].entries()) { pxText(0, x, ch, q, y + (n * 7 + k) % 3 - 1, "#1a1210", 2); q += textW(ch, 2) + 2; } }; l("VENDO", 5, 0); l("ARMAS", 22, 1); return MOTOR.textura(c); };
-    if (!placaT) { placaT = papel(null); placaI = new Image(); placaI.onload = () => { placaT = papel(placaI); }; placaI.src = "prototypes/noir/pecas/etapas/cartolina.png"; } return placaT; }
+    if (!placaT) { placaT = papel(null); placaI = new Image(); placaI.onload = () => { placaT = papel(placaI); }; placaI.src = "noir/pecas/etapas/cartolina.png"; } return placaT; }
   // ---------- gente de cenário: de frente para a tela, em loop ----------
   // ele sentado, sério, só a respiração mexe; ela dança com a chave e aponta para ele, como quem apresenta um astro
-  const IMG = {}, img = (n) => { if (IMG[n] === undefined && typeof MOTOR !== "undefined" && MOTOR.textura) { IMG[n] = null; const i = new Image(); i.onload = () => { IMG[n] = MOTOR.textura(i); }; i.src = "prototypes/noir/pecas/etapas/" + n + ".png"; } return IMG[n] || null; };
+  const IMG = {}, img = (n) => { if (IMG[n] === undefined && typeof MOTOR !== "undefined" && MOTOR.textura) { IMG[n] = null; const i = new Image(); i.onload = () => { IMG[n] = MOTOR.textura(i); }; i.src = "noir/pecas/etapas/" + n + ".png"; } return IMG[n] || null; };
   const DANCA = [0, 1, 2, 3, 0, 1, 2, 3, 4, 2, 5, 6, 5, 6, 7, 7], temArte = () => { let ok = !!img("fortao-senta"); ok = !!img("fortao-pe") && ok; for (let i = 0; i < 8; i++) ok = !!img("danca-" + i) && ok; return ok; };
   const passoDanca = (p) => { const u = L.dt / .27, i = Math.floor(u); return bate > 0 ? [Math.floor(L.dt / .11) % 2 ? 0 : 2, u % 1] : S.shopOpen || p && Math.abs(p.x - L.g.x) < 24 ? [DANCA[i % 4], u % 1] : [DANCA[i % DANCA.length], u % 1]; };
   function frente(PL, dt, tempo) {

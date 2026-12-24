@@ -4,7 +4,7 @@
 window.SOCORRO = (() => {
   const K = 90 / 62, PRECO = 300, IMG = {}; let L = [], dono = null, lugar = "", pend = 0;
   const et = () => !!(window.ETAPA && ETAPA.on), onde = () => (et() ? "e" + ETAPA.id : "m") + S.mi, vale = () => L.length && dono === S.player && lugar === onde();
-  const tex = (n) => { if (IMG[n] === undefined && typeof MOTOR !== "undefined" && MOTOR.textura) { IMG[n] = null; const i = new Image(); i.onload = () => { IMG[n] = MOTOR.textura(i); }; i.src = "prototypes/noir/pecas/etapas/" + n + ".png"; } return IMG[n] || null; };
+  const tex = (n) => { if (IMG[n] === undefined && typeof MOTOR !== "undefined" && MOTOR.textura) { IMG[n] = null; const i = new Image(); i.onload = () => { IMG[n] = MOTOR.textura(i); }; i.src = "noir/pecas/etapas/" + n + ".png"; } return IMG[n] || null; };
   const armas = (p) => p.ws.filter((w) => w && WEAP[w.id] && w.res != null && WEAP[w.id].mag), cheia = (p) => armas(p).every((w) => { const s = wst(w); return w.mag >= s.mag && w.res >= s.res; }), seco = (p) => armas(p).every((w) => (w.mag || 0) + w.res < 1);
   const enche = (p) => { for (const w of armas(p)) { const s = wst(w); w.mag = Math.max(w.mag || 0, s.mag); w.res = Math.max(w.res, s.res); } p.relT = 0; };
   /** o mínimo para sair vivo: pente cheio e quatro de reserva em cada arma */

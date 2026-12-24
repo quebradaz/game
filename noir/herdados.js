@@ -1,7 +1,7 @@
 // HERDADOS: o que já existia no jogo base e ainda não aparecia no remaster. Ralph (três versões), colete no corpo, avisos dos golpes
 // dos chefes, rojão, poeira mágica, acontecimentos no horizonte e ícones da loja. As regras continuam no jogo base: aqui só se desenha.
 window.HERDA = (() => {
-  const K = 90 / 62, G0 = 322, X = (x) => x * K, Y = (y) => (G0 - y) * K, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v, PC = "prototypes/noir/pecas/", V_ = "?v=1";
+  const K = 90 / 62, G0 = 322, X = (x) => x * K, Y = (y) => (G0 - y) * K, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v, PC = "noir/pecas/", V_ = "?v=1";
   const T = {}, pede = {};
   /** textura sob demanda: devolve null até a figura chegar */
   function tex(n, url) { if (T[n]) return T[n]; if (!pede[n]) { pede[n] = 1; const i = new Image(); i.onload = () => { T[n] = MOTOR.textura(i); }; i.onerror = () => { pede[n] = 2; }; i.src = url; } return null; }
@@ -120,7 +120,7 @@ window.HERDA = (() => {
   /** desenho do remaster para a vitrine; null deixa o desenho antigo */
   function icone(id) {
     if (!id) return null; const G = window.PONTE && PONTE.G; if (IC[id]) return figura(IC[id]); let m = /^ammo_(boom|fogo|veneno|perf)/.exec(id); if (m) return figura("m_" + m[1]); m = /^pet_(\w+)$/.exec(id); if (m) return dog(m[1]);
-    if (!G) return null; if (G.ARMA && G.ARMA[id]) return G.ARMA[id].q[0]; for (const k in MELEE) if (MELEE[k].icon === id || k === id) { const b = G.BRANCA && G.BRANCA[k], c = b && (b.cv || b.c || b); if (c && c.getContext) return c; } if (typeof NADES !== "undefined" && NADES[id] && G.GRANADA && G.GRANADA[id]) return G.GRANADA[id].c; return null;
+    if (!G) return null; if (window.PINTURA && G.PO) PINTURA.nova(id); if (G.ARMA && G.ARMA[id]) return (window.PINTURA ? PINTURA.minha(id) : G.ARMA[id]).q[0]; for (const k in MELEE) if (MELEE[k].icon === id || k === id) { const b = G.BRANCA && G.BRANCA[k], c = b && (b.cv || b.c || b); if (c && c.getContext) return c; } if (typeof NADES !== "undefined" && NADES[id] && G.GRANADA && G.GRANADA[id]) { const t = window.PINTURA && GUNS[id] && PINTURA.granada(id, GUNS[id].skin); return t ? t.fonte : G.GRANADA[id].c; } return null;
   }
   function dog(s) { let f = FIG["p_" + s]; if (!f) { f = FIG["p_" + s] = new Image(); f.src = s === "caramelo" ? PC + "etapas/ralph-para.png" : PC + "ralph/" + s + "-para.png" + V_; } return f.complete && f.naturalWidth ? f : null; }
   /** a geladeira do fiado: fechada parada, aberta enquanto sorteia e mostra a arma */

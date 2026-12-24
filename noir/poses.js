@@ -130,5 +130,5 @@ function POSES(G, B, ARMA) {
   const TM = { }; function desenhaZumbi(z, tom) { if (!B.celula()) return false; const sub = z.o && window.FERIDAS ? FERIDAS.zumbi(z) : null; const cp = window.CORPOS && CORPOS.de(z); if (cp) CORPOS.desenha(B, z, cp, sub, tom); else B.ossos(z.e3, z.A, z.P, { falta: z.falta, tocos: z.tocos, furos: z.furos, tom, sub }); return true; }
   // pedaco solto (ou corpo partido): celula pequena, origem no primeiro osso
   function desenhaPedaco(p) { const q = p.q, e = q.e, P = p.P, A = p.A, c = q.centro(); q.angulos(A); for (const i of q.inds) { const j = q.junta(i); P[i] = [j[0] - c[0], j[1] - c[1]]; } const peq = q.inds.length < 4; if (!B.celula(peq)) return null; B.ossos(e, A, P, { so: p.so, tocos: p.tocos, furos: p.furos, tom: p.tom }); return [q.x0 + q.dir * c[0], c[1], q.dir]; }
-  return { pessoa, gente, apanha, jogador, desenhaJogador, zumbi, desenhaZumbi, desenhaPedaco, EST, J, M, I, PEGA, armado, AR, molas };
+  return { pessoa, gente, apanha, jogador, desenhaJogador, zumbi, desenhaZumbi, desenhaPedaco, EST, J, M, I, PEGA, armado, AR, MEL, molas };
 }
