@@ -357,6 +357,7 @@ async function player(b, uid, size, mobile) {
     await B.evaluate(() => { window.__sumiu = []; });
     await wait(6500); await B.screenshot({ path: path.join(OUT, 'longe-luta-convidado.png') }); await wait(5500);
     const lt = await A.evaluate(() => [S.respawned || 0, S.zs.filter((z) => z.state !== 'dead' && Math.abs(z.x - S.bots[0].x) < VW / 2).length]), sb = await B.evaluate(() => window.__sumiu);
+    if (lt[1] !== 6) console.log('onde ficaram', await A.evaluate(() => JSON.stringify({ gente: S.players.map((q) => [q.name, Math.round(q.x)]), alvo: S.zs.map((z) => [Math.round(z.x), Math.round(z.y), z.state, z.type, z.hp > 9e5, z.hp, (zTarget(z) || {}).name]), S0: S.zs.length, onda: S.round, VW })));
     ok(!lt[0] && lt[1] === 6 && !sb.length, 'luta longe do anfitrião: os 6 zumbis ficam com o convidado (ficaram ' + lt[1] + ', reciclados ' + lt[0] + ', sumiram da tela dele ' + sb.length + ' ' + JSON.stringify(sb.slice(0, 3)) + ')');
     const r2 = await rodada('juntos', [1, 1, 1], 25);
     ok(r2.sum.every((v) => !v) && r2.med.every((v) => v >= 3), 'juntos: a horda vem inteira para a tropa e nada some (' + r2.med.join(' / ') + ')');

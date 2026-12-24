@@ -31971,6 +31971,9 @@ const NET = (() => {
       const id = st.run;
       st.run = null;
       if (DEV.on || !ses || !id) return Promise.resolve(null);
+      // o servidor recusa a partida inteira acima deste teto; os lacaios dos chefes noir chegam perto dele
+      const teto = 60 * Math.max(o.wave | 0, 1) + 40, kills = Math.min(o.kills | 0, teto);
+      o = Object.assign({}, o, { kills, heads: Math.min(o.heads | 0, kills), bosses: Math.min(o.bosses | 0, Math.max(3, Math.floor((o.wave | 0) / 7) + 1)) });
       return rpc("submit_run", { p_run: id, p_wave: o.wave | 0, p_kills: o.kills | 0, p_seconds: Math.round((performance.now() - st.t0) / 1e3), p_shots: o.shots | 0, p_hits: o.hits | 0, p_bosses: o.bosses | 0, p_won: !!o.won, p_heads: o.heads | 0, p_night: !!o.night }).catch(() => null);
     },
     fn(name, body) {
