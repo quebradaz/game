@@ -18896,7 +18896,8 @@ function hurtZ(z, dmg, head, src, dirx = 0, hx = z.x, hy = z.y - 30) {
     const v = ZV[z.v];
     S.parts.push({ x: z.x, y: z.y - z.h, vx: -z.face * rnd(40, 90), vy: -rnd(160, 220), life: 2.5, max: 2.5, col: v.acc === "moto" ? "#b8302a" : "#f2c230", sz: 4, g: 700, bounce: 1, fy: z.gy });
   }
-  if (S.fx.insta > 0) dmg = z.boss ? dmg * 4 : 1e9;
+  if (S.fx.insta > 0) dmg = z.boss || z.vil ? dmg * 4 : 1e9;
+  if (z.vil && z.nid && window.CHEFEON && CHEFEON.guest()) dmg = Math.min(dmg, Math.max(0, z.hp - 1)); // quem derruba o chefe é o anfitrião
   const shown = Math.min(dmg, Math.max(0, z.hp));
   z.hp -= dmg;
   if (zBig(z) && z.hp > 0 && S.t - (z.danoT || -9) > 0.45) {
@@ -19027,6 +19028,7 @@ function killZ(z, head, src) {
 function hurtPlayer(d, kb = 0) {
   var _a;
   const p = S.player;
+  if (window.CHEFEON && CHEFEON.desvia(d, kb)) return; // chefe mirando no parceiro
   if (!p || p.dead || p.down > 0 || p.iT > 0) return;
   if (window.CASAS && !CASAS.pega(p)) return; // dentro de casa só machuca quem está dentro
   let actualDmg = d;
@@ -19528,7 +19530,7 @@ function takePow(pw) {
     if (!SFX.play("pw_nuke", { vol: 1, var: 0 })) SFX.kaboom();
     UI.flash(0.8);
     // v26.4: o KABUM não mata chefes
-    if (!ONL.guest()) for (const z of S.zs) if (z.state !== "dead" && !z.boss) killZ(z, false, "nuke");
+    if (!ONL.guest()) for (const z of S.zs) if (z.state !== "dead" && !z.boss && !z.vil) killZ(z, false, "nuke");
     addCash(400);
   }
 }
@@ -19923,7 +19925,7 @@ function updateZ(z, dt) {
   zBleedTick(z, dt);
   if (window.CASAS && CASAS.z(z, dt)) return;
   if (z.etapa && window.ETAPA && ETAPA.on && ETAPA.z) return ETAPA.z(z, dt);
-  if (z.vil && window.VILOES && VILOES.z(z, dt)) return;
+  if (z.vil && window.VILOES && CHEFEON.com(z, () => VILOES.z(z, dt))) return;
   if (z.tec && window.HIST && HIST.tec(z, dt)) return;
   if (z.boss) {
     // chefe: rosnado periódico que ecoa pela tela toda (sem atenuação)
@@ -21279,7 +21281,7 @@ const ONL = (function () {
       case "dyn": try { dynIn(m.d, who); } catch (e) { console.warn("dyn", e); } break;
       case "gr": try { GRAN.rede(m.d, who); } catch (e) { console.warn("granada online", e); } break;
       case "fx": try { FXP.rede(m.d, pup(who)); } catch (e) { console.warn("fx", e); } break;
-      case "mz": try { if (m.d && /^qz/.test(m.d[0]) && window.MISSOES) { MISSOES.rede(m.d); break; } MAPA.VIDA.rede(m.d, who); } catch (e) { console.warn("mapa online", e); } break;
+      case "mz": try { if (m.d && m.d[0] === "qzv") { CHEFEON.rede(m.d, who); break; } if (m.d && /^qz/.test(m.d[0]) && window.MISSOES) { MISSOES.rede(m.d); break; } MAPA.VIDA.rede(m.d, who); } catch (e) { console.warn("mapa online", e); } break;
       case "hi": try { if (window.HIST) HIST.rede(m.d, who); } catch (e) { console.warn("historia online", e); } break;
       case "rdy": pollSoon(); break;
       case "map": if (!isHost() && m.src == null && from === 0) cmRecebe(m); break;
@@ -30450,7 +30452,7 @@ function bossChoose(z) {
 function updateBoss(z, dt) {
   var _a, _b;
   if (z.cap) return updateCap(z, dt);
-  if (window.ESTILO && ESTILO.antes(z, dt)) return;
+  if (window.ESTILO && CHEFEON.com(z, () => ESTILO.antes(z, dt))) return;
   const B = CONFIG.boss, p = bossTgt(z), m = M(), pan = (z.x - S.cam.x) / VW * 2 - 1, f2 = z.hp / z.maxHp, ph = f2 > 0.66 ? 1 : f2 > 0.33 ? 2 : 3, enr = ph >= 3 ? B.enrage : 1;
   z.at += 0;
   for (const k in z.cd) z.cd[k] -= dt;
@@ -55783,7 +55785,7 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
 </script>
 <canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/motor.js"></script><script src="noir/boneco.js"></script><script src="noir/armas.js"></script><script src="noir/poses.js"></script><script src="noir/roupas.js"></script><script src="noir/combate.js"></script><script src="noir/mecanicas.js"></script><script src="noir/espelhos.js"></script><script src="noir/fases.js"></script><script src="noir/historia.js"></script><script src="noir/ponte.js"></script><script src="noir/casas.js"></script><script src="noir/ajuda.js"></script><script src="noir/pinturas.js"></script><script src="noir/hud.js"></script><script src="noir/roteiro.js"></script><script src="noir/particulas.js"></script>
 <script src="noir/cinema.js"></script><script src="noir/etapas.js"></script>
-<script src="noir/palco.js"></script><script src="noir/momentos.js"></script><script src="noir/viagem.js"></script><script src="noir/final.js"></script><script src="noir/controle.js"></script><script src="noir/telas.js"></script><script src="noir/ator.js"></script><script src="noir/golpes.js"></script><script src="noir/mecha.js"></script><script src="noir/estilos.js"></script><script src="noir/missoes.js"></script>
+<script src="noir/palco.js"></script><script src="noir/momentos.js"></script><script src="noir/viagem.js"></script><script src="noir/final.js"></script><script src="noir/controle.js"></script><script src="noir/telas.js"></script><script src="noir/ator.js"></script><script src="noir/rede.js"></script><script src="noir/golpes.js"></script><script src="noir/mecha.js"></script><script src="noir/estilos.js"></script><script src="noir/missoes.js"></script>
 <script src="noir/atelie.js"></script><script src="noir/provador.js"></script><script src="noir/guarda-roupa.js"></script><script src="noir/menu.js"></script><script src="noir/menusom.js"></script><script src="noir/manequim.js"></script><link rel="stylesheet" href="noir/menus.css"><script src="noir/menus.js"></script><script src="noir/acessorios.js"></script>
 <script src="noir/lente.js"></script><script src="noir/paredevan.js" defer></script><script src="noir/motivos.js"></script><script defer src="noir/pergaminho.js"></script><script src="noir/corpos.js"></script><script src="noir/figura.js"></script><script src="noir/feridas.js"></script><script src="noir/agente.js"></script><script src="noir/lojistas.js"></script><script src="noir/viloes.js"></script><script src="noir/herdados.js"></script><script src="noir/guia.js"></script><script src="noir/ademir.js"></script><script src="noir/entradas.js"></script><script src="noir/duvida.js"></script><script src="noir/humano.js"></script><script src="noir/respeito.js"></script><script src="noir/dano.js"></script><script src="noir/socorro.js"></script><script src="noir/checkpoint.js"></script><script src="noir/golpesom.js"></script><script src="noir/despedidas.js"></script>
 </body>

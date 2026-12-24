@@ -2,7 +2,7 @@
 // com ela até arremessar. Quem atira nele enquanto ele corta faz a maquita engasgar: é a hora dele abrir a guarda.
 "use strict";
 window.ADEMIR = (() => {
-  const K = 90 / 62, CH = 322, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v; let P = [], V = null, DS = [];
+  const K = 90 / 62, CH = 322, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v; let P = [], V = null, DS = [], num = 0;
   const diz = (q, t) => { try { HIST.X.diz(q, t); } catch (e) {} }, som = (n, v = .8, x) => { try { CINE.som.grava(n, v, x); } catch (e) {} };
   const pt = (o) => PONTE.G.part.push(o);
   /** faísca de esmeril: sai em leque, longa e fina, quica e morre laranja */
@@ -18,7 +18,7 @@ window.ADEMIR = (() => {
   /** onde está o disco da maquita na pose de agora: [x, altura] */
   const disco = (q) => { const f = q.face; return q.ex && q.ex.pose === 12 ? [q.x + f * 25, 5] : q.agach > .42 ? [q.x + f * 36, 20] : q.anim === "Attack" ? [q.x + f * (V.st === "corta3" && V.fx ? 46 : -6), V.fx ? 66 : 104] : [q.x + f * 26, 50]; };
   function z(q, dt) {
-    const p = S.player, m = M(), dx = p.x - q.x, ad = Math.abs(dx), lado = Math.sign(dx) || 1, bt = V.modo === "bt", raiva = q.hp < q.maxHp * .5, e = q.ex || (q.ex = { st: "", t: 0 }); V.t0 = (V.t0 || 0) + dt; q.vx = 0; q.agach = 0; q.anim = "Idle"; e.pose = null; q.figT = bt ? "ademirbt" : "ademirmq"; discos(dt);
+    const p = S.player, m = M(), dx = p.x - q.x, ad = Math.abs(dx), lado = Math.sign(dx) || 1, bt = V.modo === "bt", raiva = q.hp < q.maxHp * .5, e = q.ex || (q.ex = { st: "", t: 0 }); V.t0 = (V.t0 || 0) + dt; q.vx = 0; q.agach = 0; q.anim = "Idle"; e.pose = null; q.figT = bt ? "ademirbt" : "ademirmq"; CHEFEON.meu(() => discos(dt));
     const anda = (v) => { const x = q.x; q.x = cl(q.x + v * dt, m.inner[0] + 16, m.inner[1] - 16); q.anim = Math.abs(v) > 110 ? "Run" : v ? "Walk" : "Idle"; return Math.abs(q.x - x) < Math.abs(v * dt) * .4; }, t = V.t0, cansa = (s) => { muda("cansa"); V.tq = s; }; V.cd -= dt; V.corta = (V.corta == null ? 3 : V.corta) - dt;
     if (!bt) { V.ron = (V.ron || 0) - dt; if (V.ron <= 0) { V.ron = V.st === "anda" ? 1.5 : .8; som("serra", V.st === "anda" ? .18 : .6, q.x); } if (V.st === "anda" && R() < dt * 9) { const d = disco(q); faisca(d[0], d[1], 2, q.face, .5); } }
     if (V.st === "anda") {
@@ -34,7 +34,7 @@ window.ADEMIR = (() => {
     }
     else if (V.st === "disco") { // o disco solta da maquita, cai girando no chão, pega embalo e corre rente: só escapa quem pula
       const n = raiva ? 2 : 1; q.face = lado; e.pose = t < .55 ? 8 : 9; q.anim = "Attack"; if (t < .55) faisca(q.x - q.face * 6, 104, 3, -q.face, .7);
-      if (V.n < n && t > .55 + V.n * .75) { V.n++; DS.push({ x: q.x + q.face * 40, y: 56, vx: q.face * 70, vy: 30, l: q.face, a: 0, t: 0, ch: 0, v: 0, volta: raiva ? 1 : 0 }); som("impacto", .5, q.x); som("serra", 1, q.x); if (!V.d3) { V.d3 = 1; diz("DUDA", "O disco soltou! Pula, Marcos!"); } }
+      if (V.n < n && t > .55 + V.n * .75) { V.n++; DS.push({ i: ++num, x: q.x + q.face * 40, y: 56, vx: q.face * 70, vy: 30, l: q.face, a: 0, t: 0, ch: 0, v: 0, volta: raiva ? 1 : 0 }); som("impacto", .5, q.x); som("serra", 1, q.x); if (!V.d3) { V.d3 = 1; diz("DUDA", "O disco soltou! Pula, Marcos!"); } }
       if (t > .55 + n * .75) { V.st = "anda"; V.cd = rnd(1.2, 2.2); } }
     else if (V.st === "busca") { const o = V.alvo, d = o.x - q.x, f = Math.sign(d) || 1; if (o.st !== "pe" || t > 5) { V.st = "anda"; V.corta = 3; } else if (Math.abs(d) > 38) { q.face = f; anda(f * 150); } else { q.face = f; muda("serra"); V.dor = 0; if (!V.d2) { V.d2 = 1; diz("JUNINHO", "Ele tá cortando a placa! Atira nele antes que ele arranque!"); } } }
     else if (V.st === "serra") { // cortando a placa: dá para interromper
@@ -61,5 +61,5 @@ window.ADEMIR = (() => {
     for (const o of DS) { const t = T.disco(); if (t) PL.push(ATOR.quad(t, o.x * K, o.y, 10, o.a, { ax: .5, ay: .5, cor: [1.5, 1.4, 1.25, .1], rug: .3 })); LZ.push({ x: o.x * K, y: o.y + 4, z: 30, r: 130, c: [1, .6, .22], i: 2.4 + R() * 1.6 }); }
     const q = V.z; if (q.state === "dead" || V.modo === "bt" || q.alto > 2) return; const d = disco(q), forte = /serra|risca|corta3/.test(V.st) ? 1 : .25; LZ.push({ x: d[0] * K, y: d[1] + 4, z: 34, r: 60 + 130 * forte, c: [1, .62, .24], i: (.5 + 3.4 * forte) * (.6 + R() * .4) });
   }
-  return { arma, z, dano, limpa: () => { DS = []; }, get DS() { return DS; }, desenha, faisca, T, get P() { return P; } };
+  return { arma, z, dano, limpa: () => { DS = []; }, get DS() { return DS; }, discos, /** convidado: placas, discos e estado vêm do anfitrião (rede.js) */ poe(v, p, d) { V = v; if (p) P = p; if (d) DS = d; }, desenha, faisca, T, get P() { return P; } };
 })();

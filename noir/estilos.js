@@ -69,7 +69,7 @@ window.ESTILO = (() => {
   // ---------- O Observador: o clarão da câmera ----------
   function clarao(q, dt) {
     const p = S.player; if (!q.cd) return false; q.cd.clarao = (q.cd.clarao == null ? 5 : q.cd.clarao) - dt; if (q.bs !== "clarao") { if (q.bs === "stalk" && q.cd.clarao <= 0 && Math.abs(p.x - q.x) < 330 && !q.stun) { q.bs = "clarao"; q.bt = 1.25; q.step = 0; som("k_liga", q.x, 1); if (!q.dcl) { q.dcl = 1; diz("DUDA", "O flash dele carregou! Vira o rosto!"); } } else return false; }
-    q.bt -= dt; q.vx = 0; q.anim = q.bt < .4 ? "Attack" : "Idle"; q.face = Math.sign(p.x - q.x) || 1; if (!q.step && q.bt < .35) { q.step = 1; toca("batida"); S.cam.shake = 5; q.brilho = 1; if (Math.sign(q.x - p.x) === p.face && !p.duck && Math.abs(p.x - q.x) < 360) { cego = 1.9; bate(6, 0); } } if (q.bt <= -.35) { q.bs = "stalk"; q.bt = .8; q.cd.clarao = rnd(8, 11); } phys(q, dt); return true;
+    q.bt -= dt; q.vx = 0; q.anim = q.bt < .4 ? "Attack" : "Idle"; q.face = Math.sign(p.x - q.x) || 1; if (!q.step && q.bt < .35) { q.step = 1; toca("batida"); S.cam.shake = 5; q.brilho = 1; if (Math.sign(q.x - p.x) === p.face && !p.duck && Math.abs(p.x - q.x) < 360) { if (CHEFEON.eu()) cego = 1.9; else CHEFEON.manda("cego", p.slot); bate(6, 0); } } if (q.bt <= -.35) { q.bs = "stalk"; q.bt = .8; q.cd.clarao = rnd(8, 11); } phys(q, dt); return true;
   }
   function antes(q, dt) { if (window.HIST && HIST.camp() && M().id === "lapa") return q.bs === "enter" ? false : dono(q, dt); if (window.LENTE && LENTE.corpo(q, dt)) return true; return clarao(q, dt); }
   // ---------- O Maquinista: descarga no piso do vagão ----------
@@ -80,5 +80,5 @@ window.ESTILO = (() => {
     for (const o of GOLPES.lista) if (o.k === "cabo" && o.dono) { const x0 = o.dono.x * K + o.dono.face * 18, y0 = 46 * K; for (let i = 0; i < 9; i++) { const u = i / 9, v = (i + 1) / 9, X = (w) => x0 + (o.x * K - x0) * w, Y = (w) => y0 + Math.sin(w * 9 + tempo * 40) * 5 * w; PONTE.G.linha.push({ x: (X(u) + X(v)) / 2, y: (Y(u) + Y(v)) / 2, z: 15, s: 1.2, c: i % 3 ? [.1, .1, .12] : [2, 4, 9], a: .95, dx: X(v) - X(u), dy: Y(v) - Y(u) }); } LZ.push({ x: o.x * K, y: y0, z: 24, r: 90, c: [.4, .7, 1], i: 3 }); }
     if (esc > .02) for (const l of LZ) l.i *= 1 - .86 * esc; if (b && b.state !== "dead" && b.bs === "dono") { const o = window.FIGURA && FIGURA.ponto(b, "olho"), x = o ? o[0] : b.x * K + b.face * 9, y = o ? o[1] : 104 - (b.agach || 0) * 22 + (b.alto || 0); LZ.push({ x, y, z: 26, r: 60 + 60 * esc, c: [1, .1, .06], i: .35 + 3 * esc }); PL.push({ tex: PONTE.G.tex.bulbo, o: [x - 5, y - 3, 13], u: [10, 0, 0], w: [0, 5, 0], n: [0, 0, 1], uv: [0, 0, 1, 1], cor: [1, .12, .08, .4 + .55 * esc], rug: 1 }); }
   }
-  return { extra, momo, antes, trem, passo, desenha, get esc() { return esc; } };
+  return { extra, momo, antes, trem, passo, desenha, get esc() { return esc; }, get escT() { return escT; }, set escT(v) { escT = v; }, cega(t) { cego = t; } };
 })();

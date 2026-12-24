@@ -8,6 +8,7 @@
 // --so-sala: para depois do PERSONAGEM na sala, do ARMÁRIO na pausa e de uma segunda partida com a roupa trocada (v29.94).
 // --criador: a sala usa um mapa do criador de mapas (v29.54) escolhido pelo anfitrião em MEUS MAPAS, e o convidado recebe o mapa pela rede.
 // --longe: só a parte da horda dividida (v29.92): jogadores em pontas opostas do mapa. Com --three entra um terceiro jogador, junto do convidado.
+// --so-chefes ou --chefes=adega,lava: só os chefes da história no online (noir/rede.js). --rapido: não desenha o WebGL (sem placa de vídeo a partida fica a 2 quadros por segundo).
 // Uso: node tools/qa/multi.js <pasta-saida> [index.html] [--relay] [--old]  (--old: só mede rede/quadro, pra comparar com a versão antiga)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -416,6 +417,43 @@ async function player(b, uid, size, mobile) {
     for (const [p, n] of [[A, 'anfitriao'], [B, 'convidado']]) await p.screenshot({ path: path.join(OUT, 'criador-vida-' + n + '.png') });
     for (const p of all) await p.evaluate(() => { const p = S.player; [p.x, p.y] = window.__volta; p.gy = p.y; p.plat = null; for (const d of M().doors) delete S.opened[d.id]; });
   }
+  // ------------------------------------------------ chefes da história: o convidado vê, apanha e vence todos (noir/rede.js)
+  const testaChefes = async () => {
+  const dano = {}, CHEFES = flags.filter((f) => f.startsWith('--chefes=')).flatMap((f) => f.slice(9).split(','));
+  if (await A.evaluate(() => !!(window.PONTE && PONTE.on && window.CHEFEON))) {
+    for (const k of CHEFES.length ? CHEFES : ['adega', 'lava', 'quadra', 'copa', 'lapa', 'agente1', 'agente2', 'mecha']) {
+      const nid = await A.evaluate((k) => {
+        for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke');
+        window.__tam = window.__tam || setInterval(() => { S.toSpawn = S.spawned + 5; S.bossLvl = 0; for (const p of S.players) { p.down = 0; } S.player.hp = S.player.maxHp; }, 100);
+        window.__god = 0; S.round = 10; S.buyPhase.active = false; const m = M().inner; S.player.x = m[0] + 40; const z = VILOES.chama(k); if (!z) return 0; z.x = m[1] - 160; z.alto = 0; if (AGENTE.A) AGENTE.A.at.x = z.x; if (MECHA.A) MECHA.A.x = z.x; return z.nid || 0;
+      }, k);
+      ok(nid > 0, k + ': chefe entrou no anfitrião (nid ' + nid + ')'); if (!nid) continue;
+      await B.evaluate(() => { const m = M().inner, p = S.player; p.x = m[1] - 230; p.y = p.gy = G0; p.vx = 0; window.__dano = 0; window.__god = 0; window.__vistos = {}; clearInterval(window.__ob); window.__ob = setInterval(() => { if (p.hp < p.maxHp) { window.__dano += p.maxHp - p.hp; p.hp = p.maxHp; } const A = AGENTE.A, G = MECHA.A, V = VILOES.V; if (V && V.st) __vistos['v:' + V.st] = 1; if (V && V.z.ex && V.z.ex.st) __vistos['e:' + V.z.ex.st] = 1; if (A) __vistos['a:' + A.st] = 1; if (G) __vistos['m:' + G.st] = 1; for (const o of GOLPES.lista) __vistos['g:' + (o.k || o.tipo)] = 1; for (const o of AGENTE.pj) __vistos['p:' + o.k] = 1; if (AGENTE.sat.length) __vistos['sat'] = 1; if (AGENTE.D) __vistos['drone'] = 1; }, 60); });
+      await wait(9000);
+      const v = await B.evaluate((nid) => { const z = S.zs.find((q) => q.nid === nid); return { boss: !!(S.boss && S.boss.nid === nid), bar: !$('bossBar').classList.contains('hidden'), nome: S.boss && S.boss.nome, x: z && Math.round(z.x), dano: Math.round(__dano), vistos: Object.keys(__vistos).join(' ') }; }, nid);
+      const h = await A.evaluate(() => { const z = S.boss, b = S.bots[0]; return { x: z && Math.round(z.x), alvo: z && bossTgt(z) === b, bx: Math.round(b.x), rede: JSON.stringify(CHEFEON.estado() || 0).length }; });
+      console.log('  ', k, JSON.stringify(v), JSON.stringify(h));
+      ok(v.boss && v.bar, k + ': convidado vê o chefe e a barra');
+      ok(Math.abs(v.x - h.x) < 90, k + ': chefe no mesmo lugar nos dois (' + v.x + ' e ' + h.x + ')');
+      ok(h.alvo && Math.abs(h.x - h.bx) < 420, k + ': chefe foi atrás do convidado');
+      ok(v.vistos.length > 3, k + ': golpes chegam no convidado'); dano[k] = v.dano;
+      await B.screenshot({ path: `${OUT}/chefe-${k}-convidado.png` });
+      if (k === 'lapa') await A.evaluate(() => { for (const b of VILOES.V.bat) hurtZ(b, 1e9, false, 'boom', 1); });
+      // o convidado tira a vida: o golpe passa pela rede e o chefe cai nos dois
+      const cai = async () => { for (let i = 0; i < 60; i++) { const r = await B.evaluate((nid) => { const z = S.zs.find((q) => q.nid === nid); if (!z || z.state === 'dead') return 1; hurtZ(z, z.maxHp * 0.12, false, 'gun', 1); return 0; }, nid); if (r) return true; await wait(300); } return false; };
+      ok(await cai(), k + ': chefe cai com o dano do convidado'); await wait(2600);
+      if (k === 'agente2') { await A.waitForFunction(() => !!AGENTE.premio && AGENTE.premio.st === 'aberta', null, { timeout: 9000 }).catch(() => 0); await wait(500); const r = await B.evaluate(() => { const c = AGENTE.premio; if (!c) return 'sem maleta'; S.player.x = c.x; const it = AGENTE.perto(S.player); if (!it) return 'longe'; AGENTE.usa(it, 'edge'); return S.player.ws.map((w) => w && w.id).join(); }); await wait(900); const st = await A.evaluate(() => AGENTE.premio && AGENTE.premio.st); ok(/ray/.test(r) && st === 'conta', 'maleta: o convidado pega a arma e ela apita nos dois (' + r + ', ' + st + ')'); await B.screenshot({ path: `${OUT}/chefe-maleta-convidado.png` }); await wait(3500); ok(await B.evaluate(() => !AGENTE.premio), 'maleta explode e some no convidado'); }
+      if (k === 'mecha') { await B.waitForFunction(() => MECHA.A && MECHA.A.st === 'escolha', null, { timeout: 9000 }).catch(() => 0); await B.evaluate(() => { const G = MECHA.A; if (G) S.player.x = G.x + G.face * 36; }); await wait(700); const r = await B.evaluate(() => { const G = MECHA.A; if (!G) return 'sem robô'; const it = MECHA.perto(S.player); if (!it) return G.st; MECHA.usa(it, 'edge'); return 'usou'; }); await wait(1200); const st = await A.evaluate(() => MECHA.A && MECHA.A.st); ok(r === 'usou' && st === 'prog', 'robô: o convidado reprograma (' + r + ', ' + st + ')'); await B.screenshot({ path: `${OUT}/chefe-robo-convidado.png` }); await wait(4000); ok(await A.evaluate(() => !!MECHA.A && MECHA.A.olho === 1), 'robô vira aliado'); await A.evaluate(() => { MECHA.limpa(); }); }
+      const f = await B.evaluate(() => ({ boss: !!(S.boss && S.boss.state !== 'dead'), bar: !$('bossBar').classList.contains('hidden') }));
+      ok(!f.boss && !f.bar, k + ': a barra some no convidado quando ele cai');
+      await A.evaluate(() => { VILOES.V = null; if (AGENTE.A) AGENTE.poe({ A: null, D: null, pj: [], sat: [], premio: null }); GOLPES.limpa(); S.boss = null; });
+    }
+    ok(Object.values(dano).filter((d) => d > 0).length >= Math.ceil(Object.keys(dano).length / 2), 'os chefes machucam o convidado ' + JSON.stringify(dano));
+    await A.evaluate(() => { window.__god = 1; clearInterval(window.__tam); window.__tam = 0; VILOES.tipo = () => 'obs'; }); await B.evaluate(() => { clearInterval(window.__ob); window.__god = 1; });
+    if (CHEFES.length || flags.includes('--so-chefes')) { console.log(bad ? bad + ' FALHAS' : 'TUDO OK'); await b.close(); process.exit(bad ? 1 : 0); }
+  }
+  };
+  if (flags.includes('--so-chefes') || flags.some((f) => f.startsWith('--chefes='))) await testaChefes();
   // v29.65: a Adega da campanha é um mapa do criador: igual nos dois, mas valendo (moeda, XP e recorde)
   if (!CRIA && !OLD) {
     const m = await Promise.all(all.map((p) => p.evaluate(() => { const m = M(); return { q: JSON.stringify([m.id, m.name, m.w, m.criador && m.criador.salas.length, m.perks, m.buys.map((b) => [b.w, b.x, b.price]), m.box, S.boxRoom, m.mesa, m.doors.map((d) => d.price), m.stallSpots, S.stall && [S.stall.x, S.stall.room], m.plats.map((q) => [q.x1, q.x2, q.y]), m.spawns.map((q) => [q.x, q.y]), m.dynp.map((o) => [o.x, o.y]), S.period]), vale: !MAPA_ON }; })));
@@ -760,6 +798,7 @@ async function player(b, uid, size, mobile) {
   console.log('anfitrião escondido 2s: zumbi andou', JSON.stringify(hid));
   ok(hid[1] > 30, 'janela do anfitrião escondida segue rodando o jogo (' + hid[1] + ' passos em 2 s)');
 
+  await testaChefes();
   // ------------------------------------------------ chefe: O Observador
   await A.evaluate(() => { for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke'); });
   await wait(1500);
@@ -787,8 +826,13 @@ async function player(b, uid, size, mobile) {
   ok(sp > 0, 'espinhos do chefe aparecem no convidado (' + sp + ')');
   await B.screenshot({ path: `${OUT}/celular-2-espinhos.png` });
   // o chefe caça o convidado quando ele está mais perto
+  // câmeras do Observador (noir/lente.js): iguais nos dois, e a que o convidado quebra some para o anfitrião
+  if (await A.evaluate(() => !!(window.CHEFEON && PONTE.on && LENTE.z))) {
+    const cam = () => Promise.all(all.map((p) => p.evaluate(() => JSON.stringify(LENTE.L.map((o) => [Math.round(o.gx), o.by, o.q]))))); await wait(400); const c0 = await cam(); ok(c0[0] === c0[1] && c0[0].length > 20, 'câmeras do Observador iguais nos dois ' + c0[0].slice(0, 80));
+    await B.evaluate(() => { const o = LENTE.L.find((q) => !q.q); for (let i = 0; i < 3; i++) LENTE.tiro(o.gx - 60, o.gy, 1, 0, 400); }); await wait(700); const c1 = await cam(); ok(c1[0] === c1[1] && c1[0] !== c0[0], 'câmera que o convidado quebra some nos dois');
+  }
+  await B.evaluate(() => { const z = S.boss; S.player.x = z.x + 60; }); await wait(400);
   await A.evaluate(() => { const b = S.bots[0], z = S.boss; S.player.x = z.x - 600; z.btgT = -99; });
-  await B.evaluate(() => { const z = S.boss; S.player.x = z.x + 60; });
   await wait(900);
   const tg = await A.evaluate(() => { const z = S.boss; return bossTgt(z) === S.bots[0] ? 'convidado' : 'anfitrião'; });
   if (tg !== 'convidado') console.log('chefe', await A.evaluate(() => { const z = S.boss, f = (a) => [a.x, a.y, a.hp, a.down, a.dead, a.out, a.gone].map((v) => typeof v === 'number' ? Math.round(v) : v); return JSON.stringify({ z: [Math.round(z.x), Math.round(z.y), z.bs], t: S.t - z.btgT, A: f(S.player), B: f(S.bots[0]) }); }), await B.evaluate(() => JSON.stringify([S.player.x, S.player.y, S.player.hp, S.player.down, S.boss && S.boss.x])));

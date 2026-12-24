@@ -3,7 +3,7 @@
 // Cada um tem uma regra que se descobre jogando. Entram pela porta do cinema (CINE.chefe) e saem com conversa (CINE.trava).
 "use strict";
 window.VILOES = (() => {
-  const K = 90 / 62, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v)); let V = null, id = "";
+  const K = 90 / 62, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v)); let V = null, id = "", num = 0;
   // corpo = o mais perto que já existe; troca quando a folha do Codex chegar
   const CORPO = { adega: "pedreiro", lava: "mutante", quadra: "civil", copa: "torcedor", lapa: "brutao" }, NOMES = ["Marlene, casa quatro.", "Seu Osvaldo, dos fundos.", "Os gêmeos da vinte e dois.", "Cátia do salão. Febre aos seis.", "Edson, cozinheiro.", "Dona Zuleide. Assinou com o dedo."];
   const diz = (q, t) => { try { HIST.X.diz(q, t); } catch (e) {} }, fora = (l) => { const p = S.player, m = M(), meia = VW / 2 + 40, a = p.x + l * meia; return cl(a, m.inner[0] + 20, m.inner[1] - 20); };
@@ -43,8 +43,9 @@ window.VILOES = (() => {
     CINE.chefe(z, d.nome, d.sub, HIST.camp() ? d.falas : null);
   }
   /** no começo do update: decide a entrada e a saída. Nunca para o mundo por conta própria */
-  function passo(dt) { if (window.DESPEDIDA) { DESPEDIDA.vigia(); if (DESPEDIDA.c) return; } if (window.DUVIDA) DUVIDA.passo(dt); if (window.HUMANO) HUMANO.passo(dt); if (window.RESPEITO) RESPEITO.passo(dt); if (window.GOLPES) GOLPES.passo(dt); if (window.ESTILO) ESTILO.passo(dt); if (window.LENTE) LENTE.passo(dt); if (window.MOTIVO) MOTIVO.passo(dt); if (window.MISSOES) MISSOES.passo(dt); if (window.AGENTE) AGENTE.passo(dt); if (window.MECHA) MECHA.passo(dt); if (window.GSOM) GSOM.passo(dt); if (window.LOJISTAS) LOJISTAS.passo(dt); if (window.FERIDAS) FERIDAS.passo(dt);
-    if (S.mode !== "play" || !window.HIST || window.ETAPA && ETAPA.on || !HIST.camp() && !V) return; const m = M(), d = window.ROTEIRO && ROTEIRO[m.id] && ROTEIRO[m.id].vilao, k = S.runId + m.id; if (id !== k) { id = k; V = null; passo.feito = 0; } if (!d || CINE.on) return;
+  function passo(dt) { CHEFEON.passo(dt); if (window.DESPEDIDA) { DESPEDIDA.vigia(); if (DESPEDIDA.c) return; } if (window.DUVIDA) DUVIDA.passo(dt); if (window.HUMANO) HUMANO.passo(dt); if (window.RESPEITO) RESPEITO.passo(dt); if (window.GOLPES) GOLPES.passo(dt); if (window.ESTILO) ESTILO.passo(dt); if (window.LENTE) LENTE.passo(dt); if (window.MOTIVO) MOTIVO.passo(dt); if (window.MISSOES) MISSOES.passo(dt); if (window.AGENTE) AGENTE.passo(dt); if (window.MECHA) MECHA.passo(dt); if (window.GSOM) GSOM.passo(dt); if (window.LOJISTAS) LOJISTAS.passo(dt); if (window.FERIDAS) FERIDAS.passo(dt);
+    if (CHEFEON.guest()) { if (V && CHEFEON.roda() && !CINE.on) { V.t += dt; if (V.id === "lava") pneus(dt); if (V.id === "adega") ADEMIR.discos(dt); } return; }
+    if (!CHEFEON.roda() || !window.HIST || window.ETAPA && ETAPA.on || !HIST.camp() && !V) return; const m = M(), d = window.ROTEIRO && ROTEIRO[m.id] && ROTEIRO[m.id].vilao, k = S.runId + m.id; if (id !== k) { id = k; V = null; passo.feito = 0; } if (!d || CINE.on) return;
     if (!V) { if (m.id === "lapa" && HIST.camp() && S.round === d.onda && !passo.feito && !S.buyPhase.active && !S.player.dead && S.spawned > 3) { passo.feito = 1; comeca(d, m); } return; }
     const z = V.z; V.t += dt; if (V.caiu) { if (V.caiu > 0 && (V.caiu -= dt) <= 0) { V.caiu = -1; } V.mare = Math.max(0, V.mare - dt * .5); return; }
     if (z.state === "dead" || !S.zs.includes(z)) { V.caiu = 1.3; V.agarra = 0; V.pn = []; if (z.premio) { z.premio = 0; try { bossDefeated(z); } catch (e) { console.error("chefe", e); } } for (const b of V.bat) if (b.state !== "dead") hurtZ(b, 1e9, false, "boom", 1); return; }
@@ -53,12 +54,12 @@ window.VILOES = (() => {
   }
   // ---------- Moacir Desmanche: pneu em chamas rolando. Chute devolve; cada pneu devolvido arranca uma placa ----------
   function pneus(dt) {
-    const p = S.player, z = V.z, m = M();
-    for (const o of V.pn) {
+    const p = S.player, z = V.z, m = M(), dele = !CHEFEON.guest();
+    for (const o of V.pn) { if (!o.i) o.i = ++num;
       o.t += dt; if (o.y > 0 || o.vy) { o.vy -= 900 * dt; o.y += o.vy * dt; if (o.y <= 0) { o.y = 0; o.vy = Math.abs(o.vy) > 120 ? -o.vy * .35 : 0; } } o.x += o.v * dt; o.a -= o.v * K / 22 * dt; const d = Math.abs(o.x - p.x);
-      if (!o.volta && p.kickT > 0 && d < 42) { o.volta = 1; o.v = (Math.sign(z.x - p.x) || p.face) * 340; o.vy = 130; o.y = Math.max(o.y, 1); S.cam.shake = 4; CINE.som.toca("batida"); }
+      const ch = dele && !o.volta && CHEFEON.chuta(o.x, 42); if (ch) { o.volta = 1; o.v = (Math.sign(z.x - ch.x) || ch.face) * 340; o.vy = 130; o.y = Math.max(o.y, 1); S.cam.shake = 4; CINE.som.toca("batida"); }
       if (!o.volta && !o.foi && d < 13 && p.y > 322 - 15 - o.y && !(p.dodgeT > 0)) { o.foi = 1; hurtPlayer(20, Math.sign(o.v) * 220); }
-      if (o.volta && Math.abs(o.x - z.x) < 22 && z.state !== "dead") { o.t = 99; S.cam.shake = 8; CINE.som.toca("batida"); PONTE.pousa(z); z.stun = 0; V.st = "tonto"; V.tq = 1.9; if (V.placa > 0) { V.placa--; diz("JUNINHO", V.placa === 2 ? "Isso! Arrancou uma placa! Faltam duas!" : V.placa ? "Mais uma! Chuta de volta!" : "Tá sem lataria! Senta o dedo!"); } hurtZ(z, z.maxHp * .07, false, "melee", Math.sign(o.v), z.x, z.y - 50); }
+      if (dele && o.volta && Math.abs(o.x - z.x) < 22 && z.state !== "dead") { o.t = 99; S.cam.shake = 8; CINE.som.toca("batida"); PONTE.pousa(z); z.stun = 0; V.st = "tonto"; V.tq = 1.9; if (V.placa > 0) { V.placa--; diz("JUNINHO", V.placa === 2 ? "Isso! Arrancou uma placa! Faltam duas!" : V.placa ? "Mais uma! Chuta de volta!" : "Tá sem lataria! Senta o dedo!"); } hurtZ(z, z.maxHp * .07, false, "melee", Math.sign(o.v), z.x, z.y - 50); }
       if (o.x < m.inner[0] + 8 || o.x > m.inner[1] - 8) o.t = 99;
     }
     V.pn = V.pn.filter((o) => o.t < 7);
@@ -88,7 +89,7 @@ window.VILOES = (() => {
     return false;
   }
   /** quanto do golpe entra */
-  function dano(q, d, src) { if (q.vil === "mecha") return MECHA.dano(q, d, src); if (q.vil === "agente" || q.vil === "drone") return AGENTE.dano(q, d, src);
+  function dano(q, d, src) { if (CHEFEON.guest()) return d; if (q.vil === "mecha") return MECHA.dano(q, d, src); if (q.vil === "agente" || q.vil === "drone") return AGENTE.dano(q, d, src);
     if (!V || q !== V.z) return d;
     if (V.id === "adega") return ADEMIR.dano(q, d, src);
     if (V.id === "lava") return V.st === "tonto" ? d * 1.5 : V.st === "ergue" ? d : d * [1, .6, .45, .32][V.placa];
@@ -120,5 +121,5 @@ window.VILOES = (() => {
     if (V.id === "quadra" && V.lendo > 0 && V.z.state !== "dead") LZ.push({ x: V.z.x * K, y: 84, z: 30, r: 130, c: [1, .25, .15], i: 2 + Math.sin(tempo * 14) });
     if (V.mare > .02) { const y = V.mare * 11, w = 1500; PL.push({ tex: tex.t_cimento, o: [c - w / 2, y, -86], u: [w, 0, 0], w: [0, 0, 506], n: [Math.sin(tempo * 1.3) * .05, 1, 0], uv: [c / 900 + tempo * .012, 0, c / 900 + tempo * .012 + 1.6, .6], cheio: 1, cor: [.16, .27, .33, 0], rug: .08 }); for (let i = 0; i < 14; i++) { const x = c - w / 2 + (i * 113 + tempo * 26 * (i % 2 ? 1 : -1) + 9e3) % w; PL.push({ tex: tex.t_cimento, o: [x, y + .3, -60 + i * 53 % 230], u: [16 + i * 7 % 18, 0, 0], w: [0, 0, 1.6], n: [0, 1, 0], uv: [0, 0, .05, .02], cheio: 1, cor: [.6, .72, .75, 0], rug: .4 }); } }
   }
-  return { pneu, antena, passo, z, dano, desenha, salto, tipo, nome, chama, get V() { return V; } };
+  return { pneu, antena, passo, z, dano, desenha, salto, tipo, nome, chama, get V() { return V; }, /** convidado: o chefe vem pronto do anfitrião (rede.js) */ set V(v) { V = v; } };
 })();

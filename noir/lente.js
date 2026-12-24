@@ -20,20 +20,28 @@ window.LENTE = (() => {
     if (o.q) return; o.q = 1; S.cam.shake = Math.max(S.cam.shake, 4); try { if (!CINE.som.grava("lampada", 1, o.gx)) FXP.som("k_lasca", o.gx, 1, { rev: 0 }); SFX.clang(); } catch (e) {}
     GOLPES.estilhaco(o.gx, o.gy, 26, [6, 4.6, 2.4]); for (let i = 0; i < 18; i++) PONTE.G.part.push({ x: o.gx * K, y: (322 - o.gy) * K, z: 14, s: rnd(.9, 2), c: i % 3 ? [.2, .21, .23] : [1.5, 1.6, 1.8], a: 1, vx: dx * 70 + rnd(-100, 100), vy: rnd(0, 130), g: 430, vida: rnd(.7, 1.4), luz: 1, ch: 1 });
   }
-  function fere(o, d, dx) { o.hit = .12; o.hp -= d; if (o.hp <= 0) return quebra(o, dx); GOLPES.estilhaco(o.gx, o.gy, 7, [7, 5, 2]); try { SFX.clang(); } catch (e) {} }
+  function fere(o, d, dx) { o.hit = .12; if (CHEFEON.guest()) { CHEFEON.manda("cam", L.indexOf(o), d, dx); GOLPES.estilhaco(o.gx, o.gy, 7, [7, 5, 2]); try { SFX.clang(); } catch (e) {} return; } o.hp -= d; if (o.hp <= 0) return quebra(o, dx); GOLPES.estilhaco(o.gx, o.gy, 7, [7, 5, 2]); try { SFX.clang(); } catch (e) {} }
   /** o tiro passa pela câmera? Alvo generoso em volta da lente; no tripé vale o corpo todo */
   function tiro(x, y, dx, dy, ate) { if (!z) return; let b = null, d = 1e9; for (const o of L) if (!o.q) { const r = 13, ys = o.tipo === "tripe" ? [o.gy, o.gy + 14, o.gy + 28] : [o.gy]; for (const gy of ys) { const t = (o.gx - x) * dx + (gy - y) * dy; if (t > 0 && t < d && t < ate + 30 && Math.abs((o.gx - x) * dy - (gy - y) * dx) < r) { d = t; b = o; } } } if (b) fere(b, 1, dx); }
-  const boom = (x, y, r) => { if (z) for (const o of L) if (!o.q && Math.hypot(o.gx - x, Math.min(Math.abs(o.gy - y), Math.abs(o.by - 12 - y))) < r + 20) quebra(o); };
+  const boom = (x, y, r) => { if (z && !CHEFEON.guest()) for (const o of L) if (!o.q && Math.hypot(o.gx - x, Math.min(Math.abs(o.gy - y), Math.abs(o.by - 12 - y))) < r + 20) quebra(o); };
   function passo(dt) {
     const k = S.runId + "|" + S.mi; if (k !== id) { id = k; z = null; L = []; }
-    if (!S.player || S.mode !== "play" || !window.PONTE || !PONTE.F) return; for (const o of L) if (o.hit > 0) o.hit -= dt;
-    if (!z) { if (S.boss && S.boss.state !== "dead" && vale(S.boss) && !CINE.on) { z = S.boss; arma(z.x); n = -1; dica = perd = atento = 0; if (!tot) z = null; } return; }
+    if (!S.player || !CHEFEON.roda() || !window.PONTE || !PONTE.F) return; for (const o of L) if (o.hit > 0) o.hit -= dt;
+    if (CHEFEON.guest()) return convidado(dt); if (!z) { if (S.boss && S.boss.state !== "dead" && vale(S.boss) && !CINE.on) { z = S.boss; arma(z.x); n = -1; dica = perd = atento = 0; if (!tot) z = null; } return; }
     if (z.state === "dead" || !S.zs.includes(z)) { z = null; for (const o of L) quebra(o); L.id = ""; return; }
-    // faca, chute e coronhada também quebram: dá para fazer sem bala
-    const p = S.player; if ((p.melT > 0 || p.kickT > 0 || p.butT > 0) && !passo.b) { passo.b = 1; for (const o of L) if (!o.q && Math.abs(o.gx - p.x) < 44 && (o.gx - p.x) * p.face > -12 && Math.abs(o.by - p.y) < 30) { fere(o, 3, p.face); break; } } else if (!(p.melT > 0 || p.kickT > 0 || p.butT > 0)) passo.b = 0;
+    golpe();
     const c = vivas(); if (c !== n) { const a = n; n = c; if (a < 0) { diz("DUDA", "Os olhos dele estão costurados. Ele vê por essas câmeras."); setTimeout(() => z && n > 0 && diz("JUNINHO", "Tem câmera na laje inteira! Quebra todas, senão ele desvia de tudo!"), 2600); } else if (!c) { perd = 4.5; cegoT = 0; Object.assign(z, { bs: "stalk", bt: 2, step: 0, alto: 0, mira: null, emerge: 0, immune: 0 }); diz("LUANA", "Foi a última! Ele não tá vendo nada! Agora, Marcos!"); S.cam.shake = 7; GOLPES.toca("batida"); } else if (c === 1) diz("LUANA", "Só falta uma!"); else if (c === Math.ceil(tot / 2)) diz("JUNINHO", "Metade já foi! Ele tá perdendo a imagem!"); }
-    if (!n) { atento = Math.max(0, atento - dt); if (perd > 0 && (perd -= dt) <= 0) { perd = 0; atento = 3.6; olha = Math.sign(p.x - z.x) || 1; z.bs = "stalk"; z.bt = .7; z.step = 0; z.gT = 0; z.agach = 0; try { SFX.roar(0); } catch (e) {} if (!dica) { dica = 1; diz("DUDA", "Agora ele só vê pela câmera da mão! Passa por trás dele!"); } } }
+    if (!n) { atento = Math.max(0, atento - dt); if (perd > 0 && (perd -= dt) <= 0) { perd = 0; atento = 3.6; olha = Math.sign(CHEFEON.alvo(z).x - z.x) || 1; z.bs = "stalk"; z.bt = .7; z.step = 0; z.gT = 0; z.agach = 0; try { SFX.roar(0); } catch (e) {} if (!dica) { dica = 1; diz("DUDA", "Agora ele só vê pela câmera da mão! Passa por trás dele!"); } } }
   }
+  /** faca, chute e coronhada também quebram câmera */
+  function golpe() { const p = S.player, g = p.melT > 0 || p.kickT > 0 || p.butT > 0; if (g && !passo.b) { passo.b = 1; for (const o of L) if (!o.q && Math.abs(o.gx - p.x) < 44 && (o.gx - p.x) * p.face > -12 && Math.abs(o.by - p.y) < 30) { fere(o, 3, p.face); break; } } else if (!g) passo.b = 0; }
+  function convidado(dt) { if (z && (z.state === "dead" || !S.zs.includes(z))) { z = null; for (const o of L) quebra(o); return; } if (z) golpe(); if (perd > 0) perd -= dt; }
+  /** online: o anfitrião espalha as câmeras e manda; o convidado só desenha e avisa quando acerta uma */
+  function rede(s) {
+    if (!s) return z && z.nid ? { z: z.nid, n, tot, p: Math.round(perd * 10) / 10, L: L.map((o) => [Math.round(o.gx), o.by, o.tipo, o.q]) } : null;
+    const q = S.zs.find((b) => b.nid === s.z); if (!q) return; id = S.runId + "|" + S.mi; z = q.state === "dead" ? null : q; n = s.n; tot = s.tot; perd = s.p; if (L.length !== s.L.length || L.some((o, i) => o.gx !== s.L[i][0])) L = s.L.map(([gx, by, tipo, q]) => ({ gx, by, gy: by - TIPO[tipo].h * TIPO[tipo].ly / K, tipo, q, hp: 3, d: 1, fase: rnd(0, 6), hit: 0 })); s.L.forEach((o, i) => { if (o[3] && !L[i].q) quebra(L[i]); });
+  }
+  const tomou = (i, d, dx) => { if (z && L[i] && !L[i].q) fere(L[i], d, dx); };
   /** desenhos do passo do corpo. true = eu mando. Perdido: tateia, devagar, e só agarra quem encosta */
   function corpo(q, dt) {
     if (q !== z) return false; if (n !== 0) { q.lerdo = 1; return false; } const p = S.player, dx = p.x - q.x, ad = Math.abs(dx), m = M().inner; q.lerdo = 0;
@@ -45,7 +53,7 @@ window.LENTE = (() => {
   }
   /** com câmera inteira ele vê o tiro sair e tira o corpo: a luta de verdade só começa sem elas */
   function dano(q, d, src) {
-    if (q !== z) return d; if (n === 0) return d * (perd > 0 ? 1.6 : .85); if (!(q.desvT > S.t) && src === "gun") { q.desvT = S.t + .5; const m = M().inner, l = R() < .5 ? -1 : 1; q.x = cl(q.x + l * 15, m[0] + 16, m[1] - 16); try { SFX.whoosh(); } catch (e) {} } if (S.t > avT) { avT = S.t + 8; diz("DUDA", um(["Ele viu a bala! Quebra as câmeras!", "Enquanto tiver câmera ele desvia! Segue a luz vermelha!"])); } return 0;
+    if (q !== z) return d; if (CHEFEON.guest()) return n ? 0 : d; if (n === 0) return d * (perd > 0 ? 1.6 : .85); if (!(q.desvT > S.t) && src === "gun") { q.desvT = S.t + .5; const m = M().inner, l = R() < .5 ? -1 : 1; q.x = cl(q.x + l * 15, m[0] + 16, m[1] - 16); try { SFX.whoosh(); } catch (e) {} } if (S.t > avT) { avT = S.t + 8; diz("DUDA", um(["Ele viu a bala! Quebra as câmeras!", "Enquanto tiver câmera ele desvia! Segue a luz vermelha!"])); } return 0;
   }
   /** a câmera inteira mais perto de quem joga */
   const camera = () => { const p = S.player; let r = null, d = 1e9; if (z) for (const o of L) if (!o.q) { const e = Math.abs(o.gx - p.x) + Math.abs(o.by - p.y) * 2; if (e < d) { d = e; r = o; } } return r && { x: r.gx, y: r.by, alto: TIPO[r.tipo].h + 16 }; };
@@ -59,5 +67,5 @@ window.LENTE = (() => {
     if (n === 0 && !cego) LZ.push({ x: c[0] + f * 12, y: c[1], z: 20, r: 460, c: [1, .3, .2], i: 3.4, dir: [f, -.08, 0], cone: .86, som: 1 }); else if (!cego) LZ.push({ x: c[0] + f * 12, y: c[1], z: 20, r: 240, c: [1, .95, .85], i: 1.6, dir: [f, -.12, 0], cone: .8 });
   }
   const html = () => !z ? "" : "<small>O OBSERVADOR</small>" + (n ? "DESTRUA AS CÂMERAS <i>" + (tot - n) + "/" + tot + '</i><em class="hiDica">Ele vê tudo por elas. ' + MOTIVO.seta(camera()) + "</em>" : perd > 0 ? 'ELE TE PERDEU<em class="hiDica">Atire agora!</em>' : 'SAIA DA LENTE DELE<em class="hiDica">Ele só vê para a frente. Passe por trás e atire.</em>');
-  return { arma, passo, corpo, dano, tiro, boom, desenha, html, quebra, camera, get L() { return L; }, get n() { return n; }, get z() { return z; }, get perd() { return perd; } };
+  return { arma, rede, tomou, passo, corpo, dano, tiro, boom, desenha, html, quebra, camera, get L() { return L; }, get n() { return n; }, get z() { return z; }, get perd() { return perd; } };
 })();

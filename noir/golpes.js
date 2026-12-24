@@ -2,7 +2,7 @@
 // Cada chefe usa um conjunto diferente e tem estilo próprio; aqui mora só a física, o acerto e o desenho.
 "use strict";
 window.GOLPES = (() => {
-  const K = 90 / 62, CH = 322, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v; let L = [], run = "";
+  const K = 90 / 62, CH = 322, R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v; let L = [], run = "", num = 0;
   const toca = (n) => { try { CINE.som.toca(n); } catch (e) {} }, som = (n, x, v) => { try { FXP.som(n, x, v || .8, { rev: 0 }); } catch (e) {} }, Y = (y) => (CH - y) * K;
   const pt = (o) => PONTE.G.part.push(Object.assign({ z: 12, s: 1, c: [6, 3, .8], a: 1, vx: 0, vy: 0, g: 300, vida: .5 }, o));
   // cada projétil: peso, tamanho do acerto, giro, imagem (ou desenho), brilho
@@ -17,7 +17,7 @@ window.GOLPES = (() => {
     "papel-recibo": [15, 10, (r) => { r(0, 0, 15, 10, "#cfc6b0"); r(0, 9, 15, 1, "#8d8570"); for (let i = 0; i < 3; i++) r(2, 2 + i * 2, 9 - i * 2, 1, "#5c5648"); r(10, 5, 4, 3, "#9c2a24"); }],
     "mecha-missil": [25, 9, (r) => { r(2, 2, 18, 5, "#9c988a"); r(20, 3, 4, 3, "#a5281e"); r(0, 0, 4, 9, "#4a5238"); r(2, 2, 18, 1, "#cfcaba"); }], "mecha-serra": [50, 50, (r) => { for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28; r(24 + Math.cos(a) * 22 | 0, 24 + Math.sin(a) * 22 | 0, 4, 4, "#8b8f94"); } r(8, 8, 34, 34, "#73777c"); r(21, 21, 8, 8, "#33363a"); }], "chave-boca": [22, 6, (r) => { r(0, 1, 22, 4, "#8b8f94"); }]
   };
-  const poe = (o) => (L.push(Object.assign({ t: 0, vx: 0, vy: 0, dir: 1 }, o)), L[L.length - 1]);
+  const poe = (o) => (L.push(Object.assign({ t: 0, vx: 0, vy: 0, dir: 1, i: ++num }, o)), L[L.length - 1]);
   /** projétil. o: { k, x, y, vx, vy, d, amigo, zd (dano em zumbi), ... } */
   const joga = (k, x, y, vx, vy, d, o = {}) => poe(Object.assign({ tipo: "pj", k, x, y, vx, vy, d }, o));
   /** arremesso em arco que cai em cima do alvo em T segundos */
@@ -35,7 +35,7 @@ window.GOLPES = (() => {
   const pega = (p) => p && !p.dead && !(p.dodgeT > 0), alt = (p) => p.duck ? 34 : 56;
   function zumbis(o, x, y, r, d) { for (const z of S.zs) if (z.state !== "dead" && z !== o.dono && !(z.vil === "mecha") && Math.abs(z.x - x) < r + z.w / 2 && y > z.y - (z.h || 50) - 8 && y < z.y + 10 && !(o.feriu && o.feriu.has(z))) { if (o.uma) { (o.feriu = o.feriu || new Set()).add(z); } hurtZ(z, d, false, "melee", Math.sign(o.vx || o.dir || 1), z.x, z.y - 40); return z; } return null; }
   function passo(dt) {
-    if (!S.player || S.mode !== "play") return; const m = M(), k = S.runId + m.id; if (k !== run) { run = k; L = []; } if (!L.length || CINE.on) return; const p = S.player;
+    if (!S.player || !CHEFEON.roda()) return; const m = M(), k = S.runId + m.id; if (k !== run) { run = k; L = []; } if (!L.length || CINE.on) return; const p = S.player;
     for (const o of L) {
       o.t += dt; if (o.t < 0) continue;
       if (o.tipo === "pj") {
@@ -48,13 +48,13 @@ window.GOLPES = (() => {
       } else if (o.tipo === "onda") {
         o.x += o.dir * o.v * dt; if ((o.pp = (o.pp || 0) - dt) <= 0) { o.pp = .028; poeira(o.x, 3, o.dir); if (o.agua) estilhaco(o.x, CH - 6, 3, [.45, .66, .7]); if (o.brasa) estilhaco(o.x, CH - 3, 2, [7, 3, .8]); } if (!o.bateu && !o.amigo && pega(p) && Math.abs(p.x - o.x) < 13 && p.y > CH - 13 && (p.onGround || p.y > CH - 9)) { o.bateu = 1; hurtPlayer(o.d, o.dir * (o.kb || 240)); if (o.agua) p.vx = o.dir * 260; }
         if (o.zd) zumbis(Object.assign(o, { uma: 1, vx: o.dir }), o.x, CH - 10, 10, o.zd); if (Math.abs(o.x - o.x0) > o.alc || o.x < m.inner[0] + 4 || o.x > m.inner[1] - 4) o.fim = 1;
-      } else if (o.tipo === "marca") { if (o.segue && o.t < o.T * .6) o.x += (p.x - o.x) * (1 - Math.exp(-dt * 5)); if (o.t >= o.T) { o.fim = 1; o.f && o.f(o.x); } }
+      } else if (o.tipo === "marca") { if (o.segue && o.t < o.T * .6) o.x += (CHEFEON.alvo(o.dono).x - o.x) * (1 - Math.exp(-dt * 5)); if (o.t >= o.T) { o.fim = 1; o.f && o.f(o.x); } }
       else if (o.tipo === "sopro") { const u = o.t / o.dur, x = (p.x - o.x) * o.dir; if (pega(p) && x > -6 && x < o.alc * Math.min(1, u * 1.6) && Math.abs(p.y - o.y - 30) < 64) { p.x = cl(p.x + o.dir * 150 * dt, m.inner[0] + 10, m.inner[1] - 10); if (!o.bateu) { o.bateu = 1; hurtPlayer(o.d, o.dir * 160); S.cam.shake = 7; } } if (u >= 1) o.fim = 1; }
       else if (o.tipo === "jato") { const b = o.de(); if (!b || o.t > o.dur) { o.fim = 1; continue; } o.b = b; const x = (p.x - b[0]) * b[2]; if (pega(p) && x > 0 && x < o.alc && Math.abs(p.y - 32 - b[1]) < 26 + x * .16 && (o.cd = (o.cd || 0) - dt) <= 0) { o.cd = .22; hurtPlayer(o.d, b[2] * 60); } for (let i = 0; i < 4; i++) { const f = o.k === "agua"; pt({ x: b[0] * K + b[2] * rnd(0, 20), y: Y(b[1]) + rnd(-4, 4), z: rnd(8, 22), s: rnd(1.4, 3.6), cres: f ? 1 : 9, c: f ? [.42, .62, .66] : i % 2 ? [7, 2.4, .5] : [5, 1, .2], a: .9, vx: b[2] * o.alc * K * rnd(1.9, 2.6), vy: rnd(-26, 40), g: f ? 220 : -60, vida: rnd(.28, .44) }); } }
     }
     L = L.filter((o) => !o.fim);
   }
-  function acaba(o, q) { if (o.fim) return; o.fim = 1; if (q.bum) { try { explode(o.x, o.y - 4, q.bum, o.amigo ? o.zd || 0 : 0, o.amigo ? 0 : q.d); } catch (e) {} } else if (q.quebra) { som("k_lasca", o.x, .8); estilhaco(o.x, o.y, 14, q.quebra); } else if (q.agua) estilhaco(o.x, o.y, 12, [.45, .66, .7]); else if (o.k === "chave") { som("k_chaves", o.x, .8); estilhaco(o.x, o.y, 6, [7, 4, 1.4]); } else if (o.k === "bala") estilhaco(o.x, Math.min(o.y, CH - 1), 3, [6, 3.4, 1.2]); if (o.aoCair) o.aoCair(o); }
+  function acaba(o, q) { if (o.fim) return; o.fim = 1; if (q.bum) { try { CHEFEON.explode(o.x, o.y - 4, q.bum, o.amigo ? o.zd || 0 : 0, o.amigo ? 0 : q.d); } catch (e) {} } else if (q.quebra) { som("k_lasca", o.x, .8); estilhaco(o.x, o.y, 14, q.quebra); } else if (q.agua) estilhaco(o.x, o.y, 12, [.45, .66, .7]); else if (o.k === "chave") { som("k_chaves", o.x, .8); estilhaco(o.x, o.y, 6, [7, 4, 1.4]); } else if (o.k === "bala") estilhaco(o.x, Math.min(o.y, CH - 1), 3, [6, 3.4, 1.2]); if (o.aoCair) o.aoCair(o); }
   function desenha(PL, LZ, dt, tempo) {
     const G = PONTE.G, tex = G.tex, luz = (x, y, z, r, c, i) => LZ.push({ x, y, z, r, c, i });
     for (const o of L) { if (o.t < 0) continue; const x = (o.x || 0) * K, y = Y(o.y || CH);
@@ -65,5 +65,5 @@ window.GOLPES = (() => {
       else if (o.tipo === "onda" && o.brasa) luz(x, 10, 20, 90, [1, .45, .12], 2.4);
     }
   }
-  return { joga, arco, onda, marca, sopro, jato, poeira, estilhaco, toca, som: (n, x, v) => { if (!(window.GSOM && GSOM.cala(n))) som(n, x, v); }, passo, desenha, limpa: (f) => { L = f ? L.filter((o) => !f(o)) : []; }, get lista() { return L; } };
+  return { joga, arco, onda, marca, sopro, jato, poeira, estilhaco, toca, som: (n, x, v) => { if (!(window.GSOM && GSOM.cala(n))) som(n, x, v); }, passo, desenha, limpa: (f) => { L = f ? L.filter((o) => !f(o)) : []; }, get lista() { return L; }, set lista(l) { L = l; run = S.runId + M().id; } };
 })();
