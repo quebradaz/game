@@ -1,4 +1,4 @@
-// MENU DAS MISSÕES COM A GALERA: Van sem fim, Hordas, Battle e Defense. Escolhe a missão, o lugar e quantos parceiros vão junto.
+// MENU DOS MINIGAMES: Van sem fim, Hordas, Battle e Defense. Escolhe a missão, o lugar e quantos parceiros vão junto.
 // Também dá a capa de cada capítulo na tela de campanha.
 "use strict";
 window.QZMENU = (() => {
@@ -17,7 +17,7 @@ window.QZMENU = (() => {
 #qzMis .op{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#qzMis .op em{font-style:normal;color:#b59a62;min-width:9ch;font-size:14px}#qzMis .op button{font-size:14px}#qzMis .bora{background:#c98a2e;border-color:#c98a2e;color:#140d04;font-weight:700;font-size:20px;padding:10px 44px}#qzMis .bora:hover{color:#000!important}
 #qzMis p{margin:0;color:#b9ae97;font-size:14px;line-height:1.5}#qzMis .fv{margin:auto;text-align:center;display:grid;gap:16px;justify-items:center}#qzMis .fv strong{font-size:clamp(44px,13vh,130px);line-height:1}@media(max-width:760px){#qzMis .md{grid-template-columns:1fr 1fr;max-height:none}#qzMis .md button{min-height:150px}}
 #qzMis button:disabled{opacity:.38;cursor:default}#bMissoes{margin-top:6px}`; document.head.append(st);
-  const el = document.createElement("div"); el.id = "qzMis"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Missões com a galera"); document.body.append(el); const E = { k: "van", i: 0, m: "adega", b: 2 };
+  const el = document.createElement("div"); el.id = "qzMis"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Minigames"); document.body.append(el); const E = { k: "van", i: 0, m: "adega", b: 2 };
   const som = () => { try { SFX.swap(); } catch (e) {} }, b = (t, on, f, c) => { const q = document.createElement("button"); q.type = "button"; q.textContent = t; if (c) q.className = c; if (on) q.classList.add("sel"); q.setAttribute("aria-pressed", !!on); q.onclick = () => { som(); f(); }; return q; };
   const abertas = () => Object.keys(MISSOES.NM).filter(MISSOES.livre), tranca = (q, m) => { if (m && !MISSOES.livre(m)) { q.disabled = true; q.classList.remove("sel"); q.title = "Vença este capítulo na campanha para abrir"; } return q; };
   /** a escolha nunca fica num lugar fechado se existe um aberto */
@@ -25,7 +25,7 @@ window.QZMENU = (() => {
   function linha(t, L) { const d = document.createElement("div"); d.className = "op"; const e = document.createElement("em"); e.textContent = t; d.append(e, ...L); return d; }
   function pinta() {
     ajeita();
-    const foco = document.activeElement && el.contains(document.activeElement) ? document.activeElement.textContent : "", R = MISSOES.recs(); el.innerHTML = ""; const tp = document.createElement("div"); tp.className = "tp"; const h = document.createElement("h2"); h.textContent = "MISSÕES COM A GALERA"; tp.append(h, b("VOLTAR", 0, fecha)); el.append(tp);
+    const foco = document.activeElement && el.contains(document.activeElement) ? document.activeElement.textContent : "", R = MISSOES.recs(); el.innerHTML = ""; const tp = document.createElement("div"); tp.className = "tp"; const h = document.createElement("h2"); h.textContent = "MINIGAMES"; tp.append(h, b("VOLTAR", 0, fecha)); el.append(tp);
     const md = document.createElement("div"); md.className = "md"; for (const q of MODOS) { const c = b("", E.k === q.k, () => { E.k = q.k; pinta(); }); c.style.backgroundImage = `url(${P}${q.im}.webp)`; c.innerHTML = `<span><b>${q.n}</b><small>${q.d}</small></span>`; md.append(c); } el.append(md);
     if (E.k === "battle") el.append(linha("Chefe", MISSOES.BATTLE.map((q, i) => tranca(b(q.n + (R["battle:" + q.k] ? " ✔" : ""), E.i === i, () => { E.i = i; pinta(); }), q.m))));
     else if (E.k !== "van") el.append(linha("Lugar", Object.keys(MISSOES.NM).map((m) => tranca(b((E.k === "defesa" ? MISSOES.DEFESA[m].n : MISSOES.NM[m]) + (E.k === "horda" && R["horda:" + m] ? " · onda " + R["horda:" + m] : R[E.k + ":" + m] ? " ✔" : ""), E.m === m, () => { E.m = m; pinta(); }), m))));
@@ -40,10 +40,10 @@ window.QZMENU = (() => {
   function fecha() { el.classList.remove("on"); MISSOES.larga(); UI.show("title"); }
   function fimVan(r) {
     try { toMenu(); } catch (e) { console.warn(e); } el.innerHTML = '<div class="fv"><h2>A VAN PAROU</h2><strong></strong><p></p><div class="op"></div></div>'; el.querySelector("strong").textContent = r.km.toFixed(1).replace(".", ",") + " km"; el.querySelector("p").textContent = (r.novo ? "Recorde novo!" : "Seu recorde: " + String(r.rec).replace(".", ",") + " km.") + (r.ab ? " " + r.ab + (r.ab === 1 ? " zumbi" : " zumbis") + " no caminho." : "");
-    const o = el.querySelector(".op"), d = b("DE NOVO", 0, () => { E.k = "van"; vai(); }, "bora"); o.append(d, b("MISSÕES", 0, () => { MISSOES.larga(); pinta(); }), b("MENU", 0, fecha)); el.classList.add("on"); d.focus();
+    const o = el.querySelector(".op"), d = b("DE NOVO", 0, () => { E.k = "van"; vai(); }, "bora"); o.append(d, b("MINIGAMES", 0, () => { MISSOES.larga(); pinta(); }), b("MENU", 0, fecha)); el.classList.add("on"); d.focus();
   }
   addEventListener("keydown", (e) => { if (!el.classList.contains("on") || window.PROVADOR && PROVADOR.on) return; e.stopImmediatePropagation(); if (e.code === "Escape") { e.preventDefault(); fecha(); } }, true);
-  const pl = document.getElementById("bPlay"); if (pl) { const q = document.createElement("button"); q.id = "bMissoes"; q.className = "btn yo"; q.type = "button"; q.textContent = "MISSÕES COM A GALERA"; q.onclick = () => { som(); abre(); }; const w = document.createElement("button"); w.id = "bPersona"; w.className = "btn yo"; w.type = "button"; w.textContent = "MEU PERSONAGEM"; w.style.marginTop = "6px"; w.onclick = () => { som(); PROVADOR.abre(); }; pl.after(q, w); }
+  const pl = document.getElementById("bPlay"); if (pl) { const q = document.createElement("button"); q.id = "bMissoes"; q.className = "btn yo"; q.type = "button"; q.textContent = "MINIGAMES"; q.onclick = () => { som(); abre(); }; const w = document.createElement("button"); w.id = "bPersona"; w.className = "btn yo"; w.type = "button"; w.textContent = "MEU PERSONAGEM"; w.style.marginTop = "6px"; w.onclick = () => { som(); PROVADOR.abre(); }; pl.after(q, w); }
   return { abre, fecha, fimVan, capa: (id) => CAPA[id] ? P + CAPA[id] + ".webp" : "" };
 })();
 // sons gravados: carrega os efeitos assim que o banco de som abre, para o primeiro toque já sair certo

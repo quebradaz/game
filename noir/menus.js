@@ -33,7 +33,7 @@ window.NMENU = (() => {
     const d = pe.lastChild; for (const id of ["dyPlaca", "dsPlaca"]) { const b = $(id); if (b && b.parentNode !== d) d.append(b); }
     const c = $("bChar"); if (c) c.classList.add("hidden");
   }
-  txt($("bOnline"), "SALA ONLINE"); if ($("bPersona")) { $("bPersona").textContent = "PERSONAGEM"; $("bPersona").style.marginTop = ""; } if ($("bMissoes")) $("bMissoes").textContent = "MISSÕES COM A GALERA"; arruma();
+  txt($("bOnline"), "SALA ONLINE"); if ($("bPersona")) { $("bPersona").textContent = "PERSONAGEM"; $("bPersona").style.marginTop = ""; } if ($("bMissoes")) $("bMissoes").textContent = "MINIGAMES"; arruma();
   new MutationObserver(arruma).observe(T, { childList: true }); new MutationObserver(arruma).observe(R, { childList: true });
 
   // ---------- capítulos ----------

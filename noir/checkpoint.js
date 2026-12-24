@@ -85,5 +85,5 @@ body.ckCaiu #hiRadio,body.ckCaiu #wt,body.ckCaiu #wt *{visibility:hidden!importa
     const i = MAPS.findIndex((m) => m.id === q.cap); S.mi = i; if (HIST.escolhe) HIST.escolhe("camp"); refaz = 1; try { ETAPA.retoma(q.etapa, q.cap); marcoDe(q); } finally { refaz = 0; }
   };
   botao();
-  return { fim, volta, abriu, passo, avisa, get c() { return c; }, get tela() { return tela; } };
+  return { fim, limpaEtapa, volta, abriu, passo, avisa, get c() { return c; }, get tela() { return tela; } };
 })();
