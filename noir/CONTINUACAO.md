@@ -3,19 +3,20 @@
 Para o David e para o Claude dele. Leia inteiro antes de editar. Escrito em 24/12/2026.
 
 ## 1. Onde estamos
-- É o jogo completo, no visual noir, em `prototypes/noir/`. Base: `index.html` da **v30.00** (`fc8efb0`). A **v30.01** (criador de mapas solto, PR 130) **não** está aqui.
-- O jogo publicado não foi alterado.
+- Desde a **v30.02** isto é o jogo principal: `index.html` da raiz + `noir/`. A demo `prototypes/noir/` (PR 131) deixou de existir. O jogo é o da v30.01, com o criador de mapas solto.
 - Regras do repositório continuam valendo: ler `docs/REGISTRO-DE-UPDATES.md` antes, escrever a entrada no mesmo PR, nunca empurrar direto na `main`. Mesclar é publicar.
+- `?noir=0` no endereço abre com o desenho antigo (também é o que aparece em aparelho sem WebGL2).
+- Arquivo novo ou mudado em `noir/`: subir o `?v=` de todas as tags `noir/*.js` no `index.html` junto com a versão, senão o navegador pode misturar versões. Arte nova que aparece já na abertura: rodar `node tools/noir/lista.js` (lista que o app de PC baixa antes do JOGAR).
 
 ## 2. Abrir e testar
 ```
 node tools/serve.js
 ```
-http://localhost:8377/prototypes/noir/index.html
+http://localhost:8377/index.html
 
 Teste automático, num Chrome invisível (precisa de Node 22+ e Chrome ou Edge; com o servidor acima ligado):
 ```
-node prototypes/noir/testes/roda.mjs prototypes/noir/testes/exemplo.js saida.png
+node noir/testes/roda.mjs noir/testes/exemplo.js saida.png
 ```
 O corpo do teste é JavaScript dentro da página. `TT` (em `testes/teste.js`) ajuda: `TT.ini(0..6)` abre um capítulo, `TT.van()` abre a van, `TT.tecla` aperta tecla de verdade, `TT.esp(ms)` espera.
 - Sempre comece com `SAVE.save = SAVE.push = () => {}`.
@@ -28,7 +29,7 @@ O jogo original continua mandando em tudo: física, ondas, armas, loja, save, re
 1. `index.html` é o jogo da v30.00 com ganchos do tipo `if (window.CASAS) ...`. Para ver só o que mudou:
    ```
    git show fc8efb0:index.html > /tmp/base.html
-   git diff --no-index --ignore-space-at-eol /tmp/base.html prototypes/noir/index.html
+   git diff --no-index --ignore-space-at-eol /tmp/base.html noir/index.html
    ```
 2. `ponte.js` lê o estado do jogo (`S`) e passa para o motor.
 3. `motor.js` desenha em WebGL2 (planos em pixel numa cena 3D, luz, névoa, chuva, reflexo).
@@ -53,7 +54,7 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | Parceiros e lojas | `ajuda.js` `lojistas.js` `herdados.js` |
 | Modos | `menu.js` `missoes.js` |
 | Controle e som do menu | `controle.js` `menusom.js` |
-| Só da demo | `demo.js` |
+| Online | `rede.js` (chefes) |
 
 ### Pastas
 | Pasta | O que tem |
@@ -64,21 +65,13 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | `skins/` | skins prontas |
 | `media/sfx/`, `audio/` | só os sons novos ou trocados. O resto vem da raiz do repositório |
 
-## 4. O que a demo tem de diferente
-Ao levar para o jogo principal, desfaça estes pontos:
-- `<base href="../../">` e `demo.js` no começo do `index.html`.
-- Caminhos `prototypes/noir/...` no `index.html` e nos `.js`.
-- `QZDEMO.midia(...)` nos sons, `window.QZDEMO ||` em `unlocked()` (abre todos os capítulos) e o desvio em `NET.login()`.
-- `false &&` no registro do service worker, o login do app de computador retirado e o `<link rel="manifest">` retirado.
+## 4. Online
+- `rede.js` (CHEFEON) leva os chefes da história. O anfitrião luta e manda o estado; o convidado só desenha e confere os próprios danos. Chefe novo: guardar o estado em `V`, `z.ex` ou `GOLPES`, que ele já vai pela rede.
+- No golpe do chefe usar `S.player` normalmente: durante o passo dele, `S.player` é quem ele está caçando.
+- No online não há cenas que param o mundo, casas, van nem trechos entre capítulos. As falas saem pelo rádio.
+- Teste: `node tools/qa/multi.js <saida> --rapido [--so-chefes]`.
 
-## 5. Caminho sugerido para virar jogo
-1. Decidir com o dono: substitui, vira modo à parte ou fica como demo. Também decidir qual história vale.
-2. Fazer um patch em `tools/patches/`, como nas outras versões, com os ganchos do diff do item 3.
-3. Trazer a v30.01. O patch dela mexe no desenho dos cômodos e no criador de mapas. O noir não usa esses desenhos nas fases, mas as funções vizinhas são as mesmas: aplicar e testar o criador com o noir ligado e desligado.
-4. Pôr a mídia num lugar definitivo e acertar a lista do `sw.js`. São cerca de 190 MB: baixar por capítulo, não tudo na instalação.
-5. Testar online com duas pessoas antes de publicar.
-
-## 6. Erros que já aconteceram: não repita
+## 5. Erros que já aconteceram: não repita
 - **Travada com upgrades.** Nunca ler medida da tela (`clientWidth`, `getBoundingClientRect`, `innerText`) dentro do laço do jogo, nem usar `:has()` no `body`. Use o tamanho guardado em `ponte.js` e as classes `comLoja`, `comTela` e `hudFixo` (`telas.js`).
 - **Marcos andando sozinho depois da cena.** Toda cena começa com `soltaTudo()`, e soltar a tecla durante a cena tem de chegar ao jogo.
 - **Zumbi batendo através da parede.** Dano passa por `zAtras()`, `CASAS.junto()` e `CASAS.pega()`. Golpe novo também precisa passar.
@@ -86,9 +79,9 @@ Ao levar para o jogo principal, desfaça estes pontos:
 - **Horda sem saída depois da morte.** Etapa nova precisa de `marco()` e `volta()` no checkpoint, com munição e loja por perto.
 - **História fora de ordem.** O botão PRÓXIMA MISSÃO precisa de `HIST.escolhe("camp")` antes de começar.
 - **Emenda na música.** `<audio loop>` deixa um buraco. A música do menu usa a classe `Laco`.
-- **Nomes globais ocupados:** `FORCA`, `DEG`, `TONS`, `LUZPX`, `NIT`, `soltaTudo`, `TAM`. Os scripts dividem o mesmo espaço, então confira antes de criar `const` no topo de um arquivo.
+- **Nomes globais ocupados:** `FORCA`, `DEG`, `TONS`, `LUZPX`, `NIT`, `soltaTudo`, `TAM`, `BONECO`, `FIGURA`, `POSES`, `ROUPAS`, `COMBATE`, `FASES`, `ARSENAL`, `CHEFEON`. Os scripts dividem o mesmo espaço, então confira antes de criar `const` no topo de um arquivo.
 
-## 7. Regras de criação que não podem quebrar
+## 6. Regras de criação que não podem quebrar
 A lista toda está em `docs/REGRAS-DE-ARTE.md`. As principais:
 - O rosto, o corpo e as cores de cada personagem são fixos.
 - Pixel limpo. Toda luz tem fonte visível.
@@ -102,13 +95,13 @@ A lista toda está em `docs/REGRAS-DE-ARTE.md`. As principais:
 
 Leia também: `docs/ROTEIRO.md`, `docs/PERSONAGENS.md`, `docs/ESTUDO-EMOCAO.md` e `docs/CONFERENCIA.md` (pedido por pedido, o que está feito e testado).
 
-## 8. O que falta
+## 7. O que falta
 **Testar com gente de verdade**
 - Campanha inteira de ponta a ponta, controle físico, celular, Firefox e Safari.
-- Sala online com duas pessoas. Battle, Defense e Hordas já viajam na partida; na demo o online está desligado.
+- Sala online em dois aparelhos de verdade (testada com duas janelas do Chromium).
 
 **Programar**
-- Van online: a estrada não é sincronizada. Cada um joga na própria van.
+- Van online: a estrada não é sincronizada, por isso a van só existe sozinho.
 - Volta do checkpoint na van: munição e dinheiro prontos, não testada.
 - Primeira abertura da loja: engasgo de cerca de 0,1 segundo.
 - Cortar a mão do zumbi sem matar.
@@ -121,10 +114,10 @@ Leia também: `docs/ROTEIRO.md`, `docs/PERSONAGENS.md`, `docs/ESTUDO-EMOCAO.md` 
 
 Os arquivos de origem da arte e do som (3,4 GB: folhas, camadas, geradores) estão com o Diego. Peça a ele quando precisar refazer uma peça.
 
-## 9. Licenças
+## 8. Licenças
 - Efeitos de explosão e fumaça: Super Pixel Effects Gigapack, de Will Tice (unTied Games). O crédito em AJUSTES > CRÉDITOS é obrigatório. O pacote original não pode entrar no repositório nem treinar IA; aqui só há o atlas já montado.
 - Vozes, músicas e ambientes foram gerados para o jogo.
 - Nunca subir senha, chave, e-mail ou dado de jogador.
 
-## 10. Primeira mensagem para o seu Claude
-> Leia `prototypes/noir/CONTINUACAO.md`, `prototypes/noir/docs/REGRAS-DE-ARTE.md` e `docs/REGISTRO-DE-UPDATES.md`. Abra a demo e confira que o menu, o prólogo e um capítulo funcionam. Depois me diga o que falta e proponha a ordem, sem mudar o jogo publicado.
+## 9. Primeira mensagem para o seu Claude
+> Leia `noir/CONTINUACAO.md`, `noir/docs/REGRAS-DE-ARTE.md` e `docs/REGISTRO-DE-UPDATES.md`. Abra o jogo no servidor local e confira que o menu, o prólogo e um capítulo funcionam. Depois me diga o que falta e proponha a ordem, sem mudar o jogo publicado.
