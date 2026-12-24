@@ -21764,6 +21764,7 @@ const ONL = (function () {
       b.cur = 1;
       b.maxHp = b.hp;
       try { b.lk = COOP.lookAs("net:" + m.slot + ":" + m.name, L, E); } catch (e) {}
+      b.auT = window.ROUPEIRO ? ROUPEIRO.raro(m.eq) : 0;
       b.noVisual = m.no || (window.ROUPEIRO && window.ATELIE ? ATELIE.limpa(ROUPEIRO.converte(m.look, m.eq, m.tint)) : null);
       out.push(b);
     }
@@ -34250,7 +34251,7 @@ const LOOK = (function () {
   const RAR = ["comum", "incomum", "raro", "exclusivo", "lendário"];
   const defLook = () => ({ skin: 0, eyes: 0, hairStyle: 0, hairColor: 0, body: 0 });
   // v29: corpo do personagem. Escolhido só na criação; com conta, quem manda é o servidor (profiles.body)
-  const BODIES = [{ name: "MARCUS", hair: 0 }, { name: "DUDA", hair: HAIR_STYLES.findIndex((z) => z.name === "Rabo de cavalo") }];
+  const BODIES = [{ name: "MARCOS", hair: 0 }, { name: "DUDA", hair: HAIR_STYLES.findIndex((z) => z.name === "Rabo de cavalo") }];
   const bodyName = (b) => (BODIES[b] || BODIES[0]).name;
   const defEq = () => ({ head: null, chest: "jaqueta_preta", legs: "jeans_escuro", feet: "sapato_preto", acc1: "oculos_escuro", acc2: null, acc3: null, acc4: null });
   const SPOT2RIG = { face: "face", neck: "front", shoulder: "front", back: "back", waist: "belt" };
@@ -42189,7 +42190,7 @@ document.addEventListener("visibilitychange", () => {
       " \xB7 " + (D.pin ? "amarelo = \xE2ncora " + D.pin.join(", ") + " \xB7 " : "") + "bot\xE3o direito apaga \xB7 ? mostra os atalhos \xB7 sem contorno (o jogo p\xF5e)";
   }
   function uiRight() {
-    $("stuBody").textContent = st.body ? "DUDA" : "MARCUS";
+    $("stuBody").textContent = st.body ? "DUDA" : "MARCOS";
     $("stuZoom").textContent = st.zoom ? "CORPO TODO" : "DE PERTO";
     const A = $("stuAnims");
     A.innerHTML = "";
@@ -42294,7 +42295,7 @@ document.addEventListener("visibilitychange", () => {
     let i = 0;
     names.forEach((n) => { for (let f = 0; f < RIG_ANIMS[n].n; f++, i++) { frameTo(x, n, f, (i % per) * cw2, Math.floor(i / per) * ch, cw2, ch, crop); x.fillStyle = "rgba(255,255,255,.35)"; x.font = "10px monospace"; x.fillText(n + " " + f, (i % per) * cw2 + 3, Math.floor(i / per) * ch + 11); } });
     const ov = h("div", "stuSheet");
-    ov.append(h("p", null, tot + " QUADROS \xB7 " + (st.body ? "DUDA" : "MARCUS") + " \xB7 toque para fechar"), cv);
+    ov.append(h("p", null, tot + " QUADROS \xB7 " + (st.body ? "DUDA" : "MARCOS") + " \xB7 toque para fechar"), cv);
     ov.onclick = () => ov.remove();
     R.append(ov);
   }

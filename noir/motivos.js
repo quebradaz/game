@@ -95,7 +95,8 @@ window.MOTIVO = (() => {
     if (dentro(m.p.s)) { dito["c" + m.i] = 1; folga(); diz(m.p.chega); return; }
     let n = 0; const r = M().rooms[m.p.s]; for (const d of M().doors) if (d.x < r.x0 + 20 && !S.opened[d.id]) { S.opened[d.id] = 1; n++; } if (n) try { SFX.porta ? SFX.porta() : SFX.clang(); } catch (e) {} vou = { i: m.i, p: m.p }; tVou = 0; diz(m.p.chama);
   }
-  const diz = (f) => { try { f && HIST.X.diz(f[0], f[1]); } catch (e) {} };
+  /* no online só o anfitrião fala: a fala dele já chega no convidado */
+  const mando = () => { try { return !ONL.live() || ONL.isHost(); } catch (e) { return true; } }, diz = (f) => { try { f && mando() && HIST.X.diz(f[0], f[1]); } catch (e) {} };
   /** quem acabou de chegar tem uns segundos para olhar em volta e comprar */
   const folga = () => { S.buyPhase.t = Math.min(S.buyPhase.t, Math.max(0, S.buyPhase.duration - 14)); };
   /** destino da seta enquanto a pessoa não chegou */
@@ -105,7 +106,7 @@ window.MOTIVO = (() => {
   function parte() { if (S.buyPhase.active || S.inter > 0) return S.spawned > 0 ? 1 : 0; const tot = Math.max(1, S.toSpawn), viv = S.zs.filter((z) => z.state !== "dead" && !z.vil).length; return Math.max(0, Math.min(1, (S.spawned - viv) / tot)); }
   function passo(dt) {
     if (!vale()) return; if (run === S.runId + M().id) { caminho(dt); const m = missao(); if (m && S.buyPhase.active && S.round === m.q[0] && m.q[1] > m.q[0] && !dito["m" + m.i] && !ocupado()) { dito["m" + m.i] = 1; diz(m.p.mais); } } const k = S.runId + M().id; if (run !== k) { run = k; dito = {}; vou = null; tChama = 0; pr = 0; piso = 0; r0 = 0; tFala = 0; } const q = atual(); if (!q) return; if (S.round !== r0) { r0 = S.round; piso = 0; } piso = Math.max(piso, parte()); pr = (S.round - q[0] + piso) / (q[1] - q[0] + 1); if (window.CINE && CINE.on) return; tFala += dt;
-    const c = q[0] + ":", fala = (i, x) => { dito[c + i] = 1; try { HIST.X.diz(x[0], x[1]); } catch (e) {} }; if (!dito[c + 0] && !S.buyPhase.active && S.spawned > 2 && S.round === q[0]) fala(0, q[4]); else if (!dito[c + 1] && dito[c + 0] && pr > .52 && pr < .97) fala(1, q[5]); else if (!dito[c + 2] && dito[c + 0] && pr >= .995) fala(2, q[6]);
+    const c = q[0] + ":", fala = (i, x) => { dito[c + i] = 1; diz(x); }; if (!dito[c + 0] && !S.buyPhase.active && S.spawned > 2 && S.round === q[0]) fala(0, q[4]); else if (!dito[c + 1] && dito[c + 0] && pr > .52 && pr < .97) fala(1, q[5]); else if (!dito[c + 2] && dito[c + 0] && pr >= .995) fala(2, q[6]);
   }
   /** aponta a antena mais perto, em metros (pessoa = 1,75 m = 62 unidades) */
   const seta = (b) => { if (!b) return ""; const p = S.player, d = b.x - p.x, m = Math.round(Math.abs(d) / 35); return m < 6 ? b.y < p.y - 40 ? "Está no andar de cima." : "Está aqui do lado." : d > 0 ? m + " m \u2192" : "\u2190 " + m + " m"; };

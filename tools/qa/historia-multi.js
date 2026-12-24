@@ -148,6 +148,7 @@ const testes = async ({ A, B, all, ok, wait, OUT }) => {
   await foto(B, '8-fim');
   const vis = await ambos(() => ({ f: __falas.slice(), c: __cena.slice() }));
   console.log('falas anfitrião', vis[0].f.length, 'convidado', vis[1].f.length, '| legendas da cena', vis[0].c.length, vis[1].c.length);
+  if (vis[0].f.length !== vis[1].f.length) console.log('falas em ordem', JSON.stringify(vis.map((q) => q.f)));
   const faltaF = vis[0].f.filter((t) => !vis[1].f.includes(t)), faltaC = vis[0].c.filter((t) => !vis[1].c.includes(t));
   ok(vis[0].f.length >= 8 && vis[1].f.length === vis[0].f.length && !faltaF.length, 'toda fala do rádio que o anfitrião viu o convidado também viu ' + JSON.stringify(faltaF));
   ok(vis[0].c.length >= 3 && !faltaC.length, 'toda legenda da cena do Butantan que o anfitrião viu o convidado também viu ' + JSON.stringify(faltaC));

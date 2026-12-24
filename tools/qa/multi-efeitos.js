@@ -173,17 +173,18 @@ let rtCount = 0, rtBytes = 0;
 // ------------------------------------------------------------ páginas
 async function player(b, uid, size, mobile) {
   const ctx = await b.newContext({ viewport: size, deviceScaleFactor: 1, hasTouch: !!mobile, isMobile: !!mobile });
-  await ctx.addInitScript(([uid, relay]) => {
+  await ctx.addInitScript(([uid, relay, eu]) => {
     try {
       const d = JSON.parse(localStorage.getItem('qz_save') || '{}');
-      Object.assign(d, { created: 1, matches: 5, level: 10, tut: 1, tutDone: 1, name: uid.toUpperCase(), won: { adega: 1, lava: 1, quadra: 1, laje: 1 } });
+      Object.assign(d, { created: 1, matches: 5, level: 10, tut: 1, tutDone: 1, name: uid.toUpperCase(), won: { adega: 1, lava: 1, quadra: 1, laje: 1 }, look: eu.look, eq: eu.eq });
       localStorage.setItem('qz_save', JSON.stringify(d));
       localStorage.setItem('qz_auth', JSON.stringify({ at: 'tok-' + uid, rt: 'r', exp: Date.now() + 864e5 }));
     } catch (e) {}
     try { navigator.serviceWorker && (navigator.serviceWorker.register = () => Promise.reject()); } catch (e) {}
     if (relay) window.RTCPeerConnection = undefined;
     try { const o = RTCDataChannel.prototype.send; window.__tx = 0; RTCDataChannel.prototype.send = function (d) { window.__tx += (d.length || d.byteLength || 0); return o.call(this, d); }; } catch (e) {}
-  }, [uid, RELAY]);
+  }, [uid, RELAY, { look: U[uid].look, eq: U[uid].eq }]);
+  if (process.argv.includes('--rapido')) await ctx.addInitScript(() => { const q = WebGL2RenderingContext.prototype; for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear', 'blitFramebuffer']) q[k] = () => {}; });
   await ctx.route('http://localhost/**', (r) => { const u = new URL(r.request().url()); if (u.pathname === '/' || u.pathname === '/index.html') return r.fulfill({ body: html, contentType: 'text/html' }); const f = path.join(ROOT, decodeURIComponent(u.pathname)); return fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
   await ctx.route(SUPA + '/**', (r) => supa(r, uid));
   await ctx.routeWebSocket(/realtime\/v1\/websocket/, rtMock);
@@ -217,6 +218,7 @@ async function player(b, uid, size, mobile) {
   await B.evaluate((c) => { UI.show('lobbyScr'); ONL.join(c); }, code);
   await B.waitForFunction(() => ONL.st.L && ONL.st.L.members.length === 2, null, { timeout: 10000 });
   await wait(RELAY ? 3000 : 6000);
+  if (leg) { await B.evaluate(([id, s]) => { SAVE.d.eq[s] = id; }, leg); await wait(9000); } // o visual vale o do aparelho e vai pela rede a cada 8 s
   await B.click('#lbGo');
   await A.waitForFunction(() => !$('lbGo').disabled, null, { timeout: 10000 });
   // v29.78: no capítulo 1 da campanha o quadrinho abre antes da partida; o anfitrião pula
@@ -233,11 +235,11 @@ async function player(b, uid, size, mobile) {
 
   // ------------------------------------------------ aura do parceiro
   await wait(3000);
-  const au = await A.evaluate(() => { const b = S.bots[0]; return { aura: !!(b.lk && b.lk.aura && Object.keys(b.lk.aura).length), t: b.lk && b.lk.auraT, pend: b.lk && b.lk.pending.length }; });
+  const au = await A.evaluate(() => { const b = S.bots[0]; return { t: b.auT, corpo: ATELIE.rigDe(b) }; });
   console.log('aura do convidado no anfitrião', JSON.stringify(au));
-  ok(au.aura && au.t === 2, 'parceiro com item lendário tem aura no anfitrião');
+  ok(au.t === 2, 'parceiro com item lendário tem aura no anfitrião');
   let auD = 0;
-  await A.evaluate(() => { const d0 = AURA.drawPlayer; window.__auD = 0; AURA.drawPlayer = function (c, p, k, f, who) { if (p.remote && who && who.aura) window.__auD++; return d0.apply(this, arguments); }; });
+  await A.evaluate(() => { const d0 = ROUPEIRO.aura; window.__auD = 0; ROUPEIRO.aura = function (p, LZ) { const n = LZ.length; d0.apply(this, arguments); if (p.remote && LZ.length > n) window.__auD++; }; });
   // parceiro do lado do anfitrião
   await B.evaluate(() => { const a = S.player; a.face = -1; });
   await A.evaluate(() => { S.player.face = 1; });

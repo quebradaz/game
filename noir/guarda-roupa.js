@@ -60,5 +60,14 @@ window.ROUPEIRO = (() => {
   function usa() { const p = daConta(); if (!p) return false; ATELIE.AP = p; ATELIE.usa = true; ATELIE.salva(); try { localStorage.setItem(LS, marca()); } catch (e) {} return true; }
   let ult = 0; function confere() { try { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.eq || !ATELIE.pronta) return; const m = marca(); if (m === ult) return; ult = m; if (localStorage.getItem(LS) !== m) usa(); } catch (e) { console.warn("guarda-roupa", e); } }
   ATELIE.pronto.then(() => { ATELIE.pronta = 1; confere(); setInterval(confere, 1500); });
-  return { converte, limpa, daConta, usa, confere, arte, naPrevia };
+  /** raridade mais alta do que está vestido: 1 raro ou exclusivo, 2 lendário */
+  const raro = (eq) => { let r = 0; for (const k in eq || {}) { const v = eq[k], it = v && I()[v.id || v]; if (it) r = Math.max(r, it.rar >= 4 ? 2 : it.rar >= 2 ? 1 : 0); } return r; };
+  let mEq = "", mR = 0;
+  /** quem veste raro ou lendário ilumina o que está em volta: roxo ou dourado, dos dois lados do corpo. Só fora do Marcos da campanha */
+  function aura(p, LZ, x, y, z, t) {
+    if (!ATELIE.rigDe(p) || p.dead) return; let r = p.auT | 0; if (p === S.player) { const e = JSON.stringify(SAVE.d.eq); if (e !== mEq) { mEq = e; mR = raro(SAVE.d.eq); } r = mR; } if (!r) return;
+    const c = r === 2 ? [1, .7, .18] : [.72, .4, 1], i = (r === 2 ? 1.5 : 1) * (menos() ? 1 : .88 + .12 * Math.sin(t * 2.6)); LZ.push({ x, y: y + 52, z: z - 16, r: r === 2 ? 130 : 105, c, i }, { x, y: y + 60, z: z + 24, r: 70, c, i: i * .45 });
+  }
+  const menos = () => typeof fxReduced === "function" && fxReduced();
+  return { converte, limpa, daConta, usa, confere, arte, naPrevia, raro, aura };
 })();
