@@ -12,4 +12,7 @@ troca('<link rel="manifest" href="manifest.webmanifest">\n', "", "manifesto");
 troca('$("qzVer").textContent = "v" + QZ_VERSION', '$("qzVer").textContent = "TESTE v" + QZ_VERSION', "versão");
 troca('fetch("media/sfx/index.json")', 'fetch("teste/sfx/index.json")', "lista de sons");
 troca('fetch("media/sfx/" + k + "_" + i + ".mp3")', 'fetch((k === "amb_noite" || k === "amb_praia" ? "teste/sfx/" : "media/sfx/") + k + "_" + i + ".mp3")', "sons");
+// arquivo de noir/ mudado = endereço novo, senão o navegador usa o guardado
+const h = require("crypto").createHash("sha1"); for (const f of fs.readdirSync(path.join(R, "noir")).sort()) if (/\.(js|css)$/.test(f)) h.update(fs.readFileSync(path.join(R, "noir", f)));
+s = s.split("?v=30.02").join("?v=30.02-" + h.digest("hex").slice(0, 7));
 fs.mkdirSync(path.join(R, "teste"), { recursive: true }); fs.writeFileSync(path.join(R, "teste/index.html"), s); console.log("teste/index.html: " + s.length + " letras");
