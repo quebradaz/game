@@ -116,7 +116,7 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:auto;font-s
 @media(max-aspect-ratio:1/1){#title.nm{grid-template-columns:1fr}#title.nm .nmLado{grid-area:auto;justify-items:start;text-align:left;margin-top:2em}#title.nm .tmTx,#title.nm .tChips,#title.nm .qmTopR{justify-content:start}#title.nm .tMenu,#title.nm .nmPe{grid-area:auto}#title.nm .nmPe{flex-direction:column;align-items:flex-start}}
 
 /* ---------- capítulos ---------- */
-#select.nm{padding:0!important;background:none!important}
+#select.nm{zoom:1!important;width:100%!important;height:100%!important;padding:0!important;background:none!important}
 #select.nm>:is(.selHead,.cardsWrap,.selFoot){display:none!important}
 #select.nm #mapZoom{display:grid!important;position:absolute;inset:0;grid-template:auto minmax(0,1fr) auto auto/1fr;padding:max(calc(var(--u)*2.2),var(--sat)) max(calc(var(--u)*4),var(--sar)) max(calc(var(--u)*1.6),var(--sab)) max(calc(var(--u)*4),var(--sal));font-size:var(--u);background:var(--noite);zoom:1!important;opacity:1!important}
 #select.nm .mzImg{left:0!important;top:0!important;width:100%!important;height:100%!important;background-size:cover!important;background-position:50% 35%!important;transition:background-image .5s!important;border:0!important;box-shadow:none!important;image-rendering:auto!important;filter:none!important;transform:none!important}
@@ -223,7 +223,7 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:auto;font-s
 .nm .lkSlot b{font-size:12px!important;color:var(--cinza)!important;letter-spacing:.08em}.nm .lkSlot.on b{color:var(--ouro)!important}
 .nm .lkChip{position:relative;background:none!important;border:0!important;box-shadow:none!important;color:var(--cinza)!important;font-size:15px!important;padding:7px 10px 7px 0!important}.nm .lkChip.on{color:var(--osso)!important}.nm .lkChip.on::after{content:"";position:absolute;left:0;right:10px;bottom:3px;height:2px;background:var(--sangue)}
 .nm .lkSw .sw{border:1px solid #0008!important}.nm .lkSw .sw.on{outline:2px solid var(--osso)!important;outline-offset:2px}
-.nm #lkPose{flex-direction:column}
+.nm #lkPose{flex-direction:column}@media(max-height:480px){.nm #lkPose{flex-direction:row;flex-wrap:wrap}.nm #lkPose button{flex:1 1 44%!important;min-width:0;font-size:12px!important;letter-spacing:.02em!important;padding:4px 0!important}.nm .lkSlot b{font-size:11px!important;letter-spacing:0!important}}
 .nm .skMap{background:none!important}.nm .skN .dm{background:#0b0c11!important;border:1px solid var(--bc)!important}.nm .skN .lv,.nm .skN .lk{background:#07080c!important;border:0!important;color:var(--cinza)!important}.nm .skBr b{font-weight:300!important;letter-spacing:.14em}
 .nm .skInfo{border-top:1px solid var(--bc)!important}.nm .skIH b{color:var(--osso)!important;font-weight:300!important}.nm .skIH .big{background:none!important;border:1px solid var(--bc)!important;box-shadow:none!important}
 .nm .skBuy{background:var(--ambar)!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-weight:400;letter-spacing:.08em}.nm .skBuy:disabled{background:none!important;border:1px solid var(--fio)!important;color:var(--cinza)!important}
@@ -246,3 +246,7 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:auto;font-s
 #armScr.nm :is(.arW b,.arST b){font-weight:400!important;font-size:13px!important}#armScr.nm :is(.arST small,.arK small,.arP){font-weight:400!important;font-size:12px!important}#armScr.nm .arP{color:var(--ouro)!important}#armScr.nm .arP.ok,#armScr.nm .arP.eq{color:var(--cinza)!important}
 #armScr.nm :is(.arName b){font-weight:300!important;font-size:26px!important;letter-spacing:.06em}#armScr.nm :is(.arName span,.arInfo){font-weight:400!important;font-size:14px!important}#armScr.nm canvas{filter:drop-shadow(0 6px 8px #000a)!important}
 #armScr.nm .arGun{animation:none!important}
+/* aviso enquanto o jogo novo termina de baixar */
+#nmCarga{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#07080cf2;color:#e9dfc6;font:600 22px/1.2 Jost,sans-serif;letter-spacing:.04em}
+#nmCarga i{width:180px;height:2px;background:linear-gradient(90deg,#0000,#d9b45a,#0000);background-size:60% 100%;background-repeat:no-repeat;animation:nmCarga 1.4s linear infinite}
+@keyframes nmCarga{from{background-position:-150% 0}to{background-position:250% 0}}

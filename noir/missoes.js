@@ -29,6 +29,7 @@ window.MISSOES = (() => {
   const mapa = (id) => MAPS.findIndex((m) => m.id === id), limpa = (o) => o && /^(horda|battle|defesa)$/.test(o.k) ? { k: o.k, i: o.i | 0, m: String(o.m || "").slice(0, 12) } : null;
   /** começa sozinho ou com parceiros de bordo */
   function inicia(o, bots = 0) {
+    if (window.PONTE && PONTE.falta(() => inicia(o, bots))) return;
     q = { ...o }; if (o.k === "van") { TITLE.stop(); S.mi = 0; S.mzVan = { pontos: 0 }; COOP.setWant && COOP.setWant(bots); UI.show(null); ETAPA.so("van", () => {}); return; }
     if (o.k === "battle") q.m = BATTLE[o.i].m; S.mi = mapa(q.m); COOP.setWant && COOP.setWant(bots); SFX.init(); SFX.resume(); if (o.k === "horda") roulette(); else { S.period = "noite"; startGame(); }
   }

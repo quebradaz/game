@@ -83,7 +83,7 @@ function POSES(G, B, ARMA) {
   const baixoPes = (T) => { const P = fk(M, T, 0, 0, []); return B.baixo(M, T, P, null, (o) => o.t === "pe" || o.t === "canela"); };
   const golpeTronco = (P) => { const u = 1 - P.golpe / P.golpeT, h = D.MELEE[P.branca].hit; return u < h ? 11 * suave(u / h) : 11 - 25 * suave((u - h) / .2) * (1 - suave((u - .62) / .38)); };
   // desenha o Marcos na celula. As pecas extras (roupa, mochila) entram pelo gancho G.VEST
-  function desenhaJogador(P, r) { P1 = P; B.celula(); const A = J.A, Pt = J.P, V = G.VEST, costas = P.ws.filter((x, i) => x && (i !== P.slot || !r.arm) && !["pistol"].includes(W[x.id].kind)).slice(0, 2), pt = Pt[I.peito], at = A[I.peito] - Mos[I.peito].a0;
+  function desenhaJogador(P, r) { P1 = P; B.celula(); const A = J.A, Pt = J.P, V = G.VEST, costas = P.ws.filter((x, i) => x && (i !== P.slot || !r.arm) && W[x.id] && W[x.id].kind !== "pistol").slice(0, 2), pt = Pt[I.peito], at = A[I.peito] - Mos[I.peito].a0;
     const noPeito = (x, y) => { const c = C(at), s = S(at); return [x * c - y * s, x * s + y * c]; };
     const nasCostas = () => { costas.forEach((x, k) => { const o = ARMA[x.id], a = AR[x.id].todo, v = noPeito(-9 - k * 3, 9 + k * 2); B.peca(a.c, [o.w * 1.5, o.h * 1.5], B.esc3, v[0], v[1], at - 1.12 - k * .12, [.85, .85, .88]); }); V && V.costas(B, noPeito, at, P); };
     B.ossos(M, A, Pt, { antes: (i, o) => { if (o.k === "bracoL") nasCostas(); if (o.k === "bracoP" && r.q) { arma(r.q, P.tiroT, r.w.bala <= 0 && W[r.w.id].mag > 1, P.calor || 0, P.giroF || 0, r.w); } }, sub: V && V.sub, subo: V && V.subo, some: V && V.some, depois: (i, o, p, a) => {

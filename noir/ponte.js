@@ -5,7 +5,18 @@
 "use strict";
 (() => {
   const PT = window.PONTE = { pronto: false, erro: 0 }, UR = new URLSearchParams(location.search);
-  if (!MOTOR || UR.get("noir") === "0") return;
+  /** o jogo novo ainda está baixando? Mostra o aviso, chama fn quando terminar e devolve true. Pronto (ou aparelho sem WebGL2, que joga no visual simples): devolve false */
+  let espera = null;
+  PT.falta = (fn) => {
+    if (PT.pronto || PT.erro > 3) return false;
+    const novo = !espera; espera = fn; if (!novo) return true;
+    const el = document.createElement("div"); el.id = "nmCarga"; el.innerHTML = "<b>Preparando a cidade</b><i></i>"; document.body.append(el);
+    const t = setInterval(() => { if (!PT.pronto && PT.erro < 4) return; clearInterval(t); el.remove(); const f = espera; espera = null; f(); }, 100);
+    return true;
+  };
+  /** para a sala online: 1 = joga nos mapas novos, 0 = nos antigos (sem WebGL2), 2 = ainda baixando */
+  PT.nv = () => PT.pronto ? 1 : PT.erro > 3 ? 0 : 2;
+  if (!MOTOR || UR.get("noir") === "0") { PT.erro = 9; return; }
   const K = 90 / 62, R = Math.random, cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + R() * (b - a), nada = () => {}, tex = {}, DI = 1100, OLHO = 190;
   const tela = document.getElementById("tela"), base = document.getElementById("game");
   document.head.insertAdjacentHTML("beforeend", "<style>#tela{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none;z-index:0}#gameWrap.noir #tela{display:block!important}#gameWrap.noir #game{position:absolute;left:0;top:0;z-index:1;background:transparent}</style>");

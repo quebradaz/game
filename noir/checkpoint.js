@@ -81,7 +81,7 @@ body.ckCaiu #hiRadio,body.ckCaiu #wt,body.ckCaiu #wt *{visibility:hidden!importa
   const bc = document.createElement("button"); bc.id = "bContinua"; bc.className = "bigPlay yo"; bc.type = "button"; bc.textContent = "CONTINUAR"; { const pl = document.getElementById("bPlay"); if (pl) pl.before(bc); }
   function botao() { const q = le(); bc.hidden = !q; bc.style.display = q ? "" : "none"; if (q) bc.title = q.nome || ""; }
   bc.onclick = () => {
-    const q = le(); if (!q) return botao(); if (!(window.PONTE && PONTE.pronto)) return; try { SFX.init(); SFX.resume(); } catch (e) {} if (window.MISSOES) MISSOES.larga(); c = q; if (!q.etapa) return volta();
+    const q = le(); if (!q) return botao(); if (window.PONTE && PONTE.falta(() => bc.onclick())) return; if (!(window.PONTE && PONTE.pronto)) return; try { SFX.init(); SFX.resume(); } catch (e) {} if (window.MISSOES) MISSOES.larga(); c = q; if (!q.etapa) return volta();
     const i = MAPS.findIndex((m) => m.id === q.cap); S.mi = i; if (HIST.escolhe) HIST.escolhe("camp"); refaz = 1; try { ETAPA.retoma(q.etapa, q.cap); marcoDe(q); } finally { refaz = 0; }
   };
   botao();

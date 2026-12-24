@@ -72,6 +72,7 @@ window.PINTURA = (() => {
     if (G().ARMA[id]) return true; const W = WEAP[id], g = GUNS[id], P = G().PO; if (!W || !g || !W.modelo || NEGA[id]) return false; const M = G().ARMA[W.modelo]; if (!M) { NEGA[id] = 1; return false; }
     const [c, x] = G().novo(g.img.width, g.img.height); x.drawImage(g.img, 0, 0); const gr = g.grip, k = W.kind, eixo = gr[1] - g.muz[1], h = P.PEGA[W.modelo], B = G().B, p = (q) => B.poe3(q, gr[0], gr[1]);
     G().ARMA[id] = { w: c.width, h: c.height, grip: gr, fore: g.fore || M.fore, muz: g.muz, jan: [Math.round((gr[0] + g.muz[0]) / 2), g.muz[1]], tubo: M.tubo && gr, comp: M.comp, kind: k, base: c, quadros: [c], q: [c], tipo: "" };
+    const D = G().D.WEAP; D[id] = Object.assign({}, D[W.modelo], { name: W.name, kind: k, mag: W.mag });
     P.PEGA[id] = { t: h.t, v: h.t === "pistola" ? [h.v[0], 6 - eixo] : h.t === "fuzil" ? [gr[0] + 4.5, 4 - eixo] : h.v }; P.AR[id] = { q: [p(c)], todo: p(c) }; for (const q of [P.AR[id].q[0], P.AR[id].todo]) B.sobe(...q.c); return true;
   }
   function branca(id) {
