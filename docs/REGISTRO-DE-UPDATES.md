@@ -25,6 +25,30 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.02 — 2026-12-24 — o jogo novo do Diego substitui o visual antigo: tudo noir, história nova, missões com a galera
+- Quem: arte, história, motor e modos do amigo (Diego, PR #131); ligado ao jogo, à conta e ao online pelo dono (thread "Ligar jogo novo ao sistema atual")
+- Status: **SÓ NO ENDEREÇO DE TESTE** (PR #132, 24/12, ok do dono para testar antes): https://quebradaz.github.io/game/teste/. **O jogo dos jogadores continua na v30.01.** Publicar para todos espera outro ok do dono.
+- Endereço de teste: teste/index.html é montado por tools/noir/teste.js (index.html de hoje + trocas da v30.02, com `<base href="../">`). Usa a conta, o progresso e as moedas de verdade; convite de amigo só funciona com os dois no endereço de teste. **Mudou o index.html da main: rodar tools/noir/teste.js de novo.** Para publicar de vez: `node tools/patches/v30.02-noir.js index.html`, apagar teste/ e renumerar se alguém publicou antes.
+- História: o dono escolheu a do Diego em 24/12 (vale quando o jogo novo for publicado).
+- O que mudou: **vale para todos os jogadores, e é a nova direção visual do jogo.** 1) Os 7 mapas, personagens, zumbis, armas, efeitos e luz são desenhados no motor noir. 2) Campanha com prólogo, chefes próprios em cada capítulo (Seu Ademir, Moacir Desmanche, Toninho Recibo, Observador, Capitão Brito, O Afogado, Rei Momo e outros), trechos de van, posto, metrô, trem e túnel e três desfechos. 3) MISSÕES COM A GALERA: Van sem fim, Hordas, Battle e Defense, abrindo conforme os mapas vencidos. 4) MEU PERSONAGEM (rosto, corpo, cabelo, roupa e pintura). 5) Todos os menus, a sala online e as lojas no visual noir, mais limpos, com letra nova.
+- O que continua: conta, moedas, Z-Coin, compras, skins, passe, nível, recordes, fases vencidas, criador de mapas, estúdios e CRM. A roupa e as skins de arma da conta vestem o corpo novo; rara e lendária continuam iluminando em volta. Personagem novo, recordes das missões e escolhas da história ficam guardados na conta (SAVE.d.noir).
+- Online: campanha, infinito, Hordas, Battle e Defense a dois ou três. O convidado vê, apanha e vence os chefes novos (noir/rede.js = CHEFEON). **Casas, trechos entre capítulos, Van sem fim e o final com o Ralph só existem jogando sozinho;** a sala avisa quem está com versão antiga.
+- Corrigido no caminho: zumbi do convidado que nascia perto do anfitrião; partida recusada pelo servidor quando os abates passavam do teto; linha QUEM do CRIE SEU PERSONAGEM encavalada; MARCUS virou MARCOS.
+- Arquivos principais: noir/ (162 MB; README.md, CONTINUACAO.md e docs/ROTEIRO.md); tools/patches/v30.02-noir.js + tools/patches/v30.02-noir/trocas.json; tools/noir/lista.js; launcher/launcher.js (baixa o visual novo antes do JOGAR); QA tools/qa/noir.js, tools/qa/campanha.js (um robô joga os 7 capítulos), tools/qa/monitores.js, e `--rapido` em tools/qa/multi.js (`--so-chefes`), multi-efeitos.js, granadas-multi.js e historia-multi.js; prints production/qa/evidence/noir-v30.02/
+- SQL: nenhum
+- Versão: 30.02 só no endereço de teste; o jogo no ar segue QZ_VERSION 30.01, CACHE qz-v30.01
+- Pendências / cuidados: ler noir/CONTINUACAO.md antes de mexer. O jogo de sempre continua mandando em tudo (física, ondas, loja, rede); o noir desenha por cima. **Arquivo mudado em noir/: subir o `?v=` das tags no index.html junto com a versão.** `?noir=0` abre com o desenho antigo, que também é o que aparece sem WebGL2. A abertura baixa uns 26 MB; cenas e vozes baixam quando aparecem. Testado no Chromium com vídeo por software: **falta placa de vídeo e celular de verdade (desempenho), Firefox, Safari, controle físico e dois aparelhos.** Vozes provisórias. Arma animada do estúdio (v29.74) fica parada na mão no visual novo. As peças do MEU PERSONAGEM são todas grátis: decisão do dono pendente. A história muda a da v30.00 (o Observador não é mais o Rafael). Testes antigos (mapas-25d, efeitos, luz, tudo-editavel, historia, capitulos) foram feitos para o desenho antigo e não foram rodados nesta versão. tools/qa/multi.js segue com os 2 erros de página ("reading 'items'"), e com `--three` as 2 falhas de voltar para a sala, que já existem na main.
+
+### Demo noir — 2026-12-24 — jogo completo no visual noir, para o dono testar (não é versão)
+- Quem: amigo (Diego / dimosu)
+- Status: virou a v30.02 (o PR #131 entra inteiro no PR da v30.02; a pasta `prototypes/noir/` virou `noir/`)
+- O que mudou: **nada no jogo dos jogadores.** Jogo completo em `prototypes/noir/`: história (prólogo, 7 capítulos, van, posto, metrô, trem, túnel, dois finais), Van sem fim, Hordas, Battle, Defense, criação de personagem, vozes, trilhas e menu com música nova. O dono testa e decide se entra no jogo.
+- Isolado: não faz login, não fala com o servidor, guarda o progresso com prefixo próprio (`noir:`) e não registra service worker.
+- Arquivos principais: prototypes/noir/ (README.md com como abrir; CONTINUACAO.md com tudo para continuar a programação)
+- SQL: nenhum
+- Versão: não muda. Base da demo: v30.00, sem o criador de mapas da v30.01.
+- Pendências / cuidados: uns 190 MB no repositório. Não testado: campanha inteira nesta pasta, controle de verdade, celular, Firefox, Safari. Online desligado na demo.
+
 ### v30.01 — 2026-12-23 — criador de mapas: todo cômodo muda de tamanho e tudo no cenário é solto
 - Quem: dono (thread "Criar editor de mapas do zero")
 - Status: NO AR (PR #130, 23/12), publicado com ok do dono

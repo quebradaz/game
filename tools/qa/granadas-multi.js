@@ -9,7 +9,7 @@ const testes = async ({ A, B, all, ok, wait, OUT }) => {
   for (const p of all) await p.evaluate(() => {
     window.__god = 1;
     window.__ex = []; const e0 = explode; explode = function (x, y, r) { __ex.push([Math.round(x), Math.round(y), r, S.fxOnly ? 1 : 0]); return e0.apply(this, arguments); };
-    window.__dz = 0; const h0 = hurtZ; hurtZ = function (z, d, hd, src) { if ((src === 'boom' || src === 'fire') && z === window.__alvo) __dz += d; return h0.apply(this, arguments); };
+    window.__dz = 0; const h0 = hurtZ; hurtZ = function (z, d, hd, src) { if ((src === 'boom' || src === 'fire') && z === window.__alvo) { __dz += d; (window.__dq = window.__dq || []).push([Math.round(d), src, S.fxOnly ? 1 : 0, (new Error().stack || '').split('\n').slice(2, 6).map((q) => q.trim().slice(3, 60)).join(' < ')]); } return h0.apply(this, arguments); };
     S.player.nades = { frag: 9, molotov: 9, quica: 9, termica: 9, cacho: 9 };
   });
   // um zumbi do anfitrião vira alvo, com muita vida, parado
@@ -22,7 +22,7 @@ const testes = async ({ A, B, all, ok, wait, OUT }) => {
   for (const [nome, de, para] of [['convidado', B, A], ['anfitrião', A, B]]) for (const k of ['frag', 'molotov', 'quica', 'termica', 'cacho']) {
     const sk = await de.evaluate((k) => ARM.skins(k)[1].id, k);
     await de.evaluate(([zx]) => { const p = S.player; p.x = zx - 90; p.face = 1; }, [zx]);
-    for (const p of all) await p.evaluate(() => { __ex.length = 0; __dz = 0; S.fires.length = 0; S.nades.length = 0; });
+    for (const p of all) await p.evaluate(() => { for (const z of S.zs) z.tmFogo = 0; __ex.length = 0; __dz = 0; S.fires.length = 0; S.nades.length = 0; });
     const hp0 = await A.evaluate(() => __alvo.hp);
     await de.evaluate(([k, sk]) => { SAVE.d.weq[k] = sk; if (!ARM.tem(k, sk)) SAVE.d.wsk.push(ARM.item(k, sk)); ARM.aplicar(); const p = S.player; p.nadeSel = k; p.melT = 0; p.aim = k === 'molotov' ? 0.42 : k === 'frag' || k === 'cacho' ? 0.75 : 0; p.vx = 0; GRAN.joga(); }, [k, sk]);
     const viu = await para.waitForFunction((k) => { const q = S.nades.find((o) => o.k === k); return q && [q.net, q.sk]; }, k, { timeout: 1500, polling: 10 }).then((h) => h.jsonValue(), () => null);
@@ -49,7 +49,9 @@ const testes = async ({ A, B, all, ok, wait, OUT }) => {
     // dano uma vez só: o que o zumbi perdeu no anfitrião = o que quem jogou causou
     const hp1 = await A.evaluate(() => __alvo.hp), meu = await de.evaluate(() => __dz), seu = await para.evaluate(() => __dz), perdeu = hp0 - hp1;
     const certo = de === A ? perdeu > 0 && seu === 0 && Math.abs(perdeu - meu) < 2 : perdeu > 0 && Math.abs(perdeu - meu) <= (k === 'termica' || k === 'molotov' ? 200 : 3);
-    ok(certo, '  dano conta uma vez só: zumbi perdeu ' + Math.round(perdeu) + ', quem jogou causou ' + Math.round(meu));
+    if (!certo) console.log('de onde veio', JSON.stringify(await para.evaluate(() => (window.__dq || []).slice(-6))));
+    for (const p of all) await p.evaluate(() => { window.__dq = []; });
+    ok(certo, '  dano conta uma vez só: zumbi perdeu ' + Math.round(perdeu) + ', quem jogou causou ' + Math.round(meu) + ', o outro mandou ' + Math.round(seu));
   }
   // lixo pela rede não quebra
   ok(await A.evaluate(() => { const n = S.nades.length; for (const d of [null, 1, [], ['t'], ['t', 1, 'constructor', 1, 2, 3, 4], ['x', 1, 'frag', NaN, 2], ['t', 1, 'frag', 1e9, 0, 0, 0], ['x', 9, 'cacho', 10, 10, [[1e9, 0, 0], 'x', null], '<b>']]) GRAN.rede(d, 1); return S.nades.length === n; }), 'mensagem inválida é ignorada');

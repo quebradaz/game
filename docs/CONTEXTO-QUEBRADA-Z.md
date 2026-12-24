@@ -34,6 +34,11 @@ Jogo 2D de sobrevivência por ondas de zumbis nas favelas do Rio (campanha "Hell
 - Commits no formato `feat:`, `fix:`, `chore:`, `docs:`… Um hook do template pode bloquear commit sem pedido explícito: diga ao seu Claude "pode commitar".
 - Jogo para público jovem: compras com limite de gasto, devolução em 7 dias, baú de sorteio só 18+, termos/LGPD. Não criar mecânica de pagamento sem falar com o dono.
 
+## Visual noir (v30.02, por enquanto só em /game/teste/)
+Enquanto o dono testa, o jogo no ar é a v30.01 e o noir abre em `teste/index.html` (montado por `tools/noir/teste.js`). O texto abaixo vale para esse jogo novo.
+
+A direção visual do jogo é noir, feita pelo Diego. O `index.html` continua sendo o jogo (regras, física, ondas, loja, rede) e a pasta `noir/` desenha por cima em WebGL2, com a história, os chefes, as missões com a galera e os menus. **Antes de mexer em qualquer coisa que o jogador vê, ler `noir/CONTINUACAO.md` e `noir/docs/REGRAS-DE-ARTE.md`.** Desenho novo feito só no canvas antigo não aparece para quem joga (só com `?noir=0`).
+
 ## O que existe hoje (v29.44, 19/12/2026)
 Campanha com 7 mapas em 2.5D (Adega foi o piloto), 15 tipos de zumbi e chefes, armas da folha de pixel do dono (~30 + corpo a corpo, skins, kits, XP por arma, acessórios, mesa de upgrade), loja de roupas, vestiário, baús, Z-Coin (checkout), passe de batalha, missões, recompensa diária, desafio do dia, loja do dia, amigos, co-op online (host autoritativo, sala/convite) e co-op com bots, estúdio de pixel e de armas (só admin), CRM admin, controle/gamepad com vibração, música por período do dia e clima, app de PC (Electron).
 

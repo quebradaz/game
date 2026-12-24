@@ -1,0 +1,73 @@
+// GUARDA-ROUPA: veste no corpo noir o que a pessoa tem na conta (roupa comprada, ganha no baú, no passe ou por nível).
+// Cada peça da conta tem um tipo e as próprias cores; aqui ela vira a peça equivalente do ateliê, com as mesmas cores.
+// Mochila, asas, cordão, violão e outros que o ateliê não tem usam o desenho da própria peça, preso no tronco.
+// Vale a última escolha: trocou na loja ou no vestiário, o personagem noir acompanha; mexeu em MEU PERSONAGEM, vale o de lá.
+"use strict";
+window.ROUPEIRO = (() => {
+  const LS = "noirRoupaConta", K = 90 / 62, I = () => LOOK.ITEMS;
+  // tipo da conta -> [lugar, peça do ateliê, quantas cores levar]
+  const PECA = {
+    "chest:jaqueta": ["blusa", "cortavento"], "chest:bomber": ["blusa", "colegial"], "chest:camiseta": ["camiseta", "lisa"], "chest:caveira": ["camiseta", "lisa"], "chest:sunset": ["camiseta", "raglan"], "chest:abada": ["camiseta", "regata"], "chest:regata": ["camiseta", "regata"],
+    "chest:basquete": ["camiseta", "basquete"], "chest:moletom": ["blusa", "careca"], "chest:capuz": ["blusa", "moletom"], "chest:time": ["camiseta", "time"], "chest:havaiana": ["camiseta", "social"], "chest:social": ["camiseta", "social"], "chest:xadrez": ["camiseta", "social"],
+    "chest:listrada": ["camiseta", "listrada"], "chest:tatica": ["camiseta", "longa"], "chest:camuflada": ["camiseta", "longa"],
+    "legs:calca": ["calca", "lisa"], "legs:bermuda": ["calca", "bermuda"], "legs:cargo": ["calca", "cargo"], "feet:sapato": ["pe", "sapato"], "feet:tenis": ["pe", "tenis"], "feet:chuteira": ["pe", "tenis"], "feet:chinelo": ["pe", "chinelo"], "feet:bota": ["pe", "bota"],
+    "head:bone": ["chapeu", "h-aba-reta"], "head:bone_virado": ["chapeu", "h-bone-tras"], "head:viseira": ["chapeu", "h-bone"], "head:bandana": ["chapeu", "h-bandana"], "head:touca": ["chapeu", "h-touca"], "head:pescador": ["chapeu", "h-pescador"], "head:panama": ["chapeu", "h-panama"], "head:capacete": ["chapeu", "h-moto"],
+    "head:palha": ["chapeu", "h-palha"], "head:boina": ["chapeu", "h-boina"], "head:cangaceiro": ["chapeu", "h-cowboy"], "head:cartola": ["chapeu", "h-cartola"], "head:coroa": ["chapeu", "h-coroa"], "head:durag": ["chapeu", "h-durag"], "head:faixa": ["chapeu", "h-faixa"],
+    "acc:oculos": ["oculos", "o-escuro"], "acc:redondo": ["oculos", "o-redondo"], "acc:aviador": ["oculos", "o-aviador"], "acc:y2k": ["oculos", "o-juliet"], "acc:visor": ["oculos", "o-visor"], "acc:tapa": ["oculos", "o-tapa-olho"], "acc:mascara": ["mascara", "m-pano"], "acc:lenco": ["mascara", "m-bandana"], "acc:gas": ["mascara", "m-gas"],
+    "acc:caveira_m": ["mascara", "m-caveira"], "acc:hoquei": ["mascara", "m-hoquei"], "acc:fone": ["ouvido", "f-dj"]
+  };
+  // peças com nome próprio pedem outro desenho
+  const UNICA = { jaqueta_jeans: ["blusa", "jaqueta"], jaqueta_couro: ["blusa", "couro"], lv_jaqueta_cobra: ["blusa", "couro"], calca_moletom: ["calca", "jogger"], p1_calca_rasgada: ["calca", "rasgada"], pp_calca_rasgada_preta: ["calca", "rasgada"], coturno: ["pe", "coturno"], s1_coturno_neve: ["pe", "coturno"], chapeu_malandro: ["chapeu", "h-malandro"], lv_panama_velho: ["chapeu", "h-malandro"], lv_capacete_obra: ["chapeu", "h-obra"], lv_oculos_solda: ["oculos", "o-solda"], bx_r10: ["chapeu", "h-boina-militar"] };
+  const CABELO = ["c-curto", "c-raspado", "", "c-black-power", "c-tranca", "c-moicano", "c-topete", "c-dread-longo", "c-longo-liso", "c-rabo-alto", "c-coque-alto", "c-cacheado", "c-chanel"];
+  const ok = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+  /** cores da peça da conta, já com a tinta spray do jogador */
+  function cores(id, tint) { const it = I()[id]; let c = (it.c || []).filter(ok); if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) { const p = LOOK.tintPal(id, tint[id]); c = p && p.base ? [p.base, p.shade || p.base, p.light || p.base] : [tint[id]]; } if (ok(it.d)) c.push(it.d); return c; }
+  /** visual da conta -> visual do ateliê */
+  function converte(look, eq, tint) {
+    const r = ATELIE.NOVO(), l = look || {}, e = eq || {}, tom = (t, i) => (t[i] || t[0] || [])[0]; r.blusa = "sem"; r.camiseta = "lisa"; r.cores = {}; r.ac = []; r.au = 0;
+    const pele = tom(LOOK.SKIN_TONES, l.skin | 0), olho = tom(LOOK.EYES, l.eyes | 0), pelo = tom(LOOK.HAIR_COLS, l.hairColor | 0); if (ok(pele)) r.pele = pele; if (ok(olho)) r.olho = olho; if (ok(pelo)) r.corCabelo = r.corBarba = pelo; r.cabelo = CABELO[l.hairStyle | 0] ?? "c-curto"; if (l.body === 1) { r.corpo = "mulher"; r.rosto = "moca"; }
+    for (const s in e) { const id = e[s], it = id && I()[id]; if (!it) continue; const q = UNICA[id] || PECA[it.slot + ":" + it.kind]; r.au = Math.max(r.au, it.rar === 4 ? 2 : it.rar === 3 || it.rar === 2 ? 1 : 0); if (!q) { if (r.ac.length < 4) r.ac.push(id); continue; }
+      r[q[0]] = q[1]; const c = cores(id, tint), k = ATELIE.SLOTS.includes(q[0]) ? q[0] + ":" + q[1] : q[1]; if (!c.length) continue; const n = Math.max(1, (ATELIE.SLOTS.includes(q[0]) ? ATELIE.padrao(q[0], q[1]) : ATELIE.zonasDe(q[1])).length || 1), det = !/^(moletom|capuz|tatica|social|bermuda|abada|regata)$/.test(it.kind) && ok(it.d) ? it.d : c[1] || c[0]; // nessas a segunda cor do ateliê é a dobra do tecido
+      r.cores[k] = Array.from({ length: Math.min(5, n) }, (_, i) => i === 0 ? c[0] : i === 1 ? det : c[1] || c[0]); }
+    return r;
+  }
+  /** chamado por ATELIE.limpa: só passa peça que existe na conta e tem desenho próprio */
+  function limpa(o, r) { r.ac = Array.isArray(o.ac) ? [...new Set(o.ac)].filter((k) => typeof k === "string" && typeof LOOK !== "undefined" && Object.hasOwn(I(), k) && !PECA[I()[k].slot + ":" + I()[k].kind]).slice(0, 4) : []; r.au = o.au === 1 || o.au === 2 ? o.au : 0; }
+  // ---------- peças sem equivalente: o próprio desenho, preso no tronco ----------
+  const ARTE = {}, ATRAS = /^(mochila|mochila_p|capa|taco|prancha|violao|asas|bag|pipa|jetpack)$/;
+  function arte(id) {
+    if (ARTE[id] !== undefined) return ARTE[id]; const q = LOOK.recorte(id); if (!q) return ARTE[id] = null; const B = PONTE.G.B, c = document.createElement("canvas"), w = Math.max(1, Math.round(q.c.width * K)), h = Math.max(1, Math.round(q.c.height * K)); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(q.c, 0, 0, w, h);
+    const cab = I()[id].slot === "head"; // origem no quadro antigo: pescoço (cabeça) ou meio do peito
+    const atras = ATRAS.test(I()[id].kind), ox = Math.round(((cab ? 62 : atras ? 56 : 62) - q.x) * K), oy = Math.round(((cab ? 72 : 87) - q.y) * K), p = B.poe3(c, ox, oy); B.sobe(...p.c); return ARTE[id] = { p, c, ox, oy, cab, atras };
+  }
+  /** a mesma coisa na prévia parada dos menus. im = desenho pronto, onde(cab) = ponto do pescoço ou do peito, e = pontos da prévia por ponto da arte */
+  function naPrevia(im, ap, onde, e) {
+    const L = (ap.ac || []).map(arte).filter(Boolean); if (!L.length) return im; const t = document.createElement("canvas"); t.width = im.width; t.height = im.height; const x = t.getContext("2d"); x.putImageData(im, 0, 0); x.imageSmoothingEnabled = false;
+    for (const a of L) { const [X, Y] = onde(a.cab); x.globalCompositeOperation = a.atras ? "destination-over" : "source-over"; x.drawImage(a.c, Math.round(X - a.ox * e), Math.round(Y - a.oy * e), Math.round(a.c.width * e), Math.round(a.c.height * e)); } return x.getImageData(0, 0, t.width, t.height);
+  }
+  const AURA = [null, [.72, .42, 1], [1, .78, .32]];
+  function veste(v, ap) {
+    if (!v || !ap || v.conta) return v; v.conta = 1; const L = (ap.ac || []).map(arte).filter(Boolean), B = PONTE.G.B, um = [1, 1, 1];
+    if (L.length) { const c0 = v.costas, d0 = v.depois; v.costas = function (B2, no, at) { c0.call(v, B2, no, at); for (const a of L) if (a.atras) { const p = no(0, 9); B.peca(a.p.c, a.p.o, B.esc3, p[0], p[1], at, um); } }; v.depois = function (i, o, p, a) { d0.call(v, i, o, p, a); for (const q of L) if (!q.atras && (q.cab ? o.k === "cabeca" : o.k === "peito")) { const c = Math.cos(a), s = Math.sin(a), t = q.cab ? 0 : 9; B.peca(q.p.c, q.p.o, B.esc3, p[0] + c * t, p[1] + s * t, a - Math.PI / 2, um); } }; }
+    if (ap.au && v.glow) v.glow.push({ x: 0, y: 26, n: ap.au === 2 ? 30 : 16, c: AURA[ap.au] });
+    return v;
+  }
+  const v0 = ATELIE.vest, a0 = ATELIE.vestAmigo;
+  ATELIE.vest = (p, at) => veste(v0(p, at), ATELIE.AP); ATELIE.vestAmigo = (p) => veste(a0(p), p.noVisual);
+  // ---------- acompanha a conta ----------
+  const marca = () => { const d = SAVE.d; return JSON.stringify([d.look, d.eq, d.tint]); };
+  function daConta() { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.look || !SAVE.d.eq) return null; return ATELIE.limpa(converte(SAVE.d.look, SAVE.d.eq, SAVE.d.tint)); }
+  function usa() { const p = daConta(); if (!p) return false; ATELIE.AP = p; ATELIE.usa = true; ATELIE.salva(); try { localStorage.setItem(LS, marca()); } catch (e) {} return true; }
+  let ult = 0; function confere() { try { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.eq || !ATELIE.pronta) return; const m = marca(); if (m === ult) return; ult = m; if (localStorage.getItem(LS) !== m) usa(); } catch (e) { console.warn("guarda-roupa", e); } }
+  ATELIE.pronto.then(() => { ATELIE.pronta = 1; confere(); setInterval(confere, 1500); });
+  /** raridade mais alta do que está vestido: 1 raro ou exclusivo, 2 lendário */
+  const raro = (eq) => { let r = 0; for (const k in eq || {}) { const v = eq[k], it = v && I()[v.id || v]; if (it) r = Math.max(r, it.rar >= 4 ? 2 : it.rar >= 2 ? 1 : 0); } return r; };
+  let mEq = "", mR = 0;
+  /** quem veste raro ou lendário ilumina o que está em volta: roxo ou dourado, dos dois lados do corpo. Só fora do Marcos da campanha */
+  function aura(p, LZ, x, y, z, t) {
+    if (!ATELIE.rigDe(p) || p.dead) return; let r = p.auT | 0; if (p === S.player) { const e = JSON.stringify(SAVE.d.eq); if (e !== mEq) { mEq = e; mR = raro(SAVE.d.eq); } r = mR; } if (!r) return;
+    const c = r === 2 ? [1, .7, .18] : [.72, .4, 1], i = (r === 2 ? 1.5 : 1) * (menos() ? 1 : .88 + .12 * Math.sin(t * 2.6)); LZ.push({ x, y: y + 52, z: z - 16, r: r === 2 ? 130 : 105, c, i }, { x, y: y + 60, z: z + 24, r: 70, c, i: i * .45 });
+  }
+  const menos = () => typeof fxReduced === "function" && fxReduced();
+  return { converte, limpa, daConta, usa, confere, arte, naPrevia, raro, aura };
+})();
