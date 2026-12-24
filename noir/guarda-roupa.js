@@ -1,6 +1,6 @@
 // GUARDA-ROUPA: veste no corpo noir o que a pessoa tem na conta (roupa comprada, ganha no baú, no passe ou por nível).
 // Cada peça da conta tem um tipo e as próprias cores; aqui ela vira a peça equivalente do ateliê, com as mesmas cores.
-// Mochila, asas, cordão, violão e outros que o ateliê não tem usam o desenho da própria peça, preso no tronco.
+// Mochila, asas, cordão, violão e outros que o ateliê não tem são desenhados em aderecos.js e presos no osso certo.
 // Vale a última escolha: trocou na loja ou no vestiário, o personagem noir acompanha; mexeu em MEU PERSONAGEM, vale o de lá.
 "use strict";
 window.ROUPEIRO = (() => {
@@ -33,22 +33,19 @@ window.ROUPEIRO = (() => {
   }
   /** chamado por ATELIE.limpa: só passa peça que existe na conta e tem desenho próprio */
   function limpa(o, r) { r.ac = Array.isArray(o.ac) ? [...new Set(o.ac)].filter((k) => typeof k === "string" && typeof LOOK !== "undefined" && Object.hasOwn(I(), k) && !PECA[I()[k].slot + ":" + I()[k].kind]).slice(0, 4) : []; r.au = o.au === 1 || o.au === 2 ? o.au : 0; }
-  // ---------- peças sem equivalente: o próprio desenho, preso no tronco ----------
-  const ARTE = {}, ATRAS = /^(mochila|mochila_p|capa|taco|prancha|violao|asas|bag|pipa|jetpack)$/;
+  // ---------- o que se leva por cima da roupa: desenho de aderecos.js, preso no osso certo ----------
+  const ARTE = {};
+  /** pedaços da peça; p = lugar deles no atlas do boneco, dois pontos do atlas para cada ponto do desenho */
   function arte(id) {
-    if (ARTE[id] !== undefined) return ARTE[id]; const q = LOOK.recorte(id); if (!q) return ARTE[id] = null; const B = PONTE.G.B, c = document.createElement("canvas"), w = Math.max(1, Math.round(q.c.width * K)), h = Math.max(1, Math.round(q.c.height * K)); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(q.c, 0, 0, w, h);
-    const cab = I()[id].slot === "head"; // origem no quadro antigo: pescoço (cabeça) ou meio do peito
-    const atras = ATRAS.test(I()[id].kind), ox = Math.round(((cab ? 62 : atras ? 56 : 62) - q.x) * K), oy = Math.round(((cab ? 72 : 87) - q.y) * K), p = B.poe3(c, ox, oy); B.sobe(...p.c); return ARTE[id] = { p, c, ox, oy, cab, atras };
+    if (ARTE[id]) return ARTE[id]; const L = ADERECOS.desenha(id, I()[id]) || [], B = PONTE.G.B; for (const q of L) { const [x, y] = B.reserva(q.w * 2, q.h * 2); B.ctx.imageSmoothingEnabled = false; B.ctx.drawImage(q.c, 0, 0, q.w, q.h, x, y, q.w * 2, q.h * 2); B.sobe(x, y, q.w * 2, q.h * 2); q.p = { c: [x, y, q.w * 2, q.h * 2], o: [q.ox * 2, q.oy * 2] }; } return ARTE[id] = L;
   }
-  /** a mesma coisa na prévia parada dos menus. im = desenho pronto, onde(cab) = ponto do pescoço ou do peito, e = pontos da prévia por ponto da arte */
-  function naPrevia(im, ap, onde, e) {
-    const L = (ap.ac || []).map(arte).filter(Boolean); if (!L.length) return im; const t = document.createElement("canvas"); t.width = im.width; t.height = im.height; const x = t.getContext("2d"); x.putImageData(im, 0, 0); x.imageSmoothingEnabled = false;
-    for (const a of L) { const [X, Y] = onde(a.cab); x.globalCompositeOperation = a.atras ? "destination-over" : "source-over"; x.drawImage(a.c, Math.round(X - a.ox * e), Math.round(Y - a.oy * e), Math.round(a.c.width * e), Math.round(a.c.height * e)); } return x.getImageData(0, 0, t.width, t.height);
-  }
+  const pedacos = (ap) => (ap.ac || []).flatMap(arte);
+  const GIRO = { cabeca: Math.PI / 2, peito: Math.PI / 2, coxaP: -Math.PI / 2 }, SOBE = { cabeca: 0, peito: 9, coxaP: 0 };
   const AURA = [null, [.72, .42, 1], [1, .78, .32]];
   function veste(v, ap) {
-    if (!v || !ap || v.conta) return v; v.conta = 1; const L = (ap.ac || []).map(arte).filter(Boolean), B = PONTE.G.B, um = [1, 1, 1];
-    if (L.length) { const c0 = v.costas, d0 = v.depois; v.costas = function (B2, no, at) { c0.call(v, B2, no, at); for (const a of L) if (a.atras) { const p = no(0, 9); B.peca(a.p.c, a.p.o, B.esc3, p[0], p[1], at, um); } }; v.depois = function (i, o, p, a) { d0.call(v, i, o, p, a); for (const q of L) if (!q.atras && (q.cab ? o.k === "cabeca" : o.k === "peito")) { const c = Math.cos(a), s = Math.sin(a), t = q.cab ? 0 : 9; B.peca(q.p.c, q.p.o, B.esc3, p[0] + c * t, p[1] + s * t, a - Math.PI / 2, um); } }; }
+    if (!v || !ap || v.conta) return v; v.conta = 1; const L = pedacos(ap), B = PONTE.G.B, um = [1, 1, 1];
+    const poe = (q, p, a) => { const s = SOBE[q.em]; B.peca(q.p.c, q.p.o, B.esc3, p[0] + Math.cos(a) * s, p[1] + Math.sin(a) * s, a - GIRO[q.em], um); };
+    if (L.length) { const c0 = v.costas, d0 = v.depois; v.costas = function (B2, no, at) { c0.call(v, B2, no, at); for (const q of L) if (q.atras) { const p = no(0, SOBE[q.em]); B.peca(q.p.c, q.p.o, B.esc3, p[0], p[1], at, um); } }; v.depois = function (i, o, p, a) { d0.call(v, i, o, p, a); for (const q of L) if (!q.atras && o.k === q.em) poe(q, p, a); }; }
     if (ap.au && v.glow) v.glow.push({ x: 0, y: 26, n: ap.au === 2 ? 30 : 16, c: AURA[ap.au] });
     return v;
   }
@@ -69,5 +66,5 @@ window.ROUPEIRO = (() => {
     const c = r === 2 ? [1, .7, .18] : [.72, .4, 1], i = (r === 2 ? 1.5 : 1) * (menos() ? 1 : .88 + .12 * Math.sin(t * 2.6)); LZ.push({ x, y: y + 52, z: z - 16, r: r === 2 ? 130 : 105, c, i }, { x, y: y + 60, z: z + 24, r: 70, c, i: i * .45 });
   }
   const menos = () => typeof fxReduced === "function" && fxReduced();
-  return { converte, limpa, daConta, usa, confere, arte, naPrevia, raro, aura };
+  return { converte, limpa, daConta, usa, confere, arte, pedacos, SOBE, raro, aura };
 })();
