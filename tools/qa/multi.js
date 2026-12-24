@@ -262,7 +262,7 @@ async function player(b, uid, size, mobile) {
   const naSala = (p) => p.evaluate(() => ({ sala: !$('lobbyScr').classList.contains('hidden'), n: ONL.st.L.members.length, vest: VST.ui.on, id: ONL.st.id, pronto: ONL.st.L.members.map((m) => !!m.ready) }));
   const visto = (p, slot) => p.evaluate((slot) => { const m = ONL.st.L.members.find((q) => q.slot === slot); return JSON.stringify([m.look.hairColor, m.eq.chest, m.tint]); }, slot);
   const veste = async (p, cor, peca, tinta) => {
-    await p.evaluate(([cor, peca, tinta]) => { if (!SAVE.d.inv.includes(peca)) SAVE.d.inv.push(peca); VST.ui.look.hairColor = cor; VST.ui.eq.chest = peca; VST.ui.tint = tinta ? { [peca]: LOOK.SPRAY[tinta][0] } : {}; }, [cor, peca, tinta]);
+    await p.evaluate(([cor, peca, tinta]) => { if (!SAVE.d.inv.includes(peca)) SAVE.d.inv.push(peca); VST.ui.look.hairColor = cor; VST.ui.eq.chest = peca; const ac = peca === 'jaqueta_jeans' ? 'mochila_tatica' : 'pp_violao_roda'; if (!SAVE.d.inv.includes(ac)) SAVE.d.inv.push(ac); VST.ui.eq.acc1 = ac; VST.ui.tint = tinta ? { [peca]: LOOK.SPRAY[tinta][0] } : {}; }, [cor, peca, tinta]);
     await wait(300);
   };
   const pronto = (p) => p.evaluate(() => [...document.querySelectorAll('#vstScr .vsEnd .btn')].pop().click());
@@ -500,6 +500,8 @@ async function player(b, uid, size, mobile) {
   // v29.94: ARMÁRIO na pausa, no meio da partida: o jogo segue, a skin troca nos dois e ESC volta para a pausa
   if (!OLD) {
     const bon = await Promise.all(all.map((p) => p.evaluate(() => JSON.stringify([S.bots[0].lk.sig.length > 10, S.bots[0].lk.E.chest || S.bots[0].lk.E.torso]))));
+    // acessório da conta no corpo novo: cada um vê o do outro (só no visual noir)
+    for (const [n, p, id] of [['anfitrião vê o violão do convidado', A, 'pp_violao_roda'], ['convidado vê a mochila do anfitrião', B, 'mochila_tatica']]) { const r = await p.evaluate(() => { if (!window.ROUPEIRO || !window.ATELIE || !ATELIE.lig()) return null; const b = [...(S.bots || []), ...(S.mates || [])].find((q) => q.noVisual); return b ? { ac: b.noVisual.ac, n: ROUPEIRO.pedacos(b.noVisual).filter((q) => q.p).length } : { ac: [], n: 0 }; }); if (r) ok(r.ac.includes(id) && r.n > 0, n + ' ' + JSON.stringify(r)); }
     console.log('bonecos', bon.join(' | '));
     for (const [p, n, slot, outro] of [[A, 'anfitriao', 0, B], [B, 'convidado', 1, A]]) {
       await p.evaluate(() => { SAVE.d.wsk = (SAVE.d.wsk || []).concat('wsk_pistol_' + ARM.skins('pistol')[1].id, 'wsk_pistol_' + ARM.skins('pistol')[2].id); S.player.hp = S.player.maxHp; });
