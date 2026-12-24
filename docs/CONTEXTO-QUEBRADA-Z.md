@@ -17,7 +17,7 @@ Jogo 2D de sobrevivência por ondas de zumbis nas favelas do Rio (campanha "Hell
 
 ## Como uma mudança é feita
 1. **Não edite o `index.html` na mão.** Cada versão tem um script `tools/patches/vXX.YY-nome.js` (às vezes com uma pasta `vXX.YY-nome/` com .js/.css) que reescreve o `index.html` por substituições exatas (`rep(a, b)` que exige 1 ocorrência). Rodar: `node tools/patches/vXX.YY-nome.js index.html`. Assim a mudança é reaplicável e revisável.
-2. Suba a versão no mesmo patch: `QZ_VERSION` e `QZ_NOTE` no `index.html` (o jogo mostra o aviso de versão nova com isso) e `CACHE = "qz-vXX.YY"` no `sw.js`.
+2. Suba a versão no mesmo patch: `QZ_VERSION` e `QZ_NOTE` no `index.html` (o jogo mostra o aviso de versão nova com isso) e rode `node tools/noir/monta.js`, que escreve o `sw.js` com o `CACHE` novo.
 3. SQL novo vai em `supabase/migrations/vXX_YY_nome.sql`. **Quem aplica no Supabase é o dono** (só ele tem acesso). Marque como PENDENTE no registro até ele aplicar. Nunca mescle código que depende de SQL que ainda não foi aplicado.
 4. Teste no navegador de verdade: `node tools/serve.js` (serve em 127.0.0.1:8377) ou Playwright com `page.route` em `http://localhost/` — a trava de domínio do jogo só libera localhost e o domínio oficial. Há scripts de QA prontos em `tools/qa/*.js` (tiram prints em PC e celular). Guarde prints de tudo que o jogador vê.
 5. Abra PR para a `main` a partir de uma branch sua. **Nunca** `push` direto na `main` e nunca force-push nela.
@@ -34,8 +34,8 @@ Jogo 2D de sobrevivência por ondas de zumbis nas favelas do Rio (campanha "Hell
 - Commits no formato `feat:`, `fix:`, `chore:`, `docs:`… Um hook do template pode bloquear commit sem pedido explícito: diga ao seu Claude "pode commitar".
 - Jogo para público jovem: compras com limite de gasto, devolução em 7 dias, baú de sorteio só 18+, termos/LGPD. Não criar mecânica de pagamento sem falar com o dono.
 
-## Visual noir (v30.02, por enquanto só em /game/teste/)
-Enquanto o dono testa, o jogo no ar é a v30.01 e o noir abre em `teste/index.html` (montado por `tools/noir/teste.js`). O texto abaixo vale para esse jogo novo.
+## Visual noir (no ar desde a v30.02)
+**Depois de qualquer mudança no `index.html`, em `noir/`, `media/`, `audio/` ou `icons/`: `node tools/noir/monta.js`.** Ele gera o `sw.js`, a lista do offline e os pacotes de arte; não editar o `sw.js` na mão. Altura de tela em CSS: `var(--tela)`, nunca `100vh` (no Safari do iPhone o botão de voltar fica fora da tela).
 
 A direção visual do jogo é noir, feita pelo Diego. O `index.html` continua sendo o jogo (regras, física, ondas, loja, rede) e a pasta `noir/` desenha por cima em WebGL2, com a história, os chefes, as missões com a galera e os menus. **Antes de mexer em qualquer coisa que o jogador vê, ler `noir/CONTINUACAO.md` e `noir/docs/REGRAS-DE-ARTE.md`.** Desenho novo feito só no canvas antigo não aparece para quem joga (só com `?noir=0`).
 

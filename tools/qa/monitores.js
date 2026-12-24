@@ -24,7 +24,7 @@ const TAM = {
   // monitor em pé
   'pe-1080x1920': [1080, 1920],
   // celular deitado e tablet
-  'cel-844x390': [844, 390, 1], 'cel-667x375': [667, 375, 1], 'tab-1180x820': [1180, 820, 1],
+  'cel-844x390': [844, 390, 1], 'cel-667x375': [667, 375, 1], 'ip11-896x414': [896, 414, 1], 'ip11-safari-808x331': [808, 331, 1], 'ip11-pe-414x715': [414, 715, 1], 'tab-1180x820': [1180, 820, 1],
 };
 const T = (ms) => new Promise((r) => setTimeout(r, ms));
 const MEMB = [['Alfa', 0], ['Bravo', 1], ['Charlie', 2]].map(([name, slot]) => ({ slot, name, ready: true, me: slot === 0, friend: slot > 0, level: 9, best: 12, look: { skin: 2, eyes: 1, hairStyle: 3, hairColor: 1, body: 0 }, eq: { chest: 'moletom_capuz', legs: 'calca_moletom', feet: 'tenis_preto' } }));

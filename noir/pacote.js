@@ -1,7 +1,7 @@
 // PACOTE: a arte que o jogo pede para abrir vem junta em poucos arquivos grandes, em vez de uns 600 pequenos.
 // Quem usa continua pedindo "noir/pecas/x.png" como sempre: imagem e fetch de um arquivo do pacote são atendidos por aqui.
 // Pacote baixado fica guardado no aparelho (Cache Storage), então a segunda abertura não depende da internet. Um pedaço que falha ou para no meio é pedido de novo.
-// Montado por tools/noir/pacote.js. Mudou arte em noir/: rodar de novo (tools/noir/teste.js já roda).
+// Montado por tools/noir/pacote.js. Mudou arte em noir/: rodar de novo (tools/noir/monta.js já roda).
 "use strict";
 window.PACOTE = (() => {
   const DIR = "noir/pacote/", GUARDA = "qz-noir", TENTA = 7, PARADO = 20000, I = window.PACOTE_LISTA || { p: [], a: {} }, P = I.p.map((q) => ({ ...q, tem: 0, b: null, pr: null }));
