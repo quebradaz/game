@@ -173,21 +173,35 @@
       // 2) sons e mídia que o jogo usa
       const media = new Set(list.filter((u) => u !== "./").map((u) => new URL(u, GAME).href));
       html.replace(/["'(](media\/[^"')\s?#*]+\.(?:png|webp|jpg|mp3|ttf|woff2?|mp4|webm))/g, (m, u) => media.add(new URL(u, GAME).href));
-      const urls = [...media];
-      const sizes = await Promise.all(urls.map((u) => fetch(u, { method: "HEAD" }).then((r) => +r.headers.get("content-length") || 0, () => 0)));
-      total = got + sizes.reduce((a, b) => a + b, 0) || got + 1;
-      for (let i = 0; i < urls.length; i += 4) {
-        await Promise.all(urls.slice(i, i + 4).map(async (u) => {
+      // o jogo noir: a lista do sw.js diz tudo o que ele precisa para abrir sem internet. Vai para o mesmo lugar onde o jogo guarda (noir/offline.js).
+      // As cenas e as vozes baixam quando aparecem, ou pelo botão BAIXAR do menu do jogo
+      const linha = (n) => { const m = new RegExp("^self\\." + n + "=(.+);$", "m").exec(swTxt); return m ? JSON.parse(m[1]) : null; }, off = linha("QZ_OFF"), pac = linha("QZ_OFF\\.pac"), onde = new Map(), tam = new Map();
+      if (off && pac) {
+        const arq = await caches.open("qz-noir-arq"), pc = await caches.open("qz-noir"), tem = new Set([...await arq.keys(), ...await pc.keys()].map((r) => r.url));
+        const poe = (c, p, k, n) => { const u = new URL(p, GAME).href; media.delete(u); if (tem.has(k)) return; onde.set(u, [c, k]); tam.set(u, n); };
+        for (const [p, h, n] of off.base) poe(arq, p, new URL(p + (p.includes("?") ? "&" : "?") + "h=" + h, GAME).href, n);
+        for (const q of pac.p) poe(pc, "noir/pacote/" + q.n, new URL("noir/pacote/" + q.n, GAME).href, q.t);
+        await arq.put(new URL(off.pagina, GAME).href, new Response(idx.blob, { headers: { "Content-Type": idx.type || "text/html" } }));
+      }
+      const resto = [...media], urls = [...onde.keys(), ...resto];
+      await Promise.all(resto.map((u) => fetch(u, { method: "HEAD" }).then((r) => tam.set(u, +r.headers.get("content-length") || 0), () => 0)));
+      total = got + [...tam.values()].reduce((a, b) => a + b, 0) || got + 1;
+      S.miss = 0;
+      for (let i = 0; i < urls.length; i += 8) {
+        await Promise.all(urls.slice(i, i + 8).map(async (u) => {
           // arquivo que falhou (ou nome montado que não existe) não trava: o jogo baixa na hora se precisar
           try {
             const b = await getBytes(u, tick);
-            await cache.put(u, new Response(b.blob, { headers: { "Content-Type": b.type } }));
+            const [c, k] = onde.get(u) || [cache, u];
+            await c.put(k, new Response(b.blob, { headers: { "Content-Type": b.type } }));
           } catch (e) { S.miss = (S.miss || 0) + 1; }
         }));
       }
       // 3) service worker novo assume (ele apaga os caches de versões velhas)
       try { const reg = await navigator.serviceWorker.register("../sw.js", { scope: "../" }); await reg.update(); } catch (e) {}
       for (const k of keys) if (k !== "qz-v" + remote) await caches.delete(k);
+      // nada faltou: avisa o jogo que a base já está guardada
+      if (off && !S.miss) try { localStorage.setItem("qz_off", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("qz_off") || "{}"), { base: off.v }))); } catch (e) {}
       localStorage.setItem("qz_launcher_ver", remote);
       S.busy = 0; S.gameVer = remote; playState();
       stat("sGame", "ok", "v" + remote + " · pronto");
@@ -322,8 +336,8 @@
   }
   async function repair() {
     if (S.busy) return toast("Espere terminar o download.");
-    for (const k of await caches.keys().catch(() => [])) if (/^qz-v/.test(k)) await caches.delete(k);
-    localStorage.removeItem("qz_launcher_ver");
+    for (const k of await caches.keys().catch(() => [])) if (/^qz-(v|noir)/.test(k)) await caches.delete(k);
+    localStorage.removeItem("qz_launcher_ver"); localStorage.removeItem("qz_off");
     await D.clearHttpCache();
     closeDrawer(); toast("Baixando o jogo de novo...");
     checkGame();
