@@ -129,7 +129,7 @@ window.HERDA = (() => {
   setTimeout(() => { for (const k in IC) figura(IC[k]); for (const k of ["boom", "fogo", "veneno", "perf"]) figura("m_" + k); for (const k of ["caramelo", "robo", "turbo"]) dog(k); }, 1500);
 
   // ================= LOJA =================
-  { const st = document.createElement("style"), F = '"Century Gothic","Futura","Avenir Next","Segoe UI",sans-serif'; st.textContent = `
+  { const st = document.createElement("style"), F = 'Jost,"Century Gothic","Futura","Avenir Next","Segoe UI",sans-serif'; st.textContent = `
 body.noir.comLoja:not(#_) :is(#nh,#wt,#qzPer,#qzMis,#qzArs){visibility:hidden!important}body.noir.comLoja:not(#_) :is(#nh,#wt,#qzPer,#qzMis,#qzArs) *{visibility:hidden!important}
 body.noir #shop{font-family:${F};color:#d8c8a4;letter-spacing:.03em;background:radial-gradient(ellipse at 22% 40%,#2a1c10 0,#120d0a 46%,#070605 100%)}
 body.noir #shop :is(.shTab,.shCard,.shBtn,.shLogo,.shTimer,#shRound,.lh,.ldRow,.shDesc,.shSelName,.shCash,.shCash b,.tag,.cn,.cf,.rk,small,b,span,em){font-family:${F}!important;letter-spacing:.04em}

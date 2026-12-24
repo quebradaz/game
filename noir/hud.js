@@ -4,7 +4,7 @@
 body.noir{background:#000}body.noir #gameWrap{height:100%!important}body.noir #game{pointer-events:auto}
 body.noir #hud>*,body.noir #vignette,body.noir #hiObj,body.noir #hiRadio,body.noir #tutTip,body.noir #ntPop,body.noir .embFly,body.noir #qzBuffs,body.noir #qzVer{visibility:hidden!important}
 body.noir #hud>#onSay{visibility:visible!important}body.noir #tutTip *,body.noir #hud>*:not(#onSay) *{pointer-events:none!important}
-#nh{--hm:max(3vw,calc((100vw - 205vh)/2));position:fixed;inset:0;z-index:20;pointer-events:none;display:none;color:#d8c8a4;font-family:"Century Gothic","Futura","Avenir Next","Segoe UI",sans-serif;text-shadow:0 1px 4px #000,0 0 10px #000;letter-spacing:.02em}
+#nh{--hm:max(3vw,calc((100vw - 205vh)/2));position:fixed;inset:0;z-index:20;pointer-events:none;display:none;color:#d8c8a4;font-family:Jost,"Century Gothic","Futura","Avenir Next","Segoe UI",sans-serif;text-shadow:0 1px 4px #000,0 0 10px #000;letter-spacing:.02em}
 body.noir #nh{display:block}#nh canvas{image-rendering:pixelated}#nh>*{position:absolute}#nh .off{display:none!important}
 #nhDor{inset:0;opacity:0;background:radial-gradient(ellipse at center,#0000 45%,#4a0a06d9 115%);transition:opacity .25s}
 #nhVida{left:var(--hm);bottom:5vh;width:min(230px,26vw);height:7px;background:#0a0806a6;border:1px solid #7a633466}#nhVida u{position:absolute;left:0;top:0;bottom:0;background:#a5402e;transition:width .15s}#nhVida s{position:absolute;left:0;top:-6px;height:3px;background:#6f8fb8}
@@ -27,7 +27,7 @@ body.noir #nh{display:block}#nh canvas{image-rendering:pixelated}#nh>*{position:
 body.noir.playing #game{cursor:none}@media(prefers-reduced-motion:reduce){#nh *{animation:none!important}}`;
   const st = document.createElement("style"); st.textContent = css + `
 body #qmStamp{top:17vh;gap:2px}
-body .qmSt,body .qmSt.big{font:600 clamp(12px,1.9vh,18px)/1.3 "Century Gothic","Futura","Avenir Next","Segoe UI",sans-serif;letter-spacing:.3em;padding:2px 0;background:none;border:0;box-shadow:none;rotate:none;color:#e6b64c;text-shadow:0 1px 3px #000,0 0 10px #000}
+body .qmSt,body .qmSt.big{font:600 clamp(12px,1.9vh,18px)/1.3 Jost,"Century Gothic","Futura","Avenir Next","Segoe UI",sans-serif;letter-spacing:.3em;padding:2px 0;background:none;border:0;box-shadow:none;rotate:none;color:#e6b64c;text-shadow:0 1px 3px #000,0 0 10px #000}
 body .qmSt.big{font-size:clamp(14px,2.3vh,22px)}body .qmSt svg{display:none}body .qmSt b{color:#efe6d0;margin-left:.3em}`; document.head.append(st);
   const dicaTx = (e) => { const k = e.textContent; if (e._k !== k) { e._k = k; e._d = (e.innerText || k).replace(/^\s*DICA\s*/i, "").replace(/\s*OK\s*$/, "").trim(); } return e._d; }; // innerText recalcula a página: só quando o texto muda
   const nomeCh = () => { try { const c = HIST.camp() && ROTEIRO[M().id]; return c && c.chefe && c.chefe[S.round] && c.chefe[S.round].nome; } catch (e) { return ""; } };

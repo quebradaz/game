@@ -4,7 +4,7 @@
 (() => {
   const P = "noir/pecas/etapas/", ROTA = [["adega", "A ADEGA", 19, 77], ["lava", "LAVA-RÁPIDO", 30, 53], ["quadra", "A QUADRA", 18, 30], ["laje", "A LAJE", 34, 25], ["van", "A ESTRADA", 47, 50], ["posto", "O POSTO", 44, 78], ["cristo", "O CRISTO", 59, 27], ["copa", "COPACABANA", 66, 74], ["metro", "O METRÔ", 77, 53], ["lapa", "A LAPA", 82, 28]];
   const st = document.createElement("style"); st.textContent = `
-#qzPer{position:fixed;left:max(3vw,calc((100vw - 205vh)/2));top:3.2vh;z-index:38;display:none;font-family:"Century Gothic","Futura","Segoe UI",sans-serif}
+#qzPer{position:fixed;left:max(3vw,calc((100vw - 205vh)/2));top:3.2vh;z-index:38;display:none;font-family:Jost,"Century Gothic","Futura","Segoe UI",sans-serif}
 body.noir.playing #qzPer.on{display:block}#qzPer img{image-rendering:pixelated;display:block}
 #perRolo{width:30px;height:62px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 3px 5px #000);transition:transform .25s}#perRolo img{height:60px;margin:auto}#qzPer.aberto #perRolo{transform:rotate(-6deg) translateY(-2px)}
 #perFolha{position:absolute;left:38px;top:0;width:min(600px,74vw,112vh);aspect-ratio:300/184;background:url(${P}pergaminho-aberto.png) 0 0/100% 100%;image-rendering:pixelated;clip-path:inset(0 100% 0 0);opacity:0;visibility:hidden;pointer-events:none;filter:drop-shadow(0 8px 18px #000c);transition:clip-path .42s cubic-bezier(.2,.8,.2,1),opacity .15s,visibility 0s .42s;container-type:inline-size;color:#3a2413}

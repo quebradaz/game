@@ -157,8 +157,17 @@ window.ATELIE = (() => {
   function vestAmigo(p) { const o = p.noVisual; if (!o || !AT || !AC) return null; const v = vestDe("amigo" + (p.idx | 0), o); if (v) p.altB = ALT[o.alt][1]; return v; }
   // ---------- prévia: os mesmos ossos do jogo, desenhados numa grade de pixel só ----------
   const LW = 120, LH = 178, CX0 = 56, CHAO = 171;
-  function pose(tipo, t) { return dentro(() => { const M = B.E.marcos, I = M.id, A = M.rest.slice(), g = PI / 180, r = Math.sin(t * 1.8), an = tipo === "anda", f = t * .95; const cg = B.pernas(M, A, { m: "anda", a: an ? .85 : 0, fase: f, abre: an ? 0 : tipo === "molde" ? 13 : 7 }); A[I.peito] = (an ? 87 : 90 + r * .4) * g; A[I.bacia] = -90 * g; A[I.cabeca] = 90 * g;
-    for (const l of "LP") { const s = l === "P" ? -1 : 1, x = an ? Math.sin(f * 2 * PI + PI / 2) * s * 22 : 0; A[I["braco" + l]] = (tipo === "molde" ? (l === "P" ? -138 : -48) : -92 + x + (l === "L" ? 5 : 0)) * g; A[I["ante" + l]] = A[I["braco" + l]] + (tipo === "molde" ? 14 : 9 + Math.max(0, x) * .8) * g; A[I["mao" + l]] = A[I["ante" + l]] + 3 * g; } const h = B.assenta(M, A, cg, { desce: 0, pulo: 0 }), P = B.fk(M, A, 0, 0, []); return { A, P, h, os: M.os.map((o) => ({ t: o.t, k: o.k, lado: o.lado, plano: o.plano })) }; }); }
+  /** poses dos menus: corrida, chute, golpe, pulo e pancada levada, sempre em cima da pose parada */
+  function gesto(tipo, t, A, I, g, r) {
+    const u = t % 1, k = Math.sin(Math.min(1, u * 1.25) * PI), m = (q, v) => { A[I[q]] += (v * g - A[I[q]]) * k; };
+    if (tipo === "corre") { A[I.peito] = 80 * g; A[I.cabeca] = 86 * g; for (const l of "LP") { const x = Math.sin(t * .95 * 2 * PI + PI / 2) * (l === "P" ? -1 : 1) * 38; A[I["braco" + l]] = (-96 + x) * g; A[I["ante" + l]] = A[I["braco" + l]] + (78 + x * .3) * g; A[I["mao" + l]] = A[I["ante" + l]] + 8 * g; } }
+    else if (tipo === "chute") { m("coxaP", -8); m("canelaP", -4); m("peP", 60); m("peito", 104); m("bracoL", -40); m("anteL", 10); m("bracoP", -140); m("anteP", -110); }
+    else if (tipo === "golpe") { m("peito", 80); m("bracoP", -4); m("anteP", 2); m("maoP", 2); m("bracoL", -70); m("anteL", 40); }
+    else if (tipo === "pulo") { m("bracoP", -30); m("anteP", 10); m("bracoL", -150); m("anteL", -120); }
+    else if (tipo === "leva") { m("peito", 108); m("cabeca", 116); m("bracoP", -50); m("bracoL", -40); }
+  }
+  function pose(tipo, t) { return dentro(() => { const M = B.E.marcos, I = M.id, A = M.rest.slice(), g = PI / 180, r = Math.sin(t * 1.8), an = tipo === "anda" || tipo === "corre", f = t * .95; const cg = B.pernas(M, A, { m: tipo === "corre" ? "corre" : "anda", a: an ? .85 : 0, fase: f, abre: an ? 0 : tipo === "molde" ? 13 : 7 }); A[I.peito] = (an ? 87 : 90 + r * .4) * g; A[I.bacia] = -90 * g; A[I.cabeca] = 90 * g;
+    for (const l of "LP") { const s = l === "P" ? -1 : 1, x = an ? Math.sin(f * 2 * PI + PI / 2) * s * 22 : 0; A[I["braco" + l]] = (tipo === "molde" ? (l === "P" ? -138 : -48) : -92 + x + (l === "L" ? 5 : 0)) * g; A[I["ante" + l]] = A[I["braco" + l]] + (tipo === "molde" ? 14 : 9 + Math.max(0, x) * .8) * g; A[I["mao" + l]] = A[I["ante" + l]] + 3 * g; } gesto(tipo, t, A, I, g, r); const h = B.assenta(M, A, cg, { desce: 0, pulo: tipo === "corre" ? Math.max(0, Math.sin(f * 4 * PI - .9)) * 3 : 0 }), P = B.fk(M, A, 0, 0, []); return { A, P, h, os: M.os.map((o) => ({ t: o.t, k: o.k, lado: o.lado, plano: o.plano })) }; }); }
   /** desenha o personagem inteiro numa tela pequena; `toque` guarda de que peça veio cada pixel */
   function quadro(ap, tipo = "para", t = 0, toque) {
     const R = monta(ap), q = pose(tipo, t), D = new Uint8ClampedArray(LW * LH * 4), H = toque ? new Int32Array(LW * LH).fill(-1) : null;

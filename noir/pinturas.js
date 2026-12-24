@@ -38,12 +38,21 @@ window.PINTURA = (() => {
     const r = Object.assign({}, o, { de: im, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) }); return FEITA[k] = r;
   }
 
+  /** acessórios do armário (luneta, silenciador, coronha...) por cima da arma já pintada. A tela cresce para caber o que passa da ponta */
+  const COMAC = {}, FOLGA = [10, 9, 18, 8];
+  function comAc(o, id) {
+    let ts = []; try { ts = Object.values(ARM.accEq(id)).sort(); } catch (e) {} if (!o || !ts.length) return o; const pd = antiga(id, "padrao"), A = ARM.accDe(id); if (!pd) return o; const k = id + (o.k || "") + ts.join(), f = COMAC[k]; if (f && f.mae === o) return f;
+    const [L, T, D, B] = FOLGA, kx = o.w / pd.width, ky = o.h / pd.height, W = o.w + L + D, H = o.h + T + B, P = ts.map((t) => A[t] && { m: A[t], c: ARM.corta(id + ".acc-" + t) }).filter((q) => q && q.c);
+    const cresce = (c, ac) => { if (!c) return c; const [n, x] = G().novo(W, H); x.drawImage(c, L, T); if (ac) for (const q of P) x.drawImage(q.c, Math.round(L + q.m.o[0] * kx), Math.round(T + q.m.o[1] * ky), Math.max(1, Math.round(q.c.width * kx)), Math.max(1, Math.round(q.c.height * Math.max(ky, kx * .9)))); return n; }, anda = (v) => v && [v[0] + L, v[1] + T, ...v.slice(2)];
+    const r = Object.assign({}, o, { mae: o, k, tx: null, w: W, h: H, base: cresce(o.base, 1), movel: cresce(o.movel), pente: cresce(o.pente), quadros: o.quadros.map((c) => cresce(c, 1)), q: o.q.map((c) => cresce(c, 1)) }); for (const c of ["grip", "fore", "muz", "jan", "tubo", "pt", "pb", "pm"]) if (Array.isArray(o[c])) r[c] = anda(o[c]); return COMAC[k] = r;
+  }
+
   // ---------- peças no atlas do personagem ----------
   const VAGA = {}; let vez = 0;
-  function noAtlas(id, skin) {
-    const P = G().PO, o = pintada(id, skin); if (o === G().ARMA[id]) return P.AR[id]; const L = VAGA[id] || (VAGA[id] = []); let v = L.find((q) => q.o === o); if (v) { v.t = ++vez; return v.a; }
-    const B = G().B; if (L.length < MAX) { const p = (c) => B.poe3(c, o.grip[0], o.grip[1]); v = { a: { q: o.quadros.map(p), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && B.poe3(o.pente, o.pm[0], o.pm[1]), todo: p(o.q[0]) } }; L.push(v); }
-    else { v = L.reduce((a, b) => a.t < b.t ? a : b); const p = (c, q) => { B.ctx.clearRect(...q.c); B.ctx.drawImage(c, 0, 0, c.width, c.height, ...q.c); }; o.quadros.forEach((c, i) => p(c, v.a.q[i])); if (o.movel) p(o.movel, v.a.mov); if (o.pente) { p(o.pente, v.a.pente); p(o.pente, v.a.pmao); } p(o.q[0], v.a.todo); }
+  function noAtlas(id, skin, ac) {
+    const P = G().PO, p0 = pintada(id, skin), o = ac ? comAc(p0, id) : p0; if (o === G().ARMA[id]) return P.AR[id]; const L = VAGA[id] || (VAGA[id] = []); let v = L.find((q) => q.o === o); if (v) { v.t = ++vez; return v.a; }
+    const B = G().B, IG = L.filter((q) => q.o.w === o.w && q.o.h === o.h); if (L.length < MAX || !IG.length) { const p = (c) => B.poe3(c, o.grip[0], o.grip[1]); v = { a: { q: o.quadros.map(p), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && B.poe3(o.pente, o.pm[0], o.pm[1]), todo: p(o.q[0]) } }; L.push(v); }
+    else { v = IG.reduce((a, b) => a.t < b.t ? a : b); const p = (c, q) => { B.ctx.clearRect(...q.c); B.ctx.drawImage(c, 0, 0, c.width, c.height, ...q.c); }; o.quadros.forEach((c, i) => p(c, v.a.q[i])); if (o.movel) p(o.movel, v.a.mov); if (o.pente) { p(o.pente, v.a.pente); p(o.pente, v.a.pmao); } p(o.q[0], v.a.todo); }
     v.o = o; v.t = ++vez; const l = [...v.a.q, v.a.mov, v.a.pente, v.a.pmao, v.a.todo].filter(Boolean); for (const q of l) B.sobe(...q.c); return v.a;
   }
   const minha = (id) => { try { return ARM.eq(id); } catch (e) { return "padrao"; } };
@@ -51,7 +60,7 @@ window.PINTURA = (() => {
   function liga() {
     const P = G().PO, d0 = P.desenhaJogador;
     P.desenhaJogador = function (Q, r) {
-      const p = G().quem, volta = []; try { for (const w of Q.ws || []) { if (!w || !P.AR[w.id]) continue; const s = skinDe(p, w.id); if (s === "padrao" || volta.some((v) => v[0] === w.id)) continue; const a = noAtlas(w.id, s); if (a !== P.AR[w.id]) { volta.push([w.id, P.AR[w.id]]); P.AR[w.id] = a; } } return d0.call(P, Q, r); }
+      const p = G().quem, volta = []; try { for (const w of Q.ws || []) { if (!w || !P.AR[w.id]) continue; const s = skinDe(p, w.id), ac = p === S.player; if (s === "padrao" && !ac || volta.some((v) => v[0] === w.id)) continue; const a = noAtlas(w.id, s, ac); if (a !== P.AR[w.id]) { volta.push([w.id, P.AR[w.id]]); P.AR[w.id] = a; } } return d0.call(P, Q, r); }
       finally { for (const [id, a] of volta) P.AR[id] = a; }
     };
   }
@@ -76,6 +85,6 @@ window.PINTURA = (() => {
     const g = G().GRANADA[k]; if (!g || !sk || sk === "padrao" || !ARM.ok) return null; const n = k + "." + sk, im = antiga(k, sk), pd = antiga(k, "padrao"); if (!im || !pd) return null; if (GR[n] && GR[n].de === im) return GR[n];
     const t = tinta(pd, im, g.c); if (!t) return null; const c = t(g.c), x = MOTOR.textura(c); x.fonte = c; x.de = im; return GR[n] = x;
   }
-  const doChao = (id) => { const o = pintada(id, minha(id)); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
-  return { liga, nova, branca, granada, pintada, minha: (id) => pintada(id, minha(id)), texArma: doChao, skinDe, sig: () => { try { return JSON.stringify(SAVE.d.weq || 0) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
+  const doChao = (id) => { const o = comAc(pintada(id, minha(id)), id); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
+  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista: (id, skin) => { nova(id); const o = comAc(pintada(id, skin), id); return o && o.q[0]; }, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
 })();

@@ -8,7 +8,7 @@
   marca("hudFixo", [...document.querySelectorAll("[data-hud]")], "style", (e) => (e.getAttribute("style") || "").includes("fixed"));
 })();
 (() => {
-  const F = '"Century Gothic",CenturyGothic,"URW Gothic",AppleGothic,Futura,sans-serif', T = ":is(#pause,#over,#settings,#how)", st = document.createElement("style");
+  const F = 'Jost,"Century Gothic",CenturyGothic,"URW Gothic",AppleGothic,Futura,sans-serif', T = ":is(#pause,#over,#settings,#how)", st = document.createElement("style");
   st.textContent = `
 body.comTela:not(#_) :is(#nh,#wt,#hiRadio,#ckAviso,#qzPer),body.comTela:not(#_) :is(#nh,#wt,#hiRadio,#qzPer) *{visibility:hidden!important}
 ${T}.shadeFull{background:radial-gradient(ellipse at 50% 38%,#1c130cd9 0,#0b0806f2 58%,#050404fa 100%)!important}
