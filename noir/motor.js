@@ -141,7 +141,7 @@ void main(){ vec3 c=texture(uH,s).rgb; vec4 nn=texture(uNn,s); float d=texture(u
     float fr=mix(.12,1.,pow(clamp(1.-dot(-v,n),0.,1.),2.)); float t=3.+4.*h12(floor(p.xz)), st=9.; vec3 a=vec3(0.); float ok=0.;
     for(int i=0;i<uPasR;i++){ vec3 q=p+r*t; vec3 e=tela(q); if(e.x<0.||e.x>1.||e.y>1.||e.y<0.) break; float w=uCam.z-mundo(e.xy,texture(uD,e.xy).r).z; if(e.z>w+1. && e.z<w+80.+st){ float b=clamp(t*.012*(.4+nn.w*3.),0.,4.); a=textureLod(uH,e.xy,b).rgb; ok=smoothstep(1.,.86,e.y)*smoothstep(0.,.05,e.x)*smoothstep(1.,.95,e.x); break; } t+=st; st*=1.09; }
     c+=min(a,vec3(6.))*ok*fr*(1.-nn.w*1.6)*1.25; }
-  ivec2 ez=textureSize(uAr,0), e0=ivec2(floor(s*vec2(ez)-1.5)); vec4 ar=vec4(0.); for(int i=0;i<16;i++) ar+=texelFetch(uAr,clamp(e0+ivec2(i&3,i>>2),ivec2(0),ez-1),0); ar/=16.; vec3 pw=mundo(s,texture(uD,s).r); ar*=mix(1.,.4,smoothstep(-30.,2.,pw.z)*smoothstep(1.,6.,pw.y)); /* o ar na frente do personagem não lava a cor dele */ c=mix(c,uHaz*1.6+ar.rgb*.5,ar.a*.5)+ar.rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0.); o=vec4(min(c,vec3(60.)),1.); }`);
+  vec2 ez=vec2(textureSize(uAr,0)), e0=floor(s*ez-1.5)+1.; vec4 ar=(textureLod(uAr,e0/ez,0.)+textureLod(uAr,(e0+vec2(2.,0.))/ez,0.)+textureLod(uAr,(e0+vec2(0.,2.))/ez,0.)+textureLod(uAr,(e0+2.)/ez,0.))*.25; /* média de 4x4 pontos em 4 leituras: o filtro da placa já soma de 2 em 2 */ vec3 pw=mundo(s,texture(uD,s).r); ar*=mix(1.,.4,smoothstep(-30.,2.,pw.z)*smoothstep(1.,6.,pw.y)); /* o ar na frente do personagem não lava a cor dele */ c=mix(c,uHaz*1.6+ar.rgb*.5,ar.a*.5)+ar.rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0.); o=vec4(min(c,vec3(60.)),1.); }`);
   // ---------- 5. partículas: chuva, brasa, poeira, sangue, faísca ----------
   const pPar = prog(`in vec2 a; in vec4 b; in vec4 c; in vec4 e; out vec4 co; out vec2 q; ${PROJ}${LUZ}
 void main(){ q=a*2.-1.; vec3 p=b.xyz; vec2 d=e.xy; float L=length(d); vec2 t=L>.01?d/L:vec2(0,1), n=vec2(t.y,-t.x); p.xy+=n*(a.x-.5)*b.w+t*(a.y-.5)*(b.w+L);
@@ -161,9 +161,9 @@ void main(){ float so=step(900.,q.z), sm=q.z-so*1000.; vec2 g=floor(q.xy/1.35)*1
   const pSob = prog(TELA, `in vec2 s; out vec4 o; uniform sampler2D uH; uniform vec4 uP; void main(){ vec2 e=uP.xy; vec3 c=texture(uH,s).rgb*4.; c+=(texture(uH,s+vec2(e.x,0)).rgb+texture(uH,s-vec2(e.x,0)).rgb+texture(uH,s+vec2(0,e.y)).rgb+texture(uH,s-vec2(0,e.y)).rgb)*2.; c+=texture(uH,s+e).rgb+texture(uH,s-e).rgb+texture(uH,s+vec2(e.x,-e.y)).rgb+texture(uH,s+vec2(-e.x,e.y)).rgb; o=vec4(c/16.*uP.z,1.); }`);
   // ---------- 7. final: foco, curva de filme, cor, vinheta, grão ----------
   const pFim = prog(TELA, `in vec2 s; out vec4 o; ${POS}${RUIDO}
-uniform sampler2D uH,uB; uniform float uTime; uniform vec4 uF; uniform vec3 uTom; uniform vec3 uFoco; uniform float uSat;
+uniform sampler2D uH,uB; uniform float uTime; uniform vec4 uF; uniform vec3 uTom; uniform vec3 uFoco; uniform float uSat; uniform int uFo;
 vec3 filme(vec3 x){ x*=uF.x; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
-void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int i=0;i<8;i++){ float an=float(i)*.785; vec2 q=s+vec2(cos(an)/uAsp.x,sin(an))*(i%2==0?.004:.009); zf=max(zf,mundo(q,texture(uD,q).r).z); } // o que esta perto da lente borra tambem para fora do contorno
+void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int i=0;i<uFo;i++){ float an=float(i)*.785; vec2 q=s+vec2(cos(an)/uAsp.x,sin(an))*(i%2==0?.004:.009); zf=max(zf,mundo(q,texture(uD,q).r).z); } // o que esta perto da lente borra tambem para fora do contorno
   float co=max(clamp((zf-uFoco.x)/200.,0.,1.)*4.2*(zf>z+20.?.75:1.),clamp((-z-uFoco.y)/uFoco.z,0.,1.)*2.6);
   vec3 c=textureLod(uH,s,co).rgb; if(co>.4){ vec2 e=exp2(co)*.7/vec2(textureSize(uH,0)); c=(c+textureLod(uH,s+e,co).rgb+textureLod(uH,s-e,co).rgb+textureLod(uH,s+vec2(e.x,-e.y),co).rgb+textureLod(uH,s+vec2(-e.x,e.y),co).rgb)/5.; }
   c+=texture(uB,s).rgb*uF.y; c=filme(c); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06*uSat); c=mix(c*mix(vec3(.93,1.,1.06),vec3(1.05,1.,.93),smoothstep(.05,.6,l)),c,.35)*uTom;
@@ -175,7 +175,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
   ["b", "c", "e"].forEach((n, i) => { const l = gl.getAttribLocation(pPar.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); });
   const vf = gl.createVertexArray(); gl.bindVertexArray(vf); gl.bindBuffer(gl.ARRAY_BUFFER, bq); { const l = gl.getAttribLocation(pFum.p, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); } gl.bindBuffer(gl.ARRAY_BUFFER, bp); ["b", "c", "e"].forEach((n, i) => { const l = gl.getAttribLocation(pFum.p, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); });
   gl.bindVertexArray(vq);
-  let W = 0, H = 0, F = {}, Q = { esc: 1, som: 6, pasAr: 10, pasR: 26, ar: 2 };
+  let W = 0, H = 0, F = {}, Q = { esc: 1, som: 6, pasAr: 10, pasR: 26, ar: 2, nl: NL, nuv: 260, fo: 8, fino: 1 }, f11 = !!gl.getExtension("EXT_color_buffer_float");
   function alvo(w, h, fmt, mip, prof) {
     const t = fmt.map((f) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, mip ? 5 : 1, f, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f === gl.DEPTH_COMPONENT24 || prof && !mip ? gl.NEAREST : mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f === gl.DEPTH_COMPONENT24 || prof && !mip ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; });
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); const at = [];
@@ -190,7 +190,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     const a = cw * dpr, b = ch * dpr, k = Math.min(1, 1080 / b) * Q.esc, w = Math.max(320, Math.round(a * k)), h = Math.max(180, Math.round(b * k));
     if (w === W && h === H) return; W = w; H = h; cv.width = w; cv.height = h;
     for (const k2 in F) Array.isArray(F[k2]) ? F[k2].forEach(some) : some(F[k2]);
-    const X = gl.RGBA16F; F = { g: alvo(w, h, [gl.RGBA8, gl.RGBA8, gl.DEPTH_COMPONENT24], 0, 1), h: alvo(w, h, [X], 1), r: alvo(w, h, [X], 1), a: alvo(Math.ceil(w / Q.ar), Math.ceil(h / Q.ar), [X]), b: [] };
+    const X = Q.fino || !f11 ? gl.RGBA16F : gl.R11F_G11F_B10F; F = { g: alvo(w, h, [gl.RGBA8, gl.RGBA8, gl.DEPTH_COMPONENT24], 0, 1), h: alvo(w, h, [X], 1), r: alvo(w, h, [X], 1), a: alvo(Math.ceil(w / Q.ar), Math.ceil(h / Q.ar), [gl.RGBA16F]), b: [] };
     // partículas usam a profundidade da cena
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.r.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, F.g.t[2], 0);
     let x = w, y = h; for (let i = 0; i < 6; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); F.b.push(alvo(x, y, [X])); }
@@ -222,7 +222,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     }
     gl.disable(gl.DEPTH_TEST);
     // luzes: as que fazem sombra primeiro
-    const ls = c.luzes.filter((l) => l.i > .01 && l.x + l.r > c.cam.x - c.cam.mh * W / H * 1.4 && l.x - l.r < c.cam.x + c.cam.mh * W / H * 1.4).sort((a, b) => (b.flash || 0) - (a.flash || 0) || (b.som ? 1 : 0) - (a.som ? 1 : 0) || b.i * b.r - a.i * a.r).slice(0, NL);
+    const ls = c.luzes.filter((l) => l.i > .01 && l.x + l.r > c.cam.x - c.cam.mh * W / H * 1.4 && l.x - l.r < c.cam.x + c.cam.mh * W / H * 1.4).sort((a, b) => (b.flash || 0) - (a.flash || 0) || (b.som ? 1 : 0) - (a.som ? 1 : 0) || b.i * b.r - a.i * a.r).slice(0, Q.nl);
     ls.forEach((l, i) => { Lp.set([l.x, l.y, l.z, l.r], i * 4); Lc.set([l.c[0] * l.i, l.c[1] * l.i, l.c[2] * l.i, (l.flash ? 2 : l.som ? 1 : 0) + (l.limpo ? .5 : l.meio ? .25 : 0)], i * 4); Ld.set(l.dir ? [...l.dir, l.cone] : [0, 0, 0, 2], i * 4); });
     const cs = c.corpos.slice(0, NS); cs.forEach((s, i) => { Sr.set(s.r, i * 4); Su.set(s.uv, i * 4); Sz[i] = s.z; });
     const sl = c.sol, dn = (c.dentro || []).slice(0, 4), In = new Float32Array(8); dn.forEach((d, i) => In.set(d, i * 2)); const din = c.arDentro || c.ar;
@@ -239,7 +239,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0);
     base(pRef); liga(pRef, "uH", F.h.t[0], 3); liga(pRef, "uAr", F.a.t[0], 4); v3(pRef, "uHaz", c.ar.cor); i1(pRef, "uPasR", Q.pasR); q();
     // 5
-    const P = c.part.some((p) => p.nuv) ? c.part.filter((p) => p.nuv).sort((a, b) => a.z - b.z).slice(-260).concat(c.part.filter((p) => !p.nuv)) : c.part, n = Math.min(P.length, NP); let nf = 0; while (nf < n && P[nf].nuv) nf++;
+    const P = c.part.some((p) => p.nuv) ? c.part.filter((p) => p.nuv).sort((a, b) => a.z - b.z).slice(-Q.nuv).concat(c.part.filter((p) => !p.nuv)) : c.part, n = Math.min(P.length, NP); let nf = 0; while (nf < n && P[nf].nuv) nf++;
     if (n) {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, F.g.t[2], 0);
       for (let i = 0; i < n; i++) { const p = P[i], k = i * 12; pd[k] = p.x; pd[k + 1] = p.y; pd[k + 2] = p.z; pd[k + 3] = p.s; pd[k + 4] = p.c[0]; pd[k + 5] = p.c[1]; pd[k + 6] = p.c[2]; pd[k + 7] = p.a; pd[k + 8] = p.dx || 0; pd[k + 9] = p.dy || 0; pd[k + 10] = p.nuv ? p.s : 0; pd[k + 11] = p.luz ? 1 : 0; }
@@ -257,7 +257,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     for (let i = F.b.length - 1; i > 0; i--) { const b = F.b[i - 1], e = F.b[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); liga(pSob, "uH", e.t[0], 0); v4(pSob, "uP", [1 / e.w, 1 / e.h, .85, 0]); q(); }
     gl.disable(gl.BLEND);
     // 7
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); base(pFim); liga(pFim, "uH", F.r.t[0], 3); liga(pFim, "uB", F.b[0].t[0], 4); v4(pFim, "uF", [c.exp || 1, c.bri || .16, c.vin == null ? .85 : c.vin, 1 - (c.preto || 0)]); v3(pFim, "uTom", c.tom || [1, 1, 1]); f1(pFim, "uSat", c.sat == null ? 1 : c.sat); v3(pFim, "uFoco", c.foco || [90, 260, 1100]); q();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); base(pFim); liga(pFim, "uH", F.r.t[0], 3); liga(pFim, "uB", F.b[0].t[0], 4); v4(pFim, "uF", [c.exp || 1, c.bri || .16, c.vin == null ? .85 : c.vin, 1 - (c.preto || 0)]); v3(pFim, "uTom", c.tom || [1, 1, 1]); i1(pFim, "uFo", Q.fo); f1(pFim, "uSat", c.sat == null ? 1 : c.sat); v3(pFim, "uFoco", c.foco || [90, 260, 1100]); q();
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null);
   }
   // mundo -> tela (0..1), para rótulos do HUD

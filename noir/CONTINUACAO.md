@@ -42,6 +42,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | Assunto | Arquivos |
 |---|---|
 | Motor, ponte e HUD | `motor.js` `ponte.js` `hud.js` `telas.js` `espelhos.js` |
+| HUD de toque (celular) | `toque.js` (botões, AÇÃO, pausa, mapa, adiantar; QA em `tools/qa/toque.js`) |
+| Peso do desenho por aparelho | `leve.js` (5 níveis; desce e sobe pelos quadros por segundo, AJUSTES > qualidade fixa) |
 | Mapas e casas | `fases.js` `casas.js` `historia.js` |
 | Trechos entre capítulos | `etapas.js` (prólogo e base) `viagem.js` (van, posto, metrô, trem, túnel) `paredevan.js` |
 | História e cenas | `roteiro.js` (dados) `cinema.js` `palco.js` `momentos.js` `particulas.js` `duvida.js` `humano.js` `final.js` |

@@ -1,0 +1,35 @@
+// Peso do visual noir em cada aparelho (window.LEVE). O que custa é a placa de vídeo pintando ponto por ponto, então cada nível
+// mexe na resolução do desenho, no número de luzes, nas sombras, no reflexo e no ar iluminado. O jogo, a rede e o HUD não mudam.
+// Celular começa no nível 2, computador no 0. Se os quadros caem, desce; se sobra por um bom tempo, tenta subir uma vez só.
+// AJUSTES > qualidade continua mandando: ALTA, MÉDIA e BAIXA fixam o nível, AUTO deixa por conta daqui. A mesma escolha vale sozinho e online.
+"use strict";
+window.LEVE = (() => {
+  const N = [
+    { esc: 1, som: 6, pasAr: 10, pasR: 26, ar: 2, nl: 24, nuv: 260, fo: 8, fino: 1 },
+    { esc: .8, som: 4, pasAr: 6, pasR: 16, ar: 3, nl: 16, nuv: 130, fo: 4, fino: 0 },
+    { esc: .62, som: 3, pasAr: 4, pasR: 18, ar: 4, nl: 13, nuv: 70, fo: 0, fino: 0 },
+    { esc: .5, som: 1, pasAr: 3, pasR: 6, ar: 4, nl: 10, nuv: 40, fo: 0, fino: 0 },
+    { esc: .4, som: 0, pasAr: 2, pasR: 0, ar: 4, nl: 8, nuv: 24, fo: 0, fino: 0 }];
+  const pc = DEVP.kind === "pc", ini = pc ? DEVP.tier ? 2 : 0 : DEVP.kind === "forte" ? 1 : DEVP.kind === "fraco" ? 3 : 2, alto = pc ? 0 : 1, CH = "qz_noir_nivel";
+  let n = -1, modo = "", ema = 60, baixo = 0, bom = 0, espera = 0, antes = 0, trava = 0, teto = alto;
+  // o que o aparelho aguentou fica anotado por três dias
+  try { const [q, d] = (localStorage.getItem(CH) || "").split("|"); if (Date.now() - d < 2592e5) teto = Math.max(alto, Math.min(4, +q || 0)); } catch (e) {}
+  const poe = (q) => { q = Math.max(0, Math.min(4, q)); if (q === n || !MOTOR) return; n = q; MOTOR.qualidade(N[n]); espera = 1.2; baixo = bom = 0; };
+  const guarda = (q) => { teto = q; try { localStorage.setItem(CH, q + "|" + Date.now()); } catch (e) {} };
+  const escolha = () => { if (QUAL.mode === modo) return; modo = QUAL.mode; trava = 0; antes = 0; poe(modo === "alta" ? alto : modo === "media" ? pc ? 1 : 2 : modo === "baixa" ? 3 : Math.max(ini, teto)); };
+  const alvo = () => n >= 4 ? 30 : 60;
+  /** chamado a cada quadro da partida, no lugar do vigia do desenho antigo */
+  const vigia = (dt) => {
+    if (!window.PONTE || !PONTE.pronto) return false; escolha();
+    if ((espera -= dt) > 0) { ema = 0; return true; } ema = ema ? ema + (1 / dt - ema) * .05 : 1 / dt;
+    if (modo !== "auto" || trava) return true;
+    // desceu e nada melhorou: quem segura não é o desenho (bateria fraca prende a tela em 30). Volta a imagem boa e não mexe mais
+    if (antes && (bom += dt) > 2) { if (ema < antes * 1.08 && ema > 28) { trava = 1; antes = 0; guarda(alto); poe(ini); return true; } antes = 0; bom = 0; }
+    if (ema < alvo() * .84) { baixo += dt; bom = antes ? bom : 0; } else { baixo = Math.max(0, baixo - dt); if (ema > alvo() * .96) bom += dt; }
+    if (baixo > 1.2 && n < 4) { antes = ema; guarda(Math.max(teto, n + 1)); poe(n + 1); }
+    else if (!antes && bom > 25 && n > teto) poe(n - 1);
+    return true;
+  };
+  escolha();
+  return { vigia, escolha, poe, N, get nivel() { return n; }, get fps() { return ema; } };
+})();

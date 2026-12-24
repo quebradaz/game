@@ -255,3 +255,4 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:auto;font-s
 @media(max-height:480px) and (max-width:760px){.nm #lkPrev{width:88px!important;height:88px!important}#shGo,#shExit{font-size:10px!important;line-height:1!important;letter-spacing:0!important;padding:0 4px!important;min-width:0!important;white-space:normal}#shGo{flex:1 1 0!important}.shLogo{white-space:nowrap;flex:0 0 auto}#shRound{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shCash{font-size:15px!important}}
 /* criar personagem: a linha QUEM fica inteira (o nome subia no texto de baixo) */
 .nm .lkRow.lkBody{display:grid!important;flex:0 0 auto!important;min-height:auto!important}.nm .lkBodyC canvas{width:72px!important;height:72px!important}.nm .lkBodyC b{font-size:15px!important}
+#login.nm .panel h3{text-align:center!important;padding-inline:0!important;margin-inline:auto!important;width:100%!important}
