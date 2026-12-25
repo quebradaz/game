@@ -3,7 +3,7 @@
 // Quem entrega o que foi guardado é o offline-sw.js. A lista vem de tools/noir/offline.js.
 "use strict";
 window.OFFLINE = (() => {
-  const ARQ = "qz-noir-arq", LS = "qz_off", JUNTOS = 4, O = window.QZ_OFF, tem = "caches" in window && "serviceWorker" in navigator && !!O; let est = null, faz = "", feito = 0, total = 0, falta = null, el = null, erro = 0;
+  const ARQ = "qz-noir-arq", LS = "qz_off", JUNTOS = typeof DEVP !== "undefined" && DEVP.kind !== "pc" ? 2 : 4, O = window.QZ_OFF, tem = "caches" in window && "serviceWorker" in navigator && !!O; let est = null, faz = "", feito = 0, total = 0, falta = null, el = null, erro = 0;
   const le = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }, poe = (o) => { try { localStorage.setItem(LS, JSON.stringify(Object.assign(le(), o))); } catch (e) {} };
   const url = (p, h) => new URL(p + (p.includes("?") ? "&" : "?") + "h=" + h, document.baseURI).href, mb = (n) => Math.max(1, Math.round(n / 1e6)) + " MB", soma = (L) => L.reduce((s, q) => s + q[2], 0), espera = (ms) => new Promise((f) => setTimeout(f, ms));
   const pronto = (g) => le()[g] === O.v, livre = () => !document.hidden && typeof S !== "undefined" && S.mode !== "play" && navigator.onLine !== false;

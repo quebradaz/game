@@ -47,6 +47,6 @@ window.QZMENU = (() => {
   return { abre, fecha, fimVan, capa: (id) => CAPA[id] ? P + CAPA[id] + ".webp" : "" };
 })();
 // sons gravados: carrega os efeitos assim que o banco de som abre, para o primeiro toque já sair certo
-{ const t = setInterval(() => { try { if (!SOM.idx || !SOM.load) return; clearInterval(t); Object.keys(SOM.idx).filter((k) => k.startsWith("n_")).forEach((k, i) => setTimeout(() => SOM.load(k), i * 120)); } catch (e) {} }, 1500); }
+{ const t = setInterval(() => { try { if (!SOM.idx || !SOM.load) return; clearInterval(t); Object.keys(SOM.idx).filter((k) => k.startsWith("n_") && !/^n_(ad|lv|qd|cp|mo|do|ob|ag|me|tr|ca)_/.test(k) /* os dos chefes entram quando o chefe aparece (golpesom.js) */).forEach((k, i) => setTimeout(() => SOM.load(k), i * 120)); } catch (e) {} }, 1500); }
 // horda ao longe: na pausa entre ondas, à noite, eles se fazem ouvir
 { let q = 20; setInterval(() => { try { if (S.mode !== "play" || !S.player || CINE.on || CINE.filmeOn || S.period !== "noite") return; if (ETAPA.on && !/posto|tunel/.test(ETAPA.id)) return; if (--q > 0) return; q = 28 + Math.random() * 30; if (!S.zs.some((z) => z.state !== "dead" && Math.abs(z.x - S.player.x) < 260)) CINE.som.grava("horda", .22); } catch (e) {} }, 1000); }

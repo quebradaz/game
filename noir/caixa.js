@@ -1,0 +1,28 @@
+// CAIXA-PRETA: o jogo anota no próprio aparelho onde está. Se fechar ou parar sozinho, na volta dá para saber em que tela, mapa e onda foi.
+// Sai do jogo direito (ou guarda o app) = a anotação some. Fica só no aparelho, não vai para o servidor. Aparece no fim de AJUSTES.
+"use strict";
+window.CAIXA = (() => {
+  const VIVA = "qz_viva", L = "qz_quedas", t0 = Date.now(); let erro = "", prende = 0, pulso = Date.now();
+  const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }, poe = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const online = () => { try { return !!ONL.live(); } catch (e) { return false; } };
+  function onde() {
+    try {
+      if (window.CINE && CINE.filmeOn) return "numa cena da história"; if (S.mode === "menu") return "no menu";
+      const q = window.ETAPA && ETAPA.on ? "etapa " + ETAPA.id : M().name || M().id; return q + ", onda " + (S.round | 0) + (S.mode === "pause" ? ", na pausa" : "") + (online() ? ", online" : "");
+    } catch (e) { return "abrindo o jogo"; }
+  }
+  const foto = (o) => Object.assign({ em: Date.now(), min: Math.round((Date.now() - t0) / 6e4), onde: onde(), n: window.LEVE ? LEVE.nivel : null, voltas: typeof MOTOR !== "undefined" && MOTOR ? MOTOR.voltas : 0, erro, v: typeof QZ_VERSION !== "undefined" ? QZ_VERSION : "" }, o);
+  const anota = (q) => { const l = le(L) || []; l.unshift(q); poe(L, l.slice(0, 8)); mostra(); };
+  const vivo = () => { if (!document.hidden) poe(VIVA, foto()); };
+  const ant = le(VIVA); poe(VIVA, null);
+  addEventListener("error", (e) => { erro = String(e.message || "").slice(0, 160); });
+  document.addEventListener("visibilitychange", () => { pulso = Date.now(); if (document.hidden) poe(VIVA, null); else vivo(); });
+  addEventListener("pagehide", () => poe(VIVA, null));
+  setInterval(() => { const a = Date.now(), d = a - pulso; pulso = a; if (!document.hidden && d > 8000 && !prende) { prende = 1; anota(foto({ que: "parou por " + Math.round(d / 1000) + " s" })); setTimeout(() => { prende = 0; }, 60000); } vivo(); }, 2000);
+  function mostra() {
+    const l = le(L), c = document.querySelector("#settings .credits"); if (!c || !l || !l.length) return; let e = document.getElementById("cxQueda"); if (!e) { e = document.createElement("p"); e.id = "cxQueda"; e.className = "segNote"; c.before(e); }
+    const q = l[0]; e.textContent = "Última vez que o jogo " + q.que + ": " + new Date(q.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ", " + q.onde + ", " + q.min + " min aberto (v" + q.v + ", nível " + q.n + (q.voltas ? ", imagem voltou " + q.voltas + "x" : "") + (q.erro ? ", " + q.erro : "") + ")";
+  }
+  if (ant) anota(Object.assign(ant, { que: "fechou sozinho" })); else mostra();
+  return { anota: (que) => anota(foto({ que })), get lista() { return le(L) || []; }, onde };
+})();
