@@ -232,6 +232,7 @@
     const t = MOTOR.textura(c); t.fonte = c; const nome = "estojo_" + ch; tex[nome] = t; return estojos[ch] = { t, nome, tipo, prof: tipo === "maleta" ? 12 : 18, brilho: [-gw * .3, h - 8] };
   }
   const embDe = (m, b) => { const f = F.defDe(m), s = f && f.salas[b.room]; return s && s.emb; };
+  PT.caixaArma = estojo;
   PT.estojo = (b) => { const e = estojo(b.w, embDe(M(), b)); return e && { maleta: "MALETA ABERTA", caixote: "CAIXOTE", papelao: "CAIXA DE PAPELÃO", engradado: "ENGRADADO DA ADEGA", isopor: "ISOPOR", ferramentas: "CAIXA DE FERRAMENTAS", bolsa: "BOLSA ESPORTIVA" }[e.tipo]; };
   PT.frente = (m, b) => m.id === "quadra" && b.room === 1 ? -6 : 0;
   // ---------- hora e ar ----------
