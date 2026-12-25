@@ -141,6 +141,8 @@ const T = (ms) => new Promise((r) => setTimeout(r, ms));
   await T(1500);
   const te = await p.evaluate(() => { const q = S.player, w = q.ws[q.cur]; return { mode: S.mode, id: w && w.id, on: MAPA_ON, some: document.getElementById('arEst').classList.contains('hidden') }; });
   ok(te.mode === 'play' && te.id === 'aeteste' && te.on && te.some, 'TESTAR abre a partida de teste com a arma na mão');
+  // a troca de arma tem que acabar antes do tiro (em aparelho lento o relógio do jogo anda menos)
+  await p.waitForFunction(() => S.player.swapT <= 0 && S.player.fireT <= 0, null, { timeout: 20000 }).catch(() => {});
   await p.evaluate(() => { S.player.aim = 0; });
   const tiro = await p.evaluate(() => { const q = S.player, w = q.ws[q.cur], m = w.mag; fire(q); return [m, w.mag]; }).catch((e) => String(e));
   await T(60); await foto('7-teste-tiro');

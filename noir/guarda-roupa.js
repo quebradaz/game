@@ -26,19 +26,19 @@ window.ROUPEIRO = (() => {
   function converte(look, eq, tint) {
     const r = ATELIE.NOVO(), l = look || {}, e = eq || {}, tom = (t, i) => (t[i] || t[0] || [])[0]; r.blusa = "sem"; r.camiseta = "lisa"; r.cores = {}; r.ac = []; r.au = 0;
     const pele = tom(LOOK.SKIN_TONES, l.skin | 0), olho = tom(LOOK.EYES, l.eyes | 0), pelo = tom(LOOK.HAIR_COLS, l.hairColor | 0); if (ok(pele)) r.pele = pele; if (ok(olho)) r.olho = olho; if (ok(pelo)) r.corCabelo = r.corBarba = pelo; r.cabelo = CABELO[l.hairStyle | 0] ?? "c-curto"; if (l.body === 1) { r.corpo = "mulher"; r.rosto = "moca"; }
-    for (const s in e) { const id = e[s], it = id && I()[id]; if (!it) continue; const q = it.nv || UNICA[id] || PECA[it.slot + ":" + it.kind]; r.au = Math.max(r.au, it.rar === 4 ? 2 : it.rar === 3 || it.rar === 2 ? 1 : 0); if (!q) { if (r.ac.length < 4) r.ac.push(id); continue; }
-      r[q[0]] = q[1]; const c = cores(id, tint), k = ATELIE.SLOTS.includes(q[0]) ? q[0] + ":" + q[1] : q[1]; if (!c.length) continue; if (it.nv) { if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) r.cores[k] = [c[0]]; continue; } // roupa nova já vem com as cores dela; a tinta muda só a principal
+    for (const s in e) { const id = e[s], it = id && I()[id]; if (!it) { if (/^st_/.test(id) && window.PECAEST) PECAEST.falta(); continue; } const es = it.px && window.PECAEST, q = es ? PECAEST.lugar(it) : it.nv || UNICA[id] || PECA[it.slot + ":" + it.kind]; r.au = Math.max(r.au, it.rar === 4 ? 2 : it.rar === 3 || it.rar === 2 ? 1 : 0); if (!q) { if (r.ac.length < 4) r.ac.push(id); continue; }
+      r[q[0]] = q[1]; if (es) { if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) r.cores[ATELIE.SLOTS.includes(q[0]) ? q[0] + ":" + q[1] : q[1]] = [tint[id]]; continue; } const c = cores(id, tint), k = ATELIE.SLOTS.includes(q[0]) ? q[0] + ":" + q[1] : q[1]; if (!c.length) continue; if (it.nv) { if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) r.cores[k] = [c[0]]; continue; } // roupa nova já vem com as cores dela; a tinta muda só a principal
       const n = Math.max(1, (ATELIE.SLOTS.includes(q[0]) ? ATELIE.padrao(q[0], q[1]) : ATELIE.zonasDe(q[1])).length || 1), det = !/^(moletom|capuz|tatica|social|bermuda|abada|regata)$/.test(it.kind) && ok(it.d) ? it.d : c[1] || c[0]; // nessas a segunda cor do ateliê é a dobra do tecido
       r.cores[k] = Array.from({ length: Math.min(5, n) }, (_, i) => i === 0 ? c[0] : i === 1 ? det : c[1] || c[0]); }
     return r;
   }
   /** chamado por ATELIE.limpa: só passa peça que existe na conta e tem desenho próprio */
-  function limpa(o, r) { r.ac = Array.isArray(o.ac) ? [...new Set(o.ac)].filter((k) => typeof k === "string" && typeof LOOK !== "undefined" && Object.hasOwn(I(), k) && !PECA[I()[k].slot + ":" + I()[k].kind]).slice(0, 4) : []; r.au = o.au === 1 || o.au === 2 ? o.au : 0; }
+  function limpa(o, r) { if (Array.isArray(o.ac) && window.PECAEST && o.ac.some((k) => /^st_/.test(k) && !Object.hasOwn(I(), k))) PECAEST.falta(); r.ac = Array.isArray(o.ac) ? [...new Set(o.ac)].filter((k) => typeof k === "string" && typeof LOOK !== "undefined" && Object.hasOwn(I(), k) && !PECA[I()[k].slot + ":" + I()[k].kind]).slice(0, 4) : []; r.au = o.au === 1 || o.au === 2 ? o.au : 0; }
   // ---------- o que se leva por cima da roupa: desenho de aderecos.js, preso no osso certo ----------
   const ARTE = {};
   /** pedaços da peça; p = lugar deles no atlas do boneco, dois pontos do atlas para cada ponto do desenho */
   function arte(id) {
-    if (ARTE[id]) return ARTE[id]; const L = ADERECOS.desenha(id, I()[id]) || [], B = PONTE.G.B; for (const q of L) { const [x, y] = B.reserva(q.w * 2, q.h * 2); B.ctx.imageSmoothingEnabled = false; B.ctx.drawImage(q.c, 0, 0, q.w, q.h, x, y, q.w * 2, q.h * 2); B.sobe(x, y, q.w * 2, q.h * 2); q.p = { c: [x, y, q.w * 2, q.h * 2], o: [q.ox * 2, q.oy * 2] }; q.id = id + L.indexOf(q); } return ARTE[id] = L;
+    if (ARTE[id]) return ARTE[id]; const it = I()[id], L = (it.px && window.PECAEST ? PECAEST.pedacos(it) : ADERECOS.desenha(id, it)) || [], B = PONTE.G.B; L.forEach((q, i) => { q.id = id + i; }); if (id === "st_rascunho") return L; /* prévia do estúdio: não ocupa o atlas */ for (const q of L) { const [x, y] = B.reserva(q.w * 2, q.h * 2); B.ctx.imageSmoothingEnabled = false; B.ctx.drawImage(q.c, 0, 0, q.w, q.h, x, y, q.w * 2, q.h * 2); B.sobe(x, y, q.w * 2, q.h * 2); q.p = { c: [x, y, q.w * 2, q.h * 2], o: [q.ox * 2, q.oy * 2] }; } return ARTE[id] = L;
   }
   const pedacos = (ap) => (ap.ac || []).flatMap(arte);
   const GIRO = { cabeca: Math.PI / 2, peito: Math.PI / 2, coxaP: -Math.PI / 2 }, SOBE = { cabeca: 0, peito: 9, coxaP: 0 };
@@ -72,5 +72,5 @@ window.ROUPEIRO = (() => {
     const c = r === 2 ? [1, .7, .18] : [.72, .4, 1], i = (r === 2 ? 1.5 : 1) * (menos() ? 1 : .88 + .12 * Math.sin(t * 2.6)); LZ.push({ x, y: y + 52, z: z - 16, r: r === 2 ? 130 : 105, c, i }, { x, y: y + 60, z: z + 24, r: 70, c, i: i * .45 });
   }
   const menos = () => typeof fxReduced === "function" && fxReduced();
-  return { converte, limpa, daConta, usa, confere, arte, pedacos, SOBE, raro, aura };
+  return { esquece: (id) => { delete ARTE[id]; }, /** chegou peça nova do estúdio: se o que vale é a roupa da conta, veste de novo */ refaz: () => { try { if (localStorage.getItem(LS) === marca()) usa(); } catch (e) {} }, converte, limpa, daConta, usa, confere, arte, pedacos, SOBE, raro, aura };
 })();
