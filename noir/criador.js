@@ -11,7 +11,7 @@ window.CRIA = (() => {
   for (const D of Object.values(O)) if (Array.isArray(D.luz) && !(D.luz[4] >= 0)) D.luz[4] = .7; // oito peças não diziam a força da luz: buraco preto na tela
   for (const id in V) { const D = O[id], a = V[id]; if (!D) continue; D.arte = a; const kx = a.w / K / a.o[0], ky = a.h / K / a.o[1]; if (D.topo) D.topo = Math.round(D.topo * ky); if (D.luz) { D.luz = D.luz.slice(); D.luz[0] = Math.round(D.luz[0] * kx); D.luz[1] = Math.round(D.luz[1] * ky); } }
   /** Peça antiga cujo desenho não combina com o jogo novo: some da lista de escolher, mas o mapa guardado que a usa continua abrindo com ela. */
-  const velha = (D) => !D.arte && !D.linha && !D.marca && !D.vivo && D.cat !== "grafite" || /^(blindado-pm|blindado-leve|camburao-pm|tanque)$/.test(D.id);
+  const velha = (D) => !D.arte && !D.pz && !D.linha && !D.marca && !D.vivo && D.cat !== "grafite" || /^(blindado-pm|blindado-leve|camburao-pm|tanque)$/.test(D.id);
   for (const D of Object.values(O)) if (JUNTA[D.cat]) D.cat = JUNTA[D.cat];
   MAPA.CATS.splice(MAPA.CATS.findIndex((q) => q[0] === "natureza"), 1); for (const q of MAPA.CATS) q[1] = { graf: "MARCAS E PIXOS", verde: "PLANTAS E MATO" }[q[0]] || q[1];
   const nada = () => {}, posAba = Math.max(1, MAPA.CATS.findIndex((q) => q[0] === "bar")); MAPA.CATS.splice(posAba, 0, ...ABAS);
@@ -19,6 +19,32 @@ window.CRIA = (() => {
     if (a.parede) o.parede = 1; if (a.tras) o.tras = 1; if (a.faixa) Object.assign(o, { w, wm: [16, 12000], atras: 1 }); if (a.cresce) Object.assign(o, { w, wm: [70, 260], h, hm: [70, 200], cor: a.cor });
     if (a.luz) o.luz = [a.luz[0], a.luz[1], a.luz[2], a.luz[3] || "#ffb868", a.luz[4] || .7]; if (a.reto > .85 && !a.parede && !a.tras && !a.faixa && h < 70) o.topo = h;
     MAPA.def(JUNTA[a.aba] || a.aba, a.id, a.nome, nada, o); }
+
+  // pedaços de obra: textura que se repete, do tamanho e na distância que o autor quiser. É com eles que as fases do jogo são construídas
+  const OBRA = { reboco: ["Reboco", "p_reboco", "#d8d0c0"], tijolo: ["Tijolo", "p_tijolo", "#c8b8b0"], madeira: ["Madeira", "p_madeira", "#b0a090"], azulejo: ["Azulejo", "p_azulejo", "#c0d0d8"], cimento: ["Cimento", "p_cimento", "#b0b0b4"], muro: ["Muro", "p_muro", "#b0b0a8"], listras: ["Papel de parede", "p_listras", "#b8a080"], liso: ["Liso", "t_cimento", "#a0a0a0"] },
+    PISO_O = { cimento: ["Cimento", "t_cimento", "#c0c0c0"], ladrilho: ["Ladrilho", "t_ladrilho", "#d0d0d0"], asfalto: ["Asfalto", "t_asfalto", "#d0d0d0"], terra: ["Terra", "t_terra", "#e0e0e0"], areia: ["Areia", "t_areia", "#f0f0f0"], orla: ["Calçadão", "t_orla", "#f0f0f0"], paralelo: ["Paralelepípedo", "t_paralelo", "#e0e0e0"], calcada: ["Calçada", "t_calcada", "#ffffff"] };
+  MAPA.CATS.splice(posAba + ABAS.length, 0, ["n-obra", "PAREDES, BLOCOS E PISOS"]);
+  const obra = (id, nome, q, o) => MAPA.def("n-obra", id, nome, nada, Object.assign({ nova: 1, fixa: 1, atras: 1, pz: q[1], cor: q[2] }, o));
+  for (const k in OBRA) obra("ob-parede-" + k, "Parede: " + OBRA[k][0].toLowerCase(), OBRA[k], { w: 90, wm: [1, 6000], h: 80, hm: [1, 400], forma: "parede" });
+  for (const k in OBRA) obra("ob-bloco-" + k, "Bloco: " + OBRA[k][0].toLowerCase(), OBRA[k], { w: 40, wm: [1, 6000], h: 40, hm: [1, 400], forma: "bloco", fundo: 24 });
+  for (const k in PISO_O) obra("ob-piso-" + k, "Faixa de piso: " + PISO_O[k][0].toLowerCase(), PISO_O[k], { w: 120, wm: [1, 6000], h: 8, hm: [1, 400], forma: "piso" });
+  obra("ob-arcos", "Arcos da Lapa", ["", "p_reboco", "#e0d8c8"], { w: 460, wm: [120, 6000], h: 250, hm: [250, 250], forma: "cena", cena: (P) => P.arcos() });
+  obra("ob-escadaria", "Escadaria de azulejo", ["", "p_azulejo", "#b06858"], { w: 180, wm: [90, 500], h: 210, hm: [210, 210], forma: "cena", cena: (P) => P.escadona(0, P.W) });
+  obra("ob-mar", "Mar até o horizonte", ["", "t_agua", "#406878"], { w: 700, wm: [200, 6000], h: 40, hm: [40, 40], forma: "cena", cena: (P) => P.mar(-190) });
+  const corObra = (o) => { const k = (o.tm || 100) / 100; return [...hex(o.cor || "#ffffff").map((v) => v / 255 * k), 0]; };
+  /** Figura simples do pedaço, para pegar com o mouse e para a lista. */
+  function figObra(it, D) {
+    const w = Math.max(1, it.w || D.w), h = Math.max(1, it.h || D.h), ch = [it.t, w, h, it.cor || "", versao].join("|"); let f = FIG.get(ch); if (f) return f; const [c, x] = folha(w, h), im = /^p_/.test(D.pz) ? avulsa("noir/pecas/paredes/" + D.pz.slice(2) + ".png") : null; x.fillStyle = it.cor || D.cor; x.fillRect(0, 0, w, h);
+    if (im) { x.globalCompositeOperation = "multiply"; for (let a = 0; a < w; a += im.width / K) for (let b = h; b > 0; b -= im.height / K) x.drawImage(im, a, b - im.height / K, im.width / K, im.height / K); x.globalCompositeOperation = "source-over"; } else { x.fillStyle = "rgba(0,0,0,.18)"; for (let a = 0; a < w * h / 40; a++) x.fillRect(rui(a, 1) * w | 0, rui(a, 2) * h | 0, 2, 1); }
+    f = { c, w, h, ox: -Math.round(w / 2), oy: -h, reto: 1, meio: {} }; if (FIG.size > 700) FIG.clear(); FIG.set(ch, f); return f;
+  }
+  /** Desenha o pedaço no motor. */
+  function poeObra(P, o, D, sobe) {
+    const w = (o.w || D.w) * (o.ew || 1000) / 1000 * K, h = (o.h || D.h) * (o.eh || 1000) / 1000 * K, x0 = o.x * K - w / 2, x1 = x0 + w, y = (G - o.y) * K + sobe, c = corObra(o), n = P.tex[D.pz] ? D.pz : "t_cimento";
+    if (D.forma === "cena") return P.trecho(x0, w, () => D.cena(P)); if (!P.ve(P.X + x0, w, P.ZF)) return;
+    const z = o.pf > 3 ? zDe(o.pf) : o.zz || (D.forma === "parede" ? P.ZF + 2 : -40);
+    if (D.forma === "parede") P.parede(n, x0, x1, y, y + h, z, c); else if (D.forma === "bloco") P.bloco(n, x0, x1, y, y + h, z - (o.pr || D.fundo) * K, z, c); else P.chao(n, x0, x1, z - h, z, Math.max(.4, y), n === "t_calcada" ? [.42, 1.7, .55, 1] : [.36, 5, .5, .5], c);
+  }
 
   const IMG = new Map(), FIG = new Map(), TINTAS = new Map(); let versao = 0; const aviso = new Set();
   /** Arte de a. A do pacote do jogo quando ele já baixou; senão vem sozinha, pelo endereço. */
@@ -50,7 +76,7 @@ window.CRIA = (() => {
   const monta = (x, im, a, w, h) => { if (a.faixa || a.passo) { const p = a.passo || a.w; for (let q = 0; q < w; q += p) x.drawImage(im, 0, 0, Math.min(p, w - q), a.h, q, h - a.h, Math.min(p, w - q), a.h); return; } for (const [s, l, d, L] of eixo(a.w, w, a.cx || a.mx)) for (const [p, r, e, M] of eixo(a.h, h, a.cy || a.my)) if (l > 0 && r > 0) x.drawImage(im, s, p, l, r, d, e, L, M); };
   /** A figura nova da peça: c = no tamanho do jogo (para escolher, medir e contornar), hd = na escala do motor. Nada: a peça não tem arte nova. */
   function fig(it) {
-    const D = O[it.t], a = D.arte; if (!a || D.txt != null && !a.id && it.txt != null && it.txt !== D.txt) return null; const im = arte(a), mw = D.w ? (it.w || D.w) - D.w : 0, mh = D.h ? (it.h || D.h) - D.h : 0, W = Math.max(6, Math.round(a.w + mw * K)), H = Math.max(6, Math.round(a.h + mh * K));
+    const D = O[it.t], a = D.arte; if (D.pz) return figObra(it, D); if (!a || D.txt != null && !a.id && it.txt != null && it.txt !== D.txt) return null; const im = arte(a), mw = D.w ? (it.w || D.w) - D.w : 0, mh = D.h ? (it.h || D.h) - D.h : 0, W = Math.max(6, Math.round(a.w + mw * K)), H = Math.max(6, Math.round(a.h + mh * K));
     const ch = [it.t, W, H, it.cor || "", it.cor2 || "", it.c1 || "", it.c2 || "", it.est || "", it.est ? it.s : 0, im ? 1 : 0].join("|"); let f = FIG.get(ch); if (f) return f;
     const w = Math.max(2, Math.round(W / K)), h = Math.max(2, Math.round(H / K)), [c, x] = folha(w, h), meio = {}, puro = im && W === a.w && H === a.h && (!it.est || it.est === "a"); for (const [i, k] of [[0, "cx"], [1, "cy"]]) { const m = a[k] || a["m" + k[1]], t = i ? H - a.h : W - a.w; meio[i] = m && m[1] + t - m[0] > 8 ? [Math.round(m[0] / K), Math.round((m[1] + t) / K)] : null; }
     let hd = null; if (im) { const T = tingida(a, im, D, it); if (puro) hd = T; else { let g; [hd, g] = folha(W, H); monta(g, T, a, W, H); if (it.est && it.est !== "a") try { CEN.gasta(g, it.est, it.s || 1, D.mat || (D.cat === "predio" ? "parede" : "metal"), !D.parede && !D.soChao); } catch (e) {} } x.drawImage(hd, 0, 0, hd.width, hd.height, 0, 0, w, h); } else { x.fillStyle = "rgba(120,120,132,.35)"; x.fillRect(0, 0, w, h); }
@@ -190,7 +216,7 @@ window.CRIA = (() => {
     if (o.zz) return o.zz; const ZF = P.ZF, k = (n % 60) * .05; if (o.pf > 3) return zDe(o.pf); if (o.pf || o.cam === 2) return 20; if (o.cam) return -34 + k; if (o.z <= -1000) return D.tras ? ZF - 1 : ZF + 1 + k * .2; if (D.tras || D.zona) return ZF + k * .3; if (D.parede) return ZF + 4 + k; if (D.atras) return ZF + 6 + k; return o.y < G - 4 && !D.linha ? -56 + k : -52 + k;
   }
   function objeto(P, o, n, x) {
-    const D = O[o.t]; if (D.marca) return; if (/^(beco|escadaria)$/.test(o.t) && x.s.fora && x.s.itens.some((q) => (q.k === "saida" || q.k === "teto") && Math.abs(q.x - o.x) < 40)) return; if (x.e && !x.e.vivo) return; if (D.linha) return linha(P, o, x, D); if (D.vivo && !D.arte) return vivo(P, o, n, x, D);
+    const D = O[o.t]; if (D.marca) return; if (/^(beco|escadaria)$/.test(o.t) && x.s.fora && x.s.itens.some((q) => (q.k === "saida" || q.k === "teto") && Math.abs(q.x - o.x) < 40)) return; if (x.e && !x.e.vivo) return; if (D.linha) return linha(P, o, x, D); if (D.pz) return poeObra(P, o, D, x.sobe); if (D.vivo && !D.arte) return vivo(P, o, n, x, D);
     const f = MAPA.figObj(o), W = f.hd ? f.hd.width : f.w * K, H = f.hd ? f.hd.height : f.h * K, ex = x.e ? x.e.x - x.r.x0 : o.x, ey = x.e && x.e.y != null ? x.e.y - (o.y + MAPA.pe(o)) : 0, px = ex * K - W / 2, topo = D.parede ? o.y : o.y + f.oy, y = (G - topo - ey) * K - H + x.sobe, z = fundura(P, o, n, D), X = P.X; if (!P.ve(X + px, W, z)) return;
     let c = o.tm ? [o.tm / 100, o.tm / 100, o.tm / 100, 0] : D.parede || D.tras ? [.95, .95, .97, 0] : null; const nome = nomeTex(f), q = P.tex[nome]; if (!q) return;
     if (D.soChao) { const h = Math.min(120, H * 1.6), z0 = o.zz || -46; P.L.push({ tex: q, o: [X + px, y < 3 ? .6 : y + .6, z0], u: [W, 0, 0], w: [0, 0, h], n: [0, 1, 0], uv: o.vira ? [1, 1, 0, 0] : [0, 1, 1, 0], cor: c || [.95, .95, .95, 0], rug: .85 }); return; }
@@ -270,7 +296,7 @@ window.CRIA = (() => {
   // ==================== para a tela do criador ====================
   const EXPL = { gas: "botijao", barrel: "proto-tambor", bottles: "engradados", trash: "proto-lixo", screen: "" };
   /** Distância z em que cada coisa fica no motor. */
-  const prof = (o) => { const P = F(), D = o.k === "obj" && O[o.t]; if (!P) return 0; if (D) return D.linha ? o.pf ? 20 : o.zz || (o.cam ? -30 : -58) : D.soChao ? 20 : fundura(P, o, 30, D); return { perk: -54, loja: -48, geladeira: -56, mesa: -50, arma: -30, expl: -12, frente: 235, saida: P.ZF + 3, luz: -30, chave: P.ZF + 5, teto: o.t === "alley" ? P.ZF : 0 }[o.k] || 0; };
+  const prof = (o) => { const P = F(), D = o.k === "obj" && O[o.t]; if (!P) return 0; if (D && D.pz) return o.pf > 3 ? zDe(o.pf) : o.zz || (D.forma === "parede" ? P.ZF + 2 : D.forma === "cena" ? P.ZF : -40); if (D) return D.linha ? o.pf ? 20 : o.zz || (o.cam ? -30 : -58) : D.soChao ? 20 : fundura(P, o, 30, D); return { perk: -54, loja: -48, geladeira: -56, mesa: -50, arma: -30, expl: -12, frente: 235, saida: P.ZF + 3, luz: -30, chave: P.ZF + 5, teto: o.t === "alley" ? P.ZF : 0 }[o.k] || 0; };
   /** Arte de um item que não é peça (perk, loja, arma...), no motor: a textura, com w e h, e quanto ela desce do lugar. */
   function daCoisa(m, i, n, o) {
     const P = F(), T = P.tex; switch (o.k) {

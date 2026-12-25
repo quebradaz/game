@@ -1,5 +1,5 @@
   // as abas ficam em grupos: primeiro o assunto, depois o que há dentro dele. Aba de outro módulo que não está aqui cai em OUTRAS
-  const GRUPOS = [["CÔMODOS", ["salas"]], ["JOGO", ["jogo", "andar", "historia"]], ["LUZ", ["luz"]], ["PRÉDIOS", ["fachada", "predio", "estrut", "parede", "n-grade"]], ["RUA", ["rua", "infra", "comercio", "servico", "dia", "roda", "bairro", "militar"]], ["CASA", ["n-dentro", "sala", "cozinha", "quarto", "banho", "casa"]],
+  const GRUPOS = [["CÔMODOS", ["salas"]], ["JOGO", ["jogo", "andar", "historia"]], ["LUZ", ["luz"]], ["PRÉDIOS", ["fachada", "predio", "estrut", "n-obra", "parede", "n-grade"]], ["RUA", ["rua", "infra", "comercio", "servico", "dia", "roda", "bairro", "militar"]], ["CASA", ["n-dentro", "sala", "cozinha", "quarto", "banho", "casa"]],
     ["BAR E FESTA", ["bar", "adega", "musica", "fluxo", "esporte"]], ["ABRIGO", ["n-abrigo", "sobrev", "trampo", "n-metro"]], ["MATO E PIXO", ["verde", "graf", "grafite"]], ["MEXE", ["viva", "frente"]]];
   const abas = () => [["salas", "CÔMODOS"], ["luz", "LUZ"]].concat(MAPA.CATS); // lida na hora: outro módulo pode somar abas
   const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
