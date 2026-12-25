@@ -31,7 +31,7 @@ rep('if (o.k === "obj" && !o.pf && !O[o.t].zona && !O[o.t].parede', 'if (o.k ===
 rep('o.k === "obj" && !o.pf && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)\n', 'o.k === "obj" && !o.pf && (!window.CRIA || CRIA.tapa(o)) && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)\n');
 
 // teste, sala online e convidado: a arte das peças começa a chegar assim que o mapa é montado
-rep('    ST.prev = JSON.stringify(j);\n    const m = compila(j);', '    ST.prev = JSON.stringify(j);\n    if (window.CRIA) CRIA.prepara(j);\n    const m = compila(j);');
+rep('    ST.prev = JSON.stringify(j);\n    const m = compila(j);', '    ST.prev = JSON.stringify(j);\n    if (window.CRIA) { j = MAPA.solta(j); CRIA.prepara(j); }\n    const m = compila(j);');
 
 // ---------------------------------------------------------------- saídas novas
 rep('["gap", ', '["rombo", "Buraco na parede"], ["aberta", "Passagem aberta"], ["varal", "Beco com varal"], ["sucata", "Beco com sucata"], ["escadaria", "Beco com escadaria"], ["ferro", "Portão de ferro"], ["aco", "Porta de aço erguida"], ["gap", ');
@@ -39,7 +39,7 @@ rep('const l = t === "door" ? "porta" : t;', 'const l = { rombo: "hole", aberta:
 
 // ---------------------------------------------------------------- scripts
 const tag = s.match(/<script src="noir\/ponte\.js[^>]*><\/script>/); if (!tag) throw new Error("tag do ponte.js");
-rep(tag[0], tag[0] + '\n<script src="noir/criador-pecas.js?v=0"></script>\n<script src="noir/criador.js?v=0"></script>\n<script src="noir/criador-copia.js?v=0"></script>');
+rep(tag[0], tag[0] + '\n<script src="noir/criador-pecas.js?v=0"></script>\n<script src="noir/criador-texto.js?v=0"></script>\n<script src="noir/criador.js?v=0"></script>\n<script src="noir/criador-copia.js?v=0"></script>');
 
 for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter((f) => /^\d.*\.js$/.test(f)).sort() : []) require(path.join(PASTA, f))({ rep, corte, ler: (n) => fs.readFileSync(path.join(PASTA, n), "utf8"), get s() { return s; } });
 fs.writeFileSync(alvo, s); console.log(alvo + ": v" + V);

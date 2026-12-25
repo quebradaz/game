@@ -76,10 +76,10 @@ window.CRIA = (() => {
   const monta = (x, im, a, w, h) => { if (a.faixa || a.passo) { const p = a.passo || a.w; for (let q = 0; q < w; q += p) x.drawImage(im, 0, 0, Math.min(p, w - q), a.h, q, h - a.h, Math.min(p, w - q), a.h); return; } for (const [s, l, d, L] of eixo(a.w, w, a.cx || a.mx)) for (const [p, r, e, M] of eixo(a.h, h, a.cy || a.my)) if (l > 0 && r > 0) x.drawImage(im, s, p, l, r, d, e, L, M); };
   /** A figura nova da peça: c = no tamanho do jogo (para escolher, medir e contornar), hd = na escala do motor. Nada: a peça não tem arte nova. */
   function fig(it) {
-    const D = O[it.t], a = D.arte; if (D.pz) return figObra(it, D); if (!a || D.txt != null && !a.id && it.txt != null && it.txt !== D.txt) return null; const im = arte(a), mw = D.w ? (it.w || D.w) - D.w : 0, mh = D.h ? (it.h || D.h) - D.h : 0, W = Math.max(6, Math.round(a.w + mw * K)), H = Math.max(6, Math.round(a.h + mh * K));
-    const ch = [it.t, W, H, it.cor || "", it.cor2 || "", it.c1 || "", it.c2 || "", it.est || "", it.est ? it.s : 0, im ? 1 : 0].join("|"); let f = FIG.get(ch); if (f) return f;
-    const w = Math.max(2, Math.round(W / K)), h = Math.max(2, Math.round(H / K)), [c, x] = folha(w, h), meio = {}, puro = im && W === a.w && H === a.h && (!it.est || it.est === "a"); for (const [i, k] of [[0, "cx"], [1, "cy"]]) { const m = a[k] || a["m" + k[1]], t = i ? H - a.h : W - a.w; meio[i] = m && m[1] + t - m[0] > 8 ? [Math.round(m[0] / K), Math.round((m[1] + t) / K)] : null; }
-    let hd = null; if (im) { const T = tingida(a, im, D, it); if (puro) hd = T; else { let g; [hd, g] = folha(W, H); monta(g, T, a, W, H); if (it.est && it.est !== "a") try { CEN.gasta(g, it.est, it.s || 1, D.mat || (D.cat === "predio" ? "parede" : "metal"), !D.parede && !D.soChao); } catch (e) {} } x.drawImage(hd, 0, 0, hd.width, hd.height, 0, 0, w, h); } else { x.fillStyle = "rgba(120,120,132,.35)"; x.fillRect(0, 0, w, h); }
+    const D = O[it.t], a = D.arte; if (D.pz) return figObra(it, D); const outro = D.txt != null && it.txt != null && it.txt !== D.txt, TX = window.CRIA_TEXTO, novo = outro && !(a && a.id) && TX && TX.LUGAR[it.t]; if (!a || outro && !a.id && !novo) return null; const im = arte(a), mw = D.w ? (novo ? Math.max(it.w || D.w, TXT.cresce(it, D)) : it.w || D.w) - D.w : 0, mh = D.h ? (it.h || D.h) - D.h : 0, W = Math.max(6, Math.round(a.w + mw * K)), H = Math.max(6, Math.round(a.h + mh * K));
+    const ch = [it.t, W, H, it.cor || "", it.cor2 || "", it.c1 || "", it.c2 || "", it.est || "", it.est ? it.s : 0, im ? 1 : 0, novo ? it.txt + (document.fonts.check('16px "Quebrada Letreiro"') ? 1 : 0) : ""].join("|"); let f = FIG.get(ch); if (f) return f;
+    const w = Math.max(2, Math.round(W / K)), h = Math.max(2, Math.round(H / K)), [c, x] = folha(w, h), meio = {}, puro = im && !novo && W === a.w && H === a.h && (!it.est || it.est === "a"); for (const [i, k] of [[0, "cx"], [1, "cy"]]) { const m = a[k] || a["m" + k[1]], t = i ? H - a.h : W - a.w; meio[i] = m && m[1] + t - m[0] > 8 ? [Math.round(m[0] / K), Math.round((m[1] + t) / K)] : null; }
+    let hd = null; if (im) { const T = tingida(a, im, D, it); if (puro) hd = T; else { let g; [hd, g] = folha(W, H); if (novo) { const q = TX.limpa(it.t, T, a.w, a.h, a.f + (T === im ? "" : (it.cor || "") + (it.c1 || "") + (it.c2 || "") + (it.cor2 || ""))); monta(g, q.c, a, W, H); TX.escreve(g, it.t, it.txt, q.cor, W - a.w); } else monta(g, T, a, W, H); if (it.est && it.est !== "a") try { CEN.gasta(g, it.est, it.s || 1, D.mat || (D.cat === "predio" ? "parede" : "metal"), !D.parede && !D.soChao); } catch (e) {} } x.drawImage(hd, 0, 0, hd.width, hd.height, 0, 0, w, h); } else { x.fillStyle = "rgba(120,120,132,.35)"; x.fillRect(0, 0, w, h); }
     f = { c, hd, arte: a, nome: puro && hd === im ? nomeDe(a.f) : "", ox: -Math.round(w / 2), oy: D.parede ? 0 : D.soChao ? a.oy : -h, w, h, reto: a.reto, meio }; if (FIG.size > 700) FIG.clear(); if (im) FIG.set(ch, f); return f;
   }
   /** MAPA.estica chama: a mesma figura, nos mesmos trechos, também em alta. */
@@ -288,6 +288,8 @@ window.CRIA = (() => {
   }
   function luzes(P, m, r, i, d, s) {
     const t = P.t, pr = P.S, X0 = r.x0;
+    // cômodo com lâmpada demais vira neblina: a claridade somada tem teto
+    if (r._luz == null) { let q = 0; for (const l of m.lights) if (l.x >= r.x0 && l.x <= r.x1 && l.i > .02) q += l.i * l.r; q *= 1.75 / (r.x1 - r.x0); r._luz = q > 1.4 ? 1.4 / q : 1; }
     for (const l of m.lights) {
       if (l.x < r.x0 - 1 || l.x >= r.x1 + 1 || !(l.i > .02)) continue; const o = l.lz, D = o && MAPA.LUZES.TIPOS[o.t], x = (l.x - X0) * K, y = (G - l.y) * K; let c = cor3(l.c || "#ffd58a"), k = l.i, q = {}; const padrao = !l.c || /^#ffd58a$/i.test(l.c), quente = /^#ff[c-f]/i.test(l.c || "#ff"); if (padrao) c = [1, .55, .22]; else if (quente) c = [1, Math.min(.72, c[1]), Math.min(.45, c[2])];
       if (l.fl === "falha") k *= P.falha(l.x % 97); else if (l.fl) k *= P.tre(l.x, .06); let z = l.neon ? -30 : -18, rr = l.r * K * 1.75, f = 3.4;
@@ -296,7 +298,7 @@ window.CRIA = (() => {
       else if (l.o && l.o.t === "nz-poste-luz-noir") { if (padrao) c = [1, .68, .34]; z = -30; rr = 300; f = 4; q = { dir: [0, -1, 0], cone: .72, som: 1 }; pr.push({ x: P.X + x, y: y - 6, z: -22, r: 70, c, i: 2 * k }); }
       else if (l.o && /^#ff[3-9]/i.test(l.c)) { c = [1, .42, .12]; z = -26; rr = Math.max(150, l.r * 2.3); f = 3.4; q = { som: 1 }; } // fogo clareia para todo lado
       else if (l.fl) { q = { dir: P.nrm([0, -1, .16]), cone: .5, som: 1 }; rr = l.r * 2.5; f = 3.3 / .95; pr.push({ x: P.X + x, y: y - 3, z: -22, r: rr * .36, c, i: 1.5 * k }); }
-      if (!P.ve(P.X + x - rr, rr * 2, z)) continue; P.luz(x, y, z, cl(rr, 40, 620), c, f * k, q);
+      if (r._luz < .55) q.limpo = 1; else if (r._luz < .9) q.meio = 1; if (!P.ve(P.X + x - rr, rr * 2, z)) continue; P.luz(x, y, z, cl(rr, 40, 620), c, f * k * r._luz, q);
     }
   }
   // ==================== para a tela do criador ====================
