@@ -25,6 +25,18 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.11 — 2026-12-25 — saiu do jogo tudo que sobrava do visual antigo
+- Quem: dono (thread "Ligar jogo novo ao sistema atual"), que pediu para eliminar os assets e o visual de antes e manter o de hoje
+- Status: NO AR (PR #NN, 25/12), publicado com ok do dono
+- O que mudou: **para quem joga a cara é a mesma, só fica mais leve.** O `index.html` caiu de 3,8 para 3,0 MB, o jogo abre em metade do tempo no teste (5,4 s para 2,7 s, celular simulado) e o preparo de cada mapa foi de uns 250 ms para 1 ms. Saíram: o desenho antigo de cenário, zumbis, chefes, boneco, luz, efeitos e cenas; o menu antigo que ficava escondido atrás do novo (vídeo, imagens, logo e abertura); o desenho antigo de 392 peças do criador de mapas que já têm arte nova; 1.090 arquivos de imagem e vídeo sem uso.
+- **`?noir=0` não existe mais.** Aparelho sem WebGL2, sem internet na primeira vez ou em que o desenho parou vê um aviso claro com TENTAR DE NOVO, no lugar do visual antigo.
+- Launcher do PC: fundo e novidades com imagens do jogo novo (launcher/img/, news.json).
+- Online: nada mudou na rede. O clima, os mapas e as peças saem iguais aos da versão anterior (comparados campo a campo).
+- Arquivos principais: tools/patches/v30.11-limpeza.js + tools/patches/v30.11-limpeza/; tools/noir/cortes.js (troca função pelo nome) e tools/noir/poda.js (tira o que ninguém usa); noir/ponte.js (`recado`, `parou`); media/hitbox/silhuetas.json (silhueta dos zumbis que diz se o tiro pegou na cabeça, no lugar das folhas antigas); prints production/qa/evidence/limpeza-v30.11/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.11, CACHE qz-v30.11
+- Pendências / cuidados: **patch de versão antiga não roda mais em cima da main; servem de histórico.** O patch da limpeza precisa de acorn e eslint-scope (NODE_PATH para uma pasta fora do repositório) e não deve ser rodado de novo. Se uma função "sumiu", é porque nada a chamava. As funções que só os testes de tools/qa chamam ficaram. Continuam no código, para abrir mapa guardado: cômodos prontos antigos (ZONES), grafites e as peças sem arte nova. Apagados porque testavam ou geravam o desenho antigo: mapas-25d, efeitos, luz, menu-intro, buraco, arte-fora, cinto e estudio (tools/qa), tools/cenarios, tools/efeitos, assets/cenarios e a skill mapa-25d. Já falhavam antes e seguem: "admin vê os estúdios" (mapas.js), 13 checagens do mapas-extra.js, "a campanha segue pela rota de antes" (tudo-editavel.js), a troca de fase e os espinhos do Observador no multi.js (o chefe da Adega hoje é outro) e o erro de página "reading 'items'". multi.js ganhou --sem-chefes, para rodar em duas partes. Falta conferir em iPhone de verdade.
+
 ### v30.10 — 2026-12-25 — criador de mapas refeito no visual novo
 - Quem: dono (thread "Refazer criador de mapas no visual novo"); a arte das peças é do amigo (Diego, PR #125 e v30.02)
 - Status: NO AR (PR #144, 25/12), publicado com ok do dono

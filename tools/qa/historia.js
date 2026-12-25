@@ -17,7 +17,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const p = await ctx.newPage(), foto = (n) => p.screenshot({ path: path.join(OUT, N + n + '.png') });
   p.on('pageerror', (e) => { bad++; console.log('ERRO de página', e.message, (e.stack || '').split('\n')[1]); });
   await p.goto('http://localhost/', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.MAPA && window.HIST && INK.ok && window.ARM && ARM.ok && ARTIMG.noite && ARTIMG.noite.width, null, { timeout: 30000 });
+  await p.waitForFunction(() => window.MAPA && window.HIST && INK.ok && window.ARM && ARM.ok && (window.PONTE && PONTE.pronto), null, { timeout: 30000 });
   await p.waitForTimeout(1200);
   await p.evaluate(() => { try { acctHome(); } catch (e) {} SAVE.push = () => {}; window.__run = []; for (const k of ['startRun', 'endRun']) { const f = NET[k]; NET[k] = function () { __run.push(k + ':' + JSON.stringify(arguments[0])); return f.apply(this, arguments); }; } });
 

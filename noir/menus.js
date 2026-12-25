@@ -22,7 +22,7 @@ window.NMENU = (() => {
 
   // ---------- menu principal ----------
   const T = $("title"), M = T.querySelector(".tMenu"), R = T.querySelector(".tRow"); document.body.classList.remove("qm"); document.body.classList.add("nmOn");
-  T.querySelector(".qmLogo,#tLogo").style.display = "none"; T.prepend(el("div", "nmMarca", "Quebrada Z<small>Hell de Janeiro</small>"));
+  T.prepend(el("div", "nmMarca", "Quebrada Z<small>Hell de Janeiro</small>"));
   const lado = el("div", "nmLado"); T.append(lado); for (const s of [".tMarcus", ".tChips", ".qmTopR"]) { const e = T.querySelector(s); if (e) lado.append(e); }
   const pe = el("div", "nmPe", "<p></p><div class='nmDia'></div>"); T.append(pe);
   const txt = (b, t) => { const n = [...b.childNodes].find((q) => q.nodeType === 3 && q.data.trim()); if (n) n.data = t; else b.append(t); };

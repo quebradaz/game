@@ -1,24 +1,30 @@
-// PONTE: liga o jogo (regras, mapas, online, loja) ao motor noir. O jogo desenha em 7 camadas (cena(), LUZ3.vai):
-// 0 ceu, 1 fundo, 2 cenario, 3 gente e coisas, 4 frente, 5 brilho, 6 mira e texto. Aqui 0 a 4 viram planos numa cena 3D com luz de verdade;
-// gente, zumbi, arma, sangue e fogo sao corpos do motor. 5 e 6 ficam por cima, na tela de sempre.
+// PONTE: liga o jogo (regras, mapas, online, loja) ao motor noir, que é o único desenho do jogo desde a limpeza do visual antigo.
+// Cenário, gente, zumbi, arma, sangue e fogo são do motor (tela #tela); mira e textos ficam por cima, no canvas #game.
 // Mundo do jogo -> mundo do motor: x*K e (G0-y)*K. K = 90/62: a mesma pessoa, na escala nova.
 "use strict";
 (() => {
-  const PT = window.PONTE = { pronto: false, erro: 0 }, UR = new URLSearchParams(location.search);
-  /** o jogo novo ainda está baixando? Mostra o aviso, chama fn quando terminar e devolve true. Pronto (ou aparelho sem WebGL2, que joga no visual simples): devolve false */
+  const PT = window.PONTE = { pronto: false, erro: 0 };
+  /** o jogo novo ainda está baixando? Mostra o aviso, chama fn quando terminar e devolve true. Se o aparelho não abre o desenho (sem WebGL2), o aviso explica e fica. Pronto: devolve false */
   let espera = null;
+  /** Aviso de tela cheia com o motivo e o botão de abrir de novo. */
+  const recado = (el) => {
+    const [t, x] = PT.caiu ? ["A internet caiu no meio do carregamento", ""] : PT.pronto ? ["O desenho do jogo parou", "Seu progresso está guardado."] : ["Este aparelho não conseguiu abrir o jogo", "Feche outros aplicativos e tente de novo. Se continuar, atualize o navegador ou jogue em outro aparelho."];
+    el.innerHTML = "<b>" + t + "</b><small>" + x + "</small>"; const b = document.createElement("button"); b.type = "button"; b.textContent = "TENTAR DE NOVO"; b.onclick = () => location.reload(); el.append(b);
+  };
+  /** No meio da partida o desenho falhou de vez (quatro quadros seguidos): em vez de tela preta, o aviso. */
+  PT.parou = () => { if (PT.erro < 4 || document.getElementById("nmCarga") || !/^(play|pause)$/.test(S.mode)) return; const el = document.createElement("div"); el.id = "nmCarga"; document.body.append(el); recado(el); };
   PT.falta = (fn) => {
-    if (PT.pronto || PT.erro > 3 && !PT.caiu) return false;
+    if (PT.pronto && PT.erro < 4) return false;
     const novo = !espera; espera = fn; if (!novo) return true;
     const el = document.createElement("div"); el.id = "nmCarga"; el.innerHTML = "<b>Preparando a cidade</b><i></i><small></small>"; document.body.append(el); const pc = el.querySelector("small");
-    const t = setInterval(() => { if (PT.caiu) { clearInterval(t); el.innerHTML = "<b>A internet caiu no meio do carregamento</b>"; const b = document.createElement("button"); b.type = "button"; b.textContent = "TENTAR DE NOVO"; b.onclick = () => location.reload(); el.append(b); return; } if (!PT.pronto && PT.erro < 4) { pc.textContent = PT.anda(); return; } clearInterval(t); el.remove(); const f = espera; espera = null; f(); }, 100);
+    const t = setInterval(() => { if (PT.erro > 3) { clearInterval(t); recado(el); return; } if (!PT.pronto && PT.erro < 4) { pc.textContent = PT.anda(); return; } clearInterval(t); el.remove(); const f = espera; espera = null; f(); }, 100);
     return true;
   };
   /** quanto da arte já chegou, para mostrar na tela */
   PT.anda = () => { const q = window.PACOTE ? PACOTE.quanto() : 1; return q < 1 ? Math.floor(q * 100) + "%" : "quase lá"; };
-  /** para a sala online: 1 = joga nos mapas novos, 0 = nos antigos (sem WebGL2), 2 = ainda baixando */
+  /** para a sala online: 1 = pronto, 0 = o aparelho não abre o desenho, 2 = ainda baixando */
   PT.nv = () => PT.pronto ? 1 : PT.erro > 3 ? 0 : 2;
-  if (!MOTOR || UR.get("noir") === "0") { PT.erro = 9; return; }
+  if (!MOTOR) { PT.erro = 9; return; }
   const K = 90 / 62, R = Math.random, cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + R() * (b - a), nada = () => {}, tex = {}, DI = 1100, OLHO = 190;
   let tela = document.getElementById("tela"); MOTOR.aoVoltar(() => { tela = MOTOR.cv; TAM.ate = 0; }); const base = document.getElementById("game");
   document.head.insertAdjacentHTML("beforeend", "<style>#tela{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none;z-index:0}#gameWrap.noir #tela{display:block!important}#gameWrap.noir #game{position:absolute;left:0;top:0;z-index:1;background:transparent}</style>");
@@ -340,7 +346,7 @@
       if (PT.erro && ++PT.bons > 600) PT.erro = PT.bons = 0; // um tropeço de vez em quando não derruba o visual: só quatro seguidos
     } catch (e) { if (!MOTOR.fora) { PT.erro++; PT.bons = 0; } console.error("ponte", e); } finally { quadro = false; }
     // por cima: só mira, textos e balões, presos ao mesmo mundo
-    const { w, h, k } = lente(), sc = VIEW.sc, a = k * K / sc; cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = false; cx.setTransform(a, 0, 0, a, (w / 2 - cam.x * k) / sc, (h / 2 - (G0 * K - cam.y) * k - cam.sh * h / 2 - VIEW.off) / sc); const c0 = S.camX; ONL.drawSays(cx);  const p = S.player; if (p && p.relT > 0) { const f = 1 - p.relT / p.relMax; P0r(cx, p.x - 12, p.y - 76, 24, 3, "rgba(8,8,10,.8)"); P0r(cx, p.x - 11, p.y - 75, 22 * f, 1, "#e0b060"); } S.camX = c0; cx.setTransform(1, 0, 0, 1, 0, 0); if (CUT.on) cutDraw(cx); window.NHUD && NHUD.tick();
+    const { w, h, k } = lente(), sc = VIEW.sc, a = k * K / sc; cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = false; cx.setTransform(a, 0, 0, a, (w / 2 - cam.x * k) / sc, (h / 2 - (G0 * K - cam.y) * k - cam.sh * h / 2 - VIEW.off) / sc); const c0 = S.camX; ONL.drawSays(cx);  const p = S.player; if (p && p.relT > 0) { const f = 1 - p.relT / p.relMax; P0r(cx, p.x - 12, p.y - 76, 24, 3, "rgba(8,8,10,.8)"); P0r(cx, p.x - 11, p.y - 75, 22 * f, 1, "#e0b060"); } S.camX = c0; cx.setTransform(1, 0, 0, 1, 0, 0); window.NHUD && NHUD.tick();
   };
   const P0r = (c, x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
   PT.naTela = (x, y) => { const { w, h, k } = lente(); return [w / 2 + (x * K - cam.x) * k, h / 2 - ((G0 - y) * K - cam.y) * k - cam.sh * h / 2]; };

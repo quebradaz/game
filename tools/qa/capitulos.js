@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
   p.on('pageerror', (e) => { bad++; console.log('ERRO de página', e.message, (e.stack || '').split('\n')[1]); });
   p.on('console', (m) => { if (/^(mapa|hist)/.test(m.text())) { bad++; console.log('AVISO', m.text()); } });
   await p.goto('http://localhost/', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.MAPA && window.MIS && INK.ok && ARTIMG.noite && ARTIMG.noite.width, null, { timeout: 30000 });
+  await p.waitForFunction(() => window.MAPA && window.MIS && INK.ok && (window.PONTE && PONTE.pronto), null, { timeout: 30000 });
   await p.waitForTimeout(1200);
   await p.evaluate(() => { try { acctHome(); } catch (e) {} SAVE.push = () => {}; hurtPlayer = function () {}; });
   const est = () => p.evaluate(() => { const x = MIS.x, s = MIS.passo(); return x ? { k: x.k, at: x.at, t: s && s.t, obj: s && s.obj, pr: x.pr, pts: x.pts, its: x.its, pausa: S.buyPhase.active, round: S.round, fim: HIST.h && HIST.h.fim } : null; });
@@ -74,7 +74,7 @@ fs.mkdirSync(OUT, { recursive: true });
     } else if (s.t === 'limpa') { await p.evaluate(() => { S.toSpawn = S.spawned; }); await limpa(); await p.waitForTimeout(800); }
     else if (s.t === 'chefe') {
       await p.waitForFunction(() => S.boss && S.zs.some((z) => z.boss), null, { timeout: 25000 }).catch(() => {});
-      await p.waitForFunction(() => !CUT.on, null, { timeout: 12000 }).catch(() => {}); await p.waitForTimeout(1200); await foto(nome);
+      await p.waitForTimeout(1200); await foto(nome);
       ok(await p.evaluate(() => S.boss && !S.boss.cap), nome + ': o chefe é o Observador');
       await p.evaluate(() => { const z = S.boss; if (z) { z.hp = 1; hurtZ(z, 99999, false, 'nuke', 1); } }); await p.waitForFunction((k) => MIS.x.k !== k, e.k, { timeout: 15000 }).catch(() => {});
     }

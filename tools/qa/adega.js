@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
   p.on('pageerror', (e) => { bad++; console.log('ERRO de página', e.message, (e.stack || '').split('\n')[1]); });
   p.on('console', (m) => { if (/^mapa/.test(m.text())) { bad++; console.log('AVISO', m.text().slice(0, 300)); } });
   await p.goto('http://localhost/', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.MAPA && INK.ok && window.ARM && ARM.ok && ARTIMG.noite && ARTIMG.noite.width, null, { timeout: 30000 });
+  await p.waitForFunction(() => window.MAPA && INK.ok && window.ARM && ARM.ok && (window.PONTE && PONTE.pronto), null, { timeout: 30000 });
   await p.waitForTimeout(1200);
   await p.evaluate(() => { try { acctHome(); } catch (e) {} SAVE.push = () => {}; });
 

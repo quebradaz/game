@@ -2,39 +2,39 @@
   "_como_editar": "Novidades do launcher do PC. A primeira da lista aparece em destaque. Campos: data (AAAA-MM-DD), tag, titulo, texto, imagem (pasta launcher/img/ ou endereço completo), link (opcional). Merge na main = publicado.",
   "noticias": [
     {
-      "data": "2026-12-13",
-      "tag": "NOVO",
-      "titulo": "Quebrada Z agora tem launcher no PC",
-      "texto": "Jogue direto do computador, sem abrir o navegador. O launcher avisa e baixa as atualizações antes de você entrar, e o login fica salvo aqui.",
-      "imagem": "img/favela-noite.webp"
+      "data": "2026-12-25",
+      "tag": "ROUPAS",
+      "titulo": "150 roupas novas",
+      "texto": "Chapéus, camisetas, blusas, calças e tênis com desenho próprio. Capa voa, corrente balança e as lendárias acendem no escuro.",
+      "imagem": "img/carnaval.webp"
     },
     {
-      "data": "2026-12-13",
-      "tag": "ESTÚDIO",
-      "titulo": "Acessórios novos feitos na quebrada",
-      "texto": "O estúdio de pixel chegou: chapéus, óculos, mochilas e estampas novos aparecem na loja e no vestiário.",
-      "imagem": "img/baile-noite.webp"
+      "data": "2026-12-25",
+      "tag": "ARMAS",
+      "titulo": "20 skins para todas as armas",
+      "texto": "Do CALÇADÃO à GALÁXIA: cada skin nova serve em qualquer arma do ARMÁRIO.",
+      "imagem": "img/explosao.webp"
     },
     {
-      "data": "2026-12-11",
-      "tag": "ONLINE",
-      "titulo": "Online mais liso",
-      "texto": "Zumbis sem tranco, esquiva e chute dos parceiros aparecendo pra todo mundo, chute que empurra e ping em cima de cada jogador.",
-      "imagem": "img/lapa-noite.webp"
-    },
-    {
-      "data": "2026-12-10",
+      "data": "2026-12-25",
       "tag": "CLIMA",
-      "titulo": "Chuva, areia e música por período",
-      "texto": "Cada rodada tem clima vivo. A trilha muda de dia, de tarde e de noite.",
-      "imagem": "img/praia-dia.webp"
+      "titulo": "O tempo virou na quebrada",
+      "texto": "Garoa, neblina, ventania, cinzas e tempestade mudam com as ondas, de dia e de noite.",
+      "imagem": "img/ruas.webp"
     },
     {
-      "data": "2026-12-10",
-      "tag": "DESAFIO",
-      "titulo": "Desafio do dia e recompensa diária",
-      "texto": "Entre todo dia pra manter a sequência e encare o desafio do dia valendo lugar no painel.",
-      "imagem": "img/quadra-tarde.webp"
+      "data": "2026-12-24",
+      "tag": "CAMPANHA",
+      "titulo": "História nova, do prólogo ao fim",
+      "texto": "Sete capítulos com chefes próprios, cenas, van, metrô e trem. O final depende de você.",
+      "imagem": "img/estrada.webp"
+    },
+    {
+      "data": "2026-12-24",
+      "tag": "MINIGAMES",
+      "titulo": "Van sem fim, Hordas, Battle e Defense",
+      "texto": "Os minigames abrem conforme você vence os mapas. Hordas, Battle e Defense também são online.",
+      "imagem": "img/praia.webp"
     }
   ]
 }
