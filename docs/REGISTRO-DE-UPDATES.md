@@ -27,7 +27,7 @@
 
 ### 2026-12-25 — página de apresentação nova em noir (site/) e README refeito (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir")
-- Status: ABERTO (branch claude/project-thread-wy4k4d)
+- Status: NO AR (PR #152, 25/12), publicado com ok do dono
 - O que mudou: **nada no jogo.** Página nova em https://quebradaz.github.io/game/site/: cutscene de entrada (dá para ligar o som e pular; passa uma vez por visita), a história em cenas com volume conforme rola, o verbo CONTAR, o trailer da história, os personagens, bestiário com 19 infectados andando e 12 chefes, os 7 capítulos e os modos. Letra: Jost nos títulos e Atkinson Hyperlegible no texto. O README do repositório ganhou a mesma cara; o antigo foi para docs/HISTORICO-ANTIGO.md. O endereço do jogo continua o mesmo.
 - Arquivos principais: site/ (index.html, site.css, site.js, bichos.js); vídeos em Remotion: tools/remotion/src/Site.tsx e Profundidade.tsx, `npm run render:site`; imagens: tools/site/ (zumbis.js, rua.js, arte.py, cartao.js); QA tools/qa/site.js <saida>; prints production/qa/evidence/site-noir/
 - SQL: nenhum
