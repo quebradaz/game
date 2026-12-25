@@ -107,13 +107,13 @@ window.CRIA = (() => {
   /** Chão: os que o jogo novo já tem, na cor deles; qualquer outro tipo ou cor é desenhado de cima, em textura que se repete. */
   const CHAO = { concrete: "t_cimento", tile: "t_ladrilho", asphalt: "t_asfalto", rua: "t_asfalto", wave: "t_orla", lp_cobble: "t_paralelo", dirt: "t_terra", cp_sand: "t_areia", cz_calcada: "t_calcada" }, MOLHA = { fora: [.42, 3, .6, .9], dentro: [.72, 5, .5, .3] }, PASSO = { tile: [16, 112], porcelanato: [44, 88], checker: [36, 108], hidraulico: [22, 110], ceramica: [40, 80], wood: [90, 108], taco: [48, 96], metal: [64, 64], lp_cobble: [13, 108], cr_pedra: [128, 105], court: [360, 80], wave: [66, 105] };
   function chaoTex(ch) {
-    const D = MAPA.chaoDe(ch.tipo); if (CHAO[ch.tipo] && (ch.cor === D[2] && ch.cor2 === D[3])) return CHAO[ch.tipo];
+    if (ch.tt && CHAO[ch.tipo]) return CHAO[ch.tipo]; const D = MAPA.chaoDe(ch.tipo); if (CHAO[ch.tipo] && (ch.cor === D[2] && ch.cor2 === D[3])) return CHAO[ch.tipo];
     return repete("c" + ch.tipo + ch.cor + ch.cor2 + (ch.z || ""), () => { const [px, h] = PASSO[ch.tipo] || [128, 104], w = px * Math.max(1, Math.round(192 / px)), [c, x] = folha(w, h), d = x.createImageData(w, h), f = MAPA.texChao(Object.assign({}, ch, { z: void 0 })); for (let y = 0; y < h; y++) for (let a = 0; a < w; a++) { const p = f(a, y, 0), m = lum(...p), s = suave(a / 24, y / 13), k = (s > .66 ? .8 : s > .5 ? .9 : 1) * .82, i = (y * w + a) * 4; for (let q = 0; q < 3; q++) d.data[i + q] = cl(Math.round((m + (p[q] - m) * .66) * k * [1.03, 1, .95][q] * 34) / 34, 0, 1) * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c; });
   }
 
   // ==================== do mapa do autor para as salas do motor ====================
   const FRENTE = { bush: "arbusto", grassTall: "capim", hydrant: "hidrante", cone: "cone", crates: "engradados", chair: "cadeira", bike: "bicicleta", pole: "poste", speaker: "caixas-som", tires: "pneus", barrier: "cavalete-policia", plant: "vaso" };
-  const VAO_DE = { porta: "porta", door: "porta", tapume: "porta", portao: "ferro", ferro: "ferro", shutter: "aco", aco: "aco" }, CORRE = { beco: "varal", varal: "varal", sucata: "sucata", escadaria: "escada", mato: "mato" };
+  const VAO_DE = { rombo: "buraco", porta: "porta", door: "porta", tapume: "porta", portao: "ferro", ferro: "ferro", shutter: "aco", aco: "aco" }, CORRE = { aberta: "aberta", beco: "varal", varal: "varal", sucata: "sucata", escadaria: "escada", mato: "mato" };
   /** Que saída desenhar para o item o do cômodo s: [vão, tipo de beco]. Beco só existe no nível da rua; no resto vira porta, portão, porta de aço ou buraco. */
   function vaoDe(s, o) {
     const rua = s.fora && (o.y == null || Math.abs(o.y - G) < 3), t = o.t; if (t === "alley") return rua ? ["beco", "varal"] : ["buraco"]; if (rua && CORRE[t]) return ["beco", CORRE[t]];
@@ -185,25 +185,29 @@ window.CRIA = (() => {
     soltasDoFundo(P, s, P.W, f);
     if (f.est === "c") P.luz(P.W / 2, 90, -500, 900, [1, .4, .12], 2.4 * P.tre(7, .2), { limpo: 1 });
   }
+  /** Água no chão: a do autor (0 seco, 100 alagado) ou a do tipo de piso. */
+  const molha = (s, base) => { const a = s.chao.agua; return a == null ? base : [.95 - .62 * a / 100, base[1], a > 10 ? Math.min(.5, base[2]) : base[2], Math.min(1, a / 100 * 1.15)]; };
+  const corChao = (s, base) => { if (!s.chao.tt) return base; const q = hex(s.chao.cor); return [q[0] / 255, q[1] / 255, q[2] / 255, 0]; };
   function rua(P, s, a, W, vaos, r) {
     const ZF = P.ZF, X = P.X, p = s.parede || {}; fundos(P, s); const ch = s.chao, T = ch.tipo, tx = chaoTex(ch), arq = P.L;
     if (T === "cz_calcada") { P.calcada(a, W); P.chao("t_cimento", a, W, -300, ZF - 132, 0, [.36, 6.3, .5, 1], [.62, .62, .64, 0]); }
-    else { P.chao(tx, a, W, -300, 420, 0, /^(dirt|cp_sand|grama|cr_trilha)$/.test(T) ? [.72, 4, .85, .5] : MOLHA.fora, [.86, .86, .88, 0]); if (T === "rua") for (let q = Math.ceil((X + a) / 170) * 170; q < X + W - 78; q += 170) if (P.ve(q, 78, 60)) P.chao("t_cimento", q - X, q - X + 78, 58, 64, .4, [.3, 4, .7, .3], [1.5, 1.2, .5, .004]); if (T === "court") { P.chao("t_cimento", a, W, -30, -26, .4, [.3, 4, .7, .2], [1.5, 1.5, 1.5, .004]); P.chao("t_cimento", a, W, 150, 154, .4, [.3, 4, .7, .2], [1.5, 1.5, 1.5, .004]); } }
+    else { P.chao(tx, a, W, -300, 420, 0, molha(s, /^(dirt|cp_sand|grama|cr_trilha)$/.test(T) ? [.72, 4, .85, .5] : MOLHA.fora), corChao(s, [.86, .86, .88, 0])); if (T === "rua") for (let q = Math.ceil((X + a) / 170) * 170; q < X + W - 78; q += 170) if (P.ve(q, 78, 60)) P.chao("t_cimento", q - X, q - X + 78, 58, 64, .4, [.3, 4, .7, .3], [1.5, 1.2, .5, .004]); if (T === "court") { P.chao("t_cimento", a, W, -30, -26, .4, [.3, 4, .7, .2], [1.5, 1.5, 1.5, .004]); P.chao("t_cimento", a, W, 150, 154, .4, [.3, 4, .7, .2], [1.5, 1.5, 1.5, .004]); } }
     const L = corta(a, W, vaos.map((v) => [v[0], v[1]])), cor = p.cor || "#b8b0a0";
     if (p.z) p.tipo = p.tipo || "casas";
     if (p.tipo === "muro") for (const [u, v] of L) { P.parede(paredeTex("muro", cor), u, v, 0, 128, ZF, [.92, .92, .92, 0]); P.bloco("p_cimento", u, v, 128, 133, ZF - 6, ZF + 3, [.6, .58, .56, 0]); }
     else if (p.tipo === "tijolo") for (const [u, v] of L) { P.parede("p_tijolo", u, v, 0, 148, ZF, [.86, .82, .8, 0]); P.bloco("p_cimento", u, v, 148, 153, ZF - 6, ZF + 3, [.6, .58, .56, 0]); }
     else if (p.tipo === "grade") { const q = P.tex.alambrado, w = q.w - 2; for (const [u, v] of L) for (let x = u; x < v; x += w) if (P.ve(X + x, w, ZF)) P.L.push({ tex: q, o: [X + x, 0, ZF], u: [Math.min(w, v - x), 0, 0], w: [0, q.h, 0], uv: [0, 0, Math.min(w, v - x) / q.w, 1], cor: [.9, .9, .94, 0], rug: .8 }); }
     else if (p.tipo === "casas") for (const [u, v] of L) { let x = u, k = Math.abs(Math.round((r.x0 + u) / 40)); while (x < v) { let n = FILA[k++ % FILA.length], w = P.larg(n) - 4; if (x + w > v + 20) { n = FILA.find((q) => x + P.larg(q) - 4 <= v + 8); if (!n) { P.parede("p_reboco", x, v, 0, 150, ZF, [.6, .56, .52, 0]); break; } w = P.larg(n) - 4; } P.fachada(n, x - 2); x += w; } }
-    for (const [u, , t] of vaos) P.beco(u, { tipo: t, corrimao: t === "escada" ? 1 : 0 });
+    for (const [u, , t] of vaos) if (t !== "aberta") P.beco(u, { tipo: t, corrimao: t === "escada" ? 1 : 0 });
     if (!arq.length) return; const claro = m_luar(s); if (claro) { P.ceuFrio(); P.luz(P.W * .5, 420, -200, 760, P.LUA, 2 * claro, { limpo: 1 }); }
   }
   const tipoDe = (p) => p && /^(reboco|tijolo|azulejo|madeira|cimento|listras)$/.test(p.tipo) ? p.tipo : "reboco";
   const m_luar = (s) => s.esc == null ? 1 : cl(1.4 - s.esc / 90, 0, 1.4);
   function dentro(P, s, W) {
     const ZF = P.ZF, ALT = P.ALT, p = s.parede || {}, X = P.X, tex = P.tex, md = [.45, .4, .38, 0], tipo = tipoDe(p), cor = p.cor || "#a8824a", ch = chaoTex(s.chao);
-    P.parede(paredeTex(tipo, cor), 0, W, 0, ALT, ZF, [.92, .9, .88, 0]); if (p.rodape) { const h = Math.min(ALT - 30, p.rodape * K); P.parede(paredeTex("azulejo", p.r2 || "#6d9cc7"), 0, W, 0, h, ZF + 1, [.9, .9, .9, 0]); P.parede("p_madeira", 0, W, h, h + 4, ZF + 2, md); }
-    P.chao(ch, 0, W, ZF, 330, 0, /^(wood|taco|carpete)$/.test(s.chao.tipo) ? [.86, 5, .6, .15] : MOLHA.dentro, [.88, .86, .84, 0]);
+    const tt = (c) => { const q = hex(c); return [q[0] / 255, q[1] / 255, q[2] / 255, 0]; }; // tt = a cor só tinge a textura do jogo, como na campanha
+    if (p.tt) P.parede("p_" + tipo, 0, W, 0, ALT, ZF, tt(cor)); else P.parede(paredeTex(tipo, cor), 0, W, 0, ALT, ZF, [.92, .9, .88, 0]); if (p.rodape) { const h = Math.min(ALT - 30, p.rodape * K); if (p.tt) P.parede("p_azulejo", 0, W, 0, h, ZF + 1, tt(p.r2 || "#ffffff")); else P.parede(paredeTex("azulejo", p.r2 || "#6d9cc7"), 0, W, 0, h, ZF + 1, [.9, .9, .9, 0]); P.parede("p_madeira", 0, W, h, h + 4, ZF + 2, md); }
+    P.chao(ch, 0, W, ZF, 330, 0, molha(s, /^(wood|taco|carpete)$/.test(s.chao.tipo) ? [.86, 5, .6, .15] : MOLHA.dentro), corChao(s, [.88, .86, .84, 0]));
     P.L.push({ tex: tex.t_cimento, o: [X, ALT, ZF], u: [W, 0, 0], w: [0, 0, 260], n: [0, -1, 0], uv: [0, 0, W / 256, 1], cheio: 1, cor: [.4, .33, .3, 0] }); P.parede("t_cimento", 0, W, ALT, ALT + 320, 60, [.13, .12, .13, 0]);
     if (s.forro !== "liso") for (let x = 90; x < W - 20; x += 210) P.bloco("p_madeira", x, x + 11, ALT - 12, ALT, ZF, 60, [.42, .36, .33, 0]); P.parede("p_madeira", 0, W, 0, 5, ZF + 3, [.35, .3, .28, 0]);
     const k = m_luar(s); if (k) P.luz(W / 2, ALT - 20, 40, Math.max(420, W * .5), [.55, .5, .55], .5 * k, { limpo: 1 });
@@ -285,11 +289,13 @@ window.CRIA = (() => {
   function luzes(P, m, r, i, d, s) {
     const t = P.t, pr = P.S, X0 = r.x0;
     for (const l of m.lights) {
-      if (l.x < r.x0 - 1 || l.x >= r.x1 + 1 || !(l.i > .02)) continue; const o = l.lz, D = o && MAPA.LUZES.TIPOS[o.t], x = (l.x - X0) * K, y = (G - l.y) * K; let c = cor3(l.c || "#ffd58a"), k = l.i, q = {}; const quente = /^#ff[c-f]/i.test(l.c || "#ff"); if (quente) c = [1, Math.min(.72, c[1]), Math.min(.45, c[2])];
+      if (l.x < r.x0 - 1 || l.x >= r.x1 + 1 || !(l.i > .02)) continue; const o = l.lz, D = o && MAPA.LUZES.TIPOS[o.t], x = (l.x - X0) * K, y = (G - l.y) * K; let c = cor3(l.c || "#ffd58a"), k = l.i, q = {}; const padrao = !l.c || /^#ffd58a$/i.test(l.c), quente = /^#ff[c-f]/i.test(l.c || "#ff"); if (padrao) c = [1, .55, .22]; else if (quente) c = [1, Math.min(.72, c[1]), Math.min(.45, c[2])];
       if (l.fl === "falha") k *= P.falha(l.x % 97); else if (l.fl) k *= P.tre(l.x, .06); let z = l.neon ? -30 : -18, rr = l.r * K * 1.75, f = 3.4;
       if (o) { const v = MAPA.LUZES.val, H = [0, .35, .6, 1, 1.7, 2.6][o.vel || 3], w = t * H; let a = v(o, "ang") || 0; if (o.t === "canhao" || o.t === "laser") a += Math.sin(w * 2) * 32; if (o.t === "giro") { const u = w % 1 < .5; c = cor3(u ? o.cor : o.cor2 || o.cor); a = 0; k *= .5 + .5 * Math.abs(Math.sin(w * 6.28)); } if (o.t === "globo") c = cor3((w * 2 | 0) % 2 ? o.cor : o.cor2 || o.cor); if (o.t === "estrobo") k *= w % 1 < .3 ? 1.6 : .08; if (o.t === "tv") k *= .7 + .3 * Math.sin(t * 5 + Math.sin(t * 13)); if (/^(fogo|vela|lampiao)$/.test(o.t)) k *= P.tre(l.x, .2);
-        if (D.cone) { const ra = a * Math.PI / 180, ab = v(o, "ab") * Math.PI / 360; q = { dir: P.nrm([Math.sin(ra), -Math.cos(ra), o.t === "janela" ? .7 : .12]), cone: Math.cos(Math.min(1.45, ab * 1.15)), som: 1 }; rr *= 1.25; f = 4.4; if (o.t === "janela") z = P.ZF + 10; } if (o.t === "arandela") z = P.ZF + 18; }
-      else if (l.fl) { q = { dir: P.nrm([0, -1, .16]), cone: .45, som: 1 }; rr *= 1.2; pr.push({ x: P.X + x, y: y - 3, z: -22, r: rr * .36, c, i: 1.5 * k }); }
+        if (D.cone) { const ra = a * Math.PI / 180, ab = v(o, "ab") * Math.PI / 360; q = { dir: P.nrm([Math.sin(ra), -Math.cos(ra), o.t === "janela" ? .7 : .12]), cone: Math.cos(Math.min(1.45, ab * 1.15)), som: 1 }; rr *= 1.25; f = 4.4; if (o.fe === 0) q.limpo = 1; if (o.t === "janela") z = P.ZF + 10; } if (o.t === "arandela") z = P.ZF + 18; }
+      else if (l.o && l.o.t === "nz-poste-luz-noir") { if (padrao) c = [1, .68, .34]; z = -30; rr = 300; f = 4; q = { dir: [0, -1, 0], cone: .72, som: 1 }; pr.push({ x: P.X + x, y: y - 6, z: -22, r: 70, c, i: 2 * k }); }
+      else if (l.o && /^#ff[3-9]/i.test(l.c)) { c = [1, .42, .12]; z = -26; rr = Math.max(150, l.r * 2.3); f = 3.4; q = { som: 1 }; } // fogo clareia para todo lado
+      else if (l.fl) { q = { dir: P.nrm([0, -1, .16]), cone: .5, som: 1 }; rr = l.r * 2.5; f = 3.3 / .95; pr.push({ x: P.X + x, y: y - 3, z: -22, r: rr * .36, c, i: 1.5 * k }); }
       if (!P.ve(P.X + x - rr, rr * 2, z)) continue; P.luz(x, y, z, cl(rr, 40, 620), c, f * k, q);
     }
   }
@@ -324,5 +330,7 @@ window.CRIA = (() => {
     if (o.k === "arma") { const e = PONTE.caixaArma(o.t || "rifle", ""); return e && e.t.fonte; } if (o.k === "frente") { const D = O[FRENTE[o.t]]; return D ? MAPA.figNu(MAPA.limpaItem({ k: "obj", t: D.id, x: 100 }, 400)).c : null; }
     if (o.k === "saida") { const v = VAO_DE[o.t]; return v || !CORRE[o.t] && o.t !== "hole" ? B["vao_" + (v || "buraco")] || null : null; } return null;
   }
-  return { ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
+  /** A peça tapa o que está encostado na parede (máquina, loja, saída)? Só a que fica mais perto da câmera, e poste fino não conta. */
+  const tapa = (o) => prof(o) > -46 && !/poste/.test(o.t);
+  return { tapa, ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
 })();

@@ -19,14 +19,20 @@ rep('de: f, my };\n    if (G.size > 40) G.clear();', 'de: f, my };\n    if (f.hd
 rep('const v0 = fundura(j, FH), v1 = fundura(j + 1, FH), v = (v0 + v1) / 2,', 'const v0 = FH ? fundura(j, FH) : j, v1 = FH ? fundura(j + 1, FH) : j + 1, v = (v0 + v1) / 2,');
 rep('["asphalt", "Asfalto",', '["cz_calcada", "Calçada e rua", "#8c8a88", "#45454c", "avenida"], ["asphalt", "Asfalto",');
 rep('if (/^[bcd]$/.test(i.est)) o.est = i.est;\n        const q = MAPA.VIDA.limpaPeca(o, i);', 'if (/^[bcd]$/.test(i.est)) o.est = i.est;\n        if (i.zz) { const v = num(i.zz, -420, 300, 0); if (v) o.zz = v; if (v > 100 && i.y > G0) o.y = num(i.y, 50, G0 + 90, G0); } // distância da câmera, no motor novo\n        if (i.tm) { const v = num(i.tm, 5, 220, 100); if (v !== 100) o.tm = v; } if (D.fundo && i.pr) o.pr = num(i.pr, 1, 400, D.fundo); // claridade da peça, em %\n        const q = MAPA.VIDA.limpaPeca(o, i);');
+rep('r2: cor1(pa.r2, "#6d9cc7") };', 'r2: cor1(pa.r2, "#6d9cc7") };\n      if (pa.tt) o.parede.tt = 1; // a cor tinge a textura do jogo, sem pintar por cima');
+rep('cor2: cor1(ch.cor2, cd[3]) };', 'cor2: cor1(ch.cor2, cd[3]) };\n      if (ch.tt) o.chao.tt = 1; if (ch.agua != null) o.chao.agua = num(ch.agua, 0, 100, 0); // poça e reflexo no chão');
 rep('if (/^[abcd]$/.test(s.est)) o.est = s.est;\n    const fd', 'if (/^[abcd]$/.test(s.est)) o.est = s.est;\n    if (s.alt && !fora) { const v = num(s.alt, 90, 240, 0); if (v) o.alt = v; } // pé-direito\n    if (s.forro === "liso") o.forro = "liso";\n    if (typeof s.emb === "string" && /^(maleta|caixote|papelao|engradado|isopor|ferramentas|bolsa)$/.test(s.emb)) o.emb = s.emb; // em que a arma vem guardada\n    const fd');
 rep('    m.criador = autor;\n', '    m.criador = autor;\n    m.tela = tela ? 1 : 0;\n    if (!tela) { // para o motor novo: o cômodo depois da queda e quanto cada peça ainda está no ar\n      m.assentadas = j.salas;\n      m.cria = j.salas.map((s, i) => new Map(s.itens.filter((o) => o.k === "obj" && cai(o) && !soltaveis[i].has(o)).map((o) => [o, { k: "obj", x: m.rooms[i].x0 + o.x, y: o.y, pe: o.y + pe(o), q: o.q || 0 }])));\n    }\n');
 rep('(m.soltos || []).concat(m.frentes || [], m.meios || [], m.acima || []) : []) {', '(m.soltos || []).concat(m.frentes || [], m.meios || [], m.acima || [], (m.cria || []).flatMap((q) => [...q.values()])) : []) {');
 rep('movel, tiro, golpe, chute, explode, tique, rede, desenha, plano,', 'movel, tiro, golpe, chute, explode, tique, rede, desenha, acende, plano,');
 
+rep('if (o.k === "obj" && !o.pf && !O[o.t].zona && !O[o.t].parede', 'if (o.k === "obj" && !o.pf && (!window.CRIA || CRIA.tapa(o)) && !O[o.t].zona && !O[o.t].parede');
+
+rep('o.k === "obj" && !o.pf && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)\n', 'o.k === "obj" && !o.pf && (!window.CRIA || CRIA.tapa(o)) && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)\n');
+
 // ---------------------------------------------------------------- saídas novas
-rep('["gap", ', '["varal", "Beco com varal"], ["sucata", "Beco com sucata"], ["escadaria", "Beco com escadaria"], ["ferro", "Portão de ferro"], ["aco", "Porta de aço erguida"], ["gap", ');
-rep('const l = t === "door" ? "porta" : t;', 'const l = { door: "porta", varal: "beco", sucata: "beco", escadaria: "beco", ferro: "portao", aco: "shutter" }[t] || t;');
+rep('["gap", ', '["rombo", "Buraco na parede"], ["aberta", "Passagem aberta"], ["varal", "Beco com varal"], ["sucata", "Beco com sucata"], ["escadaria", "Beco com escadaria"], ["ferro", "Portão de ferro"], ["aco", "Porta de aço erguida"], ["gap", ');
+rep('const l = t === "door" ? "porta" : t;', 'const l = { rombo: "hole", aberta: "beco", door: "porta", varal: "beco", sucata: "beco", escadaria: "beco", ferro: "portao", aco: "shutter" }[t] || t;');
 
 // ---------------------------------------------------------------- scripts
 const tag = s.match(/<script src="noir\/ponte\.js[^>]*><\/script>/); if (!tag) throw new Error("tag do ponte.js");
