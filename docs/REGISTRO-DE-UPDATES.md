@@ -25,6 +25,15 @@
 
 ## Entradas (mais nova primeiro)
 
+### 2026-12-25 — teste de dois jogadores: Observador e erro "reading 'items'" (sem versão de jogo)
+- Quem: dono (thread "Ligar jogo novo ao sistema atual")
+- Status: ABERTO (PR #NN, branch claude/project-thread-i6ii1p)
+- O que mudou: **nada no jogo.** O jogo já mandava a troca de fase e os espinhos do Observador para o convidado; o teste é que chamava o Seu Ademir no lugar dele, porque hoje ele é o chefe da Adega. O erro "reading 'items'" vinha do servidor falso do teste, que não respondia à loja do dia.
+- Arquivos principais: tools/qa/multi.js
+- SQL: nenhum
+- Versão: não muda (jogo continua 30.11)
+- Pendências / cuidados: erro de página no multi.js agora é problema de verdade. "robô vira aliado" ainda falha às vezes por tempo. Teste que chama spawnBoss() e quer um chefe certo tem que fixar VILOES.tipo antes.
+
 ### v30.11 — 2026-12-25 — saiu do jogo tudo que sobrava do visual antigo
 - Quem: dono (thread "Ligar jogo novo ao sistema atual"), que pediu para eliminar os assets e o visual de antes e manter o de hoje
 - Status: NO AR (PR #145, 25/12), publicado com ok do dono
@@ -35,7 +44,7 @@
 - Arquivos principais: tools/patches/v30.11-limpeza.js + tools/patches/v30.11-limpeza/; tools/noir/cortes.js (troca função pelo nome) e tools/noir/poda.js (tira o que ninguém usa); noir/ponte.js (`recado`, `parou`); media/hitbox/silhuetas.json (silhueta dos zumbis que diz se o tiro pegou na cabeça, no lugar das folhas antigas); prints production/qa/evidence/limpeza-v30.11/
 - SQL: nenhum
 - Versão: QZ_VERSION 30.11, CACHE qz-v30.11
-- Pendências / cuidados: **patch de versão antiga não roda mais em cima da main; servem de histórico.** O patch da limpeza precisa de acorn e eslint-scope (NODE_PATH para uma pasta fora do repositório) e não deve ser rodado de novo. Se uma função "sumiu", é porque nada a chamava. As funções que só os testes de tools/qa chamam ficaram. Continuam no código, para abrir mapa guardado: cômodos prontos antigos (ZONES), grafites e as peças sem arte nova. Apagados porque testavam ou geravam o desenho antigo: mapas-25d, efeitos, luz, menu-intro, buraco, arte-fora, cinto e estudio (tools/qa), tools/cenarios, tools/efeitos, assets/cenarios e a skill mapa-25d. Já falhavam antes e seguem: "admin vê os estúdios" (mapas.js), 13 checagens do mapas-extra.js, "a campanha segue pela rota de antes" (tudo-editavel.js), a troca de fase e os espinhos do Observador no multi.js (o chefe da Adega hoje é outro) e o erro de página "reading 'items'". multi.js ganhou --sem-chefes, para rodar em duas partes. Falta conferir em iPhone de verdade.
+- Pendências / cuidados: **patch de versão antiga não roda mais em cima da main; servem de histórico.** O patch da limpeza precisa de acorn e eslint-scope (NODE_PATH para uma pasta fora do repositório) e não deve ser rodado de novo. Se uma função "sumiu", é porque nada a chamava. As funções que só os testes de tools/qa chamam ficaram. Continuam no código, para abrir mapa guardado: cômodos prontos antigos (ZONES), grafites e as peças sem arte nova. Apagados porque testavam ou geravam o desenho antigo: mapas-25d, efeitos, luz, menu-intro, buraco, arte-fora, cinto e estudio (tools/qa), tools/cenarios, tools/efeitos, assets/cenarios e a skill mapa-25d. Já falhavam antes e seguem: "admin vê os estúdios" (mapas.js), 13 checagens do mapas-extra.js, "a campanha segue pela rota de antes" (tudo-editavel.js), e, no multi.js, a troca de fase e os espinhos do Observador e o erro "reading 'items'" (os três eram do teste, corrigidos em 25/12: ver acima). multi.js ganhou --sem-chefes, para rodar em duas partes. Falta conferir em iPhone de verdade.
 
 ### v30.10 — 2026-12-25 — criador de mapas refeito no visual novo
 - Quem: dono (thread "Refazer criador de mapas no visual novo"); a arte das peças é do amigo (Diego, PR #125 e v30.02)
