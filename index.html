@@ -2369,7 +2369,10 @@ body.gpXb.gpOn #bAct::after{content:"X";background:#6c90b0}
 #mzScr #mzErrB.bad{background:#4a0e18;border-color:var(--bad);color:#ffd0d0}
 .mzCorpo{flex:1;display:flex;min-height:0}
 .mzPal{width:264px;display:flex;flex-direction:column;border-right:2px solid var(--line);background:#121019}
-#mzAbas{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
+#mzAbas{display:flex;flex-direction:column;gap:6px;padding:8px}
+.mzGrupos,.mzSubs{display:flex;flex-wrap:wrap;gap:4px}.mzSubs{border-top:2px solid var(--line);padding-top:6px}.mzSubs:empty{display:none}
+#mzBusca{width:100%;min-width:0;padding:6px 8px;font-size:14px;background:#0c0a11;color:var(--ink,#f3ead8);border:2px solid var(--line)}
+.mzGrade{min-width:0}#mzScr .mzPeca{min-width:0}#mzScr .mzPeca.larga{grid-column:1/-1}.mzPeca canvas{flex:none}#mzScr .mzPeca.larga{height:auto}#mzScr .mzPeca.larga canvas{max-width:100%}
 #mzScr #mzAbas button{padding:4px 7px;font-size:13px}
 #mzLista{flex:1;overflow-y:auto;padding:0 8px 12px;overscroll-behavior:contain}
 #mzLista h4,.mzJan h4{margin:10px 0 5px;font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--hi)}
@@ -2461,7 +2464,8 @@ body.mzOn #mzOpen{display:none}
   #mzMsg:empty{display:none}
   #mzErrB{margin-left:auto}
   .mzPal{width:168px}
-  #mzAbas{padding:4px;gap:3px;flex-wrap:nowrap;overflow-x:auto;flex:none}
+  #mzAbas{padding:4px;gap:3px;flex:none}
+  .mzGrupos,.mzSubs{flex-wrap:nowrap;overflow-x:auto;gap:3px;padding-top:0;border:0}
   #mzScr #mzAbas button{flex:none}
   .mzPeca span{font-size:11px}
   #mzFita{padding:3px 5px}
@@ -3397,7 +3401,7 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
    Nada disto vai pela rede: os dois aparelhos desenham a partir de state, emerge, bar, x e y, que já iam. */
 window.SAI = (() => {
   // aparência -> nome no criador. "hole" é a automática: olha a parede e escolhe
-  const TIPOS = [["hole", "Automática (combina com a parede)"], ["rasgo", "Grade rasgada"], ["quebrado", "Muro quebrado"], ["cercado", "Cercado de tábua"], ["mato", "Moita"], ["tapume", "Tapume de zinco"], ["portao", "Portão arrombado"], ["beco", "Beco"], ["door", "Porta arrombada"], ["window", "Janela quebrada"], ["shutter", "Porta de aço rasgada"], ["gap", "Buraco no tijolo"]];
+  const TIPOS = [["hole", "Automática (combina com a parede)"], ["rasgo", "Grade rasgada"], ["quebrado", "Muro quebrado"], ["cercado", "Cercado de tábua"], ["mato", "Moita"], ["tapume", "Tapume de zinco"], ["portao", "Portão arrombado"], ["beco", "Beco"], ["door", "Porta arrombada"], ["window", "Janela quebrada"], ["shutter", "Porta de aço rasgada"], ["rombo", "Buraco na parede"], ["aberta", "Passagem aberta"], ["varal", "Beco com varal"], ["sucata", "Beco com sucata"], ["escadaria", "Beco com escadaria"], ["ferro", "Portão de ferro"], ["aco", "Porta de aço erguida"], ["gap", "Buraco no tijolo"]];
   const NOVOS = { rasgo: 1, quebrado: 1, cercado: 1, mato: 1, tapume: 1, portao: 1, beco: 1, porta: 1 };
   const VAZADA = { grade: 1, nada: 1, muro: 1, tijolo: 1 }; // paredes de rua por onde dá para ver o fundo do mapa
   const RISO = 28, LADO = 74;
@@ -3413,7 +3417,7 @@ window.SAI = (() => {
       if (!vaz) return { look: s.fora ? "beco" : "gap" };
       return { look: alto ? "cercado" : p === "grade" ? "rasgo" : p === "nada" ? "cercado" : "quebrado", vz: 1 };
     }
-    const l = t === "door" ? "porta" : t;
+    const l = { rombo: "hole", aberta: "beco", door: "porta", varal: "beco", sucata: "beco", escadaria: "beco", ferro: "portao", aco: "shutter" }[t] || t;
     if (!vaz) return { look: l };
     if (/^(cercado|mato|tapume|portao)$/.test(l)) return { look: l, vz: 1 };
     if (l === "rasgo") return p === "grade" && !alto ? { look: l, vz: 1 } : { look: l, ap: "grade" };
@@ -3702,8 +3706,8 @@ const VESTS = { "1": { "x": 52, "y": 81, "src": "data:image/png;base64,iVBORw0KG
 const ART = { "dia": "media/a/16f0a19b6cd1.webp", "tarde": "media/a/255865ed3a44.webp", "noite": "media/a/95b3b736b606.webp", "logo": "media/a/3e8fa60e1bf0.webp", "help": "media/a/1a1d50345142.webp" };
 const GORE_MASKS = [{ "k": "crown", "a": 2.33, "S": [35, 22, 19, 11, "AAAMAAAAAcADgAB4B/4AHwHv4APgff8AXA+f8AuD8/GAOPw+EAcXg8AA4OA8ABw4B8ADhwB4IHDgDwYMOADw4cYADx/54Abz//gAP3//AAP//8AAf//8AAH//wAAD8AAAA=="], "L": [59, 37, 31, 19, "AAAAADAAAAAAAAAPAAAAAAAAAfAAAAAAAAA+AAD/gAAAD8AAf/8AAAP4AB+/+AAAf4AH9/+AAA/wA/7/+AADvgB/j//AAGfAH/H//AAE+Af+P/3AAI+B/8P/DgAB8D/wP+DgAD8G/Af4BgAH4J+Af4BAAPwj4APwAAAfgHwAfwAAA+AfAA/wAAB8A+AA/wAAD4B4AA/gCAHwHwAA+AEAPgPgAB+AMAeA+AAB+A8A8B4AAB+B8B8HgAAD+D8/4fQAAj+D//5/AAAz+H///8AAAz0H//74AAAb8f/7vgAAAb9//3+AAAAf////4AAAA/////+AAAAf////4AAAAH////AAAAAB//xwAAAAAB/wAAAA"] }, { "k": "jet", "a": -0.641, "S": [40, 60, 1, 43, "AAAAACAAAAAB4AAAAAPAAAAAB8AAAAAPgAAAAB+AAAAAPwAAAAB/AAAAAP4AAAAB/gAAAAP+AAAAA/wAAAAD/AAAAAf8AAAAD/wAAAAf+AAAAD/4AAAAf/AAAAD/8AAAAf/4AAAD//wAAAf//gAAB///4AAD///4AAH///wAAf///gAD///+AAP///8AB////wAH////AA///34AH//8PgD///AAAP//4AAF9//AAA/B/gAAD8D8AAAAQPwBgAAAfgAAAAB/7AAAAP/8AAAA//gAAAP8zAAAD/H8AAAfAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAEAAAAAAwAAAAADAAAAAAIAAAAAAgAAAAA"], "L": [67, 100, 1, 72, "AAAAAAAAAGAAAAAAAAAAPAAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAA/wAAAAAAAAA/4AAAAAAAAA/4AAAAAAAAA/8AAAAAAAAA/8AAAAAAAAA/+AAAAAAAAA/+AAAAAAAAA//AAAAAAAAA//AAAAAAAAA//gAAAAAAAA//wAAAAAAAAf/4AAAAAAAAf/4AAAAAAAAH/8AAAAAAAAH/+AAAAAAAAH//AAAAAAAAH//gAAAAAAAH//wAAAAAAAH//wAAAAAAAH//wAAAAAAAD//wAAAAAAAD//4AAAAAAAD//4AAAAAAAH//8AAAAAAAH//+AAAAAAAH///AAAAAAAH///wAAAAAAH///8AAAAAAH////AAAAAAH////wAAAAAD/////8AAAAA/////+AAAAAf/////wAAAAP/////+AAAAB//////wAAAA//////4AAAAf/////8AAAAf//////gAAAP//////wAAAP//////8AAAH//////+AAAD///////AAAD///////gAAD///////wAAD/////3/wAAD/////w/4AAD////+AP4AAF////8APwAAf////8AAAAAP////8AAAACH////8AAAABn8P//8AAAAA/8B//wAAAAA/8Af/gAAAAA/+AH/gAAAAAQOAD/gAA4AAABAD/wAA8AAAAAA/8AAcAAAAAAH/AAAAAAAAAD//jgAAAAAAH///gAAAAAAD///8AAAAAAB///8AAAAAAA///4AAAAAAD/+PGAAAAAAD//HPwAAAAAH/4H/4AAAAAD/gHwAAAAAAP+AAAAAAAAA/4AAAAAAAAA3gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAIAAAAAAAAAAEAAAAAAAAAAGAAAAAAAAAADAAAAAAAAAABgAAAAAAAAABwAAAAAAAAAA4AAAAAAAAAAYAAAAAAAAAAMAAAAAAAAAAEAAAAAAAAAACAAAAAAAAAAA=="] }, { "k": "burst", "a": -1.983, "S": [34, 31, 21, 25, "AAADwAAAA/4AAAD/8AAAP/gAAH/4AAAf+AAAB/4AAAP/AAAA/8AAAB/wAAAH/AAAA/8AAAD/wAAAP/AAAA//gAAH//gAAf//gAB//+AAf//8AD///js///4f////h///88H//4AQf/8AAB//wAAP+fwAA/4fgAB/h+AAAAHwAAAAOAAA"], "L": [56, 52, 36, 41, "AAAAAAfgAAAAAAAf/AAAAAAAP/4AAAAAAH//4AAAAAB///AAAAAAf//gAAAAAf//wAAAAAf//gAAAAAP//gAAAAAD//4AAAAAA//8AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAAf/8AAAAAAH//AAAAAAA//wAAAAAAP/8AAAAAAD//AAAAAAB//4AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAA///AAAAAAP///AAAAAD///4AAAAB////gAAAAf///+AAAAP////wAAAD////+AAAB/////wAAB/////8AAA/////8AAA/////+A84/////+Af///////gP///////4D//////H8B/////+APAf////gAAwH///+AAAAA////AAAAAP///wAAAAP/+//AAAAD//D/8AAAA//wX/gAAAH/8A/4AAAB//gf+AAAAH54H8AAAAAAAB/gAAAAAAAP4AAAAAAAB8AAAAA=="] }, { "k": "burst", "a": -2.542, "S": [28, 46, 26, 21, "wAAABAAAABAAACAAAAIHAAAgfAAAA/gAAD+CAgH+ICAP9wYB/zhAD/GOAD+/4AP//gAZ/7ABn+oAcJgjA70AAA/gAAB8AAAPwAAA8AAAD+gAAHmAAAY+AAAGAAAAQAAAAAAACAAAAgAAAGAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAA="], "L": [46, 76, 43, 35, "wAAAAAADgAAAAAADAAAAAAACAAAAAAgEAAAAADAAAAAAAMAHAAAAAwAeAAAADAB8AAAAEAH8AAAAAAP5AAAAAA/+AIAIAB/8AgAwAH/4GADAAP/4cAMAAf/7wBwAD//PgGAAP/4PgYAAf/geDgAA//B4fAAA/+P/8AAB////wAAH////AAAPP//vAAA4//+cAADh7/ZgAA8DHAGAAHgMMAQMQPD5gBA8AG/2AAAAAf/gAAAAAf8AAAAAA/wAAAAAP+AAAAAB/AAAAAAH8AAAAAAf7AAAAAA//QAAAAB/DAAAAADgPwAAAAODeAAAAAAPAAAAAADAAAAAAAIAAAAAAEAAAAAAAAAAAAAAQAAAAAADAAAAAABAAAAAAAEAAAAAABgAAAAAAOAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAwAAAAAACAAA="] }, { "k": "jet", "a": -1.01, "S": [29, 35, 1, 32, "AAAYAAABwAQAHAAgAeABAB8ACBvwAMD/gAcP+AA4/8ABz3wAD/ngAH+PAAf48AA/z4AB//wAD//AAH/+AAP/8AAX/4ACv/wAKf/gAE//gBp8PADBwMAIDAYAAAAwAAAD4AAAH/YAAH/gAAP8AAD/AAAHwAAAfAAAA4AAACAAAA=="], "L": [49, 58, 2, 53, "AAAAAGAAAAAAAHAAAAAAAHgAAEAAAPwAACAAAPwAABAAAPwAABgAAP4AAAwAAP8AAAYAMP+AAAMAOf+AAAOAHf/AAAHgH//AAADwH//gAAB4D//gAAA8D5/wAAAfH4/wAAAPn8P4AAAP/+H8AAAH/+D8AAAD/+D+AAAB//B+AAAB//B/AAAA//D/gAAAf/5/wAAAP///4AAAP///4AAAH///8AAAD///+AAAB///+AAAA7///AAAAZ///gAABs///gAAA2f//4AAAiH//8AAADD///AAABh///wAAMg/4f4AAOQfwD4AAOAPwA4AAMADgAcAAIABwAOAAAAAwAHgAAAAAADwAAAAAAD+AAAAAAB/4AAAAAA//zgAAAAP//4AAAAD//gAAAAD/+AAAAAH/4AAAAAf/gAAAAAP/AAAAAAP+AAAAAAH8AAAAAAD4AAAAAABwAAAAAABgAAAAAABAAAAAAA="] }, { "k": "jet", "a": -0.461, "S": [41, 50, 1, 27, "AAAAAMAAAAAH4AAACB/AABgOH8AADAe/4AAHh//AAAPH/8AAA8P/8AADw//8AAHn5/wAAf/D+AAA/4P4AABfw/gAAA/A/AAAHoB/AAAeAH8AAAwAEAAAACAAAAAAMADwAAAQA/AAAAAH4AAAAB/AAAAAB8AAAAABwAAAAAH4AAAAD/wAAAAH/gAAAAIMAAAAADAAAAAADAAAACFvAAAAGP/gAAAGP/gAAAG/fgAAAP+AAAAAP+AAAAAP+AAAAAH+AAAAAH+AAAAAD+AAAAAB+AAAAAB+AAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAIA="], "L": [69, 83, 1, 45, "AAAAAAAAA4AAAAAAAAAB/gAAAAAAAAA/4AAAAAAAAD/+AAAAEAAwA//AAAABwAPAP/wAAAAOAB4D/8AAAABwAOR//AAAAAfgD/f/wAAAAD+A///4AAAAAfwf//+AAAAAD8H///4AAAAA/Af///gAAAAPwB///+AAAAB+Bv///wAAAAfw/8//8AAAAD//sD/8AAAAA///A//AAAAAH//AH/wAAAAB//4B/8AAAAAO/+Af/gAAAAAn/gB/4AAAAAB/4AP/gAAAAAPcAD/+AAAAAPwAAP/gAAAAB8AAD/4AAAAAfAAAfoAAAAADgAABAAAAAAAICAAAAAAAAAABwAAAMAAAAAAMAAAfwAAAAAAgAA/8AAAAAAIAAP/AAAAAAAAAP/AAAAAAAAAD/gAAAAAAAAH/4AAAAAAAAA/+AAAAAAAAAB/AAAAAAAAAAH4AAAAAAAAAB+AAAAAAAAAAf+AAAAAAAACH/gAAAAAAAAf/+AAAAAAAAH//4AAAAAAAA//+AAAAAAAACAOAAAAAAAAAAQAAAAAAAAAAHAAAAAAAAAAA8AAAAAAAAAADwAAAAAAAQCc/AAAAAAAHA//+AAAAAAAcD//4AAAAAABwf//wAAAAAAHB///AAAAAAAcf+/8AAAAAAD3/A5AAAAAAAP/8AAAAAAAAA//wAAAAAAAAD//AAAAAAAAAP/8AAAAAAAAA//wAAAAAAAAB//AAAAAAAAAH/8AAAAAAAAAb/wAAAAAAAAAP/AAAAAAAAAA/8AAAAAAAAAB/wAAAAAAAAAH/AAAAAAAAAAP8AAAAAAAAAAPgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAB4AAAAAAAAAAOAAAAAAAAAABg="] }, { "k": "crown", "a": -1.647, "S": [40, 34, 19, 34, "AAAwAAAAADAAAAAAMAAAAAAwAAAAAHgAAAAAeAAAAAD4AAAAAPgAAAAA/AAAAAH8AAAAAfwAAAAD/AAAAAP8AAAAC/4AAAAf/gAAAB/+AAAAD/4AAIAP9gAAAG/mAAI4efIABzx78AAMHn/xAEAPOP+HwA/wQ8+wB/jB7wAD/8D+AAH/4P8AAf8B/gAB3wP4AABvB/AAAA4DgAAADgEAAAAEBAAAAAAAAAA="], "L": [67, 58, 31, 56, "AAAAAYAAAAAAAAAAOAAAAAAAAAAHAAAAAAAAAAHgAAAAAAAAADwAAAAAAAAAB4AAAAAAAAAB8AAAAAAAAAA/AAAAAAAAAAfgAAAAAAAAAfwAAAAAAAAAf4AAAAAAAAAP8AAAAAAAAAH+AAAAAAAAAD/gAAAAAAAAB/wAAAAAAAAB/4AAAAAAAAB/8AAAAAAAAA/+AAAAAAAAAf/AAAAAAAAAf/wAAAAAAAAP/4AAAAAAAAH/8AAAAAAAAz//AAAAAAAA///gAAAAAAAf//wAAAAAAAP//4AAAAAAAH//8AAAAAAAB//+AAAADAAA///AAAABgAAf/zgAAAAwADP/54AAAAAAD3f4cAAABg4B/v+OAAAB4eA/z/jAAAB8Pgfz/xgAAB8H4P5/4QAAA4D+H//8OAAIAA/x/3/PgDsAAP8/h//wH+AAD//gP/8P+wAB//gGD+P+cAA//wOA/n+OAAP/5/AH7+AAAD/9/wD/+AAAAf+/8A//gAAAP/f+A//wAAAH/v6Af/wAAAD//wAf/wAAAA//4Af/AAAAAPv8Af/gAAAABz+AP/gAAAAAJ+AH/gAAAAAB+AA5AAAAAAA/AAYAAAAAAAHgA4AAAAAAABgAYAAAAAAAAQAIAAAAAAAAAAAAAAAA"] }, { "k": "jet", "a": -0.766, "S": [40, 38, 1, 37, "AACAAAAAAYAAAAADAAAAAAAAAAAAADwAAAAD+AAAAAf4AAAAH/AAAAH/4AAAA8PAAAADg8AAAAcDgAAABgPAAAAEA8AAAAQBwAAAAAGAAAAAAcY8HwAB//wfAAH//n4wAf///DAB///8ODP///A998P/gH/mAH4AfMAAPAFwwAA8A2AAAHgAQAAAYAAAAACAIAAAH8AAAAf/gAAAA/gAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="], "L": [67, 64, 1, 62, "AAAAGAAAAAAAAAAHAAAAAAAAAAHAAAAAAAAAADAAAAAAAAAADAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAH/wAAAAAAAAP/4AAAAAAAAf/4AAAAAAAAf/4AAAAAAAP//4AAAAAAAf//4AAAAAAAPgP4AAAAAAAPgD8AAAAAAAHgB+AAAAAAADgA+AAAAAAADgA/AAAAAAADgAfgAAAAAABwAP4AAAAAAAwAD8AAAAAAAYAA+AAAAAAAEAAfAAAAAAAAAAHAAAAAAAAAADgAAAADwAAAB4OB8Af8AAAA+fz/gD+AAAAf///wH/AAAAP///4H/BgAAH///+P/AwAAH//////AcAAD//////geAAB//////wPgBh//////wHwDw//////AD+P4/////+AB//8/4P//8AB//8fgAf/wAA//8eAAB/gAAf8+MAAAfgADPwOAAAAfwADvwGAAAAP4AB3gAAAAAP4AADwAAAAAH8AABwAAAAAHwAIAYAAAAAHAAMAAAAAAAPAAGAAAAAAP/wAAAAAAAD//4AAAAAAA///8AAAAAAAf//8AAAAAAAD/8AAAAAAAAAH8AAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.455, "S": [35, 33, 1, 25, "AAAAAOAAAAH8AAAB/wAAAP/AAAB/8AAAP/wAAA//AAAD/8AADv/wAAH//AAA//8AAB//wAAH//AAAf/8gAB//4AAD//4AAf//gAA//+AAD//8AAH//wAAd//AAAh/+AADB//AAED//4AcP//gAgf/+AAg//AADD/4AAH//4AAH//8AAA//8AAD//AAAA8AAAAA=="], "L": [58, 55, 1, 42, "AAAAAAAAA8AAAAAAAA/wAAAAAAAf+AAAAAAAH/4AAAAAAD//AAAAAAB//wAAAAAAf/+AAAAAAH//wAAAAAA//+AAAAAAP//wAAAAAD//+AAAAAAf//wAAAAAD//+AAAAAOf//wAAAAD7//+AAAAAP///wAAAAB///+AAAAAf///4AAAAD////AAAAAP///4AAAAB////AAAAAP///4AAAAB////GAAAAP///8QAAAA////gAAAAH////gAAAA////+AAAAH////wAAAA////+AAAAD////4AAAAf////AAAAB////4AAAAH////gAAAB////+AAAAHz///gAAAAcH//+AAAADgP//8AAAAcA///4AAABwB////wAAPAH////gAA+A////8AAHwH////gAAcAP///4AAAAB///+AAADgD//8AAAAeB//+AAAAB8///8AAAAH////4AAAA/////4AAAAf////wAAAAA////wAAAAH///+AAAAA///+AAAAAA/wB4AAAAAAfwAAAAAA"] }, { "k": "crown", "a": 2.121, "S": [30, 27, 16, 14, "AABgAAABgAAABgD4ADhH+ADwe/ADwe/gHwefwBw+f4Ax+fMA58fGA5cPAA4cHgA44HgAw4DwAwwDgAwwDwgxwB5wxgA47zgA8/7wAc//gA+//gAf//AAf//gAP//AAD/+AAB+AAA"], "L": [50, 45, 26, 23, "AAAABgAAAAAAA8AAAAAAAPAAAAAAADwABwAAAA8AA/wAAAfAwf/wAAPwAPv+AAD+Af7/wAA/gD+/+AAP4B/v/gAHeAf5/+ABngP+f/wAJ4D/n/8ACfB/5/7wAHwf8f8cAB8H/D/DgAfh/g/wMAH4X4H8BAB+B8A/AQAfgfAH4AAHwHwB+AAB8D4AfwAAfA+AD+AAHwPAA/gAB8DwAHwCAfA8AB8AgHwPAAfgMB4HgAD8HgeB4AAfh8Hw8AAH4fH8PAAA/D7/HyAAPw//7+AAB+P///AAAPh///wAAP8f//4AAD/P/38AAAf////AAAD////gAAA/////AAAH////gAAA////wAAAD///4AAAAP/84AAAAB/gAAAA"] }, { "k": "jet", "a": -0.462, "S": [51, 51, 1, 37, "AAAAAAAYAAAAAAAfAAAAAAAfgAAAAAAH8AAAAAAB/AAAAAAA/wAAAAAAP8AAAAAAH/gAAAAAB/8AAAAAAP/AAAAAAD/4AAAAAB//AAAAAAf/wAAAAAH/8AAAAAB//AAAAAB//8AAAAAf//gAAAAP//+AAAAB////wAAAH////gAAAf////gAAD////8AAA/////wAAH/////AAB/////4AA//////AAP///wPwAH///4D4Aj///8AAAG+H//AAAB/gP+EAAAQcB/gAcAAAAH8ADAAAAAf/uAAAAAP//4AAAAB//8AAAAD/8/4AAAAfwPAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAABwAAAAAAAGAAAAAAABwAAAAAAAMAAAAAAABAAAAAAAAA="], "L": [86, 85, 1, 61, "AAAAAAAAAAAAcAAAAAAAAAAAAD/AAAAAAAAAAAAB/wAAAAAAAAAAAB/wAAAAAAAAAAAB/4AAAAAAAAAAAA/8AAAAAAAAAAAA//AAAAAAAAAAAA//gAAAAAAAAAAAf/wAAAAAAAAAAAP/8AAAAAAAAAAAP/8AAAAAAAAAAGH//AAAAAAAAAAAH//gAAAAAAAAAAH//4AAAAAAAAAAB//+AAAAAAAAAAA///gAAAAAAAAAAH//wAAAAAAAAAAH//8AAAAAAAAAAH///AAAAAAAAAAD///wAAAAAAAAAD///4AAAAAAAAAB///4AAAAAAAAAAf//8AAAAAAAAAAf///AAAAAAAAAA////gAAAAAAAAAf///8AAAAAAAAAf////AAAAAAAAAP////wAAAAAAAAP////+AAAAAAAAP/////4AAAAAAAD///////wAAAAAA///////+AAAAAAH///////4AAAAAB////////wAAAAAD////////AAAAAA////////wAAAAAf////////AAAAAP////////4AAAAD/////////AAAAB/////////wAAAAf////////8AAAAf/////////AAAAP/////////wAAAP//////+f/4AAAH//////gA/8AAAN//////gAf4AAA///////gAAAAAIP//////wAAAAADj//////wAAAAAA//wP///4AAAAAAf/wAf/+BgAAAAB//8AD//AIAAAAAKAeAB//gAAHwAAAABAAf/4AAB8AAAAAAAB//gAAcAAAAAAAAH//8PAAAAAAAAAP////gAAAAAAAAD/////AAAAAAAAA/////AAAAAAAAB/////gAAAAAAAA///Hz+AAAAAAAB//wD//wAAAAAAAf/gB/AAAAAAAAf/8AAAAAAAAAAAP/wAAAAAAAAAAADPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAYAAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAAA4AAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAABwAAAAAAAAAAAAAYAAAAAAAAAAAAAEAAAAAAAAAAAAA="] }, { "k": "burst", "a": -2.142, "S": [43, 26, 27, 21, "AAAAD4AAAAAH/8AAAAH/+AAAAP/+AAAAP/4AAAAP/4AAAAH/4AAAAD/4AAAAA/8AAAAA//AAAAAf/gAAAAf/wAAAAP//wAAAP//+gAAP///wAAf///8AA////4f/////wf/////4P///+A8H//8AAAH//+QAAD/4/8AAA/8H+AAAHmD8AAAAAA+AAAA="], "L": [72, 44, 45, 35, "AAAAAAAB/wAAAAAAAAAP//AAAAAAAAAf//+AAAAAAAA////gAAAAAAA////AAAAAAAD///+AAAAAAAf///wAAAAAAA///8AAAAAAAA///8AAAAAAAB///wAAAAAAAD///wAAAAAAAD///wAAAAAAAD///AAAAAAAAB///AAAAAAAAA///AAAAAAAAA///AAAAAAAAD///wAAAAAAAD///wAAAAAAAD///wAAAAAAAH///wAAAAAAAH////wAAAAAAH////4AAAAAAP/////MAAAAAf/////8AACAA//////8AAAAA///////AAAAH///////AAAAf//////8AAAB///////wD//////////AH//////////AP/////////+Af///////AB+Af/////8AAAOAP////8AAAAAAP////4YAAAAA//////QAAAAA///D//4AAAAA///A//8AAAAAf//AL/8AAAAAP//gH/8AAAAAD+PgH/gAAAAAAMAAH/wAAAAAAAAAB/AAAAAA"] }, { "k": "burst", "a": -2.669, "S": [35, 39, 33, 18, "AAAAAAAAAAAAAAAAAwDgAADgHwAAAAP2AAAAP+DAMAP/GAYAf/eBgAf8PHAAP+f/AAP//+AAN//uAB47gIADjzAQAB/4AAAA/gAAAD+AAAAP+AAAAH5gAAAGD4AAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [58, 64, 55, 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAABgABAAAAAAHAAfAAAAAA8AB+AAAAABwAH/AAAAACAAP+IAAAAAAA//wAIABAAA//wBgAHAAD//gOAAcAAD//98AHwAAP//34AeAAB//8f8BwAAD//wPwHAAAD//gfB/AAAD//H//8AAAH/////wAAAP/////wAAAf////fAAAB4f//c4AAA/A4eADgAAHwDg4AMAAAHz/nAAgAAAD//4AAAAAAP/+AAAAAACD/wAAAAAAB/+AAAAAAAP+AAAAAAAA/9gAAAAAAB//EAAAAAAB/g/wAAAAADwP/AAAAAAOB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.825, "S": [38, 29, 2, 27, "AAAAYAAAAAeAAEAAfAADAAPwAAwH/4AAcF/+AAHA//AAB58/gAAe/H4AAP/h8AAD/w+AAB/8/gAA///wAAH//8AAB//+AAAb//gAAE//4AADH//gAEh/H4ADAeAYABAGAHAAAAABwAAAAA/+YAAAD/8AAAB/4AAAH/AAAAD/AAAAA8AAAAAAAAAA"], "L": [62, 49, 3, 45, "AAAAAABwAAAAAAAAB8AAAAgAAAB/AAAAYAAAB/wAAAGAEAA/wAAADgAAA/8AAAA4AAAf/AAAAOAA///gAAAHgGff/4AAAB8An//8AAAAfAH//+AAAAHwB///AAAAB+D/H/wAAAAfz/x/4AAAAP//4P+AAAAD//8D+AAAAA//+B/sAAAAf//A/wAAAAP//h/8AAAAD//8f/AAAAA/////wAAAAf////4AAAAH////+AAAAB/////AAAAAf////wAAAAHv///8AAAAB7///8AAAAAc////wAAAAOH///8AAAADh////wAAAYwf///8AAAPMH/4P/AAAHgB/wAPAAAHAAHgADwAAAAAB4AA8AAAAAAYAAPgAAAAAAAAH+AAAAAAAAB/+AAAAAAAAf//PgAAAAAD///8AAAAAA///wAAAAAA///AAAAAAH//hAgAAAAB//AAAAAAAA//AAAAAAAAP+QAAAAAAAD+AAAAAAAAB8AAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [53, 42, 1, 23, "AAAAAABwAAAAAAP/AAAGAOA/4AAAMAcH/gAAA+B//+AAAB8P//gAAAP4P//wAAAfH+//gAAB//g/4AAAH/8D/gAAAN/wP+AAAAH+Af8AAAA+AA/4AAADwAB4AAAACAAAAAAAAAAABfAAAAAAAP8AAAAAAD/AAAAAAA/4AAAAAAAfAAAAAAAB/gAAAAAB//AAAAAAD/+AAAAAAAIAAAAAAAA8AAAAACBN8AAAAAHD//AAAAADn//gAAAAD/5fAAAAAD/4AAAAAAL/4AAAAAAA/8AAAAAAA/+AAAAAAAH+AAAAAAAD+AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAGA"], "L": [88, 70, 1, 38, "AAAAAAAAAAAHgAAAAAAAAAAAB//AAAAAAAAAAAH//wAAAAAQAAGAA//+AAAAADwAB8AP//AAAAAAPAAHwB//4AAAAAA8AAeY///gAAAAAP+AH////wAAAAAA/8D////4AAAAAAD/gf////gAAAAAMf4A/////gAAAAAD/YB/////AAAAAAf9H/////8AAAAAB////j///AAAAAAP///gP//AAAAAAB///8A//4AAAAAAP//+AH/+AAAAAAA9//wB//4AAAAAAAv/+AB//gAAAAAAA//gAP//AAAAAAA/5wAA//8AAAAAAD+AAAH//AAAAAAAfwAAAf7AAAAAAAB4AAAAQACAAAAAACAAAAAABgAAAAAAAAAAABn/AAAAAAAAAAAAP/8AAAAAAAAAAAB//AAAAAAAAAAAB//AAAAAAAAAAAH//gIAAAAAAAAAA//8AgAAAAAAAAAB//AAAAAAAAAAAAB/wAAAAAAAAAAAAH+AAAAAAAAAAAAA//gAAAAAAAAAAP//+AAAAAAAAAAB///8AAAAAAAAAAH///AAAAAAAAAAAICHgAAAAAAAAAAAAcAAAAAAAAAAAAAD4AAAAAAAAAAAAAD4AAAAAAAAAEAM8/4AAAAAAAAA+B///8AAAAAAAAB8D///8AAAAAAAAD4H///8AAAAAAAAB4//v/4AAAAAAAAH3/4TzAAAAAAAAAP//wAAAAAAAAAAAP//wAAAAAAAAAACf//gAAAAAAAAAAA///gAAAAAAAAAAAf//gAAAAAAAAAAAf//gAAAAAAAAAAA7//AAAAAAAAAAAAD/+AAAAAAAAAAAAH/8AAAAAAAAAAAAH/8AAAAAAAAAAAAB/4AAAAAAAAAAAAAfgAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAHwAAAAAAAAAAAAAfAAAAAAAAAAAAABw="] }, { "k": "crown", "a": -1.633, "S": [34, 42, 16, 41, "AACAAAAAIAAAABgAAAAGAAAAAYAAAABwAAAAPAAAAA8AAAADwAAAAPAAAAA8AAAAHwAAAAfAAAAD+AAAAP4AAAA/gAAAL+AAAA/4AAAD/gAAAP+AAAA/4AAAD/gAAAvzAADH/sADMe+QAI575ABDz/2AgHvP4KAP4fzwA/AHeAD+YO4AH/w/AAP/D+AA/4P4AD/B+AAG8PwAALw/AAAOBgAAA4EAAABAAAAAEAAAAAAAAAA="], "L": [56, 70, 26, 69, "AAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAD4AAAAAAAA+AAAAAAAAPgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfwAAAAAAAH8AAAAAAAD/AAAAAAAB/wAAAAAAAf8AAAAAAAH/AAAAAAAB/wAAAAAAA/+AAAAAAAP/gAAAAAAj/4AAAAAAI/+AAAAAABv/wAAAAAA//8AAAAAAP//AAAAAAD//wAAAAAA//8AAAAAAP//AAAAAAB//wAAAAAAf/8AAAAAAH//AAAAAAJ/9wAAAAAHf+OAAAIAD3/jgAAGHA/384AADx4P5/OAAA4eD+/xgAAeHw/v8YAAGB+P7/GAAAAPx/v9wAMAB+fx/+A7AAf34f/gfgAD/8D/8fwAA/+Aw/H8AAP/gMPz+AAD/8HA+PAAAf/fwP/wAAD/38B/4AAAP9/h//AAAD/f4H/4AAB/39D/8AAAf94A/+AAAD/+Af8AAAA//gH/IAAAHv4D/yAAAA5+A/4AAAACfAP+AAAAAHgBwAAAAAD4AcAAAAAA+AGAAAAAADgAAAAAAAAwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA=="] }, { "k": "jet", "a": -0.578, "S": [51, 32, 1, 32, "AAAMAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAEf+AAAAAAP/gAAAAB//4AAAAAOA+AAAAADgHgAAAAA4E+AAAAAGAHwAAAAAQAeAAAAAAABwwcB/AAAPfv4H4gAB///P+GAAf////h4AT////4Pz4////wB//PEH/wAfzzAAHwADwIAAA+AAcAAAAPgADAAAADAAAAAAABwAAAAAD//AAAAAB/4AAAAAAAYAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [86, 54, 1, 53, "AAAAADgAAAAAAAAAAAAD4AAAAAAAAAAAAA4AAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAAAH//AAAAAAAAAAQP//gAAAAAAAAAGP//4AAAAAAAAAAP//wAAAAAAAAAP///4AAAAAAAAAP///4AAAAAAAAAH8AP+AAAAAAAAAB+YD/gAAAAAAAAAeAA/gAAAAAAAAAfAEf4AAAAAAAAAPABn/AAAAAAAAADwAA/4AAAAAAGAA4ADH+IAAAAAAAAGAgA/iAAAAAAAAAAAAHgAAAAAAAAAAAAB8B4B+AB/8AAAAAfj/j/4Af/AAAAAH/////AH/wAAAAB/////wn/8HAAAAf////+P/8BwAEAP///////8AeABBD////////APgAAw////////gD8ABw///////+AA/4f8P//////8AAP//+P/+H///8AAH///D+BAD//wAAD/8/hwAAAD/hAAA/wDzAAAAA/4QAAP4AwAAAAAf8AAAH4AAAAAAAP+AAAB8AAAAAAAD/gAAAOAAAAAAAB+AAAAAAAAAAAABwAAAAAAAAAAAAB8AAAAAAAAAAH///wAAAAAAAAB////4AAAAAAAAAf///8AAAAAAAAAAD/wAMAAAAAAAAAAHAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [45, 28, 1, 22, "AAAAAAC4AAAAAP+AAAAAf/QAAAAP/yAAAAf/8AAAAP/+AAAAH//AAAAd//wAAAH//8AAAD///AAAA///gAAAf//4AAAH///AAAB///8AAAf//+AAAH///wAAA///4AAAe//+AAAGB//4AAAgP///AAeB///4ADAP//8AAIB//gAADj//4AAA////wAAA////AAAAf//4AAAAfAQAAAA="], "L": [74, 46, 1, 36, "AAAAAAAAAAAHwAAAAAAAAAP/8AAAAAAAAAP/+AAAAAAAAA///AAAAAAAAD//+QAAAAAAAH///MAAAAAAAP///gAAAAAAAf///gAAAAAAAf///wAAAAAABf///wAAAAAAAf///wAAAAAAOH///4AAAAAAPn///8AAAAAAH/////AAAAAAH////+AAAAAAH/////AAAAAAB/////gAAAAAB/////gAAAAAB/////wAAAAAA/////4AAAAAAP////8AAAAAAP/////wAAAAAH/////8AAAAAH/////8AAAAAB//////AAAAAB//////gAAAAAf/////gAAAAAf/////4AAAAAHw////wAAAAABwH///8AAAAAB4A////wAAAAA4AH/////gAAAeAB/////+AAAHwAf/////gAAD4Af/////gAAA4AD/////AAAAAAB////+AAAADwB////gAAAAA8H////AAAAAAP/////8AAAAAP//////wAAAAAP//////AAAAAAA/////8AAAAAAf////8AAAAAAH////wAAAAAAAB/gAAAAAAAA"] }];
 "use strict";
-const QZ_VERSION='30.05';
-const QZ_NOTE='150 roupas novas: 30 chapéus, 30 camisetas, 30 blusas, 30 calças e 30 tênis. Capa, mochila e corrente agora balançam';
+const QZ_VERSION='30.06';
+const QZ_NOTE='Criador de mapas refeito no visual novo: peças, interiores, becos e luz do jogo noir';
 // Modo de teste: ligado e desligado pelo código em Ajustes › Resgatar código, só nesta sessão (some ao recarregar).
 // REGRA: com o modo ligado nada é salvo (local ou nuvem) e nada conta para ranking, missões ou passe.
 // Ao desligar, o save volta a ser exatamente o de antes de ligar (DEV.bak).
@@ -45430,7 +45434,7 @@ const MAPA = window.MAPA = (() => {
   // qualquer chão vale dentro e fora. [id, nome, cor, segunda cor, som do passo (nome de um cômodo que já tem aquele passo)]
   const CHAOS = [["concrete", "Concreto", "#8a857c", "#5a564e", "estoque"], ["porcelanato", "Porcelanato", "#d6d2c8", "#a8a49a", "adega"], ["tile", "Azulejo", "#c9c4b8", "#8a867c", "adega"], ["checker", "Xadrez", "#d8d2c4", "#3a3a40", "adega"],
     ["hidraulico", "Ladrilho hidráulico", "#d9cfb4", "#2f6a7a", "adega"], ["ceramica", "Cerâmica", "#a8553a", "#6a3222", "adega"], ["wood", "Tábua corrida", "#8a5a34", "#4a2e1a", "lounge"], ["taco", "Taco", "#9a6236", "#6e4224", "lounge"], ["carpete", "Carpete", "#6a2436", "#4a1826", "lounge"], ["metal", "Chapa de metal", "#6e757e", "#444a52", "lava"],
-    ["wave", "Calçadão", "#d9d4c7", "#2f2e32", "avenida"], ["asphalt", "Asfalto", "#45454c", "#34343a", "avenida"], ["rua", "Rua com faixa", "#45454c", "#c9a83a", "avenida"], ["lp_cobble", "Paralelepípedo", "#77706c", "#3c3836", "avenida"], ["cr_pedra", "Pedra", "#8a8476", "#4c483e", "avenida"],
+    ["wave", "Calçadão", "#d9d4c7", "#2f2e32", "avenida"], ["cz_calcada", "Calçada e rua", "#8c8a88", "#45454c", "avenida"], ["asphalt", "Asfalto", "#45454c", "#34343a", "avenida"], ["rua", "Rua com faixa", "#45454c", "#c9a83a", "avenida"], ["lp_cobble", "Paralelepípedo", "#77706c", "#3c3836", "avenida"], ["cr_pedra", "Pedra", "#8a8476", "#4c483e", "avenida"],
     ["dirt", "Terra", "#7a5636", "#5a3e28", "quintal"], ["cr_trilha", "Trilha", "#6a5238", "#3f5a2e", "cr_trilha"], ["grama", "Grama", "#4a7a3a", "#33592a", "quintal"], ["cp_sand", "Areia", "#d2b982", "#b89a62", "cp_praia"], ["court", "Quadra", "#3f7a58", "#e8ece8", "quadra"]];
   const chaoDe = (t) => CHAOS.find((q) => q[0] === t) || CHAOS[0];
   const PAREDE_D = [["reboco", "Reboco"], ["tijolo", "Tijolo"], ["azulejo", "Azulejo inteiro"], ["madeira", "Madeira"], ["cimento", "Cimento"], ["listras", "Papel de parede"]];
@@ -45704,6 +45708,8 @@ const MAPA = window.MAPA = (() => {
         if (!D.linha && !FOGO(D.id) && i.fis != null && (i.fis ? 1 : 0) !== caiDe(D)) o.fis = i.fis ? 1 : 0;
         if (i.z) o.z = num(i.z, Z_FUNDO - 999, 999, 0);
         if (/^[bcd]$/.test(i.est)) o.est = i.est;
+        if (i.zz) { const v = num(i.zz, -420, 300, 0); if (v) o.zz = v; if (v > 100 && i.y > G0) o.y = num(i.y, 50, G0 + 90, G0); } // distância da câmera, no motor novo
+        if (i.tm) { const v = num(i.tm, 5, 220, 100); if (v !== 100) o.tm = v; } if (i.fecha) o.fecha = 1; if (D.fundo && i.pr) o.pr = num(i.pr, 1, 400, D.fundo); // claridade da peça, em %
         const q = MAPA.VIDA.limpaPeca(o, i);
         if (!q.mec && (i.pf || i.cam === 2)) q.pf = num(i.pf || 1, 0, D.parede || D.linha || !temFundo(D) ? SO_FRENTE : PF_MAX, 0);
         if (!q.pf) delete q.pf;
@@ -45719,14 +45725,19 @@ const MAPA = window.MAPA = (() => {
     const w = base ? Z.w : num(s.w, LIM.wMin, LIM.wMax, 520), pa = s.parede || {}, ch = s.chao || {}, o = { base, nome: txt(s.nome, 22, "") || (base ? Z.name : fora ? "RUA" : "SALA"), w, fora };
     if (!base) {
       o.parede = { tipo: um(pa.tipo, chaves(fora ? PAREDE_F : PAREDE_D), fora ? "muro" : "reboco"), cor: cor1(pa.cor, fora ? "#b8b0a0" : "#a8824a"), rodape: pa.rodape ? num(pa.rodape, 1, 200, 32) : 0, r1: cor1(pa.r1, "#e9edf2"), r2: cor1(pa.r2, "#6d9cc7") };
+      if (pa.tt) o.parede.tt = 1; // a cor tinge a textura do jogo, sem pintar por cima
       const ct = um(ch.tipo, chaves(CHAOS), fora ? "wave" : "tile"), cd = chaoDe(ct);
       o.chao = { tipo: ct, cor: cor1(ch.cor, cd[2]), cor2: cor1(ch.cor2, cd[3]) };
+      if (ch.tt) o.chao.tt = 1; if (ch.agua != null) o.chao.agua = num(ch.agua, 0, 100, 0); // poça e reflexo no chão
       o.fundo = um(s.fundo, chaves(FUNDOS), "favela");
       const pronto = (v) => typeof v === "string" && Object.prototype.hasOwnProperty.call(PRONTOS, v) && SOLTA.Z[v] ? v : "";
       if (pronto(pa.z) && (ZONES[pa.z].out ? 1 : 0) === fora) { o.parede.z = pa.z; if (s.mov && SOLTA.Z[pa.z].mov) o.mov = 1; }
       if (pronto(ch.z)) o.chao.z = ch.z;
     }
     if (/^[abcd]$/.test(s.est)) o.est = s.est;
+    if (s.alt && !fora) { const v = num(s.alt, 90, 240, 0); if (v) o.alt = v; } // pé-direito
+    if (s.forro === "liso") o.forro = "liso";
+    if (typeof s.emb === "string" && /^(maleta|caixote|papelao|engradado|isopor|ferramentas|bolsa)$/.test(s.emb)) o.emb = s.emb; // em que a arma vem guardada
     const fd = FUNDO.limpa(s.fd);
     if (fd) o.fd = fd;
     o.itens = (Array.isArray(s.itens) ? s.itens : []).slice(0, LIM.itens).map((i) => limpaItem(i, w)).filter(Boolean);
@@ -45804,7 +45815,7 @@ const MAPA = window.MAPA = (() => {
   const FIG = new Map();
   let figInk = 0;
   /** Quais imagens já abriram: muda o número, as figuras guardadas são refeitas. */
-  const mediaPronta = () => (INK.ok ? 1 : 0) + (window.GRA && GRA.ok ? 2 : 0);
+  const mediaPronta = () => (INK.ok ? 1 : 0) + (window.GRA && GRA.ok ? 2 : 0) + (window.CRIA ? CRIA.versao * 4 : 0);
   /** Quais cores dá para trocar na peça além das que ela já tem: c1 = a principal, c2 = a do detalhe. Peça que se mexe e luz ficam de fora. */
   const tingivel = (D) => D.vivo || D.brilho || D.semCor ? [] : (D.cor ? [] : ["c1"]).concat(D.cor2 ? [] : ["c2"]);
   /** Desenha a peça numa folha própria e corta no tamanho dela: { c, ox, oy, w, h } (ox/oy: do ponto pedido até o canto). */
@@ -45872,6 +45883,7 @@ const MAPA = window.MAPA = (() => {
     /** Linha v do desenho original na figura nova. */
     const my = (v) => { const L = Y.P, n = L.length - 1; if (v <= 0) return v * ky; if (v >= f.h) return Y.N + (v - f.h) * ky; let i = 1; while (i < n && v > L[i][0]) i++; const [a, A] = L[i - 1], [b, B] = L[i]; return A + (v - a) * (B - A) / Math.max(1, b - a); };
     e = { c, w: X.N, h: Y.N, ox: f.ox, oy: Math.round(-my(-f.oy)), reto: f.reto, de: f, my };
+    if (f.hd && window.CRIA) CRIA.estica(e, f, X.P, Y.P);
     if (G.size > 40) G.clear();
     G.set(ch, e);
     return e;
@@ -45938,7 +45950,9 @@ const MAPA = window.MAPA = (() => {
     try { for (const f of letras) f(); } finally { LEGIVEL = 0; }
   }
   function figNu(it) {
-    const D = O[it.t], w1 = TXT.cresce(it, D);
+    const D = O[it.t], nova = (D.arte || D.pz) && window.CRIA && CRIA.fig(it); // a arte do jogo novo, quando a peça tem
+    if (nova) return nova;
+    const w1 = TXT.cresce(it, D);
     if (w1 !== it.w) it = Object.assign({}, it, { w: w1 });
     const ZN = D.zona, W = ZN ? ZN.w + 160 : Math.max(it.w || 260, it.txt ? it.txt.length * (D.cat === "grafite" ? 34 : 13) + (D.cat === "grafite" ? 180 : 0) : 0) + 160, sobe = D.linha ? Math.max(0, -it.dy) + 12 : 0, desce = D.linha ? Math.max(0, it.dy) + it.bar + 44 : 0, py = D.linha ? sobe : D.parede ? 60 : D.soChao ? G0 : ZN ? 330 : 300, HF = D.linha ? sobe + desce : VH + (ZN ? 70 : 40);
     return recorta("obj|" + it.t + "|" + (it.w || 0) + "|" + (it.h || 0) + "|" + (it.cor || "") + "|" + (it.cor2 || "") + "|" + (it.dy || 0) + "|" + (it.bar || 0) + "|" + (it.txt || "") + "|" + it.s + "|" + (D.soChao ? 1 : 0) + "|" + (it.est || "") + "|" + (it.c1 || "") + "|" + (it.c2 || "") + "|" + DRAW_PERIOD, W, HF, 80, py, (c) => { pinta(c, W, HF, py, it, D); if (it.est) CEN.gasta(c, it.est, it.s, D.mat || (D.linha ? "pano" : D.cat === "predio" ? "parede" : "metal"), !D.parede && !D.soChao); });
@@ -46028,7 +46042,7 @@ const MAPA = window.MAPA = (() => {
     const A = rgb(ch.cor), B = rgb(ch.cor2), t = ch.tipo, M = Math.floor, vz = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mix = (k) => [0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * k);
     const mod = (a, n) => ((a % n) + n) % n, liso = t === "wood" || t === "taco" || t === "carpete";
     return (x, j, FH) => {
-      const v0 = fundura(j, FH), v1 = fundura(j + 1, FH), v = (v0 + v1) / 2, corta = (n, d = 0) => M((v0 + d) / n) !== M((v1 + d) / n), g = ruido(x, j + 50), grao = 1 + g * (liso ? 0.07 : 0.11);
+      const v0 = FH ? fundura(j, FH) : j, v1 = FH ? fundura(j + 1, FH) : j + 1, v = (v0 + v1) / 2, corta = (n, d = 0) => M((v0 + d) / n) !== M((v1 + d) / n), g = ruido(x, j + 50), grao = 1 + g * (liso ? 0.07 : 0.11);
       const caixa = (a, b, meia) => { const l = M(v / b), u = x + (meia && mod(l, 2) ? a / 2 : 0); return [M(u / a), l, mod(u, a) < 1 || corta(b), mod(u, a), mod(v, b)]; };
       switch (t) {
         case "tile": { const q = caixa(16, 16); return q[2] ? B : vz(A, 1 + ruido(q[0], q[1]) * 0.12); }
@@ -46229,7 +46243,7 @@ const MAPA = window.MAPA = (() => {
   /** Peças na frente das outras coisas do cenário e atrás do personagem e dos zumbis. */
   function drawMeios(c) { fila(c, M().meios); MAPA.VIDA.moveis(c, 1); }
   /** Explosão perto faz a peça solta dar um pulo (só visual, volta para o mesmo lugar). */
-  function sacode(x, y, r) { const m = M(); for (const o of m.criador ? (m.soltos || []).concat(m.frentes || [], m.meios || [], m.acima || []) : []) { const d = Math.hypot(o.x - x, o.y - y); if (d < r * 1.6 && !o.pulo) o.pulo = [S.t, 230 * (1 - d / (r * 1.6)) + 60]; } }
+  function sacode(x, y, r) { const m = M(); for (const o of m.criador ? (m.soltos || []).concat(m.frentes || [], m.meios || [], m.acima || [], (m.cria || []).flatMap((q) => [...q.values()])) : []) { const d = Math.hypot(o.x - x, o.y - y); if (d < r * 1.6 && !o.pulo) o.pulo = [S.t, 230 * (1 - d / (r * 1.6)) + 60]; } }
   /** compila(j, 1): para a tela do criador, com cada peça onde o autor pôs, sem cair. */
   function compila(j, tela) {
     const autor = j;
@@ -46308,6 +46322,11 @@ const MAPA = window.MAPA = (() => {
       m = genLevelZ({ id: ID, name: j.nome.toUpperCase(), sub: j.sub, seed: j.semente, dark: lv.dark, amb: lv.amb, mood: lv.mood, grade: lv.grade, skyDraw: j.ceu ? (x, p, w, h, R) => FUNDO.ceu(j.ceu, x, p, w, h, R) : lv.skyDraw, zones: chs, start: j.inicio, merchant: [], doors: j.portas.map((d) => ({ k: d.tipo, col: d.cor, sign: d.placa || void 0 })), ends: [fim(j.pontas[0], 0), fim(j.pontas[1], 1)], npcs: [] });
     } finally { for (const k of chs) delete ZONES[k]; }
     m.criador = autor;
+    m.tela = tela ? 1 : 0;
+    if (!tela) { // para o motor novo: o cômodo depois da queda e quanto cada peça ainda está no ar
+      m.assentadas = j.salas;
+      m.cria = j.salas.map((s, i) => new Map(s.itens.filter((o) => o.k === "obj" && cai(o) && !soltaveis[i].has(o)).map((o) => [o, { k: "obj", x: m.rooms[i].x0 + o.x, y: o.y, pe: o.y + pe(o), q: o.q || 0 }])));
+    }
     m.fds = FUNDO.grupos(m.rooms, autor.salas);
     m.semAstro = FUNDO.semAstro(autor.ceu);
     m.soltos = [];
@@ -46488,7 +46507,7 @@ const MAPA = window.MAPA = (() => {
       const c = conta(novo.k), ordem = j.salas.map((s, i) => i).sort((a, b) => c(j.salas[a]) / j.salas[a].w - c(j.salas[b]) / j.salas[b].w || a - b);
       if (novo.k === "loja") ordem.sort((a, b) => c(j.salas[a]) - c(j.salas[b]) || a - b);
       for (const i of ordem) {
-        const s = j.salas[i], cheio = s.itens.filter((o) => o.k !== "obj" && o.k !== "luz" && o.k !== "piso" && o.k !== "teto" || o.k === "obj" && !o.pf && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)
+        const s = j.salas[i], cheio = s.itens.filter((o) => o.k !== "obj" && o.k !== "luz" && o.k !== "piso" && o.k !== "teto" || o.k === "obj" && !o.pf && (!window.CRIA || CRIA.tapa(o)) && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)
           .map((o) => { const w = o.k === "obj" ? figObj(o).w / 2 : o.k === "loja" ? 44 : o.k === "geladeira" ? BOX_W / 2 : o.k === "mesa" ? MESA_W / 2 : o.k === "arma" ? 50 : (o.w || 40) / 2; return [o.x - w, o.x + w]; });
         for (let x = 60 + meia; x < s.w - 60 - meia; x += 14) {
           if (cheio.some((q) => x + meia + 6 > q[0] && x - meia - 6 < q[1])) continue;
@@ -46538,12 +46557,12 @@ const MAPA = window.MAPA = (() => {
         const y = o.y != null && o.k !== "obj" ? assenta(s, o) : G0;
         let mw = 0, nm = "";
         if (o.k === "perk") { mw = 24; nm = "a máquina de perk"; if (o.t) { if (vistos[o.t]) A(i, n, nome + ": " + PERKS[o.t].name + " aparece mais de uma vez no mapa."); vistos[o.t] = 1; } }
-        else if (o.k === "arma") { const G = larguraArma(o.t || "shotgun"); mw = G.w * G.sc / 2 + 8; nm = "a arma de parede"; }
+        else if (o.k === "arma") { const G = larguraArma(o.t || "shotgun"); mw = G.w * G.sc / 2 + 8; nm = "a arma"; }
         else if (o.k === "saida") { mw = 18; nm = "a saída de zumbi"; }
         else if (o.k === "geladeira") { mw = BOX_W / 2; nm = "a geladeira"; }
         else if (o.k === "mesa") { mw = MESA_W / 2; nm = "a mesa de upgrade"; }
         else if (o.k === "loja") { mw = 44; nm = "a loja"; }
-        if (o.k === "obj" && !o.pf && !O[o.t].zona && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao && pisos(s, o.x, o).indexOf(o.y) >= 0) { caixas.push({ a: o.x - figObj(o).w / 2 + 3, b: o.x + figObj(o).w / 2 - 3, u: o.y, nm: "a peça " + O[o.t].nome, n, obj: 1 }); return; }
+        if (o.k === "obj" && !o.pf && (!window.CRIA || CRIA.tapa(o)) && !O[o.t].zona && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao && pisos(s, o.x, o).indexOf(o.y) >= 0) { caixas.push({ a: o.x - figObj(o).w / 2 + 3, b: o.x + figObj(o).w / 2 - 3, u: o.y, nm: "a peça " + O[o.t].nome, n, obj: 1 }); return; }
         if (!mw) return;
         if (o.x - mw < 0 || o.x + mw > s.w) (o.k === "saida" ? E : A)(i, n, nome + ": " + nm + " está colada na parede do cômodo.");
         if (y === G0 && esc.some((e) => o.x + mw > e[0] && o.x - mw < e[1])) A(i, n, nome + ": " + nm + " está atrás da escada.");
@@ -46570,6 +46589,7 @@ const MAPA = window.MAPA = (() => {
   // ---------------------------------------------------------------- entra e sai do jogo
   function instala(j) {
     ST.prev = JSON.stringify(j);
+    if (window.CRIA) { j = MAPA.solta(j); CRIA.prepara(j); }
     const m = compila(j);
     let i = MAPS.findIndex((q) => q.id === ID);
     if (i < 0) { i = MAPS.length; MAPS.push(m); } else MAPS[i] = m;
@@ -47100,7 +47120,7 @@ MAPA.VIDA = (() => {
   // quem aparece nas ondas; os quatro zumbis comuns andam juntos num grupo só
   const TIPOS = [["comum", "Comuns", ["civil", "ze", "ze2", "ze3"]], ["torcedor", "Torcedor"], ["corredor", "Corredor"], ["rastejante", "Rastejante"], ["cao", "Cão"], ["bombeiro", "Bombeiro"], ["pedreiro", "Pedreiro"], ["gari", "Gari"], ["vovo", "Vovó"],
     ["grita", "Gritadeira", ["grita", "grita2"]], ["cuspidor", "Cuspidor"], ["hazmat", "Hazmat"], ["motoboy", "Motoboy"], ["choque", "Choque"], ["selvagem", "Selvagem"], ["botijao", "Homem-botijão"], ["pixador", "Pixador"], ["mutante", "Mutante"], ["bruta", "Bruta"]];
-  const QUEM = [["alterna", "Capitão e Observador"], ["capitao", "Só o Capitão"], ["observador", "Só o Observador"], ["nenhum", "Sem chefe no meio"]];
+  const QUEM = [["alterna", "Todos: um diferente de cada vez"], ["adega", "Seu Ademir"], ["lava", "Moacir Desmanche"], ["quadra", "Toninho Recibo"], ["observador", "O Observador"], ["capitao", "Capitão Brito"], ["copa", "O Afogado"], ["lapa", "Rei Momo"], ["agente1", "Agente 000"], ["mecha", "Guará-01"], ["nenhum", "Sem chefe no meio"]];
   const ONDA = { qtd: 100, vida: 100, vel: 100, chefe: 7, cada: 7, final: 20 };
   /** Devolve só o que foge do padrão do jogo; null = ondas iguais às da campanha. */
   function limpaOndas(w) {
@@ -47563,7 +47583,7 @@ MAPA.VIDA = (() => {
     return k === "nada" ? ["nada", ""] : /^(interior|dia|noite|praia)$/.test(k) ? ["amb_" + k, ""] : ["", "longe_" + k];
   }
 
-  return { ANIMS, ANIMS1, MECS, CHAVES, CLIMAS, NEVOAS, SONS, TIPOS, QUEM, ONDA, mecDe, temLuz, limpaPeca, limpaChave, limpaMapa, limpaComodo, limpaOndas, idPorta, ondas, an, forca, corDaVez, passo, moveis, nivel, desenhaLuz, desenhaChave, est, ligada, chavePerto, info, desc, ponta, usa, movel, tiro, golpe, chute, explode, tique, rede, desenha, plano, nevoa, som, WX };
+  return { ANIMS, ANIMS1, MECS, CHAVES, CLIMAS, NEVOAS, SONS, TIPOS, QUEM, ONDA, mecDe, temLuz, limpaPeca, limpaChave, limpaMapa, limpaComodo, limpaOndas, idPorta, ondas, an, forca, corDaVez, passo, moveis, nivel, desenhaLuz, desenhaChave, est, ligada, chavePerto, info, desc, ponta, usa, movel, tiro, golpe, chute, explode, tique, rede, desenha, acende, plano, nevoa, som, WX };
 })();
 </script>
 <script>
@@ -48998,8 +49018,11 @@ const FUNDO = window.FUNDO = (() => {
     const k = j.ceu + j.periodo; if (CEUF[k]) return CEUF[k];
     const [c, x] = mkCanvas(900, 506); ceu(j.ceu, x, j.periodo, 900, 506, RNG(900)); return CEUF[k] = c;
   }
+  const ANDA = [1100 / 2520, 1100 / 1990, 1100 / 1710];
+  /** Desenha uma peça solta do fundo com o pé em (a, b). */
+  function desenhaPeca(x, i, per, a, b) { const D = I[i.t], P = paleta(per, "a"); if (i.vira) { x.translate(a * 2, 0); x.scale(-1, 1); } if (D.viva) D.viva(x, a, b, i.k || 1, 3.4, P, DEP[i.n], i.s, { x: a, y: b, k: i.k || 1, s: i.s }); else D.f(x, RNG(i.s * 13 + 3), Math.round(a), b, i.k || 1, P, DEP[i.n]); }
   /** Onde a peça i do fundo aparece na tela, em px do jogo: [x, y, w, h]. */
-  function caixa(G, i, cam, vw) { const w = G.x1 - G.x0, D = I[i.t], k = i.k || 1, a = i.x + vw / 2 - (cam + vw / 2 - (G.x0 + G.x1) / 2) * passo(w, i.n); return [a - D.w * k / 2, i.y - D.h * k, D.w * k, D.h * k]; }
+  function caixa(G, i, cam, vw) { const D = I[i.t], k = i.k || 1, a = i.x + vw / 2 - (cam + vw / 2 - (G.x0 + G.x1) / 2) * ANDA[i.n]; return [a - D.w * k / 2, i.y - D.h * k, D.w * k, D.h * k]; }
   /** Miniatura de um fundo, sem mexer nas folhas guardadas. */
   function previa(fd, per, W = 200, H = 112) {
     fd = limpa(fd); const [c, x] = mkCanvas(W, H), sky = ARTIMG[per], [m, y] = mkCanvas(400, VH);
@@ -49008,7 +49031,7 @@ const FUNDO = window.FUNDO = (() => {
     x.imageSmoothingEnabled = true; x.drawImage(m, 0, 50, 400, 224, 0, 0, W, H); return c;
   }
   const semAstro = (t) => /nublado|queimada|contaminado|eclipse/.test(t || "");
-  return { REF, LONGE, MEIO, PERTO, PLANOS, NOMES, PRONTOS, TAMS, I, CEUS, LIM, limpa, grupos, monta, faixa, draw, ceu, folhaCeu, caixa, previa, semAstro, passo, larg, zera() { PLN.clear(); FEITOS.clear(); } };
+  return { REF, LONGE, MEIO, PERTO, PLANOS, NOMES, PRONTOS, TAMS, I, CEUS, LIM, limpa, grupos, monta, faixa, draw, ceu, folhaCeu, caixa, previa, semAstro, passo: (w, n) => ANDA[n], larg, desenhaPeca, CORES_CEU: CS, zera() { PLN.clear(); FEITOS.clear(); } };
 })();
 /* CEN v29.57: cômodos prontos (interiores com variações, adega, fluxo, esporte) e os Setores 01 a 04 nos 4 estados.
    Todo setor tem 3 lugares de loja e as 9 máquinas de perk. Cada cômodo é uma fila da esquerda para a direita: a largura sai da soma das peças. */
@@ -49145,7 +49168,7 @@ const FUNDO = window.FUNDO = (() => {
   /** Refaz o mapa depois de mexer em E.j. */
   function refaz(leve) {
     if (!E.arr || !E.arr.fora) for (const s of E.j.salas) MAPA.poeFogo(s); // solto o arrasto, o fogo desce até o piso
-    try { E.mm = MAPA.compila(E.j, 1); } catch (e) { console.warn("mapa", e); diz("Isso não deu certo: " + e.message, 1); }
+    try { E.mm = semSorte(MAPA.compila(E.j, 1)); } catch (e) { console.warn("mapa", e); diz("Isso não deu certo: " + e.message, 1); }
     E.jogo = 0;
     sujo = 1;
     clearTimeout(guardaT);
@@ -49190,129 +49213,41 @@ const FUNDO = window.FUNDO = (() => {
     if (!sem && !guarda()) return false; // sem espaço: não larga um mapa que só existe na tela
     E.j = MAPA.solta(j); E.hist = []; E.fut = []; E.sel = null; E.sala = j.inicio; E.mao = null;
     refaz(); pinta(); verSala(E.sala, 1);
+    CRIA.prepara(E.j).then(() => { sujo = 1; });
     E.pend = novo ? 1 : 0; // abrir um mapa que já está guardado não muda nada nele
     if (novo) guarda(); else clearTimeout(guardaT);
     return true;
   }
 
-  // ---------------------------------------------------------------- desenho do mapa
-  const COM = new Map(); // cômodos prontos desenhados
-  let comInk = 0;
-  const seguro = (c, fn) => { const foi = P.desloca; P.desloca = 1; c.save(); try { fn(); } catch (e) { console.warn("mapa: desenho", e); } c.restore(); P.desloca = foi; };
-  const PAD = 60;
-  // as folhas guardadas são grandes: joga fora as mais velhas quando passa da conta (mas sempre cabe o mapa aberto)
-  const COMmax = () => Math.max(CEL.matches ? 12e6 : 45e6, (E.mm ? E.mm.w : 0) * VH * 3);
-  function guardaFolha(ch, f) {
-    COM.set(ch, f);
-    let n = 0;
-    for (const q of COM.values()) n += q.width * q.height;
-    for (const [k, q] of COM) { if (n <= COMmax() || k === ch) break; COM.delete(k); n -= q.width * q.height; }
-    return f;
+  // ---------------------------------------------------------------- desenho do mapa: o motor do jogo, com o mapa parado
+  const K3 = 90 / 62, OLHO = 190, TOPO = -70; // K3 = unidades do motor por ponto do jogo; OLHO = altura da câmera; TOPO = até onde a tela mostra acima do mapa
+  /** Câmera do motor para a vista de agora. O plano do personagem (z = 0) cai exatamente em px e py. */
+  const lente = () => { const mh = K3 * H / (2 * E.cam.z); return { x: E.cam.x + W / E.cam.z / 2, mh, d: 1100 * Math.max(1, mh / 160), y: OLHO, sh: 1 + OLHO / mh - 2 * py(G0) / H, w: W, h: H }; };
+  /** Onde um ponto do mapa, à distância z, aparece na tela (em pontos do mapa), e a conta de volta. */
+  const ida = (x, y, z) => { const c = lente(), f = c.d / (c.d - z); return [c.x + (x - c.x) * f, G0 - (OLHO + ((G0 - y) * K3 - OLHO) * f) / K3]; };
+  const vem = (x, y, z) => { const c = lente(), f = (c.d - z) / c.d; return [c.x + (x - c.x) * f, G0 - (OLHO + ((G0 - y) * K3 - OLHO) * f) / K3]; };
+  /** Do dedo para o cômodo: a peça o, puxada até aparecer em (x, y), fica em que lugar do mapa? Abaixo da linha dos pés ela vem para a frente pelo chão. */
+  function chega(o, x, y) {
+    if (MAPA.andaFundo(o) && y - G0 > MAPA.SO_FRENTE) { const pf = Math.min(MAPA.PF_MAX, CRIA.pfDe(y - G0, lente().d)); return [vem(x, y, CRIA.zDe(pf))[0], G0 + pf]; }
+    const q = o.pf ? Object.assign({}, o, { pf: 0 }) : o; return vem(x, y, CRIA.prof(q));
   }
-  const pega = (ch) => { const f = COM.get(ch); if (f) { COM.delete(ch); COM.set(ch, f); } return f; };
-  const semPecas = (s) => Object.assign({}, s, { itens: 0, nome: 0 });
-  /** Prédio do cômodo sem nada solto dentro: é a parte cara, só refaz quando a parede ou o chão mudam. */
-  function folhaBase(m, i, s) {
-    const ch = "base|" + JSON.stringify([m.rooms[i].T.sai, semPecas(s), E.j.periodo, E.j.semente, i, m.criador.visual]);
-    let f = pega(ch);
-    if (f) return f;
-    const r = m.rooms[i], [c0, c] = mkCanvas(r.w + PAD * 2, VH);
-    c.imageSmoothingEnabled = false;
-    c.translate(PAD - r.x0, 0);
-    MAPA.soBase = 1;
-    try { seguro(c, () => r.T.draw(c, RNG(m.seed * 7 + i * 131), r, m)); } finally { MAPA.soBase = 0; }
-    c0.piso = medianaChao(c0, r.w);
-    c.clearRect(r.x0 - PAD, G0, r.w + PAD * 2, VH - G0); // aqui embaixo entra o chão em perspectiva
-    return guardaFolha(ch, c0);
-  }
-  /** Cor do chão de um cômodo pronto, como o jogo calcula. */
-  function medianaChao(f, w) {
-    const d = f.getContext("2d").getImageData(PAD, WB + 2, w, 5).data, L = [[], [], []];
-    for (let i = 0; i < d.length; i += 8) if (d[i + 3] > 200) for (let k = 0; k < 3; k++) L[k].push(d[i + k]);
-    return L[0].length ? L.map((q) => q.sort((a, b) => a - b)[q.length >> 1] / 255) : [0.45, 0.43, 0.4];
-  }
-  /** Desenha o cômodo i do mapa m (já compilado) numa folha própria, com tudo menos o que está sendo arrastado. */
-  function folhaSala(m, i, chave) {
-    if (comInk !== (INK.ok ? 1 : 0)) { COM.clear(); comInk = INK.ok ? 1 : 0; }
-    let f = pega(chave);
-    if (f) return f;
-    const r = m.rooms[i], T = r.T, foi = [FOOT, INK.monta, DRAW_PERIOD];
-    FOOT = null; INK.monta = m; DRAW_PERIOD = m.criador.periodo;
-    const base = folhaBase(m, i, m.criador.salas[i]), [c0, c] = mkCanvas(r.w + PAD * 2, VH);
-    c.imageSmoothingEnabled = false;
-    c.drawImage(base, 0, 0);
-    c.translate(PAD - r.x0, 0);
-    c0.piso = base.piso;
-    const RR = RNG(m.seed * 11 + i * 17);
-    seguro(c, () => T.pecas(c, r.x0));
-    if (!T.out && (T.roofY == null || T.roofY === CEIL)) seguro(c, () => roofLine(c, RR, r.x0, r.x1));
-    for (const b of r.wins) seguro(c, () => entry(c, RR, b, T.out));
-    const R = RNG(55);
-    for (const b of m.buys) if (b.room === i) seguro(c, () => chalkGun(c, R, b.w, b.cx, b.cy, b.price));
-    for (const p of m.perks) if (p.room === i) seguro(c, () => perkMachine(c, R, p.x, p.y, p.id));
-    for (const o of m.criador.salas[i].itens) if (o.k === "chave") seguro(c, () => V.desenhaChave(c, o.t, r.x0 + o.x, o.y, !o.apagada && o.alvo !== "porta"));
-    if (m.boxFixo && m.boxSala === i) seguro(c, () => drawBox0(c, m.box, { state: "static", t: 0 }));
-    if (m.mesaFixo && m.mesa.room === i) seguro(c, () => c.drawImage(cached("papTbl", 56, 70, papBase), Math.round(m.mesa.x), m.mesa.y - 68));
-    for (const d of m.dynp) if (d.x >= r.x0 - 20 && d.x < r.x1) seguro(c, () => drawDynp0(c, Object.assign({ broken: Array(d.n || 0).fill(0), hp: 1 }, d)));
-    if (T.fg) seguro(c, () => T.fg(c, RNG(m.seed * 3 + i), r, m));
-    for (const s of m.stallSpots) if (s.room === i) seguro(c, () => { c.globalAlpha = 0.9; stallBase(c, RNG(77), s.x, s.y); stallTop(c, s.x, s.y, 0, 1); });
-    for (const q of T.front || []) seguro(c, () => { const o = frente(q.k); c.globalAlpha = 0.85; c.drawImage(o.img, Math.round(r.x0 + q.x - (o.ox || 0)), o.top ? 0 : VH - o.img.height + (o.full ? 0 : Math.round(o.img.height * 0.2))); });
-    FOOT = foi[0]; INK.monta = foi[1]; DRAW_PERIOD = foi[2];
-    return guardaFolha(chave, c0);
-  }
-  /** Chão de um cômodo visto de cima da linha dos pés, reto; quem dá a perspectiva é pintaChao, linha por linha. */
-  function folhaPiso(i, piso) {
-    const r = E.mm.rooms[i], s = E.j.salas[i], ini = i ? 6 : 270, fim = i < E.mm.rooms.length - 1 ? 6 : 270, w = Math.ceil((r.w + fim) / 400) * 400;
-    const ch = "piso|" + ini + "|" + w + "|" + JSON.stringify(s.base ? [s.base, piso] : s.chao);
-    const f = pega(ch);
-    if (f) return f;
-    const tex = s.base ? MAPA.texPronto(piso, r.T.out, r.T.ground === "dirt") : r.T.tex, c = MAPA.folhaChao(tex, -ini, w, 0, VH - G0);
-    c.ini = ini;
-    return guardaFolha(ch, c);
-  }
-  /** O chão na perspectiva do jogo: cada linha abaixo dos pés cresce a partir do meio da tela. */
-  function pintaChao(L) {
-    const z = E.cam.z, FH = VH - G0, meio = E.cam.x + W / z / 2, K = PROF.CFG.K * Math.min(1, VW * z / W), n = E.mm.rooms.length;
-    for (const [i, piso] of L) {
-      const r = E.mm.rooms[i], f = folhaPiso(i, piso), a = r.x0 - f.ini, b = i < n - 1 ? r.x1 + 6 : r.x1 + 270;
-      for (let j = 0; j < FH; j++) {
-        const s = 1 + K * (j + 0.5) / FH, x = W / 2 + (a - meio) * s * z, y = Math.floor(py(G0 + j));
-        cx.drawImage(f, 0, j, b - a, 1, x, y, (b - a) * s * z, Math.ceil(z) + 1);
-      }
-    }
-    for (const d of E.mm.doors) for (let j = 0; j < FH; j++) { const s = 1 + K * (j + 0.5) / FH; cx.fillStyle = "#8a8074"; const x = W / 2 + (d.x - 12 - meio) * s * z, w = 24 * s * z, y = Math.floor(py(G0 + j)); cx.fillRect(x, y, w, Math.ceil(z) + 1); cx.fillStyle = "#4a443e"; cx.fillRect(x, y, Math.max(1, z), Math.ceil(z) + 1); cx.fillRect(x + w - z, y, Math.max(1, z), Math.ceil(z) + 1); }
-    cx.fillStyle = "rgba(8,6,18,.35)"; cx.fillRect(px(-80), py(G0), (E.mm.w + 160) * z, Math.max(1, z));
-  }
-  const FR = {};
-  const frente = (k) => FR[k] || (FR[k] = FRONT[k](RNG(300)));
-  const semItens = (s, L) => Object.assign({}, s, { itens: s.itens.filter((_, i) => L.indexOf(i) < 0) });
-
-  /** Retângulo (em coordenadas do mapa) de um item. */
+  /** Retângulo de um item como ele aparece na tela, em pontos do mapa. */
   function caixa(i, n) {
-    const s = E.j.salas[i], o = s.itens[n], r = E.mm.rooms[i], y = o.y == null ? G0 : MAPA.cai(o) ? o.y : MAPA.assenta(s, o) || G0;
-    let X = r.x0 + o.x;
-    switch (o.k) {
-      case "piso": return [X - o.w / 2, o.y, o.w, ANDAR.H + 2];
-      case "escada": { const e = MAPA.escadas(s).find((q) => q.n === n); return [X - o.w / 2, o.y, o.w, Math.max(12, e.yb - o.y)]; }
-      case "obj": X = naTela(X, o); if (O[o.t].linha) { let a = 0, b = 0; for (let t = 0; t <= 1; t += 0.1) { const q = MAPA.altura(o, t); a = Math.min(a, q); b = Math.max(b, q); } return [X - o.w / 2, o.y + a - 3, o.w, b - a + 10]; } else { const f = MAPA.figObj(o); return [Math.round(X - f.w / 2), MAPA.topoObj(o, f), f.w, f.h]; }
-      case "plat": return [X - o.w / 2, o.y, o.w, Math.max(12, MAPA.peDaPlat(s, o) - o.y)];
-      case "luz": return [X - 14, o.y - 16, 28, 24];
-      case "chave": return [X - 10, o.y - 14, 20, 28];
-      case "saida": { const jan = (o.kind || (o.t === "window" ? "janela" : "")) === "janela", hh = jan ? 44 : o.h || (y < G0 ? 58 : 66); return [X - 17, y - hh - (jan ? 24 : 0), 34, hh]; }
-      case "teto": return [X - 20, y - 70, 40, 70];
-      case "perk": return [X - 22, y - 92, 44, 92];
-      case "arma": { const b = E.mm.buys.find((q) => q.room === i && q.item === n), G = MAPA.larguraArma(b ? b.w : "shotgun"); return [X - G.w * G.sc / 2 - 9, (b ? b.cy : 200) - 9, G.w * G.sc + 18, G.h * G.sc + 32]; }
-      case "loja": return [X - 46, y - 88, 92, 88];
-      case "geladeira": return [X - BOX_W / 2, y - BOX_H, BOX_W, BOX_H];
-      case "mesa": return [X - MESA_W / 2, y - 68, MESA_W, 68];
-      case "expl": { const w = o.t === "bottles" ? o.n * 7 : o.t === "barrel" ? 30 : 22; return [X - w / 2 - 3, o.y - (o.t === "barrel" ? 40 : 30), w + 6, o.t === "barrel" ? 40 : 30]; }
-      case "frente": { const f = frente(o.t); return [X - (f.ox || 0), (f.top ? 0 : VH - f.img.height * 0.8) - (G0 - o.y), f.img.width, f.img.height * 0.8]; }
-    }
-    return [X - 10, G0 - 20, 20, 20];
+    const b = CRIA.caixa(E.mm, i, n), a = ida(b.x, b.y, b.z), c = ida(b.x + b.w, b.y + b.h, b.z);
+    return [a[0], a[1], c[0] - a[0], c[1] - a[1]];
   }
-  /** Meio da tela e força da perspectiva do piso, os mesmos de pintaChao. */
-  const persp = () => [E.cam.x + W / E.cam.z / 2, PROF.CFG.K * Math.min(1, VW * E.cam.z / W)];
-  const naTela = (X, o) => o.pf ? MAPA.noFundo(X, o.pf, ...persp()) : X;
+  const dinamicos = (m) => m.dynp.map((d) => Object.assign({ broken: Array(d.n || 0).fill(0), hp: 1 }, d));
+  /** Desenha o mapa inteiro. LUZ (ou VER NO JOGO) usa a luz de cada cômodo, igual à partida; sem ela tudo aparece claro, para montar. */
+  function cena(m) {
+    const c = lente(), dyn = dinamicos(m), t = performance.now() / 1000, y0 = Math.max(0, py(TOPO)), y1 = Math.min(H, py(VH));
+    const poe = (a, b, v) => { a = Math.max(0, Math.floor(a)); b = Math.min(W, Math.ceil(b)); if (b <= a) return; const f = PONTE.vista(m, Object.assign({ dyn, t }, c, v)); cx.save(); cx.beginPath(); cx.rect(a, y0, b - a, y1 - y0); cx.clip(); cx.imageSmoothingEnabled = false; cx.drawImage(f, 0, 0, W, H); cx.restore(); };
+    if (!E.luz && !E.jogo) return poe(px(-80), px(m.w + 80), { claro: 1 });
+    m.rooms.forEach((r, i) => poe(i ? px(r.x0 - 6) : px(-80), i < m.rooms.length - 1 ? px(r.x1 + 6) : px(m.w + 80), { sala: i }));
+  }
+  /** Tem coisa que se mexe na tela? Aí ela é desenhada de novo sozinha. */
+  const viva = (m) => { const a = E.cam.x, b = a + W / E.cam.z; return m.rooms.some((r, i) => r.x1 > a && r.x0 < b && E.j.salas[i].itens.some((o) => o.anim || o.k === "obj" && O[o.t].vivo || (E.luz || E.jogo) && o.k === "luz" && (LZ.TIPOS[o.t].anda || /^(vela|lampiao|fogo|tv)$/.test(o.t)))); };
+  /** Na tela do criador só aparece o que o autor pôs: a geladeira e a mesa que o jogo sorteia a cada partida ficam fora. */
+  function semSorte(m) { if (!m.boxFixo && m.box) m.box = Object.assign({}, m.box, { x: -9e4 }); if (!m.mesaFixo && m.mesa) m.mesa = Object.assign({}, m.mesa, { x: -9e4 }); return m; }
   const px = (x) => (x - E.cam.x) * E.cam.z, topo = () => Math.round((H - VH * E.cam.z) / 2), py = (y) => topo() + y * E.cam.z;
   const mundo = (e) => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height; return { x: x / E.cam.z + E.cam.x, y: (y - topo()) / E.cam.z, px: x, py: y, dentro: e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom }; };
   function limita() {
@@ -49344,132 +49279,26 @@ const FUNDO = window.FUNDO = (() => {
     cx.fillStyle = cor; cx.textAlign = "center"; cx.fillText(t, x, y + 1 * DPR); cx.textAlign = "left";
   }
   let pulsoT = 0;
-  /** Luzes com efeito que estão na tela: desenhadas por cima da folha do cômodo, no estado de agora. */
-  function luzes(m) {
-    const z = E.cam.z, t = performance.now() / 1000, a0 = E.cam.x - 4, a1 = E.cam.x + W / z + 4;
-    E.vivas = 0;
-    cx.save(); cx.translate(px(0), topo()); cx.scale(z, z);
-    m.rooms.forEach((r, i) => {
-      if (r.x1 < a0 || r.x0 > a1) return;
-      E.j.salas[i].itens.forEach((o, n) => {
-        if (!o.anim) return;
-        E.vivas = 1;
-        if (E.luz && o.k !== "obj") return;
-        if (E.arr && E.arr.voa && E.arr.s === i && E.arr.voa.indexOf(n) >= 0) return;
-        if (o.k === "obj" && O[o.t].brilho) V.desenhaLuz(cx, o, r.x0, t, 0, a0, a1);
-        else { const b = caixa(i, n), k = V.forca(o.anim, o.vel, t, 0), y = o.k === "luz" ? o.y : b[1] + 8; cx.globalAlpha = 0.12 + 0.4 * k; cx.fillStyle = o.anim === "cores" ? V.corDaVez(o.cor || "#ffb056", "", Math.floor(t * 4)) : o.cor || "#ffb056"; cx.beginPath(); cx.arc(r.x0 + o.x, y, 16, 0, 7); cx.fill(); cx.globalAlpha = 1; }
-      });
-    });
-    cx.restore();
-  }
   function quadro() {
     raf = 0;
     if (!E.on || !E.mm) return;
     mede();
     beirada();
-    if (E.vivas && !E.jogo && performance.now() - pulsoT > 70) { pulsoT = performance.now(); sujo = 1; }
+    if (E.vivas && performance.now() - pulsoT > 90) { pulsoT = performance.now(); sujo = 1; }
     if (sujo) { sujo = 0; try { desenha(); } catch (e) { console.warn("mapa: tela", e); } }
     raf = requestAnimationFrame(quadro);
   }
   function desenha() {
-    const m = E.mm, z = E.cam.z, y0 = topo();
     cx.setTransform(1, 0, 0, 1, 0, 0);
-    cx.imageSmoothingEnabled = z < 1;
     cx.fillStyle = "#07060a"; cx.fillRect(0, 0, W, H);
-    if (E.jogo) {
-      // visão do jogo: o render de verdade, com luz e fundo
-      const vw = W / z, c0 = Math.floor(E.cam.x);
-      for (let x = Math.max(0, c0); x < Math.min(m.w, c0 + vw); x += VW) { const q = MAPA.quadro(E.mi, Math.min(x, Math.max(0, m.w - VW)), E.j.periodo), a = Math.min(x, Math.max(0, m.w - VW)); cx.drawImage(q, px(a), y0, VW * z, VH * z); }
+    if (!PONTE.pronto) { // a arte do jogo ainda está baixando
+      etiqueta(PONTE.erro > 3 ? "O DESENHO NOVO NÃO ABRIU NESTE APARELHO" : "CARREGANDO A ARTE...", W / 2, H / 2, "#15121c", "#f3ead8");
+      if (PONTE.erro <= 3) setTimeout(() => { sujo = 1; }, 300);
       return;
     }
-    const a0 = px(-80), a1 = px(m.w + 80), ceu = FUNDO.folhaCeu(E.j) || ARTIMG[E.j.periodo];
-    cx.save();
-    cx.beginPath(); cx.rect(a0, y0, a1 - a0, VH * z); cx.clip();
-    if (ceu && ceu.width) { const q = VH * z / ceu.height * 1.0, w = ceu.width * q; for (let x = a0, n = 0; x < a1; x += w, n++) { if (x + w < 0 || x > W) continue; if (n % 2) { cx.save(); cx.translate(x + w, 0); cx.scale(-1, 1); cx.drawImage(ceu, 0, y0, w, VH * z); cx.restore(); } else cx.drawImage(ceu, x, y0, w, VH * z); } } else { cx.fillStyle = "#1a2140"; cx.fillRect(a0, y0, a1 - a0, VH * z); }
-    // fundo de cada cômodo, parado, do jeito que aparece com a câmera no meio dele
-    for (const G of m.fds || []) { if (px(G.x1) < 0 || px(G.x0) > W) continue; cx.save(); cx.beginPath(); cx.rect(px(G.x0), y0, (G.x1 - G.x0) * z, VH * z); cx.clip(); cx.translate(0, y0); cx.scale(z, z); FUNDO.faixa(cx, G, E.cam.x, W / z, Math.max(0, G.x0 - E.cam.x), Math.min(W / z, G.x1 - E.cam.x), E.j.periodo, 3.4, 1, 1); cx.restore(); }
-    // pontas da rua
-    cx.drawImage(folhaPonta(0), px(-80), y0, 270 * z, VH * z);
-    cx.drawImage(folhaPonta(1), px(m.rooms[m.rooms.length - 1].x1), y0, 270 * z, VH * z);
-    const fs = [];
-    m.rooms.forEach((r, i) => {
-      if (px(r.x1 + PAD) < 0 || px(r.x0 - PAD) > W) return;
-      const arr = E.arr && E.arr.fora && E.arr.s === i, s = arr ? E.arr.sem : E.j.salas[i], mm = arr ? E.arr.mm : m;
-      fs.push([i, r, folhaSala(mm, i, chaveSala(s, i, mm))]);
-    });
-    // o chão estica para os lados, então o do vizinho pode aparecer mesmo com ele fora da tela
-    const viz = new Set();
-    for (const q of fs) for (const k of [q[0] - 1, q[0], q[0] + 1]) if (m.rooms[k]) viz.add(k);
-    pintaChao([...viz].sort((a, b) => a - b).map((i) => { const q = fs.find((f) => f[0] === i); return [i, q ? q[2].piso : E.j.salas[i].base ? folhaSala(m, i, chaveSala(E.j.salas[i], i, m)).piso : null]; }));
-    for (const [, r, f] of fs) cx.drawImage(f, px(r.x0 - PAD), y0, f.width * z, VH * z);
-    m.doors.forEach((d, i) => { const f = folhaPorta(i); cx.drawImage(f, px(d.x - 50), y0, 100 * z, VH * z); });
-    // o que está na frente do personagem fica solto da folha do cômodo, para andar com a perspectiva do piso
-    cx.save(); cx.translate(px(0), y0); cx.scale(z, z); cx.imageSmoothingEnabled = z < 1;
-    for (const e of m.meios.concat(m.frentes)) { if (E.arr && E.arr.voa && E.arr.s === e.sala && E.arr.voa.indexOf(e.item) >= 0) continue; const x = naTela(e.x, e.o); if (px(x + e.w) > 0 && px(x - e.w) < W) seguro(cx, () => MAPA.poeFrente(cx, e, x, 0)); }
-    cx.restore();
-    if (E.arr && E.arr.voa) { const L = E.j.salas[E.arr.s].itens; for (const o of MAPA.ordem(E.arr.voa.map((n) => L[n]).filter(Boolean))) soUm(E.arr.s, L.indexOf(o)); }
-    luzes(m);
-    if (E.luz) { // a luz de verdade, ao vivo, enquanto a pessoa mexe
-      cx.save(); cx.translate(px(0), y0); cx.scale(z, z);
-      const a = Math.max(-80, E.cam.x), b = Math.min(m.w + 80, E.cam.x + W / z);
-      if (b > a) seguro(cx, () => LZ.pinta(cx, m, E.j, a, b - a, performance.now() / 1000));
-      cx.restore();
-      if (m.lights.some((l) => l.lz && (LZ.TIPOS[l.lz.t].anda || /^(vela|lampiao|fogo|tv)$/.test(l.lz.t)))) E.vivas = 1;
-    }
-    cx.restore();
-    marcas();
-  }
-  const chaveSala = (s, i, m) => JSON.stringify([s, E.j.periodo, E.j.semente, i === E.j.inicio ? 1 : 0, m.perks.filter((p) => p.room === i).map((p) => p.id), m.buys.filter((b) => b.room === i).map((b) => b.w), i, m.boxFixo ? m.boxSala : -1, m.mesaFixo ? m.mesa.room : -1]);
-  function folhaPonta(l) {
-    const id = E.j.pontas[l], ch = "ponta|" + l + "|" + id + "|" + E.j.semente + "|" + E.j.periodo;
-    let f = COM.get(ch);
-    if (f) return f;
-    const [c0, c] = mkCanvas(270, VH), L = LEVELS.find((q) => q.id === id), foi = [INK.monta, FOOT, DRAW_PERIOD];
-    INK.monta = E.mm; FOOT = null; DRAW_PERIOD = E.j.periodo;
-    seguro(c, () => { if (l) L.ends[1](c, RNG(E.j.semente + 2), 0, 270); else L.ends[0](c, RNG(E.j.semente + 1), 0, 270); });
-    INK.monta = foi[0]; FOOT = foi[1]; DRAW_PERIOD = foi[2];
-    c.clearRect(0, G0, 270, VH - G0);
-    return guardaFolha(ch, c0);
-  }
-  function folhaPorta(i) {
-    const m = E.mm, a = m.rooms[i], b = m.rooms[i + 1], d = m.doors[i], q = E.j.salas, ch = "porta|" + i + JSON.stringify([E.j.portas[i], q[i].base, q[i].chao, q[i].fora, q[i + 1].base, q[i + 1].fora]);
-    let f = COM.get(ch);
-    if (f) return f;
-    const [c0, c] = mkCanvas(100, VH);
-    c.translate(50 - d.x, 0);
-    seguro(c, () => passage(c, RNG(9 + i), a.x1, a, b));
-    c.clearRect(d.x - 50, G0, 100, VH - G0);
-    seguro(c, () => drawDoor(c, Object.assign({}, d), false));
-    seguro(c, () => passageFg(c, RNG(9 + i), a.x1, a, b));
-    return guardaFolha(ch, c0);
-  }
-  /** Desenha só um item (o que está na mão), por cima do resto. */
-  function soUm(i, n) {
-    const s = E.j.salas[i], o = s.itens[n], r = E.mm.rooms[i], z = E.cam.z;
-    cx.save();
-    cx.translate(px(0), topo()); cx.scale(z, z);
-    cx.imageSmoothingEnabled = z < 1;
-    const m = E.mm, R = RNG(55), foi = [FOOT, INK.monta];
-    FOOT = null; INK.monta = m;
-    seguro(cx, () => {
-      if (o.k === "obj" && o.pf) MAPA.poeFrente(cx, { tela: 1, o, s, w: MAPA.figObj(o).w }, naTela(r.x0 + o.x, o), 0);
-      else if (o.k === "obj") { MAPA.penduraObj(cx, o, r.x0, s); MAPA.poeObj(cx, o, r.x0); }
-      else if (o.k === "piso") MAPA.poePiso(cx, o, r.x0, s, MAPA.escadas(s));
-      else if (o.k === "escada") { const e = MAPA.escadas(s).find((q) => q.o === o); ANDAR.escada(cx, RNG(o.x + 5), { fx: r.x0 + e.fx, tx: r.x0 + e.tx, yb: e.yb, yt: e.yt, n: e.deg }, { mat: o.t, cor: o.cor, grade: o.grade, cheia: o.cheia }); }
-      else if (o.k === "plat") MAPA.poePlat(cx, Object.assign({ _pe: MAPA.peDaPlat(s, o) }, o), r.x0, RNG(3));
-      else if (o.k === "luz") MAPA.poeLuz(cx, o, r.x0, MAPA.tetoEm(s, o.x, o.y));
-      else if (o.k === "chave") V.desenhaChave(cx, o.t, r.x0 + o.x, o.y, !o.apagada && o.alvo !== "porta");
-      else if (o.k === "saida") { const q = r.wins[s.itens.slice(0, n).filter((t) => t.k === "saida").length]; if (q) entry(cx, R, q, r.T.out); }
-      else if (o.k === "perk") { const p = m.perks.find((q) => q.room === i && q.item === n); if (p) perkMachine(cx, R, p.x, p.y, p.id); }
-      else if (o.k === "arma") { const b = m.buys.find((q) => q.room === i && q.item === n); if (b) chalkGun(cx, R, b.w, b.cx, b.cy, b.price); }
-      else if (o.k === "loja") { stallBase(cx, RNG(77), r.x0 + o.x - 42, o.y); stallTop(cx, r.x0 + o.x - 42, o.y, 0, 1); }
-      else if (o.k === "geladeira") drawBox0(cx, { x: r.x0 + o.x - BOX_W / 2, y: o.y }, { state: "static", t: 0 });
-      else if (o.k === "mesa") cx.drawImage(cached("papTbl", 56, 70, papBase), Math.round(r.x0 + o.x - MESA_W / 2), o.y - 68);
-      else if (o.k === "expl") { const d = r.T.dyn[s.itens.slice(0, n).filter((t) => t.k === "expl").length]; if (d) drawDynp0(cx, Object.assign({ broken: Array(d.n || 0).fill(0), hp: 1 }, d, { x: r.x0 + d.x })); }
-      else if (o.k === "frente") { const f = frente(o.t); cx.globalAlpha = 0.85; cx.drawImage(f.img, r.x0 + o.x - (f.ox || 0), (f.top ? 0 : VH - f.img.height + (f.full ? 0 : Math.round(f.img.height * 0.2))) - (G0 - o.y)); }
-    });
-    FOOT = foi[0]; INK.monta = foi[1];
-    cx.restore();
+    cena(E.mm);
+    E.vivas = viva(E.mm);
+    if (!E.jogo) marcas();
   }
   function moldura(b, cor, traco) {
     cx.strokeStyle = cor; cx.lineWidth = 2 * DPR; cx.setLineDash(traco ? [6 * DPR, 4 * DPR] : []);
@@ -49486,7 +49315,7 @@ const FUNDO = window.FUNDO = (() => {
       s.itens.forEach((o, n) => {
         if (o.k !== "saida" && o.k !== "teto" && o.k !== "luz") return;
         const b = caixa(i, n), X = px(b[0] + b[2] / 2);
-        if (o.k === "luz") { if (o.so || LZ.TIPOS[o.t].so) { cx.strokeStyle = o.cor; cx.lineWidth = 2 * DPR; cx.beginPath(); cx.arc(X, py(o.y), 6 * DPR, 0, 7); cx.stroke(); } return; }
+        if (o.k === "luz") { if (o.so || LZ.TIPOS[o.t].so) { cx.strokeStyle = o.cor; cx.lineWidth = 2 * DPR; cx.beginPath(); cx.arc(X, py(b[1] + b[3] * 0.66), 6 * DPR, 0, 7); cx.stroke(); } return; }
         if (o.k === "teto") moldura(b, "#ff5a4a", 1);
         const Y = py(b[1]) - 5 * DPR;
         cx.fillStyle = "#e0283a"; cx.strokeStyle = "#0b0910"; cx.lineWidth = DPR;
@@ -49494,9 +49323,7 @@ const FUNDO = window.FUNDO = (() => {
         if (z > 0.9 * DPR) etiqueta(o.k === "teto" ? (o.t === "roof" ? "PULA DO TETO" : "VEM DO BECO") : "ZUMBI", X, Y - 12 * DPR, "rgba(60,8,14,.9)", "#ffb0a8");
       });
       if (z > 0.7 * DPR) {
-        for (const p of m.perks) if (p.room === i && !s.itens[p.item].t) etiqueta("SORTEADO", px(p.x + 14), py(p.y - 82), "rgba(12,10,17,.8)", "#8fd8ff");
-        for (const b of m.buys) if (b.room === i && !s.itens[b.item].t && i !== E.j.inicio) etiqueta("SORTEADA", px(b.x), py(b.cy - 12), "rgba(12,10,17,.8)", "#8fd8ff");
-        for (const q of m.stallSpots) if (q.room === i) etiqueta("LOJA", px(q.x + 42), py(q.y - 92), "rgba(12,10,17,.8)", "#8be04e");
+        s.itens.forEach((o, n) => { const t = o.k === "perk" && !o.t ? ["SORTEADO", "#8fd8ff"] : o.k === "arma" && !o.t && i !== E.j.inicio ? ["SORTEADA", "#8fd8ff"] : o.k === "loja" ? ["LOJA", "#8be04e"] : null; if (t) { const b = caixa(i, n); etiqueta(t[0], px(b[0] + b[2] / 2), py(b[1] - 4), "rgba(12,10,17,.8)", t[1]); } });
       }
     });
     etiqueta("COMEÇO", px(m.start[0]), py(G0 + 16), "#8be04e", "#0b0910");
@@ -49509,8 +49336,8 @@ const FUNDO = window.FUNDO = (() => {
       if (px(r.x1) < 0 || px(r.x0) > W || E.arr && E.arr.fora && i !== E.arr.s) return;
       const s = E.j.salas[i], P = MAPA.pousos(s);
       for (const [o, y0] of P) if (y0 - o.y > 1) {
-        const y = y0 + MAPA.pe(o), de = o.y + MAPA.pe(o);
-        const X = px(r.x0 + o.x), mb = 9 * z, sel = o === item();
+        const z3 = CRIA.prof(o), [x3, y] = ida(r.x0 + o.x, y0 + MAPA.pe(o), z3), de = ida(0, o.y + MAPA.pe(o), z3)[1];
+        const X = px(x3), mb = 9 * z, sel = o === item();
         cx.strokeStyle = sel ? "#ffd84a" : "rgba(143,216,255,.7)"; cx.lineWidth = (sel ? 2 : 1) * DPR; cx.setLineDash([4 * DPR, 4 * DPR]);
         cx.beginPath(); cx.moveTo(X, py(de)); cx.lineTo(X, py(y)); cx.stroke(); cx.setLineDash([]);
         cx.beginPath(); cx.moveTo(X - mb, py(y)); cx.lineTo(X + mb, py(y)); cx.moveTo(X - 4 * DPR, py(y) - 5 * DPR); cx.lineTo(X, py(y) - DPR); cx.lineTo(X + 4 * DPR, py(y) - 5 * DPR); cx.stroke();
@@ -49520,7 +49347,7 @@ const FUNDO = window.FUNDO = (() => {
     if (E.sim && m.rooms[E.sala]) { const r = m.rooms[E.sala], X = px((r.x0 + r.x1) / 2); cx.strokeStyle = "#8fd8ff"; cx.lineWidth = 2 * DPR; cx.setLineDash([8 * DPR, 6 * DPR]); cx.beginPath(); cx.moveTo(X, py(40)); cx.lineTo(X, py(VH)); cx.stroke(); cx.setLineDash([]); etiqueta("SIMETRIA", X, py(40) + 4 * DPR, "#8fd8ff", "#0b0910"); }
     if (item() && !E.mao && MAPA.andaFundo(item()) && item().y > G0 - 2 && (item().pf || E.arr && E.arr.k === "item")) {
       // régua de profundidade: a linha dos pés do personagem e onde a peça encosta no chão
-      const o = item(), b = caixa(E.sel.s, E.sel.i), X = b[0] + b[2] / 2, y = o.y + (o.pf || 0);
+      const o = item(), b = caixa(E.sel.s, E.sel.i), X = b[0] + b[2] / 2, y = b[1] + b[3];
       cx.strokeStyle = "#8be04e"; cx.lineWidth = 2 * DPR; cx.setLineDash([6 * DPR, 4 * DPR]); cx.beginPath(); cx.moveTo(px(X - 90), py(G0)); cx.lineTo(px(X + 90), py(G0)); cx.stroke(); cx.setLineDash([]);
       cx.strokeStyle = "#ffd84a"; cx.beginPath(); cx.moveTo(px(X - b[2] / 2 - 8), py(y)); cx.lineTo(px(X + b[2] / 2 + 8), py(y)); cx.stroke();
       etiqueta(o.pf ? "NA FRENTE DO PERSONAGEM" : o.cam ? "NA FRENTE DAS COISAS" : "ATRÁS DO PERSONAGEM", px(X), Math.max(30 * DPR, py(b[1]) - 10 * DPR), o.pf ? "#ffd84a" : "rgba(12,10,17,.85)", o.pf ? "#0b0910" : "#8be04e");
@@ -49539,9 +49366,9 @@ const FUNDO = window.FUNDO = (() => {
     const r = m.rooms[E.sala];
     if (r && !sala().base && !E.arr) { const X = px(r.x1), Y = py(180); cx.fillStyle = "#ffd84a"; cx.fillRect(X - 4 * DPR, Y - 18 * DPR, 8 * DPR, 36 * DPR); cx.fillStyle = "#0b0910"; cx.fillRect(X - 1 * DPR, Y - 10 * DPR, 2 * DPR, 20 * DPR); }
     if (E.mao && E.pt && E.pt.dentro) { // sombra da peça na mão
-      const f = miniItem(E.mao), k = z;
+      const f = miniItem(E.mao), k = z * prova(f);
       cx.globalAlpha = 0.75;
-      cx.imageSmoothingEnabled = false;
+      cx.imageSmoothingEnabled = k < 1;
       const D = E.mao.k === "obj" ? O[E.mao.t] : null, w = f.width * k, hh = f.height * k, cimaY = D && D.parede || /^(arma|luz|plat|piso|escada)$/.test(E.mao.k);
       if (E.mao.sala == null) cx.drawImage(f, E.pt.px - w / 2, cimaY ? E.pt.py - 6 : E.pt.py - hh, w, hh);
       cx.globalAlpha = 1;
@@ -49632,8 +49459,9 @@ const FUNDO = window.FUNDO = (() => {
     const X = E.mm.rooms[E.sel.s].x0 + o.x, D = o.k === "obj" ? O[o.t] : null;
     if (o.k === "piso" || o.k === "plat") return [{ id: "e", x: X - o.w / 2, y: o.y + 5 }, { id: "d", x: X + o.w / 2, y: o.y + 5 }];
     if (o.k === "escada") { const e = MAPA.escadas(E.j.salas[E.sel.s])[E.j.salas[E.sel.s].itens.filter((q, i) => q.k === "escada" && i < E.sel.i).length], b = X - o.x; return [{ id: "topo", x: b + e.tx, y: e.yt }, { id: "pe", x: b + e.fx, y: e.yb }]; }
-    if (D && D.linha) return [{ id: "e", x: X - o.w / 2, y: o.y }, { id: "d", x: X + o.w / 2, y: o.y + o.dy }, { id: "bar", x: X, y: o.y + MAPA.altura(o, 0.5), cor: "#8fd8ff" }];
-    if (o.k === "luz") { const T = LZ.TIPOS[o.t], a = T.cone ? LZ.val(o, "ang") * Math.PI / 180 : Math.PI / 2; return [{ id: "mira", x: X + Math.sin(a) * o.r / 2, y: o.y + Math.cos(a) * o.r / 2, cor: "#8fd8ff" }]; }
+    const em = (L) => L.map((q) => { const p = ida(q.x, q.y, CRIA.prof(o)); return Object.assign(q, { x: p[0], y: p[1] }); });
+    if (D && D.linha) return em([{ id: "e", x: X - o.w / 2, y: o.y }, { id: "d", x: X + o.w / 2, y: o.y + o.dy }, { id: "bar", x: X, y: o.y + MAPA.altura(o, 0.5), cor: "#8fd8ff" }]);
+    if (o.k === "luz") { const T = LZ.TIPOS[o.t], a = T.cone ? LZ.val(o, "ang") * Math.PI / 180 : Math.PI / 2; return em([{ id: "mira", x: X + Math.sin(a) * o.r / 2, y: o.y + Math.cos(a) * o.r / 2, cor: "#8fd8ff" }]); }
     if (!D) return [];
     // qualquer peça: os quatro lados e o canto, que aumenta por igual. Ficam um pouco para fora para não tapar peça pequena
     const [bx, by, bw, bh] = caixa(E.sel.s, E.sel.i), g = 9 * DPR / E.cam.z, mx = bx + bw / 2, my = by + bh / 2;
@@ -49702,8 +49530,8 @@ const FUNDO = window.FUNDO = (() => {
       // escada nova já nasce ligada no andar mais perto
       const X = p.x - r.x0, perto = o.k === "escada" && topos(s).sort((a, b) => Math.hypot(Math.max(0, Math.abs(X - a.x) - a.w / 2), p.y - a.y) - Math.hypot(Math.max(0, Math.abs(X - b.x) - b.w / 2), p.y - b.y))[0];
       const pronta = perto && !E.livre && (escadaPara(s, perto, X < perto.x ? "esq" : "dir") || escadaPara(s, perto, X < perto.x ? "dir" : "esq"));
-      const pf = MAPA.andaFundo(o) ? MAPA.fundoEm(p.y, E.livre) : 0;
-      s.itens.push(pronta || encaixa(o, s, pf ? MAPA.noFundo(p.x, pf, ...persp(), 1) - r.x0 : X, D && D.parede ? p.y - 4 : p.y, 26)); // ao pôr, o ímã do piso puxa de mais longe
+      const q = chega(o, p.x, D && D.parede ? p.y - 4 : p.y);
+      s.itens.push(pronta || encaixa(o, s, q[0] - r.x0, q[1], 26)); // ao pôr, o ímã do piso puxa de mais longe
       if (E.sim && !MAPA.unico(o) && Math.abs(s.itens[s.itens.length - 1].x - s.w / 2) > 6 && s.itens.length < MAPA.LIM.itens) { const e = MAPA.espelha(s.itens[s.itens.length - 1], s.w / 2, s.w); if (e.k === "perk") e.t = ""; s.itens.splice(s.itens.length - 1, 0, e); }
       E.sala = i;
       E.sel = { k: "item", s: i, i: s.itens.length - 1 };
@@ -49712,16 +49540,16 @@ const FUNDO = window.FUNDO = (() => {
     diz("");
     sfx("swap");
   }
-  const NM = { perk: "Máquina de perk", arma: "Arma de parede", loja: "Lugar da loja", geladeira: "Geladeira do fiado", mesa: "Mesa de upgrade", saida: "Saída de zumbi", teto: "Saída de zumbi", expl: "Coisa que quebra ou explode", plat: "Plataforma", piso: "Andar", escada: "Escada", luz: "Luz", frente: "Enfeite na frente", chave: "Interruptor" };
+  const NM = { perk: "Máquina de perk", arma: "Arma", loja: "Lugar da loja", geladeira: "Geladeira do fiado", mesa: "Mesa de upgrade", saida: "Saída de zumbi", teto: "Saída de zumbi", expl: "Coisa que quebra ou explode", plat: "Plataforma", piso: "Andar", escada: "Escada", luz: "Luz", frente: "Enfeite na frente", chave: "Interruptor" };
   const nomeDe = (o) => o.k === "obj" ? O[o.t].nome : o.k === "luz" ? LZ.TIPOS[o.t].nome : o.k === "perk" && o.t ? PERKS[o.t].name : NM[o.k];
   const ALFA = new WeakMap();
   /** O ponto p do mapa cai em cima do desenho da peça (e não num vazio em volta dela)? */
   function noDesenho(o, b, p) {
-    if (o.k !== "obj" || Math.min(b[2], b[3]) < 14) return true;
+    if (o.k !== "obj" || O[o.t].soChao || Math.min(b[2], b[3]) < 14) return true;
     const f = MAPA.figObj(o), w = f.c.width, H1 = f.c.height;
     let d = ALFA.get(f.c);
     if (!d) ALFA.set(f.c, d = f.c.getContext("2d").getImageData(0, 0, w, H1).data);
-    const x = Math.round(o.vira ? b[0] + b[2] - p.x : p.x - b[0]), y = Math.round(p.y - b[1]), g = Math.max(2, Math.round(4 * DPR / E.cam.z));
+    const x = Math.round((o.vira ? b[0] + b[2] - p.x : p.x - b[0]) * w / b[2]), y = Math.round((p.y - b[1]) * H1 / b[3]), g = Math.max(2, Math.round(4 * DPR / E.cam.z));
     for (const [u, v] of [[0, 0], [-g, 0], [g, 0], [0, -g], [0, g]]) { const X = x + u, Y = y + v; if (X >= 0 && Y >= 0 && X < w && Y < H1 && d[(Y * w + X) * 4 + 3] > 40) return true; }
     return false;
   }
@@ -49744,7 +49572,7 @@ const FUNDO = window.FUNDO = (() => {
         const e = MAPA.escadas(s).find((q) => q.n === n), X = p.x - E.mm.rooms[i].x0, t = (X - e.fx) * e.dir / e.run, yy = e.yb - t * (e.yb - e.yt);
         if (t >= -0.05 && t <= 1.05 && p.y >= yy - 26 && p.y <= (o.cheia ? e.yb : yy + 22)) certas.push(n);
       } else if (o.k === "obj" && O[o.t].linha) {
-        const t = clamp((p.x - b[0]) / b[2], 0, 1), yy = o.y + MAPA.altura(o, t);
+        const t = clamp((p.x - b[0]) / b[2], 0, 1), yy = ida(0, o.y + MAPA.altura(o, t), CRIA.prof(o))[1];
         if (p.x > b[0] - 6 && p.x < b[0] + b[2] + 6 && Math.abs(p.y - yy) < 8 + folga) certas.push(n);
       } else if (p.x >= b[0] - folga && p.x <= b[0] + b[2] + folga && p.y >= b[1] - folga && p.y <= b[1] + b[3] + folga) {
         if (noDesenho(o, b, p)) certas.push(n); else if (!perto || b[2] * b[3] < perto.a) perto = { n, a: b[2] * b[3] };
@@ -49773,7 +49601,8 @@ const FUNDO = window.FUNDO = (() => {
     const cx0 = item() && item().k === "obj" && !O[item().t].linha ? caixa(E.sel.s, E.sel.i) : null, dentro = cx0 && p.x > cx0[0] && p.x < cx0[0] + cx0[2] && p.y > cx0[1] && p.y < cx0[1] + cx0[3];
     const ph = !dentro && item() && grupo().length < 2 && !E.multi && puxadores().map((q) => [Math.hypot(px(q.x) - p.px, py(q.y) - p.py), q]).sort((u, v) => u[0] - v[0])[0];
     if (ph && ph[0] < (e.pointerType === "touch" ? 20 : 11) * DPR) {
-      E.arr = { k: "pux", s: E.sel.s, i: E.sel.i, id: ph[1].id, item0: JSON.stringify(item()), antes: JSON.stringify(E.j), px: p.px, py: p.py, dx: p.x - ph[1].x, dy: p.y - ph[1].y, hx: ph[1].x - E.mm.rooms[E.sel.s].x0, hy: ph[1].y };
+      const z3 = CRIA.prof(item()), h3 = vem(ph[1].x, ph[1].y, z3);
+      E.arr = { k: "pux", s: E.sel.s, i: E.sel.i, id: ph[1].id, item0: JSON.stringify(item()), antes: JSON.stringify(E.j), px: p.px, py: p.py, dx: p.x - ph[1].x, dy: p.y - ph[1].y, z: z3, hx: h3[0] - E.mm.rooms[E.sel.s].x0, hy: h3[1] };
       sujo = 1;
       return;
     }
@@ -49790,7 +49619,8 @@ const FUNDO = window.FUNDO = (() => {
       if (!ja) E.fixa = 0;
       E.sel = { k: "item", s: a.s, i: a.i }; E.sala = a.s; if (E.painel !== "camadas") E.painel = "peca";
       const base = o.k === "arma" && o.cy ? o.cy : o.y != null ? o.y : G0;
-      E.arr = { k: "pre", s: a.s, i: a.i, dx: p.x - naTela(E.mm.rooms[a.s].x0 + o.x, o), dy: p.y - base - (o.pf || 0), px: p.px, py: p.py, b, L: grupo(), ja, multi, ali: a.L };
+      const a3 = o.pf > MAPA.SO_FRENTE ? [ida(E.mm.rooms[a.s].x0 + o.x, G0, CRIA.zDe(o.pf))[0], ida(0, G0, CRIA.zDe(o.pf))[1]] : ida(E.mm.rooms[a.s].x0 + o.x, base, CRIA.prof(o));
+      E.arr = { k: "pre", s: a.s, i: a.i, dx: p.x - a3[0], dy: p.y - a3[1], px: p.px, py: p.py, b, L: grupo(), ja, multi, ali: a.L };
     } else {
       E.sel = a.k === "porta" ? a : null;
       if (a.k === "porta" || E.painel !== "camadas") E.painel = a.k === "porta" ? "peca" : "comodo";
@@ -49839,13 +49669,14 @@ const FUNDO = window.FUNDO = (() => {
     }
     if (a.k === "pux") {
       if (!a.fora) { if (Math.hypot(p.px - a.px, p.py - a.py) < 3 * DPR) return; comeca(a); }
-      puxa(a, p.x - a.dx - E.mm.rooms[a.s].x0, p.y - a.dy);
+      const q3 = vem(p.x - a.dx, p.y - a.dy, a.z);
+      puxa(a, q3[0] - E.mm.rooms[a.s].x0, q3[1]);
       iguala(a.gem);
       refaz(1);
       return;
     }
     if (a.k === "item") {
-      const o = E.j.salas[a.s].itens[a.i], y1 = p.y - a.dy, pf = MAPA.andaFundo(o) ? MAPA.fundoEm(y1, E.livre) : 0, x1 = pf ? MAPA.noFundo(p.x - a.dx, pf, ...persp(), 1) : p.x - a.dx, i = a.fora.length > 1 || a.gem.P.length ? a.s : salaEm(x1);
+      const o = E.j.salas[a.s].itens[a.i], [x1, y1] = chega(o, p.x - a.dx, p.y - a.dy), i = a.fora.length > 1 || a.gem.P.length ? a.s : salaEm(x1);
       if (i !== a.s && E.j.salas[i].itens.length < MAPA.LIM.itens) { // passou para o cômodo do lado
         E.j.salas[a.s].itens.splice(a.i, 1);
         E.j.salas[i].itens.push(o);
@@ -49872,11 +49703,7 @@ const FUNDO = window.FUNDO = (() => {
     a.fora = a.k === "item" ? [...new Set([].concat(...(a.L || [a.i]).map((n) => [n].concat(emCima(L, n)))))] : [a.i];
     if (a.fora[0] !== a.i) a.fora = [a.i].concat(a.fora.filter((n) => n !== a.i));
     a.gem = pares(a.s, a.fora);
-    a.voa = a.fora.concat(a.gem.P.map((p) => p[1]));
-    const j = Object.assign({}, E.j, { salas: E.j.salas.map((s, i) => i === a.s ? semItens(s, a.voa) : s) });
-    a.sem = j.salas[a.s];
-    a.mm = MAPA.compila(j, 1);
-  }
+      }
   /** Arrastando alguma coisa na beira da tela, o mapa anda junto. */
   function beirada() {
     const a = E.arr, u = E.ult;
@@ -50005,52 +49832,65 @@ const FUNDO = window.FUNDO = (() => {
 
   // ---------------------------------------------------------------- paleta
   const JOGO = [
-    [{ k: "perk", t: "" }, "Máquina de perk"], [{ k: "arma", t: "" }, "Arma de parede"], [{ k: "loja" }, "Lugar da loja"], [{ k: "geladeira" }, "Geladeira do fiado"], [{ k: "mesa" }, "Mesa de upgrade"],
+    [{ k: "perk", t: "" }, "Máquina de perk"], [{ k: "arma", t: "" }, "Arma"], [{ k: "loja" }, "Lugar da loja"], [{ k: "geladeira" }, "Geladeira do fiado"], [{ k: "mesa" }, "Mesa de upgrade"],
     ...MAPA.SAIDAS.map((q) => [{ k: "saida", t: q[0] }, "Zumbi: " + q[1].toLowerCase()]), [{ k: "teto", t: "roof" }, "Zumbi pula do teto"], [{ k: "teto", t: "alley" }, "Zumbi vem do beco"],
     ...MAPA.EXPL.map((q) => [{ k: "expl", t: q[0] }, q[1]]), [{ k: "luz", t: "lampada" }, "Lâmpada"], [{ k: "luz", t: "fluoro", fio: "corrente" }, "Luz branca"], [{ k: "luz", t: "brilho", cor: "#ff3d8b", r: 80 }, "Brilho colorido"], ...V.CHAVES.map((q) => [{ k: "chave", t: q[0] }, q[1]])
   ];
   const ANDARES = [["ANDAR", MAPA.MATS.map((q) => [{ k: "piso", t: q[0], w: 220 }, q[1]])], ["ESCADA", MAPA.MATS.map((q) => [{ k: "escada", t: q[0], grade: q[0] === "madeira" ? "madeira" : "ferro" }, q[1]])],
     ["PLATAFORMA (SOBE PULANDO)", MAPA.PLATS.map((q) => [{ k: "plat", t: q[0], y: G0 - 50 }, q[1]])]];
-  const MINI = new Map();
-  /** Figura pequena da peça, para a paleta e para a mão. */
+  const MINI = new Map(), VAZIO = mkCanvas(8, 8)[0], prova = (b) => b.esc || 1;
+  /** Figura da peça, na hora: para a mão e para as listas. esc = pontos do jogo por ponto da figura. */
   function miniItem(t) {
-    if (t.sala != null) return mkCanvas(8, 8)[0];
-    const ch = JSON.stringify(t) + MAPA.mediaPronta();
-    let f = MINI.get(ch);
-    if (f) return f;
-    if (t.clima) return miniLuz(t.clima);
-    const o = MAPA.limpaItem(Object.assign({ x: 100 }, t), 400), RR = RNG(55);
-    if (o.k === "obj") f = MAPA.figObj(o).c;
-    else f = MAPA.recorta("mini|" + ch, 420, VH + 40, 200, 320, (c) => {
-      const foi = INK.monta; INK.monta = E.mm;
-      try {
-        if (o.k === "perk") perkMachine(c, RR, 186, 320, o.t || "jug");
-        else if (o.k === "arma") { const id = o.t || "rifle", G = MAPA.larguraArma(id); chalkGun(c, RR, id, 200 - G.w * G.sc / 2, 200, MAPA.precoArma(id)); }
-        else if (o.k === "loja") { stallBase(c, RNG(77), 158, 320); stallTop(c, 158, 320, 0, 1); }
-        else if (o.k === "geladeira") drawBox0(c, { x: 181, y: 320 }, { state: "static", t: 0 });
-        else if (o.k === "mesa") c.drawImage(cached("papTbl", 56, 70, papBase), 172, 252);
-        else if (o.k === "saida") SAI.icone(c, RR, o.t);
-        else if (o.k === "teto") { P.r(c, 180, 250, 40, 70, "#1a1620"); P.r(c, 180, 250, 40, 2, "#ff5a4a"); for (let i = 0; i < 12; i++) P.r(c, 200 - i, 290 - i, i * 2 + 1, 1, "#e0283a"); }
-        else if (o.k === "expl") drawDynp0(c, { k: o.t, x: 190, y: 320, n: 3, broken: [0, 0, 0], cols: ["#2e6b2f", "#7a4a12", "#c9a227"], col: o.cor || "#c0262a", hp: 1 });
-        else if (o.k === "piso") { ANDAR.piso(c, RR, 160, 240, 290, { mat: o.t, cor: o.cor }); ANDAR.pilar(c, 170, 300, 320, o.t, o.cor); ANDAR.pilar(c, 230, 300, 320, o.t, o.cor); }
-        else if (o.k === "escada") ANDAR.escada(c, RR, { fx: 165, tx: 235, yb: 320, yt: 270, n: 6 }, { mat: o.t, cor: o.cor, grade: o.grade });
-        else if (o.k === "plat") MAPA.poePlat(c, { t: o.t, x: 200, y: 280, w: 70, _pe: 320 }, 0, RR);
-        else if (o.k === "chave") V.desenhaChave(c, o.t, 200, 290, 1);
-        else if (o.k === "luz") { if (LZ.TIPOS[o.t].so) { c.fillStyle = o.cor; c.globalAlpha = 0.4; c.beginPath(); c.arc(200, 280, 16, 0, 7); c.fill(); c.globalAlpha = 1; c.beginPath(); c.arc(200, 280, 7, 0, 7); c.fill(); } else MAPA.poeLuz(c, Object.assign({}, o, { x: 200, y: 280 }), 0, 262); }
-        else if (o.k === "frente") c.drawImage(clareia(frente(o.t).img), 200, 0);
-      } finally { INK.monta = foi; }
-    }).c;
-    MINI.set(ch, f);
-    return f;
+    if (t.sala != null) return VAZIO;
+    const o = MAPA.limpaItem(Object.assign({ x: 100 }, t), 400);
+    if (o.k === "obj") { const f = MAPA.figObj(o); if (f.hd) { f.hd.esc = 1 / K3; return f.hd; } return f.arte ? f.c : CRIA.gasto(f); }
+    const f = CRIA.mini(o);
+    if (f) { f.esc = 1 / K3; return f; }
+    const ch = o.k + "|" + (o.w || 0); // andar, escada, luz: só o contorno
+    if (!MINI.has(ch)) { const w = o.w || 24, hh = o.k === "piso" ? 12 : o.k === "escada" || o.k === "plat" ? 40 : 24, [c, x] = mkCanvas(w, hh); x.fillStyle = "rgba(255,216,74,.35)"; x.fillRect(0, 0, w, hh); x.strokeStyle = "#ffd84a"; x.strokeRect(0.5, 0.5, w - 1, hh - 1); MINI.set(ch, c); }
+    return MINI.get(ch);
   }
-  // as peças da frente são quase pretas no jogo: na paleta ganham um tom mais claro para dar para ver
-  function clareia(img) { const [c, x] = mkCanvas(img.width, img.height); x.drawImage(img, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(170,150,190,.55)"; x.fillRect(0, 0, c.width, c.height); return c; }
+  const FOTOS = new Map();
+  /** Fotografa um cômodo no motor, já com a arte dele baixada. v = { x: meio, alto: altura da vista, w: largura (pontos do jogo), pe: onde o chão fica (0 a 1), claro }. */
+  function fotografa(s, v = {}) {
+    const ch = JSON.stringify([s, v]);
+    if (FOTOS.has(ch)) return FOTOS.get(ch);
+    const p = (async () => {
+      const j = MAPA.limpa({ qzmapa: 2, visual: "adega", periodo: v.periodo || "noite", ceu: v.ceu || "", salas: [s] });
+      await CRIA.prepara(j);
+      const m = semSorte(MAPA.compila(j, 1)), alto = v.alto || 300, mh = K3 * alto / 2, w = Math.min(v.w || 480, s.w), q = PONTE.vista(m, { x: m.rooms[0].x0 + (v.x == null ? w / 2 : v.x), mh, y: OLHO, sh: 1 + OLHO / mh - 2 * (v.pe || 0.86), w: Math.round(w * 128 / alto), h: 128, claro: v.claro, sala: 0, t: 2.4, dyn: dinamicos(m) }), [c, x] = mkCanvas(q.width, q.height);
+      x.drawImage(q, 0, 0);
+      return c;
+    })();
+    FOTOS.set(ch, p); p.catch(() => FOTOS.delete(ch));
+    return p;
+  }
+  const SALA_FOTO = { nome: "X", w: 320, parede: { tipo: "reboco", cor: "#a08a6a" }, chao: { tipo: "concrete" }, forro: "liso" };
+  /** Figura para a lista de peças. O que não é um desenho só (andar, escada, luz, saída) aparece num cômodo de exemplo. */
+  async function figura(t) {
+    const o = MAPA.limpaItem(Object.assign({ x: 160 }, t), 320);
+    if (o.k === "obj" && !O[o.t].linha && !(O[o.t].vivo && !O[o.t].arte)) { await CRIA.prepara({ salas: [{ fora: 1, fd: {}, itens: [o] }] }); return miniItem(t); }
+    if (o.k !== "obj") { const f = CRIA.mini(o); if (f) return f; }
+    const s = Object.assign({}, SALA_FOTO, { itens: [o] }), v = { x: 160, claro: 1, alto: 150, w: 210, pe: 0.9 };
+    if (o.k === "piso") { o.w = 170; o.y = G0 - 62; }
+    if (o.k === "escada") { o.w = 90; o.y = G0 - 80; }
+    if (o.k === "plat") { o.w = 90; o.y = G0 - 50; }
+    if (o.k === "chave") { o.y = G0 - 44; v.alto = 70; v.w = 100; v.pe = 1.1; }
+    if (o.k === "obj") { o.w = 150; o.y = G0 - 84; }
+    if (o.k === "saida" || o.k === "teto") { s.fora = 1; s.w = 320; s.parede = { tipo: "muro", cor: "#8a8478" }; s.chao = { tipo: "cz_calcada" }; delete o.y; v.alto = 170; v.w = 200; }
+    return fotografa(s, v);
+  }
   function cartao(t, nome, desenho, cls) {
-    const b = h("button", "mzPeca" + (cls ? " " + cls : "")), c = h("canvas");
+    const b = h("button", "mzPeca" + (cls ? " " + cls : "")), c = h("canvas"), LW = cls === "larga" ? 232 : 104, LH = cls === "larga" ? 84 : 72;
     b.type = "button"; b.title = nome;
     b.append(c, h("span", "", nome));
-    c.width = 96; c.height = 64;
-    fila.push(() => { const f = desenho(), g = c.getContext("2d"), k = Math.min(92 / f.width, 60 / f.height, 2), w = f.width * k, hh = f.height * k; g.imageSmoothingEnabled = k < 1; g.drawImage(f, (96 - w) / 2, (64 - hh) / 2, w, hh); });
+    c.width = LW * 2; c.height = LH * 2; c.style.width = LW + "px"; c.style.height = LH + "px";
+    // só é desenhada quando aparece na lista: são centenas de figuras
+    b.pinta = async () => {
+      const f = await desenho(), g = c.getContext("2d"), cheia = cls === "larga" || f.width >= f.height * 1.2 && f.height === 128 && !f.esc, k = cheia ? Math.max(c.width / f.width, c.height / f.height) : Math.min((c.width - 8) / f.width, (c.height - 8) / f.height, 4), w = f.width * k, hh = f.height * k;
+      g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = "high";
+      g.drawImage(f, (c.width - w) / 2, cheia ? c.height - hh : (c.height - hh) / 2, w, hh);
+    };
     if (E.mao && JSON.stringify(E.mao) === JSON.stringify(t)) b.classList.add("on");
     let ini = null;
     b.onpointerdown = (e) => { ini = [e.clientX, e.clientY, e.pointerId]; };
@@ -50070,20 +49910,67 @@ const FUNDO = window.FUNDO = (() => {
     b.onpointerup = b.onpointercancel = () => { ini = null; };
     return b;
   }
-  let fila = [], filaR = 0;
-  function andaFila() { cancelAnimationFrame(filaR); const passo = () => { const t = performance.now(); while (fila.length && performance.now() - t < 14) { try { fila.shift()(); } catch (e) { console.warn("mapa: miniatura", e); } } if (fila.length) filaR = requestAnimationFrame(passo); }; passo(); }
+  let olho = null, filaOn = 0, fila = [];
+  /** Desenha as figuras que estão à vista na lista, uma por vez, sem travar a tela. */
+  async function andaFila() {
+    if (filaOn) return;
+    filaOn = 1;
+    while (fila.length) {
+      const b = fila.shift();
+      if (b.isConnected) try { await b.pinta(); } catch (e) { console.warn("mapa: miniatura", e); }
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    filaOn = 0;
+  }
+  /** Fica de olho nos cartões da lista L e desenha cada um quando ele aparece. */
+  function olha(L) {
+    if (olho) olho.disconnect();
+    fila = [];
+    olho = new IntersectionObserver((q) => { for (const e of q) if (e.isIntersecting) { olho.unobserve(e.target); fila.push(e.target); } if (PONTE.pronto) andaFila(); }, { root: L, rootMargin: "120px" });
+    for (const b of L.querySelectorAll(".mzPeca")) if (b.pinta) olho.observe(b);
+    if (!PONTE.pronto) { const t = setInterval(() => { if (PONTE.pronto || PONTE.erro > 3) { clearInterval(t); if (PONTE.pronto) andaFila(); } }, 200); }
+  }
+  // as abas ficam em grupos: primeiro o assunto, depois o que há dentro dele. Aba de outro módulo que não está aqui cai em OUTRAS
+  const GRUPOS = [["CÔMODOS", ["salas"]], ["JOGO", ["jogo", "andar", "historia"]], ["LUZ", ["luz"]], ["PRÉDIOS", ["fachada", "predio", "estrut", "n-obra", "parede", "n-grade"]], ["RUA", ["rua", "infra", "comercio", "servico", "dia", "roda", "bairro", "militar"]], ["CASA", ["n-dentro", "sala", "cozinha", "quarto", "banho", "casa"]],
+    ["BAR E FESTA", ["bar", "adega", "musica", "fluxo", "esporte"]], ["ABRIGO", ["n-abrigo", "sobrev", "trampo", "n-metro"]], ["MATO E PIXO", ["verde", "graf", "grafite"]], ["MEXE", ["viva", "frente"]]];
   const abas = () => [["salas", "CÔMODOS"], ["luz", "LUZ"]].concat(MAPA.CATS); // lida na hora: outro módulo pode somar abas
+  const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const daPeca = (D) => D.id === "led" ? { k: "obj", t: D.id, fio: "fio" } : { k: "obj", t: D.id };
+  /** Peças que dá para escolher; as que nasceram com o jogo novo vêm primeiro. */
+  const daAba = (id) => Object.values(O).filter((D) => D.cat === id && !CRIA.velha(D)).sort((a, b) => (b.nova || 0) - (a.nova || 0));
+  /** Tudo que combina com o que a pessoa escreveu, de qualquer aba. */
+  function busca(t) {
+    const P = semAcento(t).split(/\s+/).filter(Boolean), nomes = new Map(abas()), serve = (n) => P.every((p) => n.includes(p)), L = [];
+    for (const [q, n] of JOGO.concat(...ANDARES.map(([g, K]) => K.map(([q, n]) => [q, g.split(" ")[0].toLowerCase() + ": " + n])))) if (serve(semAcento(n))) L.push([q, n]);
+    for (const D of Object.values(O)) if (!D.zona && nomes.has(D.cat) && !CRIA.velha(D) && serve(semAcento(D.nome + " " + nomes.get(D.cat)))) L.push([daPeca(D), D.nome]);
+    return L;
+  }
+  function pintaAbas() {
+    const ab = $("mzAbas"), T = new Map(abas()), G = GRUPOS.map(([n, L]) => [n, L.filter((id) => T.has(id))]), tem = new Set([].concat(...G.map((q) => q[1]))), resto = [...T.keys()].filter((id) => !tem.has(id));
+    if (resto.length) G.push(["OUTRAS", resto]);
+    const g = G.find((q) => q[1].indexOf(E.aba) >= 0) || G[0], um = h("div", "mzGrupos"), dois = h("div", "mzSubs"), vai = (id) => () => { E.aba = id; E.busca = ""; E.mao = null; sfx("click"); pintaPaleta(); }, b1 = (n, id, on) => { const b = h("button", on ? "on" : "", n); b.type = "button"; b.dataset.aba = id; b.onclick = vai(id); return b; };
+    for (const q of G) um.append(b1(q[0], (E.abaDe || {})[q[0]] || q[1][0], q === g && !E.busca));
+    (E.abaDe = E.abaDe || {})[g[0]] = E.aba;
+    if (g[1].length > 1 && !E.busca) for (const id of g[1]) dois.append(b1(T.get(id), id, id === E.aba));
+    let i = $("mzBusca");
+    if (!i) { i = h("input"); i.id = "mzBusca"; i.type = "search"; i.placeholder = "Buscar peça"; i.oninput = () => { E.busca = i.value.trim(); pintaPaleta(); }; }
+    if (i.value.trim() !== (E.busca || "")) i.value = E.busca || "";
+    for (const v of [...ab.children]) if (v !== i) v.remove();
+    if (!i.parentNode) ab.append(i);
+    i.after(um, dois);
+  }
   let abaFeita = "";
   function pintaPaleta(soMarca) {
-    const ab = $("mzAbas"), L = $("mzLista");
-    if (!soMarca || !ab.children.length) {
-      ab.innerHTML = "";
-      for (const [id, nome] of abas()) { const b = h("button", E.aba === id ? "on" : "", nome); b.type = "button"; b.onclick = () => { E.aba = id; E.mao = null; sfx("click"); pintaPaleta(); }; ab.append(b); }
-    }
-    const topoL = abaFeita === E.aba ? L.scrollTop : 0;
-    abaFeita = E.aba; fila = []; L.innerHTML = "";
+    const L = $("mzLista");
+    if (!soMarca || !$("mzAbas").children.length) pintaAbas();
+    const qual = E.aba + "|" + (E.busca || ""), topoL = abaFeita === qual ? L.scrollTop : 0;
+    abaFeita = qual; L.innerHTML = "";
     const grade = (t) => { if (t) L.append(h("h4", "", t)); const g = h("div", "mzGrade"); L.append(g); return g; };
-    if (E.aba === "salas") {
+    if (E.busca) {
+      const Q = busca(E.busca), g = grade(Q.length ? Q.length + (Q.length > 1 ? " PEÇAS" : " PEÇA") : "");
+      if (!Q.length) L.append(h("p", "mzNota", "Nenhuma peça com esse nome."));
+      for (const [t, n] of Q) g.append(cartao(t, n, () => figura(t)));
+    } else if (E.aba === "salas") {
       const a = grade("DO ZERO");
       a.append(cartao({ sala: "dentro" }, "Sala vazia", () => miniSala("dentro"), "larga"), cartao({ sala: "rua" }, "Rua vazia", () => miniSala("rua"), "larga"));
       const st = grade("SETORES DA QUEBRADA");
@@ -50091,14 +49978,14 @@ const FUNDO = window.FUNDO = (() => {
       const meus = MAPA.MEUS.le();
       if (meus.length) { const g = grade("MEUS CÔMODOS"); meus.forEach((q, i) => { const c = cartao({ sala: q }, q.nome, () => miniSala(q), "larga"); c.oncontextmenu = (e) => { e.preventDefault(); }; const x = botao("TIRAR", () => { if (!x.dataset.ok) { x.dataset.ok = 1; x.textContent = "TIRAR MESMO?"; return; } const K = MAPA.MEUS.le(); K.splice(i, 1); MAPA.MEUS.grava(K); pintaPaleta(); }, "bad"), d = h("div", "mzMeu"); d.append(c, x); g.append(d); }); }
       L.append(h("p", "mzNota", "Prontos: toque para pôr depois do cômodo atual."));
-      for (const nr of [1, 0]) for (const v of MAPA.VIS) { const K = Object.values(MAPA.PRONTOS).filter((q) => q.mapa === v.id && !q.noir === !nr); if (!K.length) continue; const g = grade(v.nome + (nr ? " · NOIR" : "")); for (const q of K) g.append(cartao({ sala: q.z }, q.nome, () => miniSala(q.z), "larga")); }
-    } else if (E.aba === "jogo") { const g = grade(); for (const [t, n] of JOGO) g.append(cartao(t, n, () => miniItem(t))); }
+      if (PONTE.pronto) for (const q of CRIA.comodos()) { const g = grade(q.nome); for (const s of q.salas) g.append(cartao({ sala: s }, s.nome, () => miniSala(s), "larga")); }
+    } else if (E.aba === "jogo") { const g = grade(); for (const [t, n] of JOGO) g.append(cartao(t, n, () => figura(t))); }
     else if (E.aba === "luz") paletaLuz(L, grade);
-    else if (E.aba === "andar") { L.append(h("p", "mzNota", "Ponha o andar na altura que quiser. A escada gruda sozinha na ponta dele.")); for (const [t, K] of ANDARES) { const g = grade(t); for (const [q, n] of K) g.append(cartao(q, n, () => miniItem(q))); } }
-    else if (E.aba === "frente") { L.append(h("p", "mzNota", "Fica na frente do jogador, bem na borda de baixo da tela. Escuro de propósito.")); const g = grade(); for (const [k, n] of MAPA.FRENTES) g.append(cartao({ k: "frente", t: k }, n, () => miniItem({ k: "frente", t: k }))); }
-    else { const g = grade(); for (const D of Object.values(O)) if (D.cat === E.aba) g.append(cartao(D.id === "led" ? { k: "obj", t: D.id, fio: "fio" } : { k: "obj", t: D.id }, D.nome, () => miniItem({ k: "obj", t: D.id }))); }
+    else if (E.aba === "andar") { L.append(h("p", "mzNota", "Ponha o andar na altura que quiser. A escada gruda sozinha na ponta dele.")); for (const [t, K] of ANDARES) { const g = grade(t); for (const [q, n] of K) g.append(cartao(q, n, () => figura(q))); } }
+    else if (E.aba === "frente") { L.append(h("p", "mzNota", "Fica na frente do jogador, bem na borda de baixo da tela. Escuro de propósito.")); const g = grade(); for (const [k, n] of MAPA.FRENTES) g.append(cartao({ k: "frente", t: k }, n, () => figura({ k: "frente", t: k }))); }
+    else { const g = grade(); for (const D of daAba(E.aba)) g.append(cartao(daPeca(D), D.nome, () => figura(daPeca(D)))); }
     L.scrollTop = topoL;
-    andaFila();
+    olha(L);
   }
   /** Hub de iluminação: liga a luz na tela, escuro do cômodo, climas prontos, tipos de luz e peças que acendem. */
   function paletaLuz(L, grade) {
@@ -50113,7 +50000,7 @@ const FUNDO = window.FUNDO = (() => {
     const t = grade("TIPOS DE LUZ");
     for (const [k, T] of Object.entries(LZ.TIPOS)) { const q = Object.assign({ k: "luz", t: k }, k === "fluoro" ? { fio: "corrente" } : k === "brilho" ? { cor: "#ff3d8b", r: 80 } : null); t.append(cartao(q, T.nome, () => miniLuz(q))); }
     const p = grade("PEÇAS QUE ACENDEM");
-    for (const D of Object.values(O)) if (!D.zona && (D.brilho || D.luz)) p.append(cartao(D.id === "led" ? { k: "obj", t: D.id, fio: "fio" } : { k: "obj", t: D.id }, D.nome, () => miniItem({ k: "obj", t: D.id })));
+    for (const D of Object.values(O)) if (!D.zona && !CRIA.velha(D) && (D.brilho || D.luz)) p.append(cartao(D.id === "led" ? { k: "obj", t: D.id, fio: "fio" } : { k: "obj", t: D.id }, D.nome, () => figura({ k: "obj", t: D.id })));
   }
   function ligaLuz() { E.luz = E.luz ? 0 : 1; $("mzLuz").classList.toggle("on", !!E.luz); diz(E.luz ? "Luz ligada na tela: é assim que o cômodo fica na partida." : "Luz desligada na tela: melhor para montar."); if (E.aba === "luz") pintaPaleta(); sujo = 1; }
   function ajusteEscuro(B) {
@@ -50121,34 +50008,16 @@ const FUNDO = window.FUNDO = (() => {
     B.append(campo("Escuro (%)", regua(s.esc == null ? 60 : s.esc, 0, 100, 1, (v) => { sala().esc = v; })), campo("Cor da sombra", corI(s.tom || "#1a1a3a", (v) => muda(() => { sala().tom = v; if (sala().esc == null) sala().esc = 60; }))));
     if (s.esc != null || s.tom) B.append(botao("ESCURO AUTOMÁTICO", () => { muda(() => { delete sala().esc; delete sala().tom; }); pintaPaleta(); })); else B.append(h("p", "mzNota", "Automático: segue o dia, a tarde ou a noite."));
   }
-  const MLUZ = {};
-  /** Miniatura de uma luz ou de um clima num cômodo de exemplo, com a mesma conta da partida. */
+  /** Uma luz ou um clima num cômodo de exemplo, com a mesma conta da partida. */
   function miniLuz(q) {
-    const ch = JSON.stringify(q);
-    if (MLUZ[ch]) return MLUZ[ch];
-    const cl = typeof q === "string", w = cl ? 480 : 320, up = !cl && /^(chao|vela)$/.test(q.t), y = cl ? 0 : q.t === "vela" ? 262 : q.t === "chao" ? G0 - 6 : q.t === "canhao" || q.t === "laser" || q.t === "refletor" ? 130 : 180;
-    let s = { nome: "X", w, parede: { tipo: "reboco", cor: "#a08a6a", rodape: 32 }, chao: { tipo: "checker" }, itens: cl ? [{ k: "obj", t: "sofa", x: w * 0.3, y: G0 }, { k: "obj", t: "balcao", x: w * 0.7, y: G0 }] : [Object.assign({ x: w / 2, y }, q)], esc: 72 };
+    const cl = typeof q === "string", w = cl ? 480 : 320, y = q.t === "vela" ? 262 : q.t === "chao" ? G0 - 6 : /^(canhao|laser|refletor)$/.test(q.t) ? 170 : 200;
+    let s = Object.assign({}, SALA_FOTO, { w, itens: cl ? [{ k: "obj", t: "sofa", x: w * 0.3, y: G0 }, { k: "obj", t: "balcao", x: w * 0.7, y: G0 }] : [Object.assign({ x: w / 2, y }, q)], esc: 72 });
     if (cl) s = LZ.aplica(MAPA.limpaSala(s), q);
-    const j = MAPA.limpa({ qzmapa: 2, visual: "adega", periodo: "noite", salas: [s] }), m = MAPA.compila(j, 1), f = folhaSala(m, 0, "mini"), y0 = cl ? 70 : up ? 110 : 90, hh = VH - y0, k = 128 / hh, [c, x] = mkCanvas(Math.round(w * k), 128);
-    COM.delete("mini");
-    x.scale(k, k); x.translate(0, -y0);
-    x.drawImage(MAPA.folhaChao(m.rooms[0].T.tex, 0, w, 0, VH - G0), 0, G0); x.drawImage(f, -PAD, 0);
-    x.translate(-m.rooms[0].x0, 0);
-    LZ.pinta(x, m, j, m.rooms[0].x0, w, 2.4);
-    return (MLUZ[ch] = c);
+    return fotografa(s, { alto: 170, w: cl ? 470 : 250, x: w / 2, pe: 0.9 });
   }
-  const MSALA = {};
   function miniSala(q) {
-    const ch = typeof q === "string" ? q : JSON.stringify(q);
-    if (MSALA[ch]) return MSALA[ch];
-    const s = q === "dentro" ? MAPA.salaNova(0) : q === "rua" ? MAPA.salaNova(1) : typeof q === "string" ? MAPA.limpaSala({ base: q, itens: MAPA.itensDe(q) }) : q;
-    const m = MAPA.compila(MAPA.limpa({ qzmapa: 2, visual: typeof q === "string" && q in MAPA.PRONTOS ? MAPA.PRONTOS[q].mapa : "adega", salas: [s] })), f = folhaSala(m, 0, "mini");
-    COM.delete("mini");
-    const hh = 128, k = hh / VH, [c, x] = mkCanvas(Math.round(Math.min(s.w, 900) * k), hh), T = m.rooms[0].T, w = Math.min(s.w, 900);
-    x.fillStyle = "#26304e"; x.fillRect(0, 0, c.width, hh);
-    x.drawImage(MAPA.folhaChao(s.base ? MAPA.texPronto(f.piso, T.out, T.ground === "dirt") : T.tex, 0, w, 0, VH - G0), 0, G0 * k, c.width, hh - G0 * k);
-    x.drawImage(f, PAD, 0, w, VH, 0, 0, c.width, hh);
-    return (MSALA[ch] = c);
+    const s = q === "dentro" ? MAPA.salaNova(0) : q === "rua" ? MAPA.salaNova(1) : typeof q === "string" ? MAPA.soltaSala(MAPA.limpaSala({ base: q, itens: MAPA.itensDe(q) })) : q;
+    return fotografa(s, { alto: 260, w: 720, claro: 1, pe: 0.88 });
   }
 
   // ---------------------------------------------------------------- painel da direita
@@ -50263,7 +50132,7 @@ const FUNDO = window.FUNDO = (() => {
       const S0 = E.j.salas[E.sel.s], q = MAPA.pousos(S0).get(o) - o.y;
       if (q > 1) B.append(botao("POUSAR AGORA", () => muda(() => { o.y += q; })), h("p", "mzNota", "Está no ar. Quando a partida começar, cai " + q + " px e para em cima do que estiver embaixo."));
     }
-    if (o.k === "arma") B.append(campo("Na parede", regua(G0 - (o.cy || (E.mm.buys.find((q) => q.room === E.sel.s && q.item === E.sel.i) || { cy: 200 }).cy), 72, 260, 1, (v) => { item().cy = G0 - v; })));
+    if (o.k === "arma") B.append(h("p", "mzNota", "A arma fica guardada numa embalagem no chão. O tipo da embalagem é do cômodo: clique no fundo do cômodo para trocar."));
     if (o.k === "plat") { B.append(campo("Tipo", escolha(MAPA.PLATS, o.t, set("t"))), campo("Largura", regua(o.w, 20, E.j.salas[E.sel.s].w, 2, vivo("w"))), altura(16, 220)); B.append(h("p", "mzNota", "O jogador pula até " + MAPA.PULO + " px. Mais alto que isso precisa de um degrau.")); }
     if (o.k === "luz") {
       const T = LZ.TIPOS[o.t], limpo = (v) => muda(() => { E.j.salas[E.sel.s].itens[E.sel.i] = MAPA.limpaItem({ k: "luz", t: v, x: o.x, y: o.y, cor: o.cor, f: o.f, fio: o.fio }, E.j.salas[E.sel.s].w); });
@@ -50302,6 +50171,13 @@ const FUNDO = window.FUNDO = (() => {
         }
         B.append(h("p", "mzNota", "No mapa: puxe os lados, o topo ou a base. O ponto verde aumenta por igual."));
       }
+      if (!o.pf) {
+        B.append(campo("Distância", regua(CRIA.prof(o), -420, 300, 2, (v) => { const q = item(), y0 = q.y; q.zz = v || 1; if (v <= 100 && y0 > G0) q.y = G0; })), h("p", "mzNota", "Quanto maior, mais perto da câmera. O personagem anda no 0; a parede do fundo fica em " + CRIA.fundoZ + "."));
+        if (o.zz) B.append(botao("DISTÂNCIA AUTOMÁTICA", () => muda(() => { const q = item(); delete q.zz; if (q.y > G0) q.y = G0; })));
+      }
+      B.append(campo("Claridade (%)", regua(o.tm || 100, 5, 220, 5, vivo("tm"))));
+      if (D.fundo) B.append(campo("Fundura", regua(o.pr || D.fundo, 1, 400, 1, vivo("pr"))));
+      if (CRIA.temCasa(o)) B.append(liga("A porta abre: dá para entrar", !o.fecha, (v) => set("fecha")(v ? 0 : 1)), h("p", "mzNota", "Lá dentro tem coisa para pegar e, em algumas, um morador que virou zumbi. Vale jogando sozinho; no online a porta fica fechada, como na campanha."));
       if (D.linha) B.append(campo("Comprimento", regua(o.w, D.wm[0], Math.min(D.wm[1], E.j.salas[E.sel.s].w), 2, vivo("w"))));
       if (D.linha) B.append(campo("Inclinação", regua(o.dy, -250, 250, 1, vivo("dy"))), campo("Barriga", regua(o.bar, 0, 120, 1, vivo("bar"))));
       B.append(campo("Distância do chão", regua(G0 - o.y, 0, G0 - 50, 1, (v) => { item().y = G0 - v; })));
@@ -50390,8 +50266,8 @@ const FUNDO = window.FUNDO = (() => {
   function tranca(n) { muda(() => { const o = E.j.salas[E.sala].itens[n]; if (o.tranca) delete o.tranca; else o.tranca = 1; }); }
   /** Miniatura de um item para a lista. */
   function figurinha(o) {
-    const f = o.k === "obj" ? MAPA.figObj(o).c : miniItem({ k: o.k, t: o.t }), [c, x] = mkCanvas(34, 26), k = Math.min(1, 32 / f.width, 24 / f.height), w = Math.max(1, f.width * k), a = Math.max(1, f.height * k);
-    x.imageSmoothingEnabled = k < 1; x.translate(17, 13); if (o.vira) x.scale(-1, 1);
+    const f = o.k === "obj" ? miniItem(o) : miniItem({ k: o.k, t: o.t }), [c, x] = mkCanvas(68, 52), k = Math.min(2, 64 / f.width, 48 / f.height), w = Math.max(1, f.width * k), a = Math.max(1, f.height * k);
+    x.imageSmoothingEnabled = k < 1; x.translate(34, 26); c.style.width = "34px"; c.style.height = "26px"; if (o.vira) x.scale(-1, 1);
     x.drawImage(f, -w / 2, -a / 2, w, a);
     return c;
   }
@@ -50535,16 +50411,20 @@ const FUNDO = window.FUNDO = (() => {
       B.append(campo("Largura", regua(s.w, MAPA.LIM.wMin, larguraMax(i), 10, (v) => { E.j.salas[i] = MAPA.comLargura(s0, v, E.junto); })), liga("Espalhar as peças junto", E.junto, (v) => { E.junto = v ? 1 : 0; pintaPainel(); }));
       B.append(h("p", "mzNota", "Também dá para puxar a alça amarela na beira do cômodo. Diminuindo, as peças se juntam para caber."));
       const Zp = s.parede.z, orig = (z) => [["z", "Original: " + MAPA.PRONTOS[z].nome]];
-      B.append(campo("Parede", escolha((Zp ? orig(Zp) : []).concat(s.fora ? MAPA.PAREDE_F : MAPA.PAREDE_D), Zp ? "z" : s.parede.tipo, (v) => { if (v !== "z") set(() => { delete s.parede.z; s.parede.tipo = v; }); })));
+      B.append(campo("Parede", escolha((Zp ? orig(Zp) : []).concat(s.fora ? MAPA.PAREDE_F : MAPA.PAREDE_D), Zp ? "z" : s.parede.tipo, (v) => { if (v !== "z") set(() => { delete s.parede.z; delete s.parede.tt; s.parede.tipo = v; }); })));
       if (Zp && SOLTA.Z[Zp].mov) B.append(liga("Movimento do cômodo original", s.mov, (v) => set(() => { s.mov = v ? 1 : 0; })));
       if (!Zp && (!s.fora || s.parede.tipo === "muro")) B.append(campo("Cor da parede", corI(s.parede.cor, sub("parede", "cor"))));
       if (!s.fora && !Zp) {
         B.append(campo("Azulejo até", regua(s.parede.rodape, 0, 200, 2, (v) => { const q = sala(); q.parede.rodape = v; E.j.salas[i] = MAPA.limpaSala(q); })));
-        if (s.parede.rodape) B.append(campo("Azulejo 1", corI(s.parede.r1, sub("parede", "r1"))), campo("Azulejo 2", corI(s.parede.r2, sub("parede", "r2"))));
+        if (s.parede.rodape) B.append(campo("Cor do azulejo", corI(s.parede.r2, sub("parede", "r2"))));
       }
       // trocar de chão traz a cor certa dele; depois dá para mudar
       B.append(campo("Chão", escolha((s.chao.z ? orig(s.chao.z) : []).concat(MAPA.CHAOS), s.chao.z ? "z" : s.chao.tipo, (v) => { if (v !== "z") set(() => { s.chao = { tipo: v }; }); })), campo("Cor do chão", corI(s.chao.cor, sub("chao", "cor"))));
-      if (!s.chao.z) B.append(campo("Segunda cor", corI(s.chao.cor2, sub("chao", "cor2"))));
+      if (!s.chao.z && !s.chao.tt) B.append(campo("Segunda cor", corI(s.chao.cor2, sub("chao", "cor2"))));
+      const corre = (fn) => (v) => { const q = sala(); fn(q, v); E.j.salas[i] = MAPA.limpaSala(q); };
+      B.append(campo("Água no chão (%)", regua(s.chao.agua == null ? s.fora ? 95 : 35 : s.chao.agua, 0, 100, 5, corre((q, v) => { q.chao.agua = v; }))));
+      if (!s.fora) B.append(campo("Altura do teto", regua(s.alt || Math.round(PONTE.F.pincel.ALT0 / CRIA.K), 90, 240, 2, corre((q, v) => { q.alt = v; }))), campo("Teto", escolha([["", "Com vigas de madeira"], ["liso", "Liso"]], s.forro || "", (v) => set(() => { s.forro = v; }))));
+      B.append(campo("Arma guardada em", escolha([["", "Do jeito do jogo"], ["maleta", "Maleta"], ["caixote", "Caixote"], ["papelao", "Caixa de papelão"], ["engradado", "Engradado"], ["isopor", "Isopor"], ["ferramentas", "Caixa de ferramentas"], ["bolsa", "Bolsa"]], s.emb || "", (v) => set(() => { s.emb = v; }))));
     }
     if (MAPA.ehFora(s)) B.append(campo("Fundo", botao(s.fd ? "MEXER NO FUNDO" : "ESCOLHER FUNDO", () => FUNDO.tela.abre(i), "go")));
     B.append(campo("Som do cômodo", escolha(V.SONS, s.som || "", (v) => set(() => { s.som = v; }))));
@@ -50554,14 +50434,13 @@ const FUNDO = window.FUNDO = (() => {
     B.append(d);
   }
   function pMapa(B) {
-    const j = E.j, set = (k) => (v) => muda(() => { j[k] = v; E.j = MAPA.limpa(j); }), VS = MAPA.VIS.map((v) => [v.id, v.nome]);
+    const j = E.j, set = (k) => (v) => muda(() => { j[k] = v; E.j = MAPA.limpa(j); });
     B.append(campo("Nome", texto(j.nome, 28, set("nome"))), campo("Frase", texto(j.sub, 60, set("sub"))));
     B.append(campo("Horário", escolha([["dia", "Dia"], ["tarde", "Tarde"], ["noite", "Noite"]], j.periodo, set("periodo"))));
     B.append(h("p", "mzNota", "O horário vale para o editor e para o teste. Na sala online ele é sorteado, como nos outros mapas."));
-    B.append(campo("Luz de", escolha(VS, j.visual, set("visual"))), campo("Céu", escolha(FUNDO.CEUS, j.ceu || "", set("ceu"))));
+    B.append(campo("Céu", escolha(FUNDO.CEUS, j.ceu || "", set("ceu"))));
     B.append(campo("Clima", escolha(V.CLIMAS, j.clima || "", set("clima"))), campo("Neblina", escolha(V.NEVOAS, "" + (j.neblina || 0), (v) => set("neblina")(+v))));
     B.append(botao("ZUMBIS E CHEFES" + (j.ondas ? " (MUDADO)" : ""), jOndas, "go"));
-    for (const k of [0, 1]) B.append(campo(k ? "Ponta direita" : "Ponta esquerda", escolha(VS, j.pontas[k], (v) => muda(() => { j.pontas[k] = v; }))));
     B.append(botao("SORTEAR DETALHES DE NOVO", () => set("semente")(1 + (Math.random() * 99999 | 0))));
     B.append(h("p", "mzNota", j.salas.length + " cômodos, " + E.mm.w + " px de comprimento, " + j.salas.reduce((n, s) => n + s.itens.length, 0) + " peças." + (E.mm.w > MAPA.LIM.pesado ? " Acima de " + MAPA.LIM.pesado + " px pode não abrir em celular fraco." : "")));
   }
@@ -50605,7 +50484,7 @@ const FUNDO = window.FUNDO = (() => {
         pinta1(); L.append(b);
       }
       L.classList.add("mzTipos");
-      const conta = h("p", "mzNota"), diz1 = () => { conta.textContent = "Chefe " + (w.quem === "nenhum" ? "só na última onda" : "na onda " + w.chefe + (w.cada ? " e depois a cada " + w.cada : "")) + ". " + (w.final ? "Última onda: " + w.final + ", com o Capitão em fúria. Vencer ele fecha o mapa." : "Sem última onda: vai até o jogador cair."); };
+      const conta = h("p", "mzNota"), diz1 = () => { conta.textContent = "Chefe " + (w.quem === "nenhum" ? "só na última onda" : "na onda " + w.chefe + (w.cada ? " e depois a cada " + w.cada : "")) + ". " + (w.final ? "Última onda: " + w.final + ", com chefe. Vencer ele fecha o mapa." : "Sem última onda: vai até o jogador cair."); };
       const R = (n, k, a, b, p, u) => campo(n, regua(w[k], a, b, p, (v) => { w[k] = v; E.j.ondas = V.limpaOndas(w); diz1(); }, u));
       const cd = botao("", () => { w.cedo = w.cedo ? 0 : 1; cd.textContent = w.cedo ? "SIM" : "NÃO"; cd.className = w.cedo ? "on" : ""; poe(); });
       cd.textContent = w.cedo ? "SIM" : "NÃO"; cd.className = w.cedo ? "on" : "";
@@ -50644,10 +50523,9 @@ const FUNDO = window.FUNDO = (() => {
       const gs = h("div", "mzLinha");
       gs.remove();
       for (const q of CEN.MAPAS) { const l = h("div", "mzLinha mzSetor"); l.append(h("b", "", q.nome)); for (const [e, n] of CEN.ESTADOS) l.append(botao(n.toUpperCase(), () => { fechaJ(); if (carrega(q.mapa(e), 1)) diz(q.nome + ". Tudo solto: mude o que quiser."); })); c.append(l); }
-      if (window.NOIR && NOIR.MAPAS && NOIR.MAPAS.length) { c.append(h("h4", "", "COMEÇAR DE UM MAPA NOIR")); const gn = h("div", "mzLinha"); for (const v of NOIR.MAPAS) gn.append(botao(v.nome, () => { fechaJ(); if (carrega(v.copia(), 1)) diz(v.nome + " noir aberto para editar."); }, "go")); c.append(gn); }
       c.append(h("h4", "", "COMEÇAR DE UM MAPA DO JOGO"));
       const g = h("div", "mzLinha");
-      for (const v of MAPA.VIS) g.append(botao(v.nome, () => { fechaJ(); if (carrega(MAPA.daCampanha(v.id), 1)) diz("Cópia de " + v.nome + ". O mapa original não muda."); }));
+      for (const v of MAPA.VIS) g.append(botao(v.nome, () => { fechaJ(); if (carrega(CRIA.copia(v.id, v.nome), 1)) diz("Cópia de " + v.nome + ". O mapa original não muda."); }));
       c.append(g);
     });
   }
@@ -50701,12 +50579,15 @@ const FUNDO = window.FUNDO = (() => {
   }
   function verJogo() {
     if (E.jogo) { E.jogo = 0; diz(""); return pinta(1); }
-    diz("Montando a visão do jogo...");
-    setTimeout(() => { try { E.mi = MAPA.instala(MAPA.limpa(clone(E.j))); E.jogo = 1; E.mao = null; E.sel = null; diz("Assim fica no jogo, com luz e fundo. Toque de novo em VER NO JOGO para voltar a editar."); } catch (e) { diz("Não deu para montar: " + e.message, 1); } pinta(1); }, 30);
+    E.jogo = 1; E.mao = null; E.sel = null;
+    diz("Assim fica na partida, com a luz de cada cômodo. Toque de novo em VER NO JOGO para voltar a editar.");
+    pinta(1);
   }
 
   // ---------------------------------------------------------------- abrir e fechar
+  let chegou = 0;
   function monta() {
+    CRIA.aviso.add(() => { if (E.on && !chegou) { chegou = 1; setTimeout(() => { chegou = 0; sujo = 1; }, 120); } }); // a arte de uma peça terminou de baixar
     raiz = h("div"); raiz.id = "mzScr";
     const t = h("div", "mzTop"), nome = botao("", () => { E.painel = "mapa"; E.sel = null; raiz.classList.add("comProp"); pintaPainel(); }, "mzNome");
     nome.id = "mzNome"; nome.title = "Nome e ajustes do mapa";
@@ -50788,8 +50669,6 @@ const FUNDO = window.FUNDO = (() => {
       if (!u) diz("Pegue uma peça na esquerda, toque no mapa para pôr, arraste para mover.");
     } else { refaz(); pinta(); limita(); }
     if (!raf) raf = requestAnimationFrame(quadro);
-    // a arte dos móveis termina de carregar depois: redesenha quando chegar
-    if (!INK.ok) { let n = 0; const t = setInterval(() => { if (INK.ok || n++ > 60) { clearInterval(t); MINI.clear(); sujo = 1; if (E.on) pintaPaleta(); } }, 250); }
   }
   function fecha() {
     if (!guarda() && !E.aviso) { E.aviso = 1; return diz("Sem espaço para guardar este mapa. Exporte antes, ou toque em × de novo para sair e perder.", 1); }
@@ -50824,14 +50703,14 @@ const FUNDO = window.FUNDO = (() => {
   UI.show = function (id) { const r = show.apply(this, arguments); if (id === "title" && !E.on) { if (NET.logged !== E.log) { E.log = NET.logged; admin(); } else botaoMenu(); } return r; };
   setTimeout(() => { E.log = NET.logged; admin(); }, 1500);
   peloEndereco();
-  MAPA.editor = { api: { h, botao, campo, escolha, regua, corI, muda, refaz, foto, diz, desfaz, refazer, folha: (i) => folhaSala(E.mm, i, chaveSala(E.j.salas[i], i, E.mm)) }, guarda, E, abre, fecha, testar, importa, poe, refaz, pinta, novoAndar, encaixe, copia, cola, puxadores, tela: (x, y) => { const b = cv.getBoundingClientRect(); return [b.left + px(x) * b.width / W, b.top + py(y) * b.height / H]; }, ver: verSala, tudo: verTudo };
+  MAPA.editor = { api: { h, botao, campo, escolha, regua, corI, muda, refaz, foto, diz, desfaz, refazer, fotografa, refotografa: () => { sujo = 1; } }, guarda, E, abre, fecha, testar, importa, poe, refaz, pinta, novoAndar, encaixe, copia, cola, puxadores, ida, vem, caixa, luz: ligaLuz, tela: (x, y) => { const b = cv.getBoundingClientRect(); return [b.left + px(x) * b.width / W, b.top + py(y) * b.height / H]; }, ver: verSala, tudo: verTudo, aba: (id) => { E.aba = id; E.busca = ""; E.mao = null; pintaPaleta(); }, abas };
 })();
 </script>
 <script>
 /* ==== FUNDO v29.57: a janela que mexe só no fundo do cômodo ====
    Nada aqui toca em parede, chão, peça ou zumbi: só no campo fd do cômodo e no céu do mapa. */
 (() => {
-  const ED = MAPA.editor, E = ED.E, { h, botao, campo, escolha, regua, corI, muda, refaz, foto, diz, folha, desfaz, refazer } = ED.api, clone = (q) => JSON.parse(JSON.stringify(q));
+  const ED = MAPA.editor, E = ED.E, { h, botao, campo, escolha, regua, corI, muda, refaz, foto, diz, fotografa, desfaz, refazer } = ED.api, clone = (q) => JSON.parse(JSON.stringify(q));
   const Q = { on: 0, sala: 0, aba: "prontos", cam: 0, frente: 1, sel: -1, raiz: null, cv: null, painel: null, raf: 0, t0: 0, vw: 640 };
   const MINI = new Map();
   let fila = [], anda = 0;
@@ -50839,8 +50718,8 @@ const FUNDO = window.FUNDO = (() => {
   function mini(cv, fd) {
     const ch = E.j.periodo + JSON.stringify(fd), pinta = (f) => { const x = cv.getContext("2d"); cv.width = f.width; cv.height = f.height; x.drawImage(f, 0, 0); };
     if (MINI.has(ch)) return pinta(MINI.get(ch));
-    fila.push(() => { if (!cv.isConnected) return; const f = FUNDO.previa(fd, E.j.periodo); MINI.set(ch, f); pinta(f); });
-    if (!anda) { anda = 1; const vai = () => { const q = fila.shift(); if (!q || !Q.on) { anda = 0; fila = []; return; } try { q(); } catch (e) { console.warn("fundo mini", e); } setTimeout(vai, 0); }; setTimeout(vai, 0); }
+    fila.push(async () => { if (!cv.isConnected) return; const f = await fotografa({ nome: "X", w: 640, fora: 1, itens: [], parede: { tipo: "nada" }, chao: { tipo: "concrete" }, fd: Object.assign({ longe: "nada", meio: "nada", perto: "nada", s: 1 }, fd.fd || fd) }, { x: 320, w: 460, alto: 250, pe: 0.98, claro: 1, ceu: fd.ceu == null ? E.j.ceu : fd.ceu, periodo: E.j.periodo }); MINI.set(ch, f); if (cv.isConnected) pinta(f); });
+    if (!anda) { anda = 1; const vai = async () => { const q = fila.shift(); if (!q || !Q.on) { anda = 0; fila = []; return; } try { await q(); } catch (e) { console.warn("fundo mini", e); } setTimeout(vai, 0); }; setTimeout(vai, 0); }
   }
   const sala = () => E.j.salas[Q.sala], fora = (s) => MAPA.ehFora(s);
   /** Paisagem em que este cômodo está: ele e os vizinhos de fundo igual. */
@@ -50859,7 +50738,7 @@ const FUNDO = window.FUNDO = (() => {
     Object.assign(Q, { on: 1, sala: i, sel: -1, t0: performance.now(), aba: sala_(i).fd ? Q.aba : "prontos" });
     const raiz = Q.raiz = h("div"), t = h("div", "mzTop"), c = h("div", "fdCorpo"), tela = h("div", "fdTela"), lado = h("div", "fdLado"), ab = h("div", "fdAbas"), pn = Q.painel = h("div", "fdPainel"), cv = Q.cv = h("canvas");
     raiz.id = "fdScr";
-    const fr = botao("", () => { Q.frente = (Q.frente + 2) % 3; rotulo(); }), rotulo = () => { fr.textContent = ["SÓ O FUNDO", "RUA NA FRENTE", "RUA CLARINHA"][Q.frente]; };
+    const fr = botao("", () => { Q.frente = Q.frente ? 0 : 1; rotulo(); }), rotulo = () => { fr.textContent = ["SÓ O FUNDO", "RUA NA FRENTE"][Q.frente]; };
     rotulo(); fr.title = "Mostra ou esconde a rua, só para enxergar melhor o fundo"; fr.id = "fdFrente";
     const nome = h("span", "fdNome", "FUNDO: " + E.j.salas[i].nome.toUpperCase()), ok = botao("PRONTO", () => fecha(), "go"); ok.id = "fdOk";
     t.append(nome, botao("↶", () => { desfaz(); pinta(); }), botao("↷", () => { refazer(); pinta(); }), fr, ok);
@@ -50867,7 +50746,7 @@ const FUNDO = window.FUNDO = (() => {
     tela.append(cv); lado.append(ab, pn); c.append(tela, lado); raiz.append(t, c); document.getElementById("mzScr").append(raiz);
     const r = E.mm.rooms[i]; Q.vw = 640; Q.cam = (r.x0 + r.x1) / 2;
     cv.addEventListener("pointerdown", baixa); cv.addEventListener("pointermove", mexe); cv.addEventListener("pointerup", solta); cv.addEventListener("pointercancel", solta);
-    pinta(); quadro();
+    Q.feito = ""; pinta(); quadro();
   }
   const sala_ = (i) => E.j.salas[i];
   function fecha(q) { if (!Q.on) return; Q.on = 0; fila = []; cancelAnimationFrame(Q.raf); if (Q.raiz) Q.raiz.remove(); Q.raiz = null; ED.pinta(1); if (!q) ED.guarda(); }
@@ -50904,7 +50783,7 @@ const FUNDO = window.FUNDO = (() => {
     } else if (Q.aba === "ceu") {
       P.append(h("p", "mzNota", "O céu vale para o mapa inteiro."));
       const g = h("div", "fdGrade");
-      for (const [k, n] of FUNDO.CEUS) { const b = h("button", "mzPeca" + ((E.j.ceu || "") === k ? " on" : "")), c = h("canvas"); b.type = "button"; c.width = 200; c.height = 112; const s = FUNDO.folhaCeu({ ceu: k, periodo: E.j.periodo }) || ARTIMG[E.j.periodo]; c.getContext("2d").drawImage(s, 0, 0, s.width, s.height * 0.8, 0, 0, 200, 112); b.append(c, h("span", "", n)); b.onclick = () => { muda(() => { if (k) E.j.ceu = k; else delete E.j.ceu; }); pinta(); }; g.append(b); }
+      for (const [k, n] of FUNDO.CEUS) { const b = h("button", "mzPeca" + ((E.j.ceu || "") === k ? " on" : "")), c = h("canvas"); b.type = "button"; c.width = 200; c.height = 112; mini(c, { ceu: k, longe: "morros" }); b.append(c, h("span", "", n)); b.onclick = () => { muda(() => { if (k) E.j.ceu = k; else delete E.j.ceu; }); pinta(); }; g.append(b); }
       P.append(g);
     } else {
       const f = fd || {};
@@ -50920,24 +50799,27 @@ const FUNDO = window.FUNDO = (() => {
   const linha = (...b) => { const l = h("div", "mzLinha"); l.append(...b); return l; };
   function outra() { troca((f) => { f.s = 1 + (Math.random() * 99998 | 0); }); pinta(); }
 
-  // ---------------------------------------------------------------- tela: passeia pelo fundo como a câmera do jogo
-  const [low, lx] = mkCanvas(FUNDO.REF, VH);
-  let ult = 0;
+  // ---------------------------------------------------------------- tela: passeia pelo fundo como a câmera do jogo, no motor do jogo
+  let ult = 0, limpoCh = "", limpo = null;
+  /** O mesmo mapa sem parede e sem peça na rua, para enxergar só a paisagem. */
+  function semRua() {
+    const s0 = E.j.salas.map((s) => fora(s) ? Object.assign({}, s, { itens: [], parede: { tipo: "nada" } }) : s), ch = JSON.stringify([s0.map((s) => [s.w, s.fd, s.fundo]), E.j.ceu, E.j.periodo]);
+    if (ch !== limpoCh) { limpoCh = ch; limpo = MAPA.compila(MAPA.limpa(Object.assign({}, E.j, { salas: s0 })), 1); limpo.box = Object.assign({}, limpo.box, { x: -9e4 }); limpo.mesa = null; }
+    return limpo;
+  }
   function quadro(t) {
     if (!Q.on) return;
     Q.raf = requestAnimationFrame(quadro);
-    if (t && t - ult < 45) return;
-    ult = t || 0;
+    if (!PONTE.pronto || t && t - ult < 45) return;
     const cv = Q.cv, b = cv.parentElement.getBoundingClientRect(), D = Math.min(2, window.devicePixelRatio || 1), W = Math.max(50, Math.round(b.width * D)), H = Math.max(50, Math.round(b.height * D));
+    const G = grupo(), i = Q.aba === "pecas" && G.fd && G.fd.itens && G.fd.itens[Q.sel], ch = [W, H, Q.cam, Q.frente, Q.sel, Q.aba, CRIA.versao, i ? t / 330 | 0 : 0, limpoCh, JSON.stringify([E.j.salas[Q.sala], E.j.ceu, E.j.periodo])].join("|");
+    if (ch === Q.feito) return;
+    Q.feito = ch; ult = t || 0;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const G = grupo(), vw = Q.vw = clamp(Math.round(W / H * VH), 200, FUNDO.REF), cam = Math.round(Q.cam - vw / 2), z = Math.min(W / vw, H / VH), x = cv.getContext("2d"), tt = (performance.now() - Q.t0) / 1000;
-    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalAlpha = 1; lx.fillStyle = "#07060a"; lx.fillRect(0, 0, vw, VH);
-    const s = FUNDO.folhaCeu(E.j) || ARTIMG[E.j.periodo]; lx.imageSmoothingEnabled = true; if (s && s.width) lx.drawImage(s, 0, 0, s.width, s.height, 0, -40, 900, 506); lx.imageSmoothingEnabled = false;
-    if (G.fd) FUNDO.faixa(lx, G, cam, vw, 0, vw, E.j.periodo, tt, 1);
-    if (Q.frente) { lx.globalAlpha = Q.frente === 2 ? 0.3 : 1; E.mm.rooms.forEach((r, i) => { if (r.x1 + 60 < cam || r.x0 - 60 > cam + vw) return; const f = folha(i); lx.drawImage(f, Math.round(r.x0 - 60 - cam), 0); }); lx.fillStyle = "#4a4640"; lx.fillRect(0, G0, vw, VH - G0); lx.globalAlpha = 1; }
-    const i = G.fd && G.fd.itens && G.fd.itens[Q.sel];
-    if (i && Q.aba === "pecas") { const q = FUNDO.caixa(G, i, cam, vw); lx.strokeStyle = (tt * 3 | 0) % 2 ? "#ffd84a" : "#fff"; lx.strokeRect(Math.round(q[0]) + 0.5, Math.round(q[1]) + 0.5, Math.round(q[2]), Math.round(q[3])); }
-    x.imageSmoothingEnabled = false; x.fillStyle = "#07060a"; x.fillRect(0, 0, W, H); Q.z = z; Q.ox = (W - vw * z) / 2; Q.oy = (H - VH * z) / 2; x.drawImage(low, 0, 0, vw, VH, Q.ox, Q.oy, vw * z, VH * z);
+    const vw = Q.vw = clamp(Math.round(W / H * VH), 200, FUNDO.REF), cam = Math.round(Q.cam - vw / 2), z = Math.min(W / vw, H / VH), x = cv.getContext("2d"), w = Math.round(vw * z), hh = Math.round(VH * z), mh = 90 / 62 * VH / 2;
+    x.imageSmoothingEnabled = false; x.fillStyle = "#07060a"; x.fillRect(0, 0, W, H); Q.z = z; Q.ox = (W - vw * z) / 2; Q.oy = (H - VH * z) / 2;
+    x.drawImage(PONTE.vista(Q.frente ? E.mm : semRua(), { x: Q.cam, mh, d: 1100, y: 190, sh: 1 + 190 / mh - 2 * G0 / VH, w, h: hh, claro: 1, t: 3.4 }), Q.ox, Q.oy);
+    if (i) { const q = FUNDO.caixa(G, i, cam, vw); x.strokeStyle = (t / 330 | 0) % 2 ? "#ffd84a" : "#fff"; x.lineWidth = 2 * D; x.strokeRect(Q.ox + q[0] * z, Q.oy + q[1] * z, q[2] * z, q[3] * z); }
   }
   let mao = null;
   const ponto = (e) => { const b = Q.cv.getBoundingClientRect(); return { x: ((e.clientX - b.left) * Q.cv.width / b.width - Q.ox) / Q.z, y: ((e.clientY - b.top) * Q.cv.height / b.height - Q.oy) / Q.z }; };
@@ -55843,11 +55725,15 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
   };
 })();
 </script>
-<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.05-26785f6"></script><script src="noir/pacote.js?v=30.05-26785f6"></script><script src="noir/motor.js?v=30.05-26785f6"></script><script src="noir/boneco.js?v=30.05-26785f6"></script><script src="noir/armas.js?v=30.05-26785f6"></script><script src="noir/poses.js?v=30.05-26785f6"></script><script src="noir/roupas.js?v=30.05-26785f6"></script><script src="noir/combate.js?v=30.05-26785f6"></script><script src="noir/mecanicas.js?v=30.05-26785f6"></script><script src="noir/espelhos.js?v=30.05-26785f6"></script><script src="noir/fases.js?v=30.05-26785f6"></script><script src="noir/historia.js?v=30.05-26785f6"></script><script src="noir/ponte.js?v=30.05-26785f6"></script><script src="noir/casas.js?v=30.05-26785f6"></script><script src="noir/ajuda.js?v=30.05-26785f6"></script><script src="noir/pinturas.js?v=30.05-26785f6"></script><script src="noir/hud.js?v=30.05-26785f6"></script><script src="noir/roteiro.js?v=30.05-26785f6"></script><script src="noir/particulas.js?v=30.05-26785f6"></script>
-<script src="noir/cinema.js?v=30.05-26785f6"></script><script src="noir/etapas.js?v=30.05-26785f6"></script>
-<script src="noir/palco.js?v=30.05-26785f6"></script><script src="noir/momentos.js?v=30.05-26785f6"></script><script src="noir/viagem.js?v=30.05-26785f6"></script><script src="noir/final.js?v=30.05-26785f6"></script><script src="noir/controle.js?v=30.05-26785f6"></script><script src="noir/telas.js?v=30.05-26785f6"></script><script src="noir/ator.js?v=30.05-26785f6"></script><script src="noir/rede.js?v=30.05-26785f6"></script><script src="noir/golpes.js?v=30.05-26785f6"></script><script src="noir/mecha.js?v=30.05-26785f6"></script><script src="noir/estilos.js?v=30.05-26785f6"></script><script src="noir/missoes.js?v=30.05-26785f6"></script>
-<script src="noir/roupas-novas.js?v=30.05-26785f6"></script><script src="noir/balanco.js?v=30.05-26785f6"></script><script src="noir/atelie.js?v=30.05-26785f6"></script><script src="noir/provador.js?v=30.05-26785f6"></script><script src="noir/aderecos.js?v=30.05-26785f6"></script><script src="noir/guarda-roupa.js?v=30.05-26785f6"></script><script src="noir/conta.js?v=30.05-26785f6"></script><script src="noir/menu.js?v=30.05-26785f6"></script><script src="noir/menusom.js?v=30.05-26785f6"></script><script src="noir/manequim.js?v=30.05-26785f6"></script><link rel="stylesheet" href="noir/menus.css?v=30.05-26785f6"><script src="noir/menus.js?v=30.05-26785f6"></script><script src="noir/acessorios.js?v=30.05-26785f6"></script>
-<script src="noir/lente.js?v=30.05-26785f6"></script><script src="noir/paredevan.js?v=30.05-26785f6" defer></script><script src="noir/motivos.js?v=30.05-26785f6"></script><script defer src="noir/pergaminho.js?v=30.05-26785f6"></script><script defer src="noir/toque.js?v=30.05-26785f6"></script><script defer src="noir/rua.js?v=30.05-26785f6"></script><script defer src="noir/camarim.js?v=30.05-26785f6"></script>
-<script defer src="noir/leve.js?v=30.05-26785f6"></script><script defer src="noir/caixa.js?v=30.05-26785f6"></script><script defer src="noir/saida.js?v=30.05-26785f6"></script><script defer src="noir/offline-lista.js?v=cfd8c8ea"></script><script defer src="noir/offline.js?v=30.05-26785f6"></script><script src="noir/corpos.js?v=30.05-26785f6"></script><script src="noir/figura.js?v=30.05-26785f6"></script><script src="noir/feridas.js?v=30.05-26785f6"></script><script src="noir/agente.js?v=30.05-26785f6"></script><script src="noir/lojistas.js?v=30.05-26785f6"></script><script src="noir/viloes.js?v=30.05-26785f6"></script><script src="noir/herdados.js?v=30.05-26785f6"></script><script src="noir/guia.js?v=30.05-26785f6"></script><script src="noir/ademir.js?v=30.05-26785f6"></script><script src="noir/entradas.js?v=30.05-26785f6"></script><script src="noir/duvida.js?v=30.05-26785f6"></script><script src="noir/humano.js?v=30.05-26785f6"></script><script src="noir/respeito.js?v=30.05-26785f6"></script><script src="noir/dano.js?v=30.05-26785f6"></script><script src="noir/socorro.js?v=30.05-26785f6"></script><script src="noir/checkpoint.js?v=30.05-26785f6"></script><script src="noir/golpesom.js?v=30.05-26785f6"></script><script src="noir/despedidas.js?v=30.05-26785f6"></script>
+<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.06-c1d350a"></script><script src="noir/pacote.js?v=30.06-c1d350a"></script><script src="noir/motor.js?v=30.06-c1d350a"></script><script src="noir/boneco.js?v=30.06-c1d350a"></script><script src="noir/armas.js?v=30.06-c1d350a"></script><script src="noir/poses.js?v=30.06-c1d350a"></script><script src="noir/roupas.js?v=30.06-c1d350a"></script><script src="noir/combate.js?v=30.06-c1d350a"></script><script src="noir/mecanicas.js?v=30.06-c1d350a"></script><script src="noir/espelhos.js?v=30.06-c1d350a"></script><script src="noir/fases.js?v=30.06-c1d350a"></script><script src="noir/historia.js?v=30.06-c1d350a"></script><script src="noir/ponte.js?v=30.06-c1d350a"></script>
+<script src="noir/criador-pecas.js?v=30.06-c1d350a"></script>
+<script src="noir/criador-texto.js?v=30.06-c1d350a"></script>
+<script src="noir/criador.js?v=30.06-c1d350a"></script>
+<script src="noir/criador-copia.js?v=30.06-c1d350a"></script><script src="noir/casas.js?v=30.06-c1d350a"></script><script src="noir/ajuda.js?v=30.06-c1d350a"></script><script src="noir/pinturas.js?v=30.06-c1d350a"></script><script src="noir/hud.js?v=30.06-c1d350a"></script><script src="noir/roteiro.js?v=30.06-c1d350a"></script><script src="noir/particulas.js?v=30.06-c1d350a"></script>
+<script src="noir/cinema.js?v=30.06-c1d350a"></script><script src="noir/etapas.js?v=30.06-c1d350a"></script>
+<script src="noir/palco.js?v=30.06-c1d350a"></script><script src="noir/momentos.js?v=30.06-c1d350a"></script><script src="noir/viagem.js?v=30.06-c1d350a"></script><script src="noir/final.js?v=30.06-c1d350a"></script><script src="noir/controle.js?v=30.06-c1d350a"></script><script src="noir/telas.js?v=30.06-c1d350a"></script><script src="noir/ator.js?v=30.06-c1d350a"></script><script src="noir/rede.js?v=30.06-c1d350a"></script><script src="noir/golpes.js?v=30.06-c1d350a"></script><script src="noir/mecha.js?v=30.06-c1d350a"></script><script src="noir/estilos.js?v=30.06-c1d350a"></script><script src="noir/missoes.js?v=30.06-c1d350a"></script>
+<script src="noir/roupas-novas.js?v=30.06-c1d350a"></script><script src="noir/balanco.js?v=30.06-c1d350a"></script><script src="noir/atelie.js?v=30.06-c1d350a"></script><script src="noir/provador.js?v=30.06-c1d350a"></script><script src="noir/aderecos.js?v=30.06-c1d350a"></script><script src="noir/guarda-roupa.js?v=30.06-c1d350a"></script><script src="noir/conta.js?v=30.06-c1d350a"></script><script src="noir/menu.js?v=30.06-c1d350a"></script><script src="noir/menusom.js?v=30.06-c1d350a"></script><script src="noir/manequim.js?v=30.06-c1d350a"></script><link rel="stylesheet" href="noir/menus.css?v=30.06-c1d350a"><script src="noir/menus.js?v=30.06-c1d350a"></script><script src="noir/acessorios.js?v=30.06-c1d350a"></script>
+<script src="noir/lente.js?v=30.06-c1d350a"></script><script src="noir/paredevan.js?v=30.06-c1d350a" defer></script><script src="noir/motivos.js?v=30.06-c1d350a"></script><script defer src="noir/pergaminho.js?v=30.06-c1d350a"></script><script defer src="noir/toque.js?v=30.06-c1d350a"></script><script defer src="noir/rua.js?v=30.06-c1d350a"></script><script defer src="noir/camarim.js?v=30.06-c1d350a"></script>
+<script defer src="noir/leve.js?v=30.06-c1d350a"></script><script defer src="noir/caixa.js?v=30.06-c1d350a"></script><script defer src="noir/saida.js?v=30.06-c1d350a"></script><script defer src="noir/offline-lista.js?v=2e60a8a3"></script><script defer src="noir/offline.js?v=30.06-c1d350a"></script><script src="noir/corpos.js?v=30.06-c1d350a"></script><script src="noir/figura.js?v=30.06-c1d350a"></script><script src="noir/feridas.js?v=30.06-c1d350a"></script><script src="noir/agente.js?v=30.06-c1d350a"></script><script src="noir/lojistas.js?v=30.06-c1d350a"></script><script src="noir/viloes.js?v=30.06-c1d350a"></script><script src="noir/herdados.js?v=30.06-c1d350a"></script><script src="noir/guia.js?v=30.06-c1d350a"></script><script src="noir/ademir.js?v=30.06-c1d350a"></script><script src="noir/entradas.js?v=30.06-c1d350a"></script><script src="noir/duvida.js?v=30.06-c1d350a"></script><script src="noir/humano.js?v=30.06-c1d350a"></script><script src="noir/respeito.js?v=30.06-c1d350a"></script><script src="noir/dano.js?v=30.06-c1d350a"></script><script src="noir/socorro.js?v=30.06-c1d350a"></script><script src="noir/checkpoint.js?v=30.06-c1d350a"></script><script src="noir/golpesom.js?v=30.06-c1d350a"></script><script src="noir/despedidas.js?v=30.06-c1d350a"></script>
 </body>
 </html>
