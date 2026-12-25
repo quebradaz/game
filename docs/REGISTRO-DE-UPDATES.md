@@ -27,7 +27,7 @@
 
 ### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
 - Quem: dono (thread "Separar roupas do meu personagem")
-- Status: ABERTO (PR #NUM, branch claude/project-thread-yl2zjr), esperando ok do dono
+- Status: ABERTO (PR #149, branch claude/project-thread-yl2zjr), esperando ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) MEU PERSONAGEM só tem rosto, corpo e tatuagem, cabelo e barba, com as cores e o desenho na pele. Mostra a pessoa com a roupa de base; VER COM A ROUPA mostra vestida. 2) Roupa e acessório: escolhe no VESTIÁRIO (voltou ao menu), que mostra o que a pessoa tem, e compra na LOJA. O vestiário ganhou os atalhos ROSTO E CORPO e LOJA. 3) Trocar de roupa não muda mais o rosto e o corpo. 4) LOJA: provador bem maior, que chega perto da parte do corpo onde a peça fica (cabeça, rosto, pescoço, peito, costas, cintura, pernas, pés), com CORPO INTEIRO para afastar; miniaturas maiores. Vale também em LENDÁRIOS: tocar no cartão prova a peça.
 - **Quem já jogava:** mantém o corpo que montou e passa a vestir a roupa da conta. Peça grátis que só existia em MEU PERSONAGEM (uniformes e fantasias, luvas, cotoveleiras, joelheiras, alguns chapéus e máscaras, desenho em cima da roupa) não dá mais para escolher; os desenhos continuam no jogo para o dono pôr preço, se quiser. Nada comprado muda.
 - Online: o parceiro vê o corpo de MEU PERSONAGEM com a roupa da conta (mensagem "lk" de sempre); checagem nova em tools/qa/multi.js --so-sala.
