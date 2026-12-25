@@ -50,20 +50,14 @@ body.tq #tqPausa,body.tq #tqMapa{--d:38px;top:calc(8px + var(--sat,0px));right:v
 body.tq #tqPula{position:absolute;pointer-events:auto;top:calc(8px + var(--sat,0px));right:calc(var(--tqR) + 76px*var(--k) + 22px);height:calc(38px*var(--k));padding:0 14px;border:1px solid #a8bb6a99;border-radius:99px;background:#0a080699;color:#d3e0a4;font:500 max(11px,calc(12px*var(--k)))/1 Jost,"Segoe UI",sans-serif;letter-spacing:.12em;touch-action:none}body.tq #tqPula:active{background:#a8bb6a40}
 body.cinema #touch *{pointer-events:none!important}
 body.tq #nh{--hm:var(--tqL)}
-body.tq #nhVida,body.tq #nhFol{left:calc(50% - 172px*var(--k));width:calc(140px*var(--k))}body.tq #nhVida{bottom:calc(16px + var(--tqB))}body.tq #nhFol{bottom:calc(10px + var(--tqB))}
-body.tq #nhGrana{left:calc(50% - 172px*var(--k));bottom:calc(27px + var(--tqB));font-size:max(13px,calc(15px*var(--k)));line-height:1.2}
-body.tq #nhPerks{left:calc(50% - 172px*var(--k));bottom:calc(50px + var(--tqB));gap:3px}body.tq #nhPerks img{height:calc(24px*var(--k))}
-body.tq #nhArma{left:calc(50% - 18px*var(--k));right:auto;bottom:calc(8px + var(--tqB));display:flex;align-items:center;gap:calc(8px*var(--k));font-size:calc(22px*var(--k));white-space:nowrap;line-height:1}body.tq #nhArma>canvas,body.tq #nhArma .n{display:none}body.tq #nhArma>div:not(.n):not(.sl){min-width:calc(50px*var(--k));text-align:right}
-body.tq #nhArma .sl{margin:0;gap:calc(5px*var(--k))}body.tq #nhArma .sl button{pointer-events:auto;touch-action:none;box-sizing:border-box;width:calc(46px*var(--k));height:calc(36px*var(--k));padding:0 2px;display:grid;place-items:center;overflow:hidden;border:1px solid #d9bd7c33;border-radius:6px;background:#0a080680;font-size:0;opacity:.7}body.tq #nhArma .sl button.s{border-color:#e6b64c;opacity:1}body.tq #nhArma .sl i{display:none}body.tq #nhArma .sl canvas{max-width:92%;max-height:62%;object-fit:contain}body.tq #nhArma .sl button.vz::after{content:"–";font-size:13px}body.tq #nhArma .sl button.tx{font-size:max(8px,calc(9px*var(--k)));letter-spacing:.04em}
-body.tq #nhGran{display:none}body.tq #nhGran.tqN{display:flex;pointer-events:auto;left:auto;bottom:auto;right:var(--tqR);top:calc(16px + 38px*var(--k) + var(--sat,0px));gap:8px;padding:2px 8px;border-radius:8px;background:#0a080680;font-size:12px}body.tq #nhGran canvas{height:16px!important}
-body.tq #nhOnda{left:50%;right:auto;top:calc(10px + var(--sat,0px));transform:translateX(-50%);white-space:nowrap;font-size:max(10px,calc(12px*var(--k)));letter-spacing:.14em}body.tq #nhEf{left:50%;right:auto;top:calc(28px + var(--sat,0px));transform:translateX(-50%);white-space:nowrap}
-body.tq #nhMis{display:none}body.tq #nhChefe{top:calc(30px + var(--sat,0px));width:min(260px,34vw);font-size:max(10px,calc(12px*var(--k)));letter-spacing:.2em}
-body.tq #qzPer{left:var(--tqL);top:calc(8px + var(--sat,0px))}body.tq #nhObj{left:calc(var(--tqL) + 40px)!important;top:calc(8px + var(--sat,0px));width:calc(230px*var(--k));max-width:none;font-size:max(12px,calc(14px*var(--k)));line-height:1.25}body.tq #nhObj .hiDica{font-size:max(10.500px,.78em);line-height:1.3}
-body.tq #nhRumo{top:max(34%,138px);font-size:max(11px,calc(12px*var(--k)));letter-spacing:.1em}body.tq #nhRumo.d{right:calc(var(--tqR) + 88px*var(--k))}
+body.tq #nhArma .sl button{pointer-events:auto;touch-action:none}
+body.tq #nhGran.tqN{pointer-events:auto}
+body.tq #nhMis{display:none}
+body.tq #nh #nhRumo.d{top:max(34%,138px);right:calc(var(--tqR) + 148px*var(--k))}
 body.tq #nhLeg{bottom:calc(62px*var(--k) + var(--tqB));width:calc(270px*var(--k));font-size:max(13px,calc(14px*var(--k)));line-height:1.3}
 body.tq #wt.mini{height:calc(92px*var(--k));left:calc(50% - 192px*var(--k));bottom:calc(56px*var(--k) + var(--tqB))}body.tq.tqMin #wt.mini{display:none}
-body.tq.tqMin #nhLeg{width:calc(206px*var(--k));transform:translateX(calc(-50% - 6px*var(--k)))}body.tq.tqMin #nhObj{width:calc(190px*var(--k))}body.tq.tqMin :is(#nhVida,#nhFol,#nhGrana,#nhPerks){left:calc(50% - 184px*var(--k))}body.tq.tqMin #nhVida,body.tq.tqMin #nhFol{width:calc(126px*var(--k))}body.tq.tqMin #nhArma{left:calc(50% - 52px*var(--k))}
-body.tq #nhDica{pointer-events:auto;touch-action:none;font-size:max(13px,calc(14px*var(--k)));padding:.6em .9em}body.tq #nhDica *{pointer-events:none}
+body.tq.tqMin #nhLeg{width:calc(206px*var(--k))}
+body.tq #nhDica{pointer-events:auto;touch-action:none}body.tq #nhDica *{pointer-events:none}
 body.tq.noir #hud #topC{top:calc(70px + var(--sat,0px))}body.tq.noir #hud #topC #pickList:not(.hidden),body.tq.noir #hud #topC #pickList:not(.hidden) *{visibility:visible!important;pointer-events:auto!important}
 body.tq.noir #hud #onSay{left:auto;right:var(--tqR);top:calc(40px + 38px*var(--k) + var(--sat,0px));align-items:flex-end}body.tq.noir #hud #onSay>button{width:auto;padding:0 8px;height:26px}body.tq #vanP nav{bottom:calc(54px*var(--k) + var(--tqB))}body.tq:has(#bRev:not(.hidden)) #nhRumo.e{display:none!important}body.tq #nhGran .ser{display:none}
 body.tq.hudEditing #strip,body.tq.hudEditing #topC,body.tq.hudEditing #nokia,body.tq.hudEditing #pauseBar,body.tq.hudEditing #strip *,body.tq.hudEditing #topC *,body.tq.hudEditing #pauseBar *{visibility:hidden!important}`; document.head.append(st);
