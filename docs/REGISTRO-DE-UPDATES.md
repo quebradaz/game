@@ -25,6 +25,18 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.06 — 2026-12-25 — climas novos: neblina, ventania, cinzas e garoa, e chuva mais rara
+- Quem: dono (thread "Corrigir travamentos do jogo")
+- Status: NO AR (PR #142, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** No visual novo chovia em toda noite na rua. Agora o clima muda com as ondas: limpo (perto de 40% das ondas), GAROA, CHUVA, TEMPESTADE, NEBLINA, VENTANIA (folhas e papéis voando), CINZAS (com brasas, céu alaranjado) e, só em Copacabana, AREIA. Chuva e tempestade juntas ficam em pouco mais de 10% das ondas. Relâmpago só na tempestade, junto com o trovão. Vale de dia, de tarde e de noite. Dentro de casa não cai nada.
+- Celular: menos partículas (até 170, contra 405 no computador), e a neblina, a ventania e as cinzas saem mais leves que a chuva. O computador fica completo.
+- Criador de mapas: Garoa, Neblina, Ventania e Cinzas entraram na lista de clima fixo.
+- Online: nada novo vai pela rede. O clima sai da semente da sala e da onda, igual para todos (checagem nova em tools/qa/multi.js). Sala com alguém na versão antiga mostra climas diferentes.
+- Arquivos principais: noir/clima.js (novo, window.CLIMA); noir/ponte.js; tools/patches/v30.07-climas.js; QA tools/qa/climas.js <saida> [--pc] [--mapa=5] [--so=sand,nevoa]; prints production/qa/evidence/climas-v30.07/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.06, CACHE qz-v30.06 (feita como v30.07; os arquivos guardam o número antigo: `node tools/patches/v30.07-climas.js index.html 30.06`)
+- Pendências / cuidados: clima novo = entrada em CLIMA.T (desenho), peso em PESOS ou PRAIA e duração em DURA (FXV.plan, no index.html) e nome em CLIMAS e WX (criador). Partícula com `br` brilha sozinha; sem `br` só aparece onde há luz. Nos trechos entre capítulos (van, metrô, trem) continua como antes. O vento usa a gravação da areia e a garoa a da chuva, mais baixas. Não testado em iPhone de verdade nem de ouvido.
+
 ### v30.05 — 2026-12-25 — 150 roupas novas e física nos acessórios
 - Quem: dono (thread "Criar 150 roupas novas com física")
 - Status: NO AR (PR #140, 25/12), publicado com ok do dono
@@ -38,7 +50,7 @@
 
 ### v30.04 — 2026-12-25 — o jogo para de travar e de reiniciar no celular
 - Quem: dono (thread "Corrigir travamentos do jogo")
-- Status: NO AR (PR #139, 25/12), publicado com ok do dono
+- Status: NO AR (PR #139, merge 1826de2, 25/12), publicado com ok do dono
 - O que mudou: 1) TELA PRETA: quando o aparelho tira a imagem do jogo (falta de memória, trocar de aplicativo), ela volta sozinha em poucos segundos e a partida continua de onde estava; sozinho a partida espera, no online ela segue. Vale na partida, na van e nas cenas. Se o aparelho não devolver, aparece o botão ABRIR DE NOVO. 2) TELA BRANCA COM REINÍCIO: é o iPhone fechando a página por falta de memória. No celular simulado o uso caiu de 627 para 418 MB na partida e de 454 para 359 MB no menu. 3) CELULAR: sem reflexo no molhado e com a chuva rala (80 gotas no lugar de 300), a pedido do dono. O computador continua completo. 4) Cena não fica mais parada esperando imagem quando a internet falha. 5) AJUSTES ganhou uma linha no fim que diz quando e onde o jogo fechou sozinho pela última vez (fica só no aparelho).
 - Online: nada novo vai pela rede. Se a imagem de um cai, o jogo dos dois continua e ele volta para a mesma partida (checagem nova em tools/qa/multi.js).
 - Arquivos principais: tools/patches/v30.04-travas.js; noir/motor.js, boneco.js, ponte.js, cinema.js, leve.js, particulas.js, menu.js, offline.js, pacote.js e noir/caixa.js (novo, window.CAIXA); QA tools/qa/travas.js <saida> [--so=partida,etapa,cena,laco,memoria]; prints production/qa/evidence/travas-v30.04/
