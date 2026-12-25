@@ -10,7 +10,9 @@ window.LEVE = (() => {
     { esc: .62, som: 3, pasAr: 4, pasR: 18, ar: 4, nl: 13, nuv: 70, fo: 0, fino: 0 },
     { esc: .5, som: 1, pasAr: 3, pasR: 6, ar: 4, nl: 10, nuv: 40, fo: 0, fino: 0 },
     { esc: .4, som: 0, pasAr: 2, pasR: 0, ar: 4, nl: 8, nuv: 24, fo: 0, fino: 0 }];
-  const pc = DEVP.kind === "pc", ini = pc ? DEVP.tier ? 2 : 0 : DEVP.kind === "forte" ? 1 : DEVP.kind === "fraco" ? 3 : 2, alto = pc ? 0 : 1, CH = "qz_noir_nivel";
+  const pc = DEVP.kind === "pc"; // pedido do dono (24/12): no celular não tem reflexo no molhado e a chuva é rala; o computador fica completo
+  N.forEach((q, i) => { q.chuva = pc ? 300 : [120, 110, 80, 60, 40][i]; if (!pc) q.pasR = 0; });
+  const ini = pc ? DEVP.tier ? 2 : 0 : DEVP.kind === "forte" ? 1 : DEVP.kind === "fraco" ? 3 : 2, alto = pc ? 0 : 1, CH = "qz_noir_nivel";
   let n = -1, modo = "", ema = 60, baixo = 0, bom = 0, espera = 0, antes = 0, trava = 0, teto = alto;
   // o que o aparelho aguentou fica anotado por três dias
   try { const [q, d] = (localStorage.getItem(CH) || "").split("|"); if (Date.now() - d < 2592e5) teto = Math.max(alto, Math.min(4, +q || 0)); } catch (e) {}
@@ -31,5 +33,5 @@ window.LEVE = (() => {
     return true;
   };
   escolha();
-  return { vigia, escolha, poe, N, get nivel() { return n; }, get fps() { return ema; } };
+  return { vigia, escolha, poe, N, get nivel() { return n; }, get chuva() { return n < 0 ? 80 : N[n].chuva; }, pc, get fps() { return ema; } };
 })();

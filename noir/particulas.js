@@ -5,6 +5,7 @@ var PARTICULAS = window.PARTICULAS = (() => {
   const TIPO = { chuva: 0, poeira: 1, brasa: 2, faisca: 3, confete: 4, vela: 5, fumaca: 6, nevoa: 7, folha: 8, gota: 9, respingo: 10, cinza: 11 };
   /** o: a = [x0, y0, x1, y1] parte do quadro (0 a 1, y para baixo); z = [fundo, frente]; k = força; s = tamanho; de = [x, y, z] de onde a faísca sai */
   const p = (t, n, o) => Object.assign({ t, n, k: 1, s: 1, z: [0, 1], a: null, de: [.5, .5, .6] }, o);
+  const rala = typeof DEVP !== "undefined" && DEVP.kind !== "pc"; // celular: chuva rala também nas cenas
   const CHUVA = [p("nevoa", 7, { z: [.05, .5], k: .8 }), p("chuva", 520), p("respingo", 120)], GAROA = [p("nevoa", 8, { z: [.05, .55] }), p("chuva", 190, { k: .6 })], PO = (n = 90, k = 1) => p("poeira", n, { k });
   /** chove só do lado de fora: a janela ou a porta aberta, sempre atrás de quem está dentro */
   const FORA = (a, z = .36, n = 130) => p("chuva", n, { a, z: [0, z], k: .9 });
@@ -66,7 +67,7 @@ void main(){ float d=texture(D,espelha(w_)).r, vol=step(5.5,z_.z)*step(z_.z,7.5)
   /** e = { C, M, T, F }: a mesma câmera do quadro. Textura 0 = cor, 1 = profundidade */
   function desenha(g, q, t, e) {
     const L = receita(q); if (!L.length) return; liga(g); gl.useProgram(P); gl.bindVertexArray(V0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform4f(U.C, ...e.C); gl.uniform4f(U.M, ...e.M); gl.uniform2f(U.T, ...e.T); gl.uniform4f(U.F, ...e.F); const rz = e.T[0] / e.T[1] / (1672 / 941), sobra = Math.max(0, (rz / Math.min(rz, 1.16) / e.C[2] - 1) / 2);
-    L.forEach((p, i) => { const a = p.a || [0, 0, 1, 1]; gl.uniform4f(U.R, a[0], 1 - a[3], a[2], 1 - a[1]); gl.uniform4f(U.Z, p.z[0], p.z[1], p.k, p.s); gl.uniform4f(U.S, t + 20, TIPO[p.t], p.n, i + 1); gl.uniform4f(U.O, p.de[0], 1 - p.de[1], p.de[2], p.a || p.t === "faisca" ? 0 : sobra); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, p.n); });
+    L.forEach((p, i) => { const a = p.a || [0, 0, 1, 1]; gl.uniform4f(U.R, a[0], 1 - a[3], a[2], 1 - a[1]); gl.uniform4f(U.Z, p.z[0], p.z[1], p.k, p.s); gl.uniform4f(U.S, t + 20, TIPO[p.t], p.n, i + 1); gl.uniform4f(U.O, p.de[0], 1 - p.de[1], p.de[2], p.a || p.t === "faisca" ? 0 : sobra); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, rala && /^(chuva|respingo)$/.test(p.t) ? Math.ceil(p.n * .35) : p.n); });
     gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
   return { desenha, CENA, RAIO, receita, TIPO };

@@ -25,6 +25,16 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.03 — 2026-12-24 — o jogo para de travar e de reiniciar no celular
+- Quem: dono (thread "Corrigir travamentos do jogo")
+- Status: ABERTO (PR #NN, branch claude/project-thread-vb6kbh), esperando ok do dono
+- O que mudou: 1) TELA PRETA: quando o aparelho tira a imagem do jogo (falta de memória, trocar de aplicativo), ela volta sozinha em poucos segundos e a partida continua de onde estava; sozinho a partida espera, no online ela segue. Vale na partida, na van e nas cenas. Se o aparelho não devolver, aparece o botão ABRIR DE NOVO. 2) TELA BRANCA COM REINÍCIO: é o iPhone fechando a página por falta de memória. No celular simulado o uso caiu de 627 para 418 MB na partida e de 454 para 359 MB no menu. 3) CELULAR: sem reflexo no molhado e com a chuva rala (80 gotas no lugar de 300), a pedido do dono. O computador continua completo. 4) Cena não fica mais parada esperando imagem quando a internet falha. 5) AJUSTES ganhou uma linha no fim que diz quando e onde o jogo fechou sozinho pela última vez (fica só no aparelho).
+- Online: nada novo vai pela rede. Se a imagem de um cai, o jogo dos dois continua e ele volta para a mesma partida (checagem nova em tools/qa/multi.js).
+- Arquivos principais: tools/patches/v30.03-travas.js; noir/motor.js, boneco.js, ponte.js, cinema.js, leve.js, particulas.js, menu.js, offline.js, pacote.js e noir/caixa.js (novo, window.CAIXA); QA tools/qa/travas.js <saida> [--so=partida,etapa,cena,laco,memoria]; prints production/qa/evidence/travas-v30.03/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.03, CACHE qz-v30.03
+- Pendências / cuidados: **não testado em iPhone de verdade**; que a tela branca seja falta de memória é a causa mais provável, não confirmada no aparelho. MOTOR.gl e MOTOR.cv podem trocar no meio do jogo: não guardar em const. Quem cria buffer, VAO ou desenha dentro de uma textura registra o refazer em `MOTOR.aoVoltar(fn)`; programa e textura feitos por prog() e textura() voltam sozinhos. As folhas dos zumbis antigos só carregam com `?noir=0` ou em tela que pede (`tarde()`, `visualNovo()`). Os sons dos chefes carregam quando o chefe aparece. Gotas e reflexo por nível ficam em noir/leve.js. No visual novo ainda chove em toda noite na rua, sem olhar o clima sorteado (FXV.st.wx): os climas novos, pedidos pelo dono, ficam para a versão seguinte. O erro de página "reading 'items'" já existia.
+
 ### v30.02 — 2026-12-24 — o jogo novo do Diego substitui o visual antigo: tudo noir, história nova, missões com a galera
 - Quem: arte, história, motor e modos do amigo (Diego, PR #131); ligado ao jogo, à conta e ao online pelo dono (thread "Ligar jogo novo ao sistema atual")
 - Status: **NO AR para todos** (PR #136, 24/12), publicado com ok do dono ("você publique o jogo, e aí eu faço os testes com ele publicado já"). Antes ficou só no endereço de teste (PRs #132 a #135); /game/teste/ agora só leva para o jogo.
