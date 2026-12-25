@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quebrada Z: sobreviva ao Rio sem luz</title>
+<meta name="description" content="Faz dois anos que a luz caiu no Rio inteiro. Jogo brasileiro de sobrevivência por ondas, de graça no navegador, sozinho ou com até três pessoas.">
+<meta name="theme-color" content="#0a0910">
+<link rel="canonical" href="https://quebradaz.github.io/game/site/">
+<link rel="icon" href="../icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Quebrada Z">
+<meta property="og:description" content="Faz dois anos que a luz caiu no Rio inteiro. Na Laje, sobraram trinta e sete.">
+<meta property="og:url" content="https://quebradaz.github.io/game/site/">
+<meta property="og:image" content="https://quebradaz.github.io/game/site/img/cartao.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fontes/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>
+// a abertura passa uma vez por visita; decidir aqui evita mostrar a página antes dela
+(function () {
+  var d = document.documentElement; d.classList.add("js");
+  try {
+    if (!sessionStorage.getItem("qz-site-abertura") && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches && !(navigator.connection && navigator.connection.saveData)) d.classList.add("abrindo");
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="pular" href="#historia">Ir para o conteúdo</a>
+
+<div id="abertura" role="dialog" aria-modal="true" aria-label="Abertura de Quebrada Z">
+  <video id="abre-video" playsinline muted preload="none"></video>
+  <div class="abre-botoes">
+    <button type="button" id="abre-som">Ligar o som</button>
+    <button type="button" id="abre-pula">Pular abertura</button>
+  </div>
+  <i id="abre-tempo"></i>
+</div>
+
+<header id="barra">
+  <a class="marca" href="#topo" aria-label="Quebrada Z, início"><img src="img/logo.webp" alt="" width="640" height="401"></a>
+  <nav aria-label="Seções">
+    <a href="#historia">História</a>
+    <a href="#trailer">Trailer</a>
+    <a href="#bestiario">Bestiário</a>
+    <a href="#rio">O Rio</a>
+    <a href="#modos">Modos</a>
+  </nav>
+  <a class="botao menor" href="../">Jogar</a>
+</header>
+
+<main>
+<section id="topo">
+  <video id="topo-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="topo-texto">
+    <h1><img src="img/logo.webp" alt="Quebrada Z" width="640" height="401"></h1>
+    <p class="chamada">Faz dois anos que a luz caiu no Rio inteiro.</p>
+    <p class="acoes"><a class="botao" href="../">Jogar agora</a><a class="ligacao" href="#trailer">Ver o trailer</a></p>
+    <p class="nota">De graça, direto no navegador. Celular deitado, computador ou controle.</p>
+  </div>
+</section>
+
+<section id="historia" aria-label="A história">
+  <div class="cena">
+    <div class="quadros" aria-hidden="true"></div>
+    <canvas id="cena" aria-hidden="true"></canvas>
+    <div class="sombra"></div>
+  </div>
+  <div class="passos">
+    <article data-img="z3_adega_festa" data-foco=".38"><h2>Era domingo.</h2><p>Festa de despedida da mãe do Marcos, com a rua inteira na porta da adega.</p></article>
+    <article data-img="z4b_porta" data-foco=".62"><h2>Aí a luz foi embora.</h2><p>O irmão dele saiu para ver o que era. “Fica atrás da porta. Eu volto.”</p></article>
+    <article data-img="z5_moto" data-foco=".45"><h2>Não voltou.</h2><p>“Meu irmão sumiu como quem vira a esquina.”</p></article>
+    <article data-img="p03_caderno" data-foco=".62"><h2>Dois anos depois, sobraram trinta e sete.</h2><p>Moram todos na Laje. A Duda conta um por um, toda noite, e anota no caderno.</p></article>
+    <article data-img="p07_marcos_vira" data-foco=".6"><h2>Uma noite, o rádio respondeu.</h2><p>Era o Instituto Butantan, em São Paulo. A cura existe, e veio para o Rio de helicóptero.</p></article>
+    <article data-img="o1_helicoptero" data-foco=".5"><h2>O helicóptero caiu.</h2><p>Alguém precisa descer o morro, atravessar a cidade e trazer a maleta de volta.</p></article>
+  </div>
+</section>
+
+<section id="contar">
+  <div class="contar-texto">
+    <h2>A história inteira cabe num verbo: contar.</h2>
+    <p>Contar é <b>somar</b>. A Duda soma os vivos porque um número que não muda quer dizer que ninguém ficou para trás.</p>
+    <p>Contar é <b>narrar</b>. Quem ainda fala no rádio deixa de ser só mais um que sumiu.</p>
+    <p>Contar é <b>confiar</b>. Do morro até a Lapa, ninguém atravessa a cidade sem poder contar com alguém.</p>
+    <p>E existe quem conte pelo motivo contrário. Você vai ouvir a voz dele no rádio antes de ver o rosto.</p>
+  </div>
+  <figure class="conta" aria-label="Trinta e seis riscos no caderno, e um que falta">
+    <svg id="riscos" viewBox="0 0 560 330" aria-hidden="true"></svg>
+    <figcaption>Naquela noite, a conta parou no trinta e seis.</figcaption>
+  </figure>
+</section>
+
+<section id="trailer">
+  <div class="tela">
+    <video id="trailer-video" controls playsinline preload="none" poster="img/trailer.webp" src="video/trailer.mp4" aria-label="Trailer da história, com legendas"></video>
+    <button type="button" id="trailer-toca"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 4 36 20 9 36z"/></svg><span>Ver o trailer da história<small>2 min 43 s, com som e legenda</small></span></button>
+  </div>
+</section>
+
+<section id="gente">
+  <h2>Quem você vai querer que volte</h2>
+  <ul>
+    <li><img src="img/gente/marcos.webp" alt="" width="448" height="448" loading="lazy"><h3>Marcos</h3><p>31 anos, lápis na orelha. Conserta qualquer coisa, menos o próprio portão.</p></li>
+    <li><img src="img/gente/duda.webp" alt="" width="448" height="448" loading="lazy"><h3>Duda</h3><p>Enfermeira, 30 anos. O caderno com os nomes de todo mundo é dela.</p></li>
+    <li><img src="img/gente/juninho.webp" alt="" width="448" height="448" loading="lazy"><h3>Juninho</h3><p>19 anos, lavador de carro. Não tira o boné vermelho e não explica por quê.</p></li>
+    <li><img src="img/gente/luana.webp" alt="" width="448" height="448" loading="lazy"><h3>Luana</h3><p>Motogirl, 34 anos. Dá nota em estrelas até para fim do mundo.</p></li>
+    <li><img src="img/gente/nenem.webp" alt="" width="448" height="448" loading="lazy"><h3>Dona Neném</h3><p>78 anos, e ainda pede guaraná fiado na adega.</p></li>
+    <li class="ralph"><span><img src="img/gente/ralph.webp" alt="" width="304" height="232" loading="lazy"></span><h3>Ralph</h3><p>Vira-lata caramelo. Preste atenção nele.</p></li>
+  </ul>
+</section>
+
+<section id="bestiario">
+  <div class="best-topo">
+    <h2>Bestiário</h2>
+    <div class="abas" role="group" aria-label="Quem mostrar">
+      <button type="button" data-aba="z" aria-pressed="true">Infectados</button>
+      <button type="button" data-aba="c" aria-pressed="false">Quem manda</button>
+    </div>
+  </div>
+  <div class="palco" id="palco">
+    <div class="rua"></div>
+    <div class="foto" hidden><img alt=""></div>
+    <div class="bicho" aria-hidden="true"><i class="corpo"></i><i class="reflexo"></i></div>
+    <div class="apaga"></div>
+    <button type="button" class="seta ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button type="button" class="seta prox" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  </div>
+  <div class="ficha" id="ficha" aria-live="polite"></div>
+  <ul class="fila" id="fila"></ul>
+</section>
+
+<section id="rio">
+  <div class="rio-topo"><h2>Do morro até a Lapa</h2><p>Sete capítulos. Cada um deixa uma pergunta que não é sobre zumbi.</p></div>
+  <ol class="trilho" id="trilho" tabindex="0" aria-label="Capítulos da campanha">
+    <li><img src="img/capitulos/p04_adega.webp" alt="" width="960" height="540" loading="lazy"><h3>Adega do Marcão</h3><p class="pergunta">Quem ainda está aqui?</p><p>Segura a adega. Amanhece daqui a pouco.</p></li>
+    <li><img src="img/capitulos/l3_jurema.webp" alt="" width="960" height="540" loading="lazy"><h3>Lava-rápido do Juninho</h3><p class="pergunta">O que você está escondendo?</p><p>O único carro que ainda anda está no elevador.</p></li>
+    <li><img src="img/capitulos/q1_torcida.webp" alt="" width="960" height="540" loading="lazy"><h3>Quadra do Morro</h3><p class="pergunta">Quando isso acaba?</p><p>Final do campeonato. O apito nunca veio.</p></li>
+    <li><img src="img/capitulos/j1_paredao.webp" alt="" width="960" height="540" loading="lazy"><h3>A Laje</h3><p class="pergunta">O que você faria por uma pessoa só?</p><p>Trinta e sete pessoas atrás de você.</p></li>
+    <li><img src="img/capitulos/c2_base.webp" alt="" width="960" height="540" loading="lazy"><h3>Corcovado</h3><p class="pergunta">Falar muda alguma coisa?</p><p>Lá de cima dá para ouvir a cidade inteira.</p></li>
+    <li><img src="img/capitulos/o4_calcadao.webp" alt="" width="960" height="540" loading="lazy"><h3>Copacabana</h3><p class="pergunta">Quem ele é?</p><p>O que a maré devolve.</p></li>
+    <li><img src="img/capitulos/a1_carnaval.webp" alt="" width="960" height="540" loading="lazy"><h3>Lapa</h3><p class="pergunta">Dá para entregar o que se prometeu?</p><p>Era Carnaval quando a luz acabou.</p></li>
+  </ol>
+  <div class="fio" id="fio" aria-hidden="true"></div>
+</section>
+
+<section id="modos">
+  <figure class="grande">
+    <img src="img/modos/campanha.webp" alt="Marcos atira na horda em frente à barbearia, no meio da onda 6" width="1200" height="675" loading="lazy">
+    <figcaption><h2>Campanha</h2><p>Prólogo, sete mapas e, entre eles, a van, o posto, o metrô e o trem. Compre armas e bebidas com a grana da partida, abra portas, pregue tábuas e segure a onda. O que você decide muda o fim.</p></figcaption>
+  </figure>
+  <ul class="outros">
+    <li><img src="img/modos/online.webp" alt="" width="1200" height="675" loading="lazy"><div><h3>Com a galera</h3><p>Até três pessoas na mesma partida, por convite ou sala. Quem cai pode ser levantado.</p></div></li>
+    <li><img src="img/modos/infinito.webp" alt="" width="1200" height="675" loading="lazy"><div><h3>Infinito</h3><p>Abre em cada mapa que você vence. A onda sobe, um chefe aparece a cada sete, e não tem última.</p></div></li>
+    <li><img src="img/modos/van.webp" alt="" width="1200" height="675" loading="lazy"><div><h3>Van sem fim</h3><p>Você na porta lateral, a horda no asfalto. Vai até onde ela aguentar.</p></div></li>
+    <li><img src="img/modos/hordas.webp" alt="" width="1200" height="675" loading="lazy"><div><h3>Hordas, Battle e Defense</h3><p>Partidas curtas para jogar com os amigos. Vão abrindo conforme você avança na campanha.</p></div></li>
+  </ul>
+  <p class="detalhes">Depois da primeira vez o jogo roda até sem internet. A violência pode ser desligada nos ajustes.</p>
+</section>
+
+<section id="fim">
+  <img src="img/topo.webp" alt="" width="1280" height="720" loading="lazy">
+  <div><p class="falta">Trinta e seis.<br>Falta um.</p><a class="botao" href="../">Descer o morro</a></div>
+</section>
+</main>
+
+<footer>
+  <p>Quebrada Z é um jogo independente brasileiro. Próxima campanha: <b>Sampa Apagão</b>.</p>
+  <p class="rodape-links"><a href="#topo" id="rever">Rever a abertura</a><a href="../painel/">Atualizações</a><a href="../termos.html">Termos de uso</a><a href="../privacidade.html">Privacidade</a><a href="https://github.com/quebradaz/game">GitHub</a></p>
+</footer>
+<script src="bichos.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
