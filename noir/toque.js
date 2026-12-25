@@ -49,7 +49,7 @@ body.tq #tqAcao.nao{border-color:#c25036;color:#ff9a78;box-shadow:none}body.tq #
 body.tq #tqPausa,body.tq #tqMapa{--d:38px;top:calc(8px + var(--sat,0px));right:var(--tqR);border-color:#d9bd7c40;background:#0a080666}body.tq #tqMapa{right:calc(var(--tqR) + 38px*var(--k) + 10px)}
 body.tq #tqPula{position:absolute;pointer-events:auto;top:calc(8px + var(--sat,0px));right:calc(var(--tqR) + 76px*var(--k) + 22px);height:calc(38px*var(--k));padding:0 14px;border:1px solid #a8bb6a99;border-radius:99px;background:#0a080699;color:#d3e0a4;font:500 max(11px,calc(12px*var(--k)))/1 Jost,"Segoe UI",sans-serif;letter-spacing:.12em;touch-action:none}body.tq #tqPula:active{background:#a8bb6a40}
 body.cinema #touch *{pointer-events:none!important}
-body.tq #nh{--hm:var(--tqL)}
+body.tq #nh{--hm:var(--tqL);text-shadow:0 1px 2px #000}body.tq #nhTx span,body.tq #nhLeg{text-shadow:0 1px 2px #000}
 body.tq #nhArma .sl button{pointer-events:auto;touch-action:none}
 body.tq #nhGran.tqN{pointer-events:auto}
 body.tq #nhMis{display:none}

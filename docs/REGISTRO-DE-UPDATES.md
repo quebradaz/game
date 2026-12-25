@@ -25,18 +25,29 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.15 — 2026-12-25 — 102 peças que eram grátis agora à venda na LOJA por moedas
+### v30.16 — 2026-12-25 — 102 peças que eram grátis agora à venda na LOJA por moedas
 - Quem: dono (thread "Separar roupas do meu personagem"), que pediu "todas essas peças à venda na loja por moedas normais"
-- Status: ABERTO (PR #150, branch claude/project-thread-yl2zjr), esperando ok do dono
+- Status: NO AR (PR #150, 25/12), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) As peças que só existiam de graça em MEU PERSONAGEM entram na LOJA por moedas normais, nenhuma por Z-Coin: 24 uniformes e fantasias, 22 chapéus e capacetes, 13 óculos, 9 fones e brincos, 5 máscaras, 5 luvas, 4 cotoveleiras, 4 joelheiras, 4 meias, 7 camisetas e blusas, 4 calças e 1 tênis. 2) VESTIÁRIO com lugares novos: OUVIDO, MÃOS, COTOVELOS, JOELHOS e MEIAS (13 no total; em tela baixa a coluna rola). Dá para usar um acessório em cada lugar ao mesmo tempo (antes o limite era 4). 3) A prévia da LOJA chega perto da mão, do ouvido, do cotovelo, do joelho e da meia; fantasia aparece de corpo inteiro.
 - Preços (escolhidos pelo Claude na faixa já aprovada pelo dono): comuns 80 a 260 moedas; raras 500 a 900; fantasias e armaduras 1.200 a 1.800.
 - Fantasia vai no lugar do TRONCO e cobre o corpo todo. Escolher uma tira chapéu, óculos e fone; pôr um deles depois mostra o rosto da pessoa. Escolher calça, tênis, luva, joelheira ou meia tira a fantasia.
 - Roupa da conta não vem mais com meia curta de graça (a meia agora é peça).
 - Online: o outro vê luva, fone, cotoveleira, joelheira, meia e fantasia (mensagem "lk" de sempre; checagem nova em tools/qa/multi.js --so-sala). Quem estiver em versão antiga também vê, porque a arte já existia.
 - Arquivos principais: tools/patches/v30.15-pecas-na-loja.js (lista, preços e lugares; `... sql` escreve a migração); noir/guarda-roupa.js, noir/manequim.js; QA tools/qa/pecas-loja.js <saida> [--celular] [--pequeno]; tests/integration/pecas-loja/run.sh; prints production/qa/evidence/pecas-loja-v30.15/
-- SQL: supabase/migrations/v30_15_pecas_na_loja.sql (só preço e lugar) — PENDENTE. **Aplicar na hora de publicar, nem antes:** antes disso a loja do dia sortearia peças que o jogo no ar não conhece. Contas do passe de skins recebem as 102 sozinhas.
-- Versão: QZ_VERSION 30.15, CACHE qz-v30.15
+- SQL: supabase/migrations/v30_15_pecas_na_loja.sql (só preço e lugar) — APLICADO em 2026-12-25 com ok do dono, junto com a publicação. Contas do passe de skins recebem as 102 sozinhas.
+- Versão: QZ_VERSION 30.16, CACHE qz-v30.16 (feita como v30.15 e renumerada; os arquivos guardam o número antigo: `node tools/patches/v30.15-pecas-na-loja.js index.html 30.16`)
 - Pendências / cuidados: com a loja do dia ligada, só dá para comprar as que saem no sorteio. Os ids são `at_<lugar>_<peça>` e não podem mudar depois de vendidos. LOOK.SLOTS agora vai até acc9. Quem escolhe peça por toque usa LOOK.wear (cuida da fantasia); equipInto continua sem essa regra, para conjuntos e kits. Roupa de baixo (cueca) ficou de fora: não aparece por baixo da calça. Não testado em celular de verdade.
+
+### v30.15 — 2026-12-25 — controles que não congelam e jogo mais leve no celular
+- Quem: dono (thread "Corrigir travamentos do jogo"), que relatou no iPhone o jogo travando e o joystick e os botões congelando
+- Status: NO AR (PR #151, 25/12), publicado com ok do dono
+- O que mudou: **celular:** 1) Outro dedo que encostava na metade esquerda da tela roubava o direcional, que ficava morto até soltar o polegar. Agora não rouba. 2) Depois de cena, loja, pausa ou giro da tela, o dedo que já estava na tela volta a mandar. 3) PAUSA, MAPA, ADIANTAR e outros botões respondem com o polegar no direcional (o iPhone não manda "click" do segundo dedo). 4) Dois polegares não esticam mais a tela sem querer. 5) O jogo não faz mais perguntas à placa de vídeo a cada quadro (elas param tudo até a resposta) e manda menos da metade dos comandos: 2.693 para 1.156 por quadro no teste. 6) A caixa da arma não é refeita a cada tiro. 7) Menos luzes, sombras e fumaça; a qualidade não sobe mais sozinha no meio da partida. **PC:** a imagem é a mesma, com tudo ligado.
+- AJUSTES: a linha do fim agora diz também quantas travadinhas houve, a maior e onde. Fica só no aparelho.
+- Online: nada novo vai pela rede.
+- Arquivos principais: tools/patches/v30.15-celular.js; noir/motor.js (mudou, lugar), leve.js, hud.js, ponte.js (aquece), caixa.js (quadro, falha), boneco.js, toque.js; QA tools/qa/celular.js <saida>; prints production/qa/evidence/celular-v30.15/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.15, CACHE qz-v30.15
+- Pendências / cuidados: **não testado em iPhone de verdade**; as falhas de toque foram reproduzidas no Chromium com toque simulado, e o jogo abriu e rodou no WebKit do Linux. Que as perguntas à placa sejam a causa da travada no iPhone é o mais provável, não confirmado. Nunca chamar getUniformLocation, getAttribLocation, getParameter ou getError por quadro. Uniform dos programas do motor.js só por f1, i1, v2, v3 e v4: eles guardam o último valor, e mandar por fora deixa o guardado errado. Dedo recusado pelo direcional fica em TC_NO até sair da tela.
 
 ### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
 - Quem: dono (thread "Separar roupas do meu personagem")
