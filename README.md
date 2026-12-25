@@ -1,85 +1,67 @@
-# Quebrada Z
+<p align="center"><a href="https://quebradaz.github.io/game/"><img src="site/video/faixa.webp" alt="Quebrada Z: a favela na chuva, sob uma lua vermelha" width="100%"></a></p>
 
-Jogo 2D de sobrevivência por ondas (estilo CoD Zombies) numa favela do Rio. Feito para jogar no celular deitado.
+<h3 align="center">Faz dois anos que a luz caiu no Rio inteiro.<br>Na Laje, sobraram trinta e sete.</h3>
 
-**Jogar:** https://quebradaz.github.io/game/
+<p align="center"><b><a href="https://quebradaz.github.io/game/">Jogar agora</a></b> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/game/site/">Conhecer o jogo</a> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/game/site/#trailer">Ver o trailer</a> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/game/site/#bestiario">Bestiário</a></p>
 
-O jogo inteiro está em `index.html` (um arquivo só). O progresso fica salvo no próprio navegador.
+Quebrada Z é um jogo brasileiro de sobrevivência por ondas, em pixel art noir. Roda de graça no navegador, no celular deitado, no computador ou com controle, sozinho ou com até três pessoas. Depois da primeira vez, funciona até sem internet.
 
-## Novidades da v26 — Hell de Janeiro
+## A história
 
-- **Campanha HELL DE JANEIRO:** JOGAR abre a tela de campanhas; dentro dela você escolhe a quebrada. A próxima quebrada só libera quando você **vence** a anterior (derrota o Observador na onda 14). Mapas que já estavam liberados no seu save continuam liberados.
-- **Miniaturas da loja e do inventário:** cada item aparece sozinho num manequim cinza, com zoom na parte do corpo onde ele fica.
-- **Habilidades:** as antigas melhorias saíram da loja e foram para PERSONAGEM › HABILIDADES, já no formato de árvore (os nós trancados chegam nas próximas versões). Níveis comprados antes foram mantidos.
-- **Zumbis:** todos com a mesma paleta "infectada"; dois tipos novos (Choque, a partir da onda 8, e Mutante, que regenera, a partir da onda 11); zumbis elite de olho vermelho a partir da onda 7; dificuldade sobe por patamar (ondas 1–3, 4–6, 7–9, 10–13, 14+).
-- **Capitão Caveira:** sprites das folhas SWAT (fase 1 SWAT verde, fase 2 SWAT PACK, fase 3 RAGE MODE), só limpas e ampliadas.
-- **Som por proximidade:** cada zumbi geme mais alto e mais nítido conforme chega perto; os chefes ecoam no mapa inteiro.
+| | | |
+|---|---|---|
+| ![A festa na porta da adega](site/img/historia/z3_adega_festa.webp) | ![O irmão do Marcos sai para a rua](site/img/historia/z4b_porta.webp) | ![O caderno da Duda](site/img/historia/p03_caderno.webp) |
+| Era domingo, festa de despedida da mãe do Marcos. | A luz foi embora. O irmão dele disse: "Fica atrás da porta. Eu volto." | Dois anos depois, a Duda ainda conta todo mundo, toda noite. |
 
-## v26.1
+Uma noite, o rádio respondeu: a cura existe, veio de São Paulo de helicóptero, e o helicóptero caiu. Alguém precisa descer o morro.
 
-- Cada cômodo tem o próprio fundo (favela, praça, quadra, baile, mata, Cristo, baía, Lapa, Arcos, escadaria), que troca com transição suave ao mudar de sala.
-- Arma de parede pintada em plataforma (mirante, sacada) agora dá pra comprar de cima da plataforma.
-- Pulo com intervalo de 0,30 s depois de pousar.
-- Zumbi acerta quem fica pulando na frente dele; o golpe já armado não é cancelado pelo pulo.
-- Caldo de Cana mais fraco (regeneração +35% em vez de 2x).
-- Armas douradas bem mais raras e menos apelativas; dano das armas segue o preço (SMGs baratas um pouco mais fracas, metralhadoras pesadas valem o que custam).
-- Zumbis no mezanino não ficam mais travados contra a parede quando o jogador está na mesma altura do outro lado.
+**A história inteira cabe num verbo: contar.** Contar é somar os vivos, é narrar o que aconteceu e é confiar em alguém. Cada capítulo usa um sentido e deixa uma pergunta:
 
-## Novidades da v26.2
-- **Seringa**: botão novo abaixo da Esquiva (tecla V no teclado). Cura 45% da vida, recarga de 7 s, comprada na loja (EQUIPAMENTO), acumula até 3.
-- **Kit de Socorro consertado**: custa R$ 17.000, só revive se foi comprado, **uma vez por partida**, volta com 60% de vida e metade da munição (carregador e reserva), com invulnerabilidade curta.
+| Capítulo | Pergunta |
+|---|---|
+| 1. Adega do Marcão | Quem ainda está aqui? |
+| 2. Lava-rápido do Juninho | O que você está escondendo? |
+| 3. Quadra do Morro | Quando isso acaba? |
+| 4. A Laje | O que você faria por uma pessoa só? |
+| 5. Corcovado | Falar muda alguma coisa? |
+| 6. Copacabana | Quem ele é? |
+| 7. Lapa | Dá para entregar o que se prometeu? |
 
-## Novidades da v26.3
-- **Vozes novas para todos os zumbis**: respiração, ataque e morte, cada uma com 3 variações sorteadas (sem repetir a mesma em seguida). Brutamontes (bruta e brutão) têm rugido e grunhido de dano ao levar tiro.
-- Sons criados para o jogo a partir das referências do autor (nenhum trecho das referências foi usado). Tipos sem referência (grita, cuspidor, cão, civil, mutante, choque, Observador e Capitão Caveira) ganharam vozes próprias.
-- Mantém o áudio por proximidade: mais perto do Marcus = mais alto e mais aberto. Chefes tocam sem atenuação e com eco.
-- As vozes carregam depois do primeiro toque, sem travar a abertura do jogo.
+## Quem está na rua
 
-## Novidades da v26.4
-- **Trilha sonora** em todas as partidas e **ambiência de rua** no menu, personagem, loja e demais telas fora da partida. Tocam em streaming (arquivos em `audio/`), sem pesar a memória.
-- **Ajustes > Som**: volume geral, trilha, ambiente, efeitos e vozes dos zumbis, salvos no perfil. Na pausa a trilha abaixa pela metade.
-- **Power-ups**: sons novos ao surgir, ao pegar (um para cada: munição, um tiro só, grana em dobro e kabum), aviso piscando nos últimos 5 s, "puf" ao sumir e aviso quando o efeito acaba. Agora somem do chão em 15 s.
-- **KABUM** não mata mais os chefes.
-- **Mais leve no celular**: ~40 MB a menos de memória de imagem (flash branco gerado sob demanda), vozes dos zumbis carregadas só quando o tipo aparece, cenário desenhando só a faixa com conteúdo, sem desfoque atrás dos menus e pausa sem redesenhar a cena.
-- Obs.: a trilha e a ambiência ficam na pasta `audio/`; para jogar o `index.html` fora do site, mantenha essa pasta ao lado dele.
+<p align="center"><img src="site/img/repo/horda.webp" alt="Os infectados do jogo andando em fila" width="100%"></p>
 
-## Novidades da v26.5
-- Respiração dos zumbis refeita: voz rouca com catarro (antes era ruído filtrado, parecia água). Comum (dois arfares e gemido), pedreiro (catarro de fumante e "hunh" seco) e bruta/brutão (fungada e ronco grave) têm cada um o seu som.
-- Respiração não empilha mais: no máximo 2 ao mesmo tempo (1 no celular), intervalo mínimo entre elas e só de zumbi perto. Menos nós de áudio, menos lag.
+São 19 tipos de infectado, do Zé (onda 1) à Bruta (onda 14): o Pedreiro perde o capacete antes da cabeça, a Grita faz a horda correr, o Botijão é uma granada que anda. E existe quem mande neles: Seu Ademir, Moacir Desmanche, Toninho Recibo, o Observador, o Capitão Brito, o Afogado, o Rei Momo e outros. O último ninguém sabe quem é.
 
-## Novidades da v26.6
-- **Lag em hordas**: números de dano agrupados por zumbi e limitados (14 na tela, menos no celular), sem busca na lista a cada tiro.
-- **Sem zoom no meio da partida**: o enquadramento não muda mais quando o jogo ajusta a qualidade sozinho.
-- **Perk DUPLA RODADA**: +25% de munição máxima (pente e reserva).
-- **Geladeira**: chance de arma roxa subiu (de ~10% para ~26%). Dourada continua rara (0,6%).
-- **Mesa de upgrade (estilo Pack-a-Punch)**: fica ao lado da loja e não fecha com ela. Só evolui arma DOURADA para DIAMANTE (R$ 8.000): tiros de laser e +20% de dano sobre a dourada, só contra zumbis (nos chefes vale o dano da dourada).
-- **Chefes derrubam douradas diferentes**, cada vez mais fortes (Capitão da onda 7, Observador da onda 14, Capitão da onda 20).
-- **Ondas até a 20 em todas as quebradas**: depois do Observador (onda 14) o jogo segue; na onda 20 volta o Capitão Caveira com vida cheia e já em fúria. A vitória agora é na onda 20.
+A ficha de cada um, com a onda em que aparece e como sobreviver, está no [bestiário](https://quebradaz.github.io/game/site/#bestiario).
 
-## Novidades da v26.7
-- O próximo mapa agora libera ao derrotar o Observador na onda 14 (o jogo continua até a onda 20).
-- Mesa de upgrade passou a custar R$ 18.000.
-- Snipers douradas e diamante: mira perfeita (sem espalhamento) e quase sem recuo. São as armas mais raras entre os drops dos chefes (~7% no total).
+## Jeitos de jogar
 
-## Novidades da v26.8
-- **Capitão Caveira redesenhado**: pixel art nova, desenhada quadro a quadro (antes eram folhas ampliadas e borradas). As 3 fases agora são o mesmo homem, com o mesmo corpo, a mesma máscara de caveira, a mesma calça, cinto, joelheiras e coturnos, e cada fase o destrói um pouco mais:
-  - **Fase 1 (blindado)**: capacete, balaclava, colete com placas e carregadores, máscara de caveira intacta e fuzil.
-  - **Fase 2 (sem colete)**: perde o capacete (cabeça raspada e costurada), máscara trincada com um olho em brasa, colete rasgado e sangrando, ainda de fuzil.
-  - **Fase 3 (fúria)**: sem farda de cima, corpo inchado com veias em brasa, olhos acesos, garras e um brilho vermelho de calor em volta; arremessa sangue e esmaga o chão.
-- Caixa de acerto e ponto de saída do tiro ajustados à arte nova. O jogo ficou ~840 KB mais leve.
-- O desenho é gerado por `tools/capitao/` (`build.py` renderiza as folhas, `embed.py` coloca no `index.html`).
+![Marcos segura a onda 6 em frente à barbearia](site/img/modos/campanha.webp)
 
-## Novidades da v29.9 — Co-op etapa 1 (parceiros bot)
-- **Tela do mapa:** tocar numa quebrada dá zoom no cenário e mostra a história dela, o horário (continua sorteado) e a escolha de parceiros.
-- **Parceiros bot (até 2):** Juninho e Luana sempre seguem o seu personagem, atiram com reação e mira de gente (erram, demoram pra reagir), dão metade do dano de uma arma igual e não compram nada. Abate deles derruba metade da grana e não conta nos seus abates.
-- **Cair e levantar:** com parceiro de pé você cai em vez de morrer e tem 30 s pra ser levantado. Parceiro caído: segure AÇÃO perto dele. Quem sangrar até o fim volta na próxima onda.
-- **Dificuldade por grupo:** por parceiro, +25% de zumbis por onda, +16% de vida, mais elites e spawn mais rápido, e um nível de pressão acima (valores em `CONFIG.coop`).
-- **Pronto pro online:** `S.players[]` lista quem está na partida (`local`, `bot`, depois `remote`); zumbis miram o ator de pé mais perto.
+- **Campanha:** prólogo, sete mapas e, entre eles, a van, o posto, o metrô e o trem.
+- **Infinito:** abre em cada mapa vencido. Chefe a cada sete ondas.
+- **Minigames:** Van sem fim, Hordas, Battle e Defense.
+- **Com a galera:** até três pessoas, por convite ou sala.
 
-## Novidades da v28.9
-- **Passe de batalha visual:** os prêmios aparecem como cartas numa trilha com rolagem lateral, trilha grátis e premium lado a lado, com prévia da roupa.
-- **Área de amigos:** adicione pelo nome do personagem, aceite ou recuse pedidos e veja o ranking só entre amigos.
-- **Níveis até o 50:** curva mais suave e cada nível libera roupa, habilidade, título ou moedas. Com conta, moedas, nível e XP ficam no servidor.
-- **Menu de habilidades novo:** mapa de medalhões com painel de detalhe.
-- **100 itens novos** no passe, no baú e na loja Z-Coin.
-- **Textos mais legíveis** no celular e no PC.
+## Para quem programa
+
+Antes de tudo, leia o [contexto do jogo](docs/CONTEXTO-QUEBRADA-Z.md) e o [registro de updates](docs/REGISTRO-DE-UPDATES.md). O registro é obrigatório: toda mudança publicada entra nele.
+
+```
+node tools/serve.js      # abre o jogo em http://127.0.0.1:8377
+```
+
+| Pasta | O que tem |
+|---|---|
+| `index.html` | o jogo: regras, física, ondas, loja e rede |
+| `noir/` | o motor que desenha tudo, a história e os chefes ([guia](noir/CONTINUACAO.md)) |
+| `site/` | a página de apresentação |
+| `launcher/`, `desktop/` | o aplicativo de computador |
+| `painel/`, `crm/` | atualizações da dupla e administração |
+| `supabase/` | banco de dados e regras do servidor |
+| `tools/remotion/` | vídeos do jogo e da página, feitos com Remotion |
+
+Mesclar na `main` publica para todos os jogadores.
+
+<sub>Novidades das versões 26 a 29: [histórico antigo](docs/HISTORICO-ANTIGO.md). [Termos de uso](https://quebradaz.github.io/game/termos.html) · [Privacidade](https://quebradaz.github.io/game/privacidade.html)</sub>
