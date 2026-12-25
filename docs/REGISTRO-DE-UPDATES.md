@@ -27,7 +27,7 @@
 
 ### v30.12 — 2026-12-25 — skins de arma animadas maiores no ARMÁRIO e na mão
 - Quem: dono (thread "Criar 20 skins para cada arma"); ele viu no iPhone que estavam pequenininhas
-- Status: NO AR (PR #NNN, 25/12), pedido do dono
+- Status: NO AR (PR #147, 25/12), pedido do dono
 - O que mudou: **para todos os jogadores:** 1) ARMÁRIO: a arma animada enche o palco (a pistola ficou 5 vezes maior no celular). O espaço vazio em volta, onde ficam fogo, olhos e asas, entrava na conta do tamanho. Pipa e planta em arma curta são altas, então ali quem limita é a altura. 2) Na mão do personagem ela é desenhada maior: pistola 50%, pesadas 20%, as outras 30%. 3) As cores vivas e claras dela acendem no escuro da rua, sem depender da luz do lugar.
 - Só o desenho: a bala sai do mesmo ponto de antes, e dano, alcance e arma sem animação não mudam. O clarão do tiro acompanha a ponta da arma maior.
 - Online: o parceiro também aparece com a arma maior; nada novo vai pela rede. Conferido com dois jogadores.
