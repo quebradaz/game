@@ -76,7 +76,7 @@ const TELAS = [
   ['editar-hud', () => HUDE.open('pause'), 700],
   ['jogo-loja', () => { S.player.cash = 30000; S.buyPhase.active = true; S.buyPhase.t = 0; S.buyPhase.duration = 60; S.shopOpen = true; UI.shopOpen(); }, 1600],
   ['jogo-loja-armario', () => { S.shopOpen = true; UI.shopOpen(); $('shArm').click(); }, 1700],
-  ['okia', () => { $('shop').classList.add('hidden'); S.shopOpen = false; UI.phoneOpen(); }, 900],
+  ['radio', () => { $('shop').classList.add('hidden'); S.shopOpen = false; UI.phoneOpen(); }, 900],
   ['fim', () => { UI.phoneClose(); S.mode = 'play'; S.round = 12; UI.over(false); $('lootFx').classList.add('hidden'); }, 1500],
   ['fim-compartilhar', () => { UI.show('over'); $('bShare').click(); }, 1500],
 ];
@@ -169,7 +169,7 @@ if (require.main !== module) return;
       ONL.st.pollT = 1e12;
     });
     for (const [n, abre, ms] of TELAS) {
-      if (op('telas') && !op('telas').includes(n) && !(n === 'jogo' && op('telas').some((t) => /^jogo|pausa|okia|fim|hud/.test(t)))) continue;
+      if (op('telas') && !op('telas').includes(n) && !(n === 'jogo' && op('telas').some((t) => /^jogo|pausa|radio|fim|hud/.test(t)))) continue;
       try {
         await p.evaluate(FECHA);
         if (await p.evaluate(abre) === false) { (R.pulou = R.pulou || []).push(n); continue; }

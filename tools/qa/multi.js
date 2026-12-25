@@ -6,6 +6,7 @@
 //   passa pelo Realtime falso.
 // --so-armas: para depois da parte das armas novas do estúdio de armas (v29.68).
 // --so-sala: para depois do PERSONAGEM na sala, do ARMÁRIO na pausa e de uma segunda partida com a roupa trocada (v29.94).
+// --so-mapa: para depois do rádio e da marca no mapa (v30.18).
 // --criador: a sala usa um mapa do criador de mapas (v29.54) escolhido pelo anfitrião em MEUS MAPAS, e o convidado recebe o mapa pela rede.
 // --longe: só a parte da horda dividida (v29.92): jogadores em pontas opostas do mapa. Com --three entra um terceiro jogador, junto do convidado.
 // --so-chefes ou --chefes=adega,lava: só os chefes da história no online (noir/rede.js). --rapido: não desenha o WebGL (sem placa de vídeo a partida fica a 2 quadros por segundo).
@@ -531,6 +532,23 @@ async function player(b, uid, size, mobile) {
     for (const [p, n] of [[A, 'anfitriao'], [B, 'convidado']]) await p.screenshot({ path: path.join(OUT, 'adega-' + n + '.png') });
     ok(Math.abs(an[0]) < 6 && Math.abs(an[1]) < 3, 'anfitrião vê o convidado no andar de cima do bar ' + an);
     for (const p of all) await p.evaluate(() => { const p = S.player; p.x = M().start[0]; p.y = p.gy = G0; p.plat = null; });
+    // v30.18: rádio e mapa. Cada um marca um lugar no mapa e o outro recebe; a partida segue com o rádio aberto; quem cai sai do rádio
+    for (const p of all) await p.evaluate(() => { window.__vida = setInterval(() => { if (S.player && !window.__cai) S.player.hp = S.player.maxHp; }, 50); });
+    for (const [p, outro, n, tipo] of [[B, A, 'convidado', 'box'], [A, B, 'anfitriao', 'mesa']]) {
+      const t0 = await outro.evaluate(() => S.t);
+      const m = await p.evaluate((k) => { UI.phoneOpen('mapa'); const L = RADINHO.lista(); document.querySelector('#rdTipos [data-t="' + k + '"]').click(); document.getElementById('rdMarca').click(); return { b: document.getElementById('rdMarca').textContent, x: Math.round(RADINHO.minha.x), n: RADINHO.minha.n, amigo: L.some((o) => o.k === 'amigo'), v: document.getElementById('rdVida').textContent }; }, tipo);
+      await wait(1200); await outro.evaluate(() => { UI.phoneOpen('mapa'); document.querySelector('#rdTipos [data-t="dele"]').click(); }); await wait(900);
+      const o = await outro.evaluate(() => Object.values(RADINHO.deles).map((d) => ({ x: d.x, n: d.n, quem: d.quem }))), t1 = await outro.evaluate(() => S.t);
+      for (const [q, l] of [[p, 'marca'], [outro, 've']]) await q.screenshot({ path: path.join(OUT, 'mapa-' + n + '-' + l + '.png') });
+      ok(o.length === 1 && o[0].x === m.x && o[0].n === m.n && m.amigo && /TIRAR/.test(m.b), 'mapa: o ' + n + ' marca ' + m.n + ' e o outro vê no mapa dele ' + JSON.stringify(o));
+      ok(t1 > t0 && /CONTINUA/.test(m.v), 'com o rádio aberto a partida continua'); await outro.evaluate(() => UI.phoneClose()); await p.evaluate(() => UI.phoneClose()); await wait(300);
+      if (n === 'anfitriao') await outro.screenshot({ path: path.join(OUT, 'mapa-seta-na-partida.png') });
+      await p.evaluate(() => { const g = RADINHO.minha; S.player.x = g.x; S.player.y = S.player.gy = g.y; }); await wait(900); ok(await outro.evaluate(() => !Object.keys(RADINHO.deles).length), 'chegou no lugar: a marca some para os dois');
+    }
+    await B.evaluate(() => { RADINHO.rede([1e9, 5, 'x'], 0); RADINHO.rede(['a', 5, 'x'], 0); RADINHO.rede('lixo', 0); }); ok(await B.evaluate(() => !Object.keys(RADINHO.deles).length), 'marca com número errado vinda da rede é ignorada');
+    await B.evaluate(() => { UI.phoneOpen('mis'); window.__cai = 1; window.__god = 0; S.player.iT = 0; S.player.revive = 0; S.secondUsed = true; S.player.armor = 0; hurtPlayer(9999); window.__god = 1; }); await wait(900); const cai = await B.evaluate(() => [S.player.down > 0, RADINHO.aberto(), S.mode, S.player.hp, !!S.player.dead]); ok(cai[0] && !cai[1], 'caiu com o rádio aberto: ele fecha sozinho ' + cai);
+    await A.evaluate(() => { S.bots[0].down = 0; }); await B.evaluate(() => { S.player.down = 0; S.player.hp = S.player.maxHp; }); for (const p of all) await p.evaluate(() => { clearInterval(window.__vida); const p = S.player; p.x = M().start[0]; p.y = p.gy = G0; p.plat = null; });
+    if (flags.includes('--so-mapa')) { console.log(bad ? bad + ' FALHAS' : 'TUDO OK'); await b.close(); process.exit(bad ? 1 : 0); }
   }
   // v29.45: skin de arma de cada um chega no outro (mensagem "wsk") e o parceiro é desenhado com a dele
   await A.evaluate(() => { SAVE.d.wsk = (SAVE.d.wsk || []).concat('wsk_rifle_pente-duplo'); SAVE.d.weq.rifle = 'pente-duplo'; ARM.aplicar(); });

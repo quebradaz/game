@@ -104,6 +104,8 @@
   // ---------- porta de ferro da adega: a rua e o interior são dois ambientes. A passagem é uma só, pela fachada ----------
   let ent = null; const lugar = (m, [s, x]) => m.rooms[s].x0 + x / K, entraDe = (m) => PT.on && F && F.DEF[m.id] && F.DEF[m.id].entra, divisa = (m, r) => m.rooms[r.porta + 1].x0, dentro = (m, r, x) => x >= divisa(m, r);
   PT.semPorta = (d) => { const m = M(), r = entraDe(m); return !!r && m.doors[r.porta] === d; };
+  /** onde uma porta aparece no mapa: a de ferro da adega fica na fachada, longe da divisa dos cômodos */
+  PT.portaX = (d) => { const m = M(), r = entraDe(m); return r && m.doors[r.porta] === d ? lugar(m, r.fora) : d.x; };
   /** a parede entre os dois ambientes não deixa passar tiro nem golpe */
   /** a adega se entra pela porta de ferro da fachada: devolve onde ela fica se o destino está do outro lado da parede */
   PT.atalho = (x) => { const m = M(), r = m && entraDe(m), p = S.player; if (!r || !p || dentro(m, r, p.x) === dentro(m, r, x)) return null; const k = dentro(m, r, p.x) ? "dentro" : "fora"; return { x: lugar(m, r[k]), d: m.doors[r.porta], sai: k === "dentro" }; };

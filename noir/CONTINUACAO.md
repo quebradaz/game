@@ -72,6 +72,16 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | `offline.js` `offline-sw.js` | guarda o jogo no aparelho e joga sem internet (lista feita por `tools/noir/offline.js`) |
 | `media/sfx/`, `audio/` | só os sons novos ou trocados. O resto vem da raiz do repositório |
 
+### Rádio e mapa da partida (`radio.js`, `window.RADINHO`, v30.18)
+- Abre com `UI.phoneOpen(aba)` (`mis`, `mapa`, `conv`, `ficha`) e fecha com `UI.phoneClose()`: M, botão RÁDIO do celular, touchpad, VIEW segurado. Substitui o celular antigo; a página `#phone` é a mesma.
+- Não tem regra de jogo. A missão é `NHUD.missao()`, a mesma do papel do canto; a seta é `GUIA`. Missão e alvo só respondem com `S.mode === "play"`, por isso são lidos dentro de `jogando()`.
+- Cenário do mapa = `noir/mapas/<fase>.webp`, de y = 40 a y = 350 do jogo. **Mudou o cenário ou a largura de uma fase: `node tools/noir/mapas.js 3` (número da fase; sem número, todas) e depois `monta.js`.** Mapa do criador aparece em desenho simples.
+- Coisa nova que o jogador usa no mapa: acrescentar em `lista()` e, se for tipo novo, em `TIPOS` e `ICONE`.
+- Online: a marca vai na mensagem `mk` ([x, y, nome] ou [0]). O que chega da rede é conferido em `rede()`.
+- Fechado, solta imagem e telas: o iPhone tem pouca memória.
+- No celular o papel da missão encolhe 8 s depois de mudar (classe `curto` em `#nhObj`); o texto inteiro fica no rádio.
+- QA: `node tools/qa/radio.js <saida> [--celular] [--tam=568x320] [--fases=0,1]` e `node tools/qa/multi.js <saida> --rapido --so-mapa`.
+
 ## 4. Online
 - `rede.js` (CHEFEON) leva os chefes da história. O anfitrião luta e manda o estado; o convidado só desenha e confere os próprios danos. Chefe novo: guardar o estado em `V`, `z.ex` ou `GOLPES`, que ele já vai pela rede.
 - No golpe do chefe usar `S.player` normalmente: durante o passo dele, `S.player` é quem ele está caçando.

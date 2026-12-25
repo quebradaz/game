@@ -25,6 +25,18 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.18 — 2026-12-25 — rádio com as missões e mapa interativo no lugar do Okia
+- Quem: dono (thread "Criar rádio de missões e mapa"), que pediu para esquecer o Nokia e ver as missões no rádio pelo qual os personagens falam com o protagonista
+- Status: ABERTO (PR #NNN, branch claude/project-thread-a23kgn)
+- O que mudou: **vale para todos os jogadores.** O celular antigo (Okia) saiu. No lugar: 1) RÁDIO: o walkie-talkie com o rosto de quem pediu a missão, o que fazer agora, a lista do capítulo e os desafios com o prêmio. 2) MAPA: a fase inteira com o cenário de verdade, para arrastar, dar zoom (pinça, roda, + e -) e tocar nas coisas: loja, portas com preço, bebidas, armas, geladeira, upgrade, janelas, zumbis e parceiros. Tocar em um tipo leva ao mais perto; MARCAR faz a seta da partida levar até lá, e a marca some ao chegar. 3) CONVERSAS: as últimas 40 falas, com OUVIR quando há voz gravada. 4) FICHA: números da partida e bebidas.
+- Como abre: M no PC, botão RÁDIO no celular, touchpad no controle (VIEW segurado no Xbox). No celular o papel da missão no canto encolhe depois de lido.
+- Online: a marca aparece para os parceiros no mapa e no cenário, com aviso; o jogo segue com o rádio aberto (a vida fica à vista) e ele fecha se a pessoa cair. O botão das frases rápidas, que se chamava RÁDIO, agora é FRASES. Quem estiver em versão antiga não vê a marca.
+- Corrigido junto: a página MAPA do Okia dava erro na Adega (4 cômodos); noir/papel.js e noir/eu-cena.js estavam sem `?v=` e podiam ficar velhos no aparelho.
+- Arquivos principais: tools/patches/v30.18-radio-mapa.js; noir/radio.js (window.RADINHO); noir/mapas/*.webp por tools/noir/mapas.js; noir/guia.js, toque.js, hud.js, ponte.js (portaX); QA tools/qa/radio.js <saida> [--celular] [--tam=568x320] e tools/qa/multi.js --so-mapa; prints production/qa/evidence/radio-mapa-v30.18/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.18, CACHE qz-v30.18
+- Pendências / cuidados: **mudou o cenário ou a largura de uma fase: refazer a imagem com `node tools/noir/mapas.js <número da fase>`** e rodar monta.js. Como mexer está em noir/CONTINUACAO.md (seção 3). Nos trechos entre capítulos não há mapa; mapa do criador aparece em desenho simples. A câmera mais longe e a HUD menor são de outra thread do dono, que também parte da 30.18: quem mesclar depois renumera (`node tools/patches/v30.18-radio-mapa.js index.html 30.19`). Não testado em aparelho de verdade.
+
 ### v30.17 — 2026-12-25 — criação completa na primeira vez e o personagem da pessoa protagoniza a história
 - Quem: dono (thread "Personalizar o protagonista da história"), que mandou o print e os vídeos
 - Status: NO AR (PR #153, 25/12), publicado com ok do dono
