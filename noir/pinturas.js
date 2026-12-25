@@ -7,7 +7,7 @@
 // Skin ou arma animada (im.__an): cada quadro é uma pintura; quem segura decide qual aparece.
 "use strict";
 window.PINTURA = (() => {
-  const G = () => PONTE.G, MAX = 4; // no máximo 4 pinturas da mesma arma no atlas, uma por jogador da sala
+  const G = () => PONTE.G, MAX = 4, ALTO = 372; // no máximo 4 pinturas da mesma arma no atlas, uma por jogador da sala
   const luma = (d, i) => (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
   const pontos = (c) => c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
   function caixa(im) { let a = 1e9, b = 1e9, c = -1, e = -1; for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (im.data[(y * im.width + x) * 4 + 3] > 40) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); e = Math.max(e, y); } return c < 0 ? null : [a, b, c - a + 1, e - b + 1]; }
@@ -75,7 +75,29 @@ window.PINTURA = (() => {
   const veste = (o, de, k, t) => Object.assign({}, o, { de, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) });
   /** skin que serve em todas as armas (ARM.pele): o motivo é pintado direto na arte noir. Guarda as últimas 60 armas pintadas */
   const GERAL = new Map();
-  function geral(o, k, skin) { let r = GERAL.get(k); if (r && r.de === o) { GERAL.delete(k); GERAL.set(k, r); return r; } r = veste(o, o, k, ARM.pele.noir(o.q[0], skin)); GERAL.set(k, r); if (GERAL.size > 60) GERAL.delete(GERAL.keys().next().value); return r; }
+  function geral(o, k, skin) { if (daViva(skin)) return naCache(GERAL, k, 60, o, () => veste(o, o, k, (c) => ARM.pele.peca(c, o.q[0], skin, null, solta(o, c)))); let r = GERAL.get(k); if (r && r.de === o) { GERAL.delete(k); GERAL.set(k, r); return r; } r = veste(o, o, k, ARM.pele.noir(o.q[0], skin)); GERAL.set(k, r); if (GERAL.size > 60) GERAL.delete(GERAL.keys().next().value); return r; }
+  /** skin viva (ARM.pele.viva): fora da mão é o quadro parado, do tamanho da arma; na mão usa a versão com folga em volta, que se mexe */
+  const daViva = (skin) => daPele(skin) && ARM.pele.viva(skin), solta = (o, c) => c === o.movel || c === o.pente;
+  function naCache(C, k, max, de, faz) { let r = C.get(k); C.delete(k); if (!r || r.de !== de) r = faz(); C.set(k, r); if (C.size > max) C.delete(C.keys().next().value); return r; }
+  const CHEIA = new Map(); function cheia(id, skin) {
+    const o = G().ARMA[id], k = id + "." + skin; return naCache(CHEIA, k, 16, o, () => { const [L, T, D, B] = ARM.pele.FO, r = veste(o, o, k, (c) => ARM.pele.peca(c, o.q[0], skin, null, solta(o, c), 1)); for (const c of PONTOS) if (Array.isArray(o[c])) r[c] = [o[c][0] + L, o[c][1] + T, ...o[c].slice(2)];
+      return Object.assign(r, { viva: 1, w0: o.w, h0: o.h, dx: L, dy: T, w: o.w + L + D, h: o.h + T + B, todo: geral(o, k, skin).q[0] }); });
+  }
+  /** todos os quadros já pintados da arma viva numa folha só (colunas = quadros, linhas = peças). Cada quadro é pintado na primeira vez que aparece */
+  const FOLHA = new Map(); function folhaViva(id, skin) {
+    const o = G().ARMA[id]; return naCache(FOLHA, id + "." + skin + CONFIG.gore, 4, o, () => { const [L, T, D, B] = ARM.pele.FO, P = [...o.quadros, o.movel, o.pente].filter(Boolean), w = o.w + L + D, h = o.h + T + B, [c, x] = G().novo(w * ARM.pele.quadros(), h * P.length); return { de: o, P, w, h, c, x, tem: new Set() }; });
+  }
+  let RAS = null; /** troca no atlas o quadro da arma que está na mão */
+  function anima(v, id, skin) {
+    const f = ARM.pele.quadro(), o = v.o; if (v.f === f && v.fo === o) return; v.f = f; v.fo = o; const A = folhaViva(id, skin), O = A.de, a = v.a, B = G().B, ex = (o.dx - ARM.pele.FO[0]) * 3, ey = (o.dy - ARM.pele.FO[1]) * 3, W = o.w * 3, H = o.h * 3;
+    if (!A.tem.has(f)) { A.tem.add(f); A.P.forEach((c, i) => A.x.drawImage(ARM.pele.peca(c, O.q[0], skin, f / ARM.pele.quadros(), solta(O, c), 1), f * A.w, i * A.h)); }
+    if (!RAS || RAS.width < W || RAS.height < H) { RAS = document.createElement("canvas"); RAS.width = W; RAS.height = H; RAS.x = RAS.getContext("2d", { willReadFrequently: true }); } const x = RAS.x; x.imageSmoothingEnabled = false;
+    A.P.forEach((c, i) => { const n = O.quadros.length, D = i < n ? [a.q[i]] : c === O.movel ? [a.mov] : [a.pente, a.pmao]; x.clearRect(0, 0, W, H); x.drawImage(A.c, f * A.w, i * A.h, A.w, A.h, ex, ey, A.w * 3, A.h * 3); if (o.so && i < n) x.drawImage(o.so, 0, 0, o.w, o.h, 0, 0, W, H); const d = x.getImageData(0, 0, W, H); for (const q of D) if (q) B.sobeDado(q.c[0], q.c[1], d); });
+  }
+  /** para telas: canvas com a arma viva se mexendo (ARM.espelha toca). Devolve null se a skin não é viva */
+  const TOCA = new Map(); function tocando(id, skin) {
+    nova(id); if (!daViva(skin) || !G().ARMA[id]) return null; const o = G().ARMA[id], a = comAc(cheia(id, skin), id), n = ARM.pele.quadros(), [L, T] = ARM.pele.FO; return naCache(TOCA, id + "." + skin + CONFIG.gore, 2, a, () => { const l = []; for (let f = 0; f < n; f++) { const c = ARM.pele.peca(o.q[0], o.q[0], skin, f / n, 0, 1); if (!a.so) { l.push(c); continue; } const [t, x] = G().novo(a.w, a.h); x.drawImage(c, a.dx - L, a.dy - T); x.drawImage(a.so, 0, 0); l.push(t); } return { de: a, c: ARM.vivo(l, { ms: ARM.pele.VOLTA / n, modo: "sempre" }) }; }).c;
+  }
   /** miniatura do ARMÁRIO: sem acessório basta o desenho inteiro, sem separar pente e ferrolho */
   function miniatura(id, skin) { const o = G().ARMA[id]; if (!o || !ARM.pele || !ARM.pele.tem(skin)) return null; try { if (Object.keys(ARM.accEq(id)).length) return null; } catch (e) {} return ARM.pele.mini(id, skin, o.q[0]); }
 
@@ -85,23 +107,36 @@ window.PINTURA = (() => {
     let ts = []; try { ts = Object.values(ARM.accEq(id)).sort(); } catch (e) {} if (!o || !ts.length) return o; const pd = antiga(id, "padrao"), A = ARM.accDe(id); if (!pd) return o; const k = id + (o.k || "") + ts.join(), f = COMAC[k], ex = o.dx || 0, ey = o.dy || 0; if (f && f.mae === o) return f;
     const [L, T, D, B] = FOLGA, kx = (o.w0 || o.w) / pd.width, ky = (o.h0 || o.h) / pd.height, W = o.w + L + D, H = o.h + T + B, P = ts.map((t) => A[t] && { m: A[t], c: ARM.corta(id + ".acc-" + t) }).filter((q) => q && q.c);
     const cresce = (c, ac) => { if (!c) return c; const [n, x] = G().novo(W, H); x.drawImage(c, L, T); if (ac) for (const q of P) x.drawImage(q.c, Math.round(L + ex + q.m.o[0] * kx), Math.round(T + ey + q.m.o[1] * ky), Math.max(1, Math.round(q.c.width * kx)), Math.max(1, Math.round(q.c.height * Math.max(ky, kx * .9)))); return n; }, anda = (v) => v && [v[0] + L, v[1] + T, ...v.slice(2)];
-    const r = Object.assign({}, o, { mae: o, k, tx: null, w: W, h: H, base: cresce(o.base, 1), movel: cresce(o.movel), pente: cresce(o.pente), quadros: o.quadros.map((c) => cresce(c, 1)), q: o.q.map((c) => cresce(c, 1)) }); for (const c of PONTOS) if (Array.isArray(o[c])) r[c] = anda(o[c]); return COMAC[k] = r;
+    const r = Object.assign({}, o, { mae: o, k, tx: null, w: W, h: H, base: cresce(o.base, 1), movel: cresce(o.movel), pente: cresce(o.pente), quadros: o.quadros.map((c) => cresce(c, 1)), q: o.q.map((c) => cresce(c, 1)) }); for (const c of PONTOS) if (Array.isArray(o[c])) r[c] = anda(o[c]); if (o.viva) { r.so = cresce(G().novo(1, 1)[0], 1); r.dx = ex + L; r.dy = ey + T; } return COMAC[k] = r;
   }
 
   // ---------- peças no atlas do personagem ----------
   const VAGA = {}; let vez = 0;
-  function noAtlas(id, skin, ac, f) {
-    const P = G().PO, p0 = pintada(id, skin, f), o = ac ? comAc(p0, id) : p0; if (o === G().ARMA[id]) return P.AR[id]; const L = VAGA[id] || (VAGA[id] = []); let v = L.find((q) => q.o === o); if (v) { v.t = ++vez; return v.a; }
-    const B = G().B, IG = L.filter((q) => q.o.w === o.w && q.o.h === o.h && !q.o.movel === !o.movel && !q.o.pente === !o.pente); if (L.length < MAX || !IG.length) { const p = (c) => B.poe3(c, o.grip[0], o.grip[1]); v = { a: { q: o.quadros.map(p), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && B.poe3(o.pente, o.pm[0], o.pm[1]), todo: p(o.q[0]) } }; L.push(v); }
-    else { v = IG.reduce((a, b) => a.t < b.t ? a : b); const p = (c, q) => { B.ctx.clearRect(...q.c); B.ctx.drawImage(c, 0, 0, c.width, c.height, ...q.c); }; o.quadros.forEach((c, i) => p(c, v.a.q[i])); if (o.movel) p(o.movel, v.a.mov); if (o.pente) { p(o.pente, v.a.pente); p(o.pente, v.a.pmao); } p(o.q[0], v.a.todo); }
-    v.o = o; v.t = ++vez; const l = [...v.a.q, v.a.mov, v.a.pente, v.a.pmao, v.a.todo].filter(Boolean); for (const q of l) B.sobe(...q.c); return v.a;
+  /** dono: quem está com a arma na mão ("" = arma guardada). Só a arma viva na mão usa a versão com folga */
+  function noAtlas(id, skin, ac, f, dono) { return dono && daViva(skin) ? naMao(dono, id, skin, ac) : vaga(id, pintada(id, skin, f), ac).a; }
+  /** cada jogador tem um lugar só no atlas para a arma viva que está na mão, reaproveitado a cada troca: a folga em volta é grande e, com um lugar por arma, o atlas enchia */
+  const MAOS = {}, LARG = 2040, cabe = (l) => { let x = 0, y = 0, a = 0; const r = l.map((c) => { const w = c.width * 3, h = c.height * 3; if (x + w > LARG) { x = 0; y += a + 3; a = 0; } const q = [x, y, w, h]; x += w + 3; a = Math.max(a, h); return q; }); return { r, alto: y + a }; };
+  function naMao(dono, id, skin, ac) {
+    const B = G().B, p0 = cheia(id, skin), o = ac ? comAc(p0, id) : p0; let v = MAOS[dono];
+    if (!v || v.o !== o) {
+      const l = [...o.quadros, ...[o.movel, o.pente, o.pente, o.todo].filter(Boolean)], m = cabe(l); if (!v || v.alto < m.alto) { const alto = Math.max(m.alto, ALTO); v = MAOS[dono] = { r: B.reserva(LARG, alto), alto }; }
+      let i = 0; const p = (c, g = o.grip) => { const q = m.r[i++], z = [q[0] + v.r[0], q[1] + v.r[1], q[2], q[3]]; B.ctx.clearRect(...z); B.ctx.drawImage(c, 0, 0, c.width, c.height, ...z); B.sobe(...z); return { c: z, o: [g[0] * 3, g[1] * 3] }; };
+      v.a = { q: o.quadros.map((c) => p(c)), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && p(o.pente, o.pm), todo: p(o.todo) }; v.o = o; v.f = -1;
+    }
+    anima(v, id, skin); return v.a;
+  }
+  function vaga(id, p0, ac) {
+    const P = G().PO, o = ac ? comAc(p0, id) : p0; if (o === G().ARMA[id]) return { a: P.AR[id] }; const L = VAGA[id] || (VAGA[id] = []); let v = L.find((q) => q.o === o); if (v) { v.t = ++vez; return v; }
+    const B = G().B, IG = L.filter((q) => q.o.w === o.w && q.o.h === o.h && !q.o.movel === !o.movel && !q.o.pente === !o.pente); if (L.length < MAX || !IG.length) { const p = (c) => B.poe3(c, o.grip[0], o.grip[1]); v = { a: { q: o.quadros.map(p), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && B.poe3(o.pente, o.pm[0], o.pm[1]), todo: p(o.todo || o.q[0]) } }; L.push(v); }
+    else { v = IG.reduce((a, b) => a.t < b.t ? a : b); const p = (c, q) => { B.ctx.clearRect(...q.c); B.ctx.drawImage(c, 0, 0, c.width, c.height, ...q.c); }; o.quadros.forEach((c, i) => p(c, v.a.q[i])); if (o.movel) p(o.movel, v.a.mov); if (o.pente) { p(o.pente, v.a.pente); p(o.pente, v.a.pmao); } p(o.todo || o.q[0], v.a.todo); }
+    v.o = o; v.t = ++vez; const l = [...v.a.q, v.a.mov, v.a.pente, v.a.pmao, v.a.todo].filter(Boolean); for (const q of l) B.sobe(...q.c); return v;
   }
   const minha = (id) => { try { return ARM.eq(id); } catch (e) { return "padrao"; } };
   const skinDe = (p, id) => !p || p.ator ? "padrao" : p === S.player ? minha(id) : p.remote ? (ARM.net[p.slot] || {})[id] || "padrao" : "padrao";
   function liga() {
     const P = G().PO, d0 = P.desenhaJogador;
     P.desenhaJogador = function (Q, r) {
-      const p = G().quem, volta = []; try { for (const w of Q.ws || []) { if (!w || !P.AR[w.id]) continue; const s = skinDe(p, w.id), ac = p === S.player; const an = s === "padrao" && !(WEAP[w.id] && WEAP[w.id].estudio) ? 0 : quadroDe(p, w.id, s); if (s === "padrao" && !ac && !(fonte(w.id, s) || 0).__an || volta.some((v) => v[0] === w.id)) continue; const a = noAtlas(w.id, s, ac, an); if (a !== P.AR[w.id]) { volta.push([w.id, P.AR[w.id]]); P.AR[w.id] = a; } } return d0.call(P, Q, r); }
+      const p = G().quem, volta = []; try { for (const w of Q.ws || []) { if (!w || !P.AR[w.id]) continue; const s = skinDe(p, w.id), ac = p === S.player; const an = s === "padrao" && !(WEAP[w.id] && WEAP[w.id].estudio) ? 0 : quadroDe(p, w.id, s); if (s === "padrao" && !ac && !(fonte(w.id, s) || 0).__an || volta.some((v) => v[0] === w.id)) continue; const a = noAtlas(w.id, s, ac, an, w !== Q.ws[Q.slot] ? "" : ac ? "eu" : "p" + p.slot); if (a !== P.AR[w.id]) { volta.push([w.id, P.AR[w.id]]); P.AR[w.id] = a; } } return d0.call(P, Q, r); }
       finally { for (const [id, a] of volta) P.AR[id] = a; }
     };
   }
@@ -137,5 +172,5 @@ window.PINTURA = (() => {
   /** para o estúdio: a arma sem acessório { quadros, an, grip, muz, fore } */
   function crua(id, skin) { if (!nova(id)) return null; const im = fonte(id, skin), A = im && im.__an, L = (A ? A.q : [0]).map((_, f) => pintada(id, skin, f)); return { quadros: L.map((o) => o.q[0]), an: A, grip: L[0].grip, muz: L[0].muz, fore: L[0].fore }; }
   const doChao = (id) => { const o = comAc(pintada(id, minha(id)), id); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
-  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista, crua, quadroDe, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
+  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista, tocando, crua, quadroDe, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
 })();

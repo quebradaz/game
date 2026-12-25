@@ -520,10 +520,14 @@ async function player(b, uid, size, mobile) {
 
   // v30.03: as skins que servem em todas as armas chegam no outro nas 40 armas de uma vez, e ele pinta a arma do parceiro com a dele
   if (!OLD && await A.evaluate(() => !!ARM.pele)) {
-    await A.evaluate(() => { window.__weq = JSON.stringify(SAVE.d.weq); ARM.pele.armas().forEach((a, i) => { const s = ARM.pele.lista[i % 20].id; SAVE.d.wsk.push(ARM.item(a, s)); SAVE.d.weq[a] = s; }); ARM.aplicar(); });
+    await A.evaluate(() => { window.__weq = JSON.stringify(SAVE.d.weq); ARM.pele.armas().forEach((a, i) => { const s = ARM.pele.lista[i * 7 % ARM.pele.lista.length].id; SAVE.d.wsk.push(ARM.item(a, s)); SAVE.d.weq[a] = s; }); ARM.aplicar(); });
     await wait(2500);
-    const g = await B.evaluate(() => { const n = ARM.net[0] || {}, L = ARM.pele.armas(); return { n: L.length, ok: L.filter((a, i) => { const s = ARM.pele.lista[i % 20].id, o = window.PINTURA && window.PONTE && PONTE.pronto ? PINTURA.pintada(a, PINTURA.skinDe({ remote: 1, slot: 0 }, a)) !== PONTE.G.ARMA[a] : 1; return n[a] === s && o && ARM.gunFor(a, s).skin === s; }).length, eu: L.filter((a) => ARM.eq(a) !== 'padrao').length }; });
+    const g = await B.evaluate(() => { const n = ARM.net[0] || {}, L = ARM.pele.armas(); return { n: L.length, ok: L.filter((a, i) => { const s = ARM.pele.lista[i * 7 % ARM.pele.lista.length].id, o = window.PINTURA && window.PONTE && PONTE.pronto ? PINTURA.pintada(a, PINTURA.skinDe({ remote: 1, slot: 0 }, a)) !== PONTE.G.ARMA[a] : 1; return n[a] === s && o && ARM.gunFor(a, s).skin === s; }).length, eu: L.filter((a) => ARM.eq(a) !== 'padrao').length }; });
     ok(g.n === 40 && g.ok === 40 && !g.eu, 'convidado vê a skin do anfitrião nas 40 armas e as dele não mudam ' + JSON.stringify(g));
+    // v30.09: a animada se mexe na mão do parceiro, na tela do outro (B só tem armas no padrão, então toda troca de quadro é da arma de A)
+    await A.evaluate(() => { for (const a of ARM.pele.armas()) { SAVE.d.wsk.push(ARM.item(a, 'dragao')); SAVE.d.weq[a] = 'dragao'; } ARM.aplicar(); }); await wait(2500);
+    const v = await B.evaluate(async () => { if (!window.PONTE || !PONTE.pronto || !PONTE.G.B.sobeDado) return null; const G = PONTE.G.B, o = G.sobeDado; let k = 0; G.sobeDado = (...x) => { k++; return o(...x); }; S.player.x = S.bots[0].x + 60; await new Promise((r) => setTimeout(r, 4000)); G.sobeDado = o; return k; });
+    ok(v === null || v > 2, 'skin animada do anfitrião se mexe na tela do convidado (' + v + ' trocas em 4 s)');
     await A.evaluate(() => { SAVE.d.weq = JSON.parse(window.__weq); ARM.aplicar(); }); await wait(1500);
   }
 

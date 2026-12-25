@@ -25,9 +25,21 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.09 — 2026-12-25 — 46 skins animadas de arma, lendárias, só por Z-Coin
+- Quem: dono (thread "Criar 20 skins para cada arma")
+- Status: NO AR (PR #NN, 25/12), publicado com ok do dono ("pode subir todas")
+- O que mudou: **para todos os jogadores:** 46 skins que se mexem, cada uma nas 40 armas, na aba nova ANIMADAS do ARMÁRIO. Tem gore e zumbi (AÇOUGUE DO ZUMBI, SIMBIONTE, PLANTA CARNÍVORA, FORMIGUEIRO...), geek (CHUVA DE CÓDIGO, LABIRINTO, BLOCOS, PORTAL, TELA AZUL...) e festa (FOGOS, PIPA VOADORA, AQUÁRIO, OURO LÍQUIDO...). Algumas têm partes que saem da arma: olhos, asas, tentáculos, fogo. Todas são lendárias e só saem por Z-Coin: 300 cada, e o que faltar de uma classe por no máximo 900. Mesma compra das lendárias da v30.08 (segundo toque para confirmar).
+- Só desenho: dano, mira e tamanho da arma não mudam. Com a violência desligada não pinga sangue. Nada pisca mais de 3 vezes por segundo.
+- Peso: nenhuma imagem nova. Só a arma que está na mão se mexe; a das costas, a do chão e as miniaturas ficam paradas. 36 quadros por volta de 3 s no computador, 24 no celular.
+- Online: o parceiro vê a skin se mexendo na mão do outro (mensagem "wsk" de sempre; checagem nova em tools/qa/multi.js). Parceiro em versão antiga vê a arma padrão.
+- Arquivos principais: tools/patches/v30.09-skins-vivas.js + tools/patches/v30.09-skins-vivas/vivas.js (desenho de cada uma); noir/pinturas.js (anima, folhaViva), noir/boneco.js (sobeDado), noir/menus.css; QA tools/qa/skins-armas.js <saida> [--celular] [--so=dados,armario,vivas,jogo]; tests/integration/skins-armas/run.sh; prints production/qa/evidence/skins-vivas-v30.09/
+- SQL: nenhum novo. Os preços são da supabase/migrations/v30_06_skins_animadas.sql, APLICADA em 2026-12-25 junto com a v30.08. As contas do passe de skins já têm todas.
+- Versão: QZ_VERSION 30.09, CACHE qz-v30.09
+- Pendências / cuidados: roda depois do v30.03-skins-armas.js. **Atlas do personagem tem altura fixa:** a arma animada que está na mão usa um lugar só por jogador (naMao em pinturas.js); com um lugar por arma ele enchia na 34ª troca e a arma sumia da mão. tools/qa/multi.js --so-armas acusa uma falha que não é das skins ("convidado vê a roupa nova do outro": a peça de teste do estúdio fica no lugar da roupa esperada), igual na v30.08. Skin animada nova = uma entrada em vivas.js e o preço em arm_z_shop. O desenho recebe q de 0 a 1 (a volta) e o fim tem que emendar no começo; ARM.pele.fixo trava o quadro para teste e vídeo. Pedido do dono para depois: uma lendária animada (chapéu, roupa ou arma) em cada passe de batalha, a partir da próxima temporada. Não testado em celular nem em dois aparelhos de verdade.
+
 ### v30.08 — 2026-12-25 — 20 skins novas que servem em todas as armas, com kits; lendárias por Z-Coin
 - Quem: dono (thread "Criar 20 skins para cada arma")
-- Status: NO AR (PR #137, 25/12), publicado com ok do dono, que também aprovou os preços
+- Status: NO AR (PR #137, merge ed4b63e, 25/12), publicado com ok do dono, que também aprovou os preços
 - O que mudou: **para todos os jogadores:** 1) 20 skins novas, cada uma em todas as 40 armas (VAI FALAR COM DEUS e ROJÃO 12 TIROS entram no ARMÁRIO pela primeira vez). Comuns: CALÇADÃO, AZULEJO, XADREZ DE BOTECO, TIJOLINHO, CAIXOTE DE FEIRA, REMENDO. Raras: ONÇA-PINTADA, COBRA-CORAL, PLACA-MÃE, TEIA, TROVOADA, ESCAMA DE DRAGÃO, VACA LOUCA, CARTA MARCADA. Lendárias: LABAREDA, CAVEIRA DE OURO, GALÁXIA, LAVA, CRISTAL, LETREIRO DE NEON. 2) Preço escolhido pelo dono: comum 300 e rara 600 moedas, kit por classe com 20% de desconto. **As 6 lendárias só saem por Z-Coin:** 150 cada, e o que faltar de uma classe por no máximo 450. Pedem um segundo toque para confirmar; faltando Z-Coin, abre a loja (fora da partida). 3) Botão USAR EM TODAS AS ARMAS no ARMÁRIO (e PADRÃO EM TODAS).
 - As lendárias antigas, de uma arma só, continuam em 1.200 moedas.
 - Peso: nenhuma imagem nova. A skin é desenho calculado na hora de aparecer. ARM.tem parou de montar uma lista de mil itens várias vezes por quadro (pesava para quem tem muita skin).
