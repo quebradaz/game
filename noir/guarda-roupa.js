@@ -1,7 +1,8 @@
 // GUARDA-ROUPA: veste no corpo noir o que a pessoa tem na conta (roupa comprada, ganha no baú, no passe ou por nível).
 // Cada peça da conta tem um tipo e as próprias cores; aqui ela vira a peça equivalente do ateliê, com as mesmas cores.
 // Mochila, asas, cordão, violão e outros que o ateliê não tem são desenhados em aderecos.js e presos no osso certo.
-// Vale a última escolha: trocou na loja ou no vestiário, o personagem noir acompanha; mexeu em MEU PERSONAGEM, vale o de lá.
+// Quem a pessoa é (rosto, corpo, cabelo, barba, cores e desenho na pele) vem de MEU PERSONAGEM; o que ela veste vem sempre da conta (LOJA e VESTIÁRIO).
+// Trocar de roupa não mexe no corpo, e em MEU PERSONAGEM não há roupa nenhuma para escolher (v30.14).
 "use strict";
 window.ROUPEIRO = (() => {
   const LS = "noirRoupaConta", K = 90 / 62, I = () => LOOK.ITEMS;
@@ -57,11 +58,24 @@ window.ROUPEIRO = (() => {
   }
   const v0 = ATELIE.vest, a0 = ATELIE.vestAmigo;
   ATELIE.vest = (p, at) => veste(v0(p, at), ATELIE.AP, p); ATELIE.vestAmigo = (p) => veste(a0(p), p.noVisual, p);
+  // ---------- corpo de MEU PERSONAGEM ----------
+  const CORPO = ["rosto", "pele", "olho", "corpo", "alt", "cabelo", "corCabelo", "barba", "corBarba"], DO_LOOK = { skin: ["pele"], eyes: ["olho"], hairStyle: ["cabelo"], hairColor: ["corCabelo", "corBarba"], body: ["corpo", "rosto"] };
+  /** põe em r o corpo que a pessoa montou. O que mudou na aparência da conta (look) desde `antes` vale mais: é a criação do personagem */
+  function corpo(r, look, antes) { const a = ATELIE.AP, muda = new Set(); for (const k in DO_LOOK) if (((look || {})[k] | 0) !== ((antes || {})[k] | 0)) DO_LOOK[k].forEach((q) => muda.add(q)); for (const q of CORPO) if (!muda.has(q)) r[q] = a[q]; for (const k of ["corpo", "cabeca"]) if (a.des && a.des[k]) r.des[k] = a.des[k]; return r; }
+  let ua = null, un = 0; /** muda quando o personagem muda: entra na chave das figuras guardadas */
+  const vez = () => { if (ATELIE.AP !== ua) { ua = ATELIE.AP; un++; } return un; };
+  /** o próprio jogador com outra roupa ou outra aparência, para os menus */
+  const meu = (look, eq, tint) => corpo(converte(look, eq, tint), look, SAVE.d.look);
   // ---------- acompanha a conta ----------
   const marca = () => { const d = SAVE.d; return JSON.stringify([d.look, d.eq, d.tint]); };
-  function daConta() { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.look || !SAVE.d.eq) return null; return ATELIE.limpa(converte(SAVE.d.look, SAVE.d.eq, SAVE.d.tint)); }
-  function usa() { const p = daConta(); if (!p) return false; ATELIE.AP = p; ATELIE.usa = true; ATELIE.salva(); try { localStorage.setItem(LS, marca()); } catch (e) {} return true; }
-  let ult = 0; function confere() { try { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.eq || !ATELIE.pronta) return; const m = marca(); if (m === ult) return; ult = m; if (localStorage.getItem(LS) !== m) usa(); } catch (e) { console.warn("guarda-roupa", e); } }
+  // o que está guardado no aparelho: "2" e a marca. Sem o "2" é de antes da v30.14, quando dava para vestir roupa sem ter
+  const V = "2", guardada = () => { try { return localStorage.getItem(LS); } catch (e) { return null; } };
+  /** veste a roupa da conta no corpo de MEU PERSONAGEM */
+  function usa() {
+    if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.look || !SAVE.d.eq) return false; const g = guardada(), r = converte(SAVE.d.look, SAVE.d.eq, SAVE.d.tint); let antes = null; if (g) try { antes = JSON.parse(g[0] === V ? g.slice(1) : g)[0]; } catch (e) {}
+    if (antes) corpo(r, SAVE.d.look, antes); ATELIE.AP = r; ATELIE.usa = true; try { localStorage.setItem(LS, V + marca()); } catch (e) {} return true;
+  }
+  function confere() { try { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.eq || !ATELIE.pronta || guardada() === V + marca()) return; usa(); } catch (e) { console.warn("guarda-roupa", e); } }
   ATELIE.pronto.then(() => { ATELIE.pronta = 1; confere(); setInterval(confere, 1500); });
   /** raridade mais alta do que está vestido: 1 raro ou exclusivo, 2 lendário */
   const raro = (eq) => { let r = 0; for (const k in eq || {}) { const v = eq[k], it = v && I()[v.id || v]; if (it) r = Math.max(r, it.rar >= 4 ? 2 : it.rar >= 2 ? 1 : 0); } return r; };
@@ -72,5 +86,5 @@ window.ROUPEIRO = (() => {
     const c = r === 2 ? [1, .7, .18] : [.72, .4, 1], i = (r === 2 ? 1.5 : 1) * (menos() ? 1 : .88 + .12 * Math.sin(t * 2.6)); LZ.push({ x, y: y + 52, z: z - 16, r: r === 2 ? 130 : 105, c, i }, { x, y: y + 60, z: z + 24, r: 70, c, i: i * .45 });
   }
   const menos = () => typeof fxReduced === "function" && fxReduced();
-  return { esquece: (id) => { delete ARTE[id]; }, /** chegou peça nova do estúdio: se o que vale é a roupa da conta, veste de novo */ refaz: () => { try { if (localStorage.getItem(LS) === marca()) usa(); } catch (e) {} }, converte, limpa, daConta, usa, confere, arte, pedacos, SOBE, raro, aura };
+  return { esquece: (id) => { delete ARTE[id]; }, /** chegou peça nova do estúdio: veste de novo */ refaz: () => { try { if (guardada() === V + marca()) usa(); } catch (e) {} }, converte, limpa, CORPO, meu, vez, usa, confere, arte, pedacos, SOBE, raro, aura };
 })();

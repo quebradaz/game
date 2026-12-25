@@ -64,6 +64,7 @@ const only = process.env.VP ? process.env.VP.split(',') : null;
     await p.click('#vstScr .vsTab[data-t=corpo]');
     await p.waitForTimeout(900);
     await shot('7-corpo');
+    await p.evaluate(() => PROVADOR.fecha()); // v30.14: a aba abre MEU PERSONAGEM por cima
     // conjuntos: guarda o atual no 1
     await p.click('#vstScr .vsTab[data-t=sets]');
     await p.waitForTimeout(600);
