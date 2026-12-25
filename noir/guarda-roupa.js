@@ -25,12 +25,13 @@ window.ROUPEIRO = (() => {
   function cores(id, tint) { const it = I()[id]; let c = (it.c || []).filter(ok); if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) { const p = LOOK.tintPal(id, tint[id]); c = p && p.base ? [p.base, p.shade || p.base, p.light || p.base] : [tint[id]]; } if (ok(it.d)) c.push(it.d); return c; }
   /** visual da conta -> visual do ateliê */
   function converte(look, eq, tint) {
-    const r = ATELIE.NOVO(), l = look || {}, e = eq || {}, tom = (t, i) => (t[i] || t[0] || [])[0]; r.blusa = "sem"; r.camiseta = "lisa"; r.cores = {}; r.ac = []; r.au = 0;
+    const r = ATELIE.NOVO(), l = look || {}, e = eq || {}, tom = (t, i) => (t[i] || t[0] || [])[0]; r.blusa = "sem"; r.camiseta = "lisa"; r.meia = "sem"; r.cores = {}; r.ac = []; r.au = 0;
     const pele = tom(LOOK.SKIN_TONES, l.skin | 0), olho = tom(LOOK.EYES, l.eyes | 0), pelo = tom(LOOK.HAIR_COLS, l.hairColor | 0); if (ok(pele)) r.pele = pele; if (ok(olho)) r.olho = olho; if (ok(pelo)) r.corCabelo = r.corBarba = pelo; r.cabelo = CABELO[l.hairStyle | 0] ?? "c-curto"; if (l.body === 1) { r.corpo = "mulher"; r.rosto = "moca"; }
     for (const s in e) { const id = e[s], it = id && I()[id]; if (!it) { if (/^st_/.test(id) && window.PECAEST) PECAEST.falta(); continue; } const es = it.px && window.PECAEST, q = es ? PECAEST.lugar(it) : it.nv || UNICA[id] || PECA[it.slot + ":" + it.kind]; r.au = Math.max(r.au, it.rar === 4 ? 2 : it.rar === 3 || it.rar === 2 ? 1 : 0); if (!q) { if (r.ac.length < 4) r.ac.push(id); continue; }
       r[q[0]] = q[1]; if (es) { if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) r.cores[ATELIE.SLOTS.includes(q[0]) ? q[0] + ":" + q[1] : q[1]] = [tint[id]]; continue; } const c = cores(id, tint), k = ATELIE.SLOTS.includes(q[0]) ? q[0] + ":" + q[1] : q[1]; if (!c.length) continue; if (it.nv) { if (tint && ok(tint[id]) && LOOK.tintOk(id, tint[id])) r.cores[k] = [c[0]]; continue; } // roupa nova já vem com as cores dela; a tinta muda só a principal
       const n = Math.max(1, (ATELIE.SLOTS.includes(q[0]) ? ATELIE.padrao(q[0], q[1]) : ATELIE.zonasDe(q[1])).length || 1), det = !/^(moletom|capuz|tatica|social|bermuda|abada|regata)$/.test(it.kind) && ok(it.d) ? it.d : c[1] || c[0]; // nessas a segunda cor do ateliê é a dobra do tecido
       r.cores[k] = Array.from({ length: Math.min(5, n) }, (_, i) => i === 0 ? c[0] : i === 1 ? det : c[1] || c[0]); }
+    r.cabFan = r.fantasia && (r.chapeu || r.oculos || r.mascara || r.ouvido) ? 0 : 1; // com chapéu, óculos ou fone por cima da fantasia aparece o rosto da pessoa
     return r;
   }
   /** chamado por ATELIE.limpa: só passa peça que existe na conta e tem desenho próprio */

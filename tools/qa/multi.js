@@ -298,6 +298,15 @@ async function player(b, uid, size, mobile) {
       const ap1 = await ap(outro, slot), roupa = (t) => t.split(',').slice(2).join();
       ok(/^gordo,c-moicano,/.test(ap1) && roupa(ap1) === roupa(ap0) && ap1 === await ap(p, slot), 'o outro vê o corpo novo do ' + n + ' com a mesma roupa ' + ap0 + ' / ' + ap1);
       await outro.screenshot({ path: path.join(OUT, 'sala-corpo-novo-do-' + n + '.png') });
+      // v30.15: peça que era só do MEU PERSONAGEM (luva, fone, cotoveleira, joelheira, meia, fantasia) agora é da conta, e o outro vê
+      if (await p.evaluate(() => !!LOOK.wear)) {
+        const poe = slot ? ['at_fantasia_dino'] : ['at_luva_obra', 'at_ouvido_headset', 'at_cotovelo_skate', 'at_joelho_skate', 'at_meia_listrada'], quer = slot ? 'dino,1,sem,,sem,sem,sem' : ',1,obra,f-headset,skate,skate,listrada', eq0 = await p.evaluate(() => JSON.stringify(SAVE.d.eq));
+        const ve = (q) => q.evaluate((i) => { const o = ONL.st.L.members.find((x) => x.slot === i).no || {}; return [o.fantasia, o.cabFan, o.luva, o.ouvido, o.cotovelo, o.joelho, o.meia].join(); }, slot);
+        await p.click('#lbPers'); await wait(600); await p.evaluate((ks) => { ECO.items = [...new Set((ECO.items || []).concat(ks))]; for (const k of ks) if (!SAVE.d.inv.includes(k)) SAVE.d.inv.push(k); for (const s of ['head', ...LOOK.SLOTS.filter((s) => /^acc/.test(s))]) VST.ui.eq[s] = null; for (const k of ks) LOOK.wear(VST.ui.eq, k); }, poe); await pronto(p); await wait(900);
+        const v2 = await ve(outro); ok(v2 === quer && v2 === await ve(p), 'o outro vê ' + (slot ? 'a fantasia' : 'luva, fone, cotoveleira, joelheira e meia') + ' do ' + n + ' ' + v2);
+        await outro.screenshot({ path: path.join(OUT, 'sala-pecas-do-' + n + '.png') });
+        await p.click('#lbPers'); await wait(600); await p.evaluate((e) => { Object.assign(VST.ui.eq, Object.fromEntries(LOOK.SLOTS.map((s) => [s, null])), JSON.parse(e)); }, eq0); await pronto(p); await wait(600);
+      }
     }
     for (const [p, n] of nome) await p.screenshot({ path: path.join(OUT, 'sala-' + n + '-depois.png') });
     // tocar no próprio boneco também abre; HABILIDADES e ESC voltam para a sala

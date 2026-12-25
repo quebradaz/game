@@ -42,7 +42,7 @@ let ruim = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FALHA') + ' ' +
   await p.evaluate(() => { PROVADOR.aba('corpo'); document.querySelector('#qzPr .pin').click(); }); await esp(900); await foto('personagem-desenho'); ok(await p.evaluate(() => !!document.querySelector('#qzPr .qzOf')), 'desenhar na pele abre'); await p.keyboard.press('Escape'); await esp(200);
 
   const corpo = await p.evaluate(() => { PROVADOR.fecha(); $('bChar').click(); return ATELIE.AP.corpo; }); await esp(2200); await foto('vestiario');
-  await p.evaluate(() => document.querySelectorAll('#vstScr .vsSlot')[4].click()); await esp(900); await foto('vestiario-tronco');
+  await p.evaluate(() => [...document.querySelectorAll('#vstScr .vsSlot')].find((q) => q.querySelector('.lb').textContent === 'TRONCO').click()); await esp(900); await foto('vestiario-tronco');
   ok(await p.evaluate(() => { const l = [...document.querySelectorAll('#vstScr .vsItem')]; return l.length > 0 && !l.some((q) => q.classList.contains('lock')); }), 'o vestiário lista só o que a pessoa tem');
   await p.evaluate(() => [...document.querySelectorAll('#vstScr .vsItem')].find((q) => !q.classList.contains('on')).click()); await p.evaluate(() => document.querySelector('#vstScr [data-t="corpo"]').click()); await esp(700);
   ok(await p.evaluate(() => PROVADOR.on && VST.ui.on && document.elementFromPoint(innerWidth - 60, innerHeight / 2).closest('#qzPr') !== null), 'ROSTO E CORPO abre MEU PERSONAGEM por cima do vestiário'); await p.keyboard.press('Escape'); await esp(300);
