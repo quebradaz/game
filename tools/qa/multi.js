@@ -262,7 +262,7 @@ async function player(b, uid, size, mobile) {
   const naSala = (p) => p.evaluate(() => ({ sala: !$('lobbyScr').classList.contains('hidden'), n: ONL.st.L.members.length, vest: VST.ui.on, id: ONL.st.id, pronto: ONL.st.L.members.map((m) => !!m.ready) }));
   const visto = (p, slot) => p.evaluate((slot) => { const m = ONL.st.L.members.find((q) => q.slot === slot); return JSON.stringify([m.look.hairColor, m.eq.chest, m.tint]); }, slot);
   const veste = async (p, cor, peca, tinta) => {
-    await p.evaluate(([cor, peca, tinta]) => { if (!SAVE.d.inv.includes(peca)) SAVE.d.inv.push(peca); VST.ui.look.hairColor = cor; VST.ui.eq.chest = peca; const ac = peca === 'jaqueta_jeans' ? 'mochila_tatica' : 'pp_violao_roda'; if (!SAVE.d.inv.includes(ac)) SAVE.d.inv.push(ac); VST.ui.eq.acc1 = ac; VST.ui.tint = tinta ? { [peca]: LOOK.SPRAY[tinta][0] } : {}; }, [cor, peca, tinta]);
+    await p.evaluate(([cor, peca, tinta]) => { if (!SAVE.d.inv.includes(peca)) SAVE.d.inv.push(peca); VST.ui.look.hairColor = cor; VST.ui.eq.chest = peca; const ac = peca === 'jaqueta_jeans' ? 'mochila_tatica' : 'pp_violao_roda'; if (!SAVE.d.inv.includes(ac)) SAVE.d.inv.push(ac); VST.ui.eq.acc1 = ac; if (LOOK.ITEMS.nv_calca_kilt) for (const [k, v] of peca === 'jaqueta_jeans' ? [['head', 'nv_chapeu_bobo'], ['legs', 'nv_calca_kilt'], ['feet', 'nv_pe_asas']] : [['head', 'nv_chapeu_mosqueteiro'], ['legs', 'nv_calca_correntes'], ['feet', 'nv_pe_fogo']]) { if (!SAVE.d.inv.includes(v)) SAVE.d.inv.push(v); VST.ui.eq[k] = v; } VST.ui.tint = tinta ? { [peca]: LOOK.SPRAY[tinta][0] } : {}; }, [cor, peca, tinta]);
     await wait(300);
   };
   const pronto = (p) => p.evaluate(() => [...document.querySelectorAll('#vstScr .vsEnd .btn')].pop().click());
@@ -502,6 +502,13 @@ async function player(b, uid, size, mobile) {
     const bon = await Promise.all(all.map((p) => p.evaluate(() => JSON.stringify([S.bots[0].lk.sig.length > 10, S.bots[0].lk.E.chest || S.bots[0].lk.E.torso]))));
     // acessório da conta no corpo novo: cada um vê o do outro (só no visual noir)
     for (const [n, p, id] of [['anfitrião vê o violão do convidado', A, 'pp_violao_roda'], ['convidado vê a mochila do anfitrião', B, 'mochila_tatica']]) { const r = await p.evaluate(() => { if (!window.ROUPEIRO || !window.ATELIE || !ATELIE.lig()) return null; const b = [...(S.bots || []), ...(S.mates || [])].find((q) => q.noVisual); return b ? { ac: b.noVisual.ac, n: ROUPEIRO.pedacos(b.noVisual).filter((q) => q.p).length } : { ac: [], n: 0 }; }); if (r) ok(r.ac.includes(id) && r.n > 0, n + ' ' + JSON.stringify(r)); }
+    // v30.04: roupa nova e física. Cada um vê a roupa do outro, e o que balança tem estado próprio e se mexe quando o outro anda
+    for (const [n, p, outro, quer] of [['anfitrião', A, B, ['nv-mosqueteiro', 'nv-correntes', 'nv-fogo']], ['convidado', B, A, ['nv-bobo', 'nv-kilt', 'nv-asas']]]) {
+      await outro.evaluate(() => { S.input.move = 1; window.__anda = setInterval(() => { S.input.move = Math.sin(performance.now() / 500) > 0 ? 1 : -1; }, 30); });
+      const r = await p.evaluate(async () => { if (!window.BALANCO || !ATELIE.lig()) return null; const b = [...(S.bots || []), ...(S.mates || [])].find((q) => q.noVisual); if (!b) return { ap: [] }; const v = b.noVisual; let max = 0, n = 0; for (let i = 0; i < 40; i++) { const st = BALANCO.pessoa(b); n = st.L.size; for (const o of st.L.values()) max = Math.max(max, Math.abs(o.a || 0), ...(o.n || []).map((e) => Math.abs(e.a))); await new Promise((r) => setTimeout(r, 40)); } return { ap: [v.chapeu, v.calca, v.pe], n, max: +max.toFixed(3) }; });
+      await outro.evaluate(() => { clearInterval(window.__anda); S.input.move = 0; });
+      if (r) ok(quer.every((q, i) => r.ap[i] === q) && r.n >= 3 && r.max > .02 && r.max < 1.6, n + ' vê a roupa nova do outro, com o que é solto balançando ' + JSON.stringify(r));
+    }
     console.log('bonecos', bon.join(' | '));
     for (const [p, n, slot, outro] of [[A, 'anfitriao', 0, B], [B, 'convidado', 1, A]]) {
       await p.evaluate(() => { SAVE.d.wsk = (SAVE.d.wsk || []).concat('wsk_pistol_' + ARM.skins('pistol')[1].id, 'wsk_pistol_' + ARM.skins('pistol')[2].id); S.player.hp = S.player.maxHp; });
