@@ -25,7 +25,7 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.06 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
+### v30.07 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
 - Quem: dono (thread "Adaptar estúdios de armas e roupas")
 - Status: NO AR (PR #141, 25/12), publicado com ok do dono
 - O que mudou (só para admin): 1) **ESTÚDIO DE ROUPA novo:** desenha na grade do personagem de agora, com o corpo por baixo e o boneco vestido andando do lado. Faz chapéu, óculos, máscara, fone e brinco, camiseta, blusa e jaqueta, calça, calçado, costas, e frente e pescoço. Começa do zero ou de qualquer peça do jogo. Tem camadas, estampas, texto, VOLUME (põe luz e sombra sozinho), cor fixa ou que muda com a tinta spray, cor que brilha no escuro, balanço do acessório (pano, bolsa, pêndulo, mola, hélice, pluma), PNG e arquivo. 2) **ESTÚDIO DE ARMAS:** abre as armas com o desenho novo e a skin sai na partida ponto por ponto como foi desenhada, com animação. 3) TESTAR NO JOGO dos dois abre a Adega de verdade, sem valer nada na conta. 4) LOJA DO DIA com a letra nova.
@@ -33,8 +33,20 @@
 - Online: o parceiro vê a peça do estúdio mesmo se o aparelho dele ainda não a conhecia (busca o catálogo e veste no meio da partida). Skin e arma animadas também.
 - Arquivos principais: noir/estudio-roupa.js, noir/pecas-estudio.js, noir/pinturas.js, noir/atelie.js, noir/guarda-roupa.js; tools/patches/v30.03-estudios.js + pasta; QA tools/qa/estudios-noir.js <saida> [--celular] [--so=roupa,armas,jogo] e tools/qa/multi.js --so-roupa; SQL testado em tests/integration/estudios-noir/run.sh; prints production/qa/evidence/estudios-v30.03/
 - SQL: supabase/migrations/v30_03_estudios_noir.sql — APLICADO em 2026-12-25 com ok do dono (conferido: visitante não executa nada além do catálogo). Não cria tabela nem mexe em preço, moeda ou no que já estava guardado.
-- Versão: QZ_VERSION 30.06, CACHE qz-v30.06 (feita como v30.03 e renumerada porque a 30.03, a 30.04 e a 30.05 saíram antes. Os arquivos guardam o número antigo: `node tools/patches/v30.03-estudios.js index.html 30.06`)
+- Versão: QZ_VERSION 30.07, CACHE qz-v30.07 (feita como v30.03 e renumerada porque a 30.03, a 30.04, a 30.05 e a 30.06 saíram antes. Os arquivos guardam o número antigo: `node tools/patches/v30.03-estudios.js index.html 30.07`)
 - Pendências / cuidados: o formato da peça está no começo de noir/pecas-estudio.js; mudou medida em TAM, mudar em studio_px2 no SQL. O campo `fis` (balanço) usa a física da v30.05 (noir/balanco.js). As 150 roupas novas também abrem no estúdio como ponto de partida: pompom, borla e fita entram no desenho parados, e a barra de casaco comprido fica de fora. Roupa não tem mais quadros de animação, o balanço ficou no lugar. Projeto antigo do estúdio de armas guardado no aparelho (sem `noir`) passa só as cores para a arma nova. Com `?noir=0` abre o estúdio antigo, que não edita peça nova. tools/qa/estudio.js é do estúdio antigo. MAPA.testa ganhou `fase` (id de uma fase da campanha). Não testado em celular nem em dois aparelhos de verdade.
+
+### v30.06 — 2026-12-25 — climas novos: neblina, ventania, cinzas e garoa, e chuva mais rara
+- Quem: dono (thread "Corrigir travamentos do jogo")
+- Status: NO AR (PR #142, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** No visual novo chovia em toda noite na rua. Agora o clima muda com as ondas: limpo (perto de 40% das ondas), GAROA, CHUVA, TEMPESTADE, NEBLINA, VENTANIA (folhas e papéis voando), CINZAS (com brasas, céu alaranjado) e, só em Copacabana, AREIA. Chuva e tempestade juntas ficam em pouco mais de 10% das ondas. Relâmpago só na tempestade, junto com o trovão. Vale de dia, de tarde e de noite. Dentro de casa não cai nada.
+- Celular: menos partículas (até 170, contra 405 no computador), e a neblina, a ventania e as cinzas saem mais leves que a chuva. O computador fica completo.
+- Criador de mapas: Garoa, Neblina, Ventania e Cinzas entraram na lista de clima fixo.
+- Online: nada novo vai pela rede. O clima sai da semente da sala e da onda, igual para todos (checagem nova em tools/qa/multi.js). Sala com alguém na versão antiga mostra climas diferentes.
+- Arquivos principais: noir/clima.js (novo, window.CLIMA); noir/ponte.js; tools/patches/v30.07-climas.js; QA tools/qa/climas.js <saida> [--pc] [--mapa=5] [--so=sand,nevoa]; prints production/qa/evidence/climas-v30.07/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.06, CACHE qz-v30.06 (feita como v30.07; os arquivos guardam o número antigo: `node tools/patches/v30.07-climas.js index.html 30.06`)
+- Pendências / cuidados: clima novo = entrada em CLIMA.T (desenho), peso em PESOS ou PRAIA e duração em DURA (FXV.plan, no index.html) e nome em CLIMAS e WX (criador). Partícula com `br` brilha sozinha; sem `br` só aparece onde há luz. Nos trechos entre capítulos (van, metrô, trem) continua como antes. O vento usa a gravação da areia e a garoa a da chuva, mais baixas. Não testado em iPhone de verdade nem de ouvido.
 
 ### v30.05 — 2026-12-25 — 150 roupas novas e física nos acessórios
 - Quem: dono (thread "Criar 150 roupas novas com física")
@@ -49,7 +61,7 @@
 
 ### v30.04 — 2026-12-25 — o jogo para de travar e de reiniciar no celular
 - Quem: dono (thread "Corrigir travamentos do jogo")
-- Status: NO AR (PR #139, 25/12), publicado com ok do dono
+- Status: NO AR (PR #139, merge 1826de2, 25/12), publicado com ok do dono
 - O que mudou: 1) TELA PRETA: quando o aparelho tira a imagem do jogo (falta de memória, trocar de aplicativo), ela volta sozinha em poucos segundos e a partida continua de onde estava; sozinho a partida espera, no online ela segue. Vale na partida, na van e nas cenas. Se o aparelho não devolver, aparece o botão ABRIR DE NOVO. 2) TELA BRANCA COM REINÍCIO: é o iPhone fechando a página por falta de memória. No celular simulado o uso caiu de 627 para 418 MB na partida e de 454 para 359 MB no menu. 3) CELULAR: sem reflexo no molhado e com a chuva rala (80 gotas no lugar de 300), a pedido do dono. O computador continua completo. 4) Cena não fica mais parada esperando imagem quando a internet falha. 5) AJUSTES ganhou uma linha no fim que diz quando e onde o jogo fechou sozinho pela última vez (fica só no aparelho).
 - Online: nada novo vai pela rede. Se a imagem de um cai, o jogo dos dois continua e ele volta para a mesma partida (checagem nova em tools/qa/multi.js).
 - Arquivos principais: tools/patches/v30.04-travas.js; noir/motor.js, boneco.js, ponte.js, cinema.js, leve.js, particulas.js, menu.js, offline.js, pacote.js e noir/caixa.js (novo, window.CAIXA); QA tools/qa/travas.js <saida> [--so=partida,etapa,cena,laco,memoria]; prints production/qa/evidence/travas-v30.04/
