@@ -27,7 +27,7 @@
 
 ### 2026-12-25 — teste de dois jogadores: Observador e erro "reading 'items'" (sem versão de jogo)
 - Quem: dono (thread "Ligar jogo novo ao sistema atual")
-- Status: ABERTO (PR #NN, branch claude/project-thread-i6ii1p)
+- Status: ABERTO (PR #146, branch claude/project-thread-i6ii1p)
 - O que mudou: **nada no jogo.** O jogo já mandava a troca de fase e os espinhos do Observador para o convidado; o teste é que chamava o Seu Ademir no lugar dele, porque hoje ele é o chefe da Adega. O erro "reading 'items'" vinha do servidor falso do teste, que não respondia à loja do dia.
 - Arquivos principais: tools/qa/multi.js
 - SQL: nenhum
