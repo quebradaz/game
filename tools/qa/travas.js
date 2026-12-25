@@ -1,4 +1,4 @@
-// QA das travas sem volta (v30.03). Uso: node tools/qa/travas.js <saida> [--so=partida,etapa,cena,laco,memoria] [--mapa=0]
+// QA das travas sem volta (v30.04). Uso: node tools/qa/travas.js <saida> [--so=partida,etapa,cena,laco,memoria] [--mapa=0]
 // partida) o aparelho tira a placa de vídeo no meio da partida: a imagem volta sozinha, com o navegador devolvendo e também quando ele não devolve;
 // etapa) o mesmo na van; cena) o mesmo numa cena da história, e imagem da cena que nunca chega; laco) o navegador para de chamar o laço;
 // caixa-preta) o jogo que morreu aberto deixa anotado onde estava; memoria) o que fica guardado no menu e na partida, em MB.

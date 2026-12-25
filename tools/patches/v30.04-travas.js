@@ -1,10 +1,10 @@
-/* v30.03: o jogo não trava mais sem volta. Uso, na raiz e em cima da v30.02: node tools/patches/v30.03-travas.js index.html [versão]
+/* v30.04: o jogo não trava mais sem volta. Uso, na raiz e em cima da v30.03: node tools/patches/v30.04-travas.js index.html [versão]
    1) Partida espera (sozinho) enquanto noir/motor.js recupera a imagem; se o navegador parar de chamar o laço, ele é chamado de novo.
    2) Folhas do zumbi antigo só existem quando alguém usa o desenho antigo (eram uns 120 MB parados em todo celular).
    3) Sons do banco guardados em 32 kHz e mono no celular. O resto da versão está direto em noir/ (motor, boneco, ponte, cinema, menu, caixa). */
-const fs = require("fs"), alvo = process.argv[2] || "index.html", V = process.argv[3] || "30.03"; let s = fs.readFileSync(alvo, "utf8");
+const fs = require("fs"), alvo = process.argv[2] || "index.html", V = process.argv[3] || "30.04"; let s = fs.readFileSync(alvo, "utf8");
 const rep = (a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error("esperava 1, achei " + n + ": " + a.slice(0, 90)); s = s.replace(a, () => b); };
-rep("const QZ_VERSION='30.02';", "const QZ_VERSION='" + V + "';");
+rep("const QZ_VERSION='30.03';", "const QZ_VERSION='" + V + "';");
 s = s.replace(/const QZ_NOTE='[^']*';/, () => "const QZ_NOTE='O jogo parou de travar: a imagem volta sozinha e ele gasta bem menos memória';");
 
 // ---------- 1. laço ----------
@@ -12,7 +12,7 @@ s = s.replace(/const QZ_NOTE='[^']*';/, () => "const QZ_NOTE='O jogo parou de tr
   let l = s.slice(i, f); if (l.split("requestAnimationFrame(loop);").length !== 4) throw new Error("laço mudou"); l = l.split("requestAnimationFrame(loop);").join("LOOPID = requestAnimationFrame(loop);");
   const a = "    if (S.hitStop > 0) S.hitStop -= dt;\n"; if (l.split(a).length !== 2) throw new Error("hitStop"); l = l.replace(a, "    if (window.IMAGEM_FORA && !ONL.live()) { // sem imagem ninguém apanha no escuro; no online o mundo não para\n    } else if (S.hitStop > 0) S.hitStop -= dt;\n");
   s = s.slice(0, i) + "let LOOPID = 0;\n" + l + s.slice(f); }
-rep("// v29.28: no online, aba escondida ou janela coberta", `// v30.03: ao voltar para o jogo, às vezes o iPhone não chama mais o laço e tudo fica parado. Com a tela à vista e 1,5 s sem quadro, chama de novo
+rep("// v29.28: no online, aba escondida ou janela coberta", `// v30.04: ao voltar para o jogo, às vezes o iPhone não chama mais o laço e tudo fica parado. Com a tela à vista e 1,5 s sem quadro, chama de novo
 setInterval(() => {
   if (document.hidden || !last || performance.now() - last < 1500) return;
   cancelAnimationFrame(LOOPID);
