@@ -16,7 +16,7 @@
     bJump: ico('<path d="M12 20V6M6 11.500L12 5.500l6 6"/>'),
     bRev: ico('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/><path d="M12 10v5M9.500 12.500h5"/>'),
     acao: ico('<path d="M9 12V5.200a1.500 1.500 0 0 1 3 0V11M12 10.500a1.500 1.500 0 0 1 3 0v1M15 11.300a1.500 1.500 0 0 1 3 0V15c0 3.500-2.300 5.800-5.600 5.800-2.700 0-4.200-1.200-5.400-3.300l-2.200-3.800c-.7-1.300 1-2.300 2-1.200L9 14.500"/>'),
-    pausa: ico('<path d="M9 6v12M15 6v12"/>'), mapa: ico('<path d="M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13"/>')
+    pausa: ico('<path d="M9 6v12M15 6v12"/>'), radio: ico('<path d="M8 8V2M6 8h12v13H6zM9 11h6v4H9zM9.500 18h1M13.500 18h1"/>')
   };
   const st = document.createElement("style"); st.textContent = `
 #nhDica,#nhGran,#nhArma .sl button{font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit}#nhGran,#nhArma .sl button{background:none;border:0;padding:0;text-shadow:inherit}#nhGran{font-size:14px}#nhArma .sl button{border-bottom:1px solid #0000;padding-bottom:3px}
@@ -60,17 +60,17 @@ body.tq.tqMin #nhLeg{width:calc(206px*var(--k))}
 body.tq #nhDica{pointer-events:auto;touch-action:none}body.tq #nhDica *{pointer-events:none}
 body.tq.noir #hud #topC{top:calc(70px + var(--sat,0px))}body.tq.noir #hud #topC #pickList:not(.hidden),body.tq.noir #hud #topC #pickList:not(.hidden) *{visibility:visible!important;pointer-events:auto!important}
 body.tq.noir #hud #onSay{left:auto;right:var(--tqR);top:calc(40px + 38px*var(--k) + var(--sat,0px));align-items:flex-end}body.tq.noir #hud #onSay>button{width:auto;padding:0 8px;height:26px}body.tq #vanP nav{bottom:calc(54px*var(--k) + var(--tqB))}body.tq:has(#bRev:not(.hidden)) #nhRumo.e{display:none!important}body.tq #nhGran .ser{display:none}
-body.tq.hudEditing #strip,body.tq.hudEditing #topC,body.tq.hudEditing #nokia,body.tq.hudEditing #pauseBar,body.tq.hudEditing #strip *,body.tq.hudEditing #topC *,body.tq.hudEditing #pauseBar *{visibility:hidden!important}`; document.head.append(st);
+body.tq.hudEditing #strip,body.tq.hudEditing #topC,body.tq.hudEditing #pauseBar,body.tq.hudEditing #strip *,body.tq.hudEditing #topC *,body.tq.hudEditing #pauseBar *{visibility:hidden!important}`; document.head.append(st);
   // desenho novo dentro dos botões que já existem
   for (const id of ["bReload", "bSwap", "bMelee", "bNade", "bKick", "bDodge", "bSyr", "bRev"]) $(id).insertAdjacentHTML("afterbegin", IC[id]); $("bJump").insertAdjacentHTML("beforeend", IC.bJump);
   const bot = (id, nome, h, c = "tbtn") => { const b = document.createElement("button"); b.id = id; b.type = "button"; b.className = c + " tq0"; b.tabIndex = -1; b.setAttribute("aria-label", nome); b.innerHTML = h; T.append(b); return b; };
-  const ac = bot("tqAcao", "Ação", IC.acao + '<span class="tqL">USAR</span>', "tbtn hidden"), pa = bot("tqPausa", "Pausar", IC.pausa), ma = bot("tqMapa", "Mapa", IC.mapa), pu = bot("tqPula", "Adiantar a onda", "ADIANTAR ▸", "hidden"); ac.dataset.hud = "tqAcao";
+  const ac = bot("tqAcao", "Ação", IC.acao + '<span class="tqL">USAR</span>', "tbtn hidden"), pa = bot("tqPausa", "Pausar", IC.pausa), ma = bot("tqMapa", "Rádio, missões e mapa", IC.radio), pu = bot("tqPula", "Adiantar a onda", "ADIANTAR ▸", "hidden"); ac.dataset.hud = "tqAcao";
   const toque = (e) => { e.preventDefault(); e.stopPropagation(); S.input.touch = true; };
   // AÇÃO: o botão e o aviso em cima do objeto fazem a mesma coisa que o E do teclado, inclusive segurar. Quem solta é a janela: o aviso é refeito com o dedo em cima dele
   let dedo = null; const solta = (e) => { if (dedo === null || e && e.pointerId !== dedo) return; dedo = null; S.input.act = false; ac.classList.remove("on"); };
   for (const b of [ac, $("nhDica")]) b.addEventListener("pointerdown", (e) => { toque(e); dedo = e.pointerId; S.input.act = S.input.actEdge = true; ac.classList.add("on"); });
   addEventListener("pointerup", solta, true); addEventListener("pointercancel", solta, true); addEventListener("blur", () => solta());
-  pa.addEventListener("click", () => $("pauseBtn").onclick()); ma.addEventListener("click", () => $("nokia").onclick()); pu.addEventListener("click", () => { if (!$("pauseBar").classList.contains("hidden")) $("bSkip").onclick(); });
+  pa.addEventListener("click", () => $("pauseBtn").onclick()); ma.addEventListener("click", () => UI.phoneOpen()); pu.addEventListener("click", () => { if (!$("pauseBar").classList.contains("hidden")) $("bSkip").onclick(); });
   $("nhGran").addEventListener("pointerdown", (e) => { toque(e); GRAN.prox(); });
   // armas: tocar escolhe, puxar para cima larga no chão
   let puxa = null; $("nhArma").addEventListener("pointerdown", (e) => { const b = e.target.closest(".sl button"); if (!b) return; toque(e); const i = [...b.parentNode.children].indexOf(b); if (i === 2 || S.player.ws[i]) S.input.slot = i; puxa = { id: e.pointerId, y: ROTL.a ? rotPt(e.clientX, e.clientY)[1] : e.clientY, i }; });
@@ -78,7 +78,7 @@ body.tq.hudEditing #strip,body.tq.hudEditing #topC,body.tq.hudEditing #nokia,bod
   addEventListener("pointercancel", () => { puxa = null; }, true);
 
   const VERBO = { door: "ABRIR", rolo: "ABRIR", perk: "COMPRAR", buy: "COMPRAR", box: "COMPRAR", pap: "MELHORAR", shop: "LOJA", bar: "PREGAR", item: "PEGAR", revive: "LEVANTAR", casa: "ENTRAR" };
-  const ANTES = HUD_ELS.slice(), VELHOS = { topC: 1, nokia: 1, pauseBar: 1, roundBox: 1, dMid: 1, slots: 1, nadeChip: 1, pauseBtn: 1 }; let on = null, kk = "";
+  const ANTES = HUD_ELS.slice(), VELHOS = { topC: 1, pauseBar: 1, roundBox: 1, dMid: 1, slots: 1, nadeChip: 1, pauseBtn: 1 }; let on = null, kk = "";
   const poe = (e, c, v) => { if (e.classList.contains(c) !== v) e.classList.toggle(c, v); };
   /** liga e desliga o conjunto, e refaz a medida quando a tela muda */
   function ajusta() {

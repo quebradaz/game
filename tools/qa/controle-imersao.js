@@ -152,9 +152,9 @@ const names = (p) => p.evaluate(() => GPAD.rumbleLog.map((r) => r.name));
     await p.evaluate(() => { __btn(7, 0); __pad.axes[2] = 0; });
     ok(await p.evaluate(() => __fx.some(([t, q]) => t === 'trigger-rumble' && q.rightTrigger > 0)), 'xbox: tiro treme o gatilho RT');
     await p.screenshot({ path: `${OUT}/pc-5-xbox.png` });
-    // segurar VIEW abre o Okia
+    // segurar VIEW abre o rádio
     await p.evaluate(() => __btn(8, 1)); await T(900); await p.evaluate(() => __btn(8, 0)); await T(200);
-    ok(await p.evaluate(() => !$('phone').classList.contains('hidden')), 'xbox: segurar VIEW abre o Okia');
+    ok(await p.evaluate(() => !$('phone').classList.contains('hidden')), 'xbox: segurar VIEW abre o rádio');
     await p.evaluate(() => { try { UI.phoneClose(); } catch (e) {} S.mode = 'pause'; UI.show('pause'); });
     await T(400);
     await p.screenshot({ path: `${OUT}/pc-6-xbox-pausa.png` });
