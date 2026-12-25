@@ -5,8 +5,8 @@
 :root{--nmF:Jost,"Century Gothic",Futura,sans-serif;--noite:#07080c;--osso:#e9dfc6;--cinza:#a39c8c;--ouro:#d9b45a;--ambar:#c98a2e;--sangue:#c2452f;--fio:#e9dfc626;
   --fz:var(--nmF);--fy:var(--nmF);--fg:var(--nmF);--fo:var(--nmF);--fs:var(--nmF);--hf:var(--nmF);--bg:#07080c;--gold:#d9b45a;--ink:#e9dfc6;--mute:#a39c8c;--tx2:#c9bfa8;--ol:none;
   --u:clamp(12px,min(1.12vw,1.98vh),34px)}
-/* os estúdios e o criador de mapas são ferramenta de trabalho: ficam com a letra de pixel em que foram medidos */
-#stuScr,#arEst,#mzScr,#devMenu,#labPanel,#hudEdit{--fz:'Pixelzone',monospace;--fy:'Yoster','Pixelzone',monospace;--fg:'Quebrada Letreiro','Pixelzone',monospace;--fo:'Quebrada Placar','Yoster','Pixelzone',monospace}
+/* o criador de mapas é ferramenta de trabalho: fica com a letra de pixel em que foi medido */
+#mzScr,#devMenu,#labPanel,#hudEdit{--fz:'Pixelzone',monospace;--fy:'Yoster','Pixelzone',monospace;--fg:'Quebrada Letreiro','Pixelzone',monospace;--fo:'Quebrada Placar','Yoster','Pixelzone',monospace}
 html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:auto;font-smooth:auto;text-rendering:auto}
 .num,.gt{font-variant-numeric:tabular-nums}
 

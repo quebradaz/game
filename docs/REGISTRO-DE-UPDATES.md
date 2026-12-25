@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.07 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
+- Quem: dono (thread "Adaptar estúdios de armas e roupas")
+- Status: NO AR (PR #141, 25/12), publicado com ok do dono
+- O que mudou (só para admin): 1) **ESTÚDIO DE ROUPA novo:** desenha na grade do personagem de agora, com o corpo por baixo e o boneco vestido andando do lado. Faz chapéu, óculos, máscara, fone e brinco, camiseta, blusa e jaqueta, calça, calçado, costas, e frente e pescoço. Começa do zero ou de qualquer peça do jogo. Tem camadas, estampas, texto, VOLUME (põe luz e sombra sozinho), cor fixa ou que muda com a tinta spray, cor que brilha no escuro, balanço do acessório (pano, bolsa, pêndulo, mola, hélice, pluma), PNG e arquivo. 2) **ESTÚDIO DE ARMAS:** abre as armas com o desenho novo e a skin sai na partida ponto por ponto como foi desenhada, com animação. 3) TESTAR NO JOGO dos dois abre a Adega de verdade, sem valer nada na conta. 4) LOJA DO DIA com a letra nova.
+- **Vale para todos os jogadores:** peça e skin publicadas pelos estúdios aparecem no personagem novo. As peças do estúdio antigo são convertidas sozinhas; as skins de arma que já existem não mudam.
+- Online: o parceiro vê a peça do estúdio mesmo se o aparelho dele ainda não a conhecia (busca o catálogo e veste no meio da partida). Skin e arma animadas também.
+- Arquivos principais: noir/estudio-roupa.js, noir/pecas-estudio.js, noir/pinturas.js, noir/atelie.js, noir/guarda-roupa.js; tools/patches/v30.03-estudios.js + pasta; QA tools/qa/estudios-noir.js <saida> [--celular] [--so=roupa,armas,jogo] e tools/qa/multi.js --so-roupa; SQL testado em tests/integration/estudios-noir/run.sh; prints production/qa/evidence/estudios-v30.03/
+- SQL: supabase/migrations/v30_03_estudios_noir.sql — APLICADO em 2026-12-25 com ok do dono (conferido: visitante não executa nada além do catálogo). Não cria tabela nem mexe em preço, moeda ou no que já estava guardado.
+- Versão: QZ_VERSION 30.07, CACHE qz-v30.07 (feita como v30.03 e renumerada porque a 30.03, a 30.04, a 30.05 e a 30.06 saíram antes. Os arquivos guardam o número antigo: `node tools/patches/v30.03-estudios.js index.html 30.07`)
+- Pendências / cuidados: o formato da peça está no começo de noir/pecas-estudio.js; mudou medida em TAM, mudar em studio_px2 no SQL. O campo `fis` (balanço) usa a física da v30.05 (noir/balanco.js). As 150 roupas novas também abrem no estúdio como ponto de partida: pompom, borla e fita entram no desenho parados, e a barra de casaco comprido fica de fora. Roupa não tem mais quadros de animação, o balanço ficou no lugar. Projeto antigo do estúdio de armas guardado no aparelho (sem `noir`) passa só as cores para a arma nova. Com `?noir=0` abre o estúdio antigo, que não edita peça nova. tools/qa/estudio.js é do estúdio antigo. MAPA.testa ganhou `fase` (id de uma fase da campanha). Não testado em celular nem em dois aparelhos de verdade.
+
 ### v30.06 — 2026-12-25 — climas novos: neblina, ventania, cinzas e garoa, e chuva mais rara
 - Quem: dono (thread "Corrigir travamentos do jogo")
 - Status: NO AR (PR #142, 25/12), publicado com ok do dono
