@@ -31,7 +31,7 @@ body.cinema #hud,body.cinema #nh,body.cinema #hiObj,body.cinema #hiRadio,body.ci
     for (let y = 126; y < 148; y += 4) for (let x = 14; x < 46; x += 4) { q(x, y, 2, 2, "#080908"); q(x, y + 2, 2, 1, "#3f463d"); } for (const [x, y, k] of [[52, 126, "#565f54"], [62, 126, "#565f54"], [52, 135, "#565f54"], [62, 135, "#8c6a2a"]]) { q(x, y, 8, 6, "#0c0e0c"); q(x + 1, y, 6, 5, k); q(x + 1, y, 6, 1, "#8a9486"); }
     for (const [x, y] of [[8, 44], [74, 44], [8, 123], [74, 123]]) { q(x, y, 2, 2, "#0c0d0c"); q(x, y, 1, 1, "#8b9488"); } for (let i = 0; i < 46; i++) { const x = 6 + (i * 37) % 70, y = 40 + (i * 53) % 108; if (x > 9 && x < 75 && y > 46 && y < 122) continue; q(x, y, 1 + i % 3, 1, i % 2 ? "#5b645a" : "#1b1e1b"); }
     c.save(); c.translate(66, 142); c.rotate(-.5); q(-14, -4, 30, 8, "#b9ad8a"); q(-14, -4, 30, 1, "#d8cda9"); q(-14, 3, 30, 1, "#8c8264"); c.restore(); }
-  const $q = (s) => E.querySelector(s), cv = $q("canvas.f"), eFala = $q(".fala"), eRet = eWT.querySelector(".ret"), eRet2 = eWT.querySelector(".ret2"), eNome = $q(".nome"), eTit = $q(".tit"), eGat = $q(".gat"), eCap = $q(".cap"), eDica = $q(".dica");
+  const $q = (s) => E.querySelector(s); let cv = $q("canvas.f"); const eFala = $q(".fala"), eRet = eWT.querySelector(".ret"), eRet2 = eWT.querySelector(".ret2"), eNome = $q(".nome"), eTit = $q(".tit"), eGat = $q(".gat"), eCap = $q(".cap"), eDica = $q(".dica");
   // ---------- som: tudo sintetizado, na saída do jogo ----------
   const som = (() => {
     let base = null, tom = null; const saida = () => { try { const q = SFX.noirSaida && SFX.noirSaida(); return q && q.ac.state === "running" ? q : null; } catch (e) { return null; } };
@@ -74,7 +74,7 @@ body.cinema #hud,body.cinema #nh,body.cinema #hiObj,body.cinema #hiRadio,body.ci
     };
   })();
   // ---------- imagens ----------
-  const IM = {}; const img = (n) => IM[n] || (IM[n] = new Promise((k) => { const i = new Image(); i.onload = () => k(i); i.onerror = () => k(null); i.src = BASE + n + ".webp"; }));
+  const IM = {}; const img = (n) => IM[n] || (IM[n] = new Promise((k) => { const i = new Image(), t = setTimeout(() => { delete IM[n]; k(null); }, 9000); /* internet parada não prende a cena no escuro: segue só com a fala */ i.onload = () => { clearTimeout(t); k(i); }; i.onerror = () => { clearTimeout(t); k(null); }; i.src = BASE + n + ".webp"; }));
   // rosto de cada pessoa: [arquivo, x, y, lado] em fração da largura da imagem. As expressões trocam só o arquivo
   const QUEM = {
     MARCOS: { base: ["p07_marcos_vira", .42, .0, .27], boca: 0, ex: {} },
@@ -141,7 +141,9 @@ void main(){
   c+=vec3(.55,.65,.9)*F.w*(1.-d*.5); vec2 z=v-.5; c*=1.-smoothstep(.3,.95,length(z*vec2(1.,.95)))*.75; c=mix(c,c*c*1.5,F.z*.4); c+=(h(gl_FragCoord.xy+fract(M.z*7.)*91.)-.5)*.022;
   o=vec4(c*F.y,1.); }`;
   function liga() {
-    if (gl) return true; gl = cv.getContext("webgl2", { alpha: false, antialias: false }); if (!gl) return false; const s = (t, c) => { const q = gl.createShader(t); gl.shaderSource(q, c); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) console.error("cinema", gl.getShaderInfoLog(q)); return q; };
+    if (gl && !gl.isContextLost()) return true;
+    if (gl) { const c = cv.cloneNode(false); cv.replaceWith(c); cv = c; TX = {}; U = {}; } // a placa de vídeo caiu: tela nova, e as imagens da cena sobem de novo
+    gl = cv.getContext("webgl2", { alpha: false, antialias: false }); if (!gl) return false; const s = (t, c) => { const q = gl.createShader(t); gl.shaderSource(q, c); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) console.error("cinema", gl.getShaderInfoLog(q)); return q; };
     P = gl.createProgram(); gl.attachShader(P, s(gl.VERTEX_SHADER, VS)); gl.attachShader(P, s(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(P, 0, "p"); gl.linkProgram(P); gl.useProgram(P); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); for (const n of ["A", "D", "V", "W", "K", "C", "M", "F", "G", "T", "L"]) U[n] = gl.getUniformLocation(P, n); gl.uniform1i(U.A, 0); gl.uniform1i(U.D, 1); gl.uniform1i(U.V, 3); gl.uniform1i(U.W, 4); return true;
   }
   const textura = (n, i) => { if (TX[n]) return TX[n]; const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([115, 115, 115, 255])); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return TX[n] = t; };
@@ -173,7 +175,7 @@ void main(){
     const k = (CAM[q.img] || [])[3]; if (!k) return; const R = {}; await Promise.all(Object.keys(k).map((n) => Promise.all(k[n].map(async ([p, nome, x, y, w, h]) => { const I = await imgPng("cam/" + q.img + "_r_" + n + "_" + nome); if (I) (R[n] = R[n] || {})[nome] = { I, p, x, y, w, h }; }))));
     for (const n in R) { const L = Object.values(R[n]), x = Math.min(...L.map((o) => o.x)), y = Math.min(...L.map((o) => o.y)); R[n].cx = [x, y, Math.max(...L.map((o) => o.x + o.w)) - x, Math.max(...L.map((o) => o.y + o.h)) - y]; const v = document.createElement("canvas"); v.width = R[n].cx[2]; v.height = R[n].cx[3]; R[n].v = v; R[n].est = { boca: "", olho: "", k: "" }; } c.R = R; c.base = base;
   }
-  const imgPng = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = BASE + n + ".png"; });
+  const imgPng = (n) => new Promise((ok) => { const i = new Image(); setTimeout(() => ok(null), 9000); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = BASE + n + ".png"; });
   function poe(c, r) {
     const e = r.est, k = e.boca + "|" + e.olho; if (k === e.k) return; e.k = k; const [x, y, w, h] = r.cx, d = r.v.getContext("2d"); d.clearRect(0, 0, w, h); d.drawImage(c.base, x, y, w, h, 0, 0, w, h); for (const n of [e.olho, e.boca]) if (n && r[n]) d.drawImage(r[n].I, r[n].x - x, r[n].y - y);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, c.G); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, c.base.height - y - h, gl.RGBA, gl.UNSIGNED_BYTE, r.v); gl.generateMipmap(gl.TEXTURE_2D);
@@ -250,13 +252,16 @@ void main(){
     if (q.falas.length) fala(q.falas, 0); else { F.l = null; eFala.children[0].textContent = eFala.children[1].textContent = ""; } const p = V.L[V.i + 1]; if (p && p.img) { carrega(p); prepara(p); }
   }
   function passoF(now) {
-    if (!V.on) return; const dt = Math.min(.05, (now - V.last) / 1000), q = V.q; V.last = now; V.raf = requestAnimationFrame(passoF); if (!q) return; V.t += dt; som.fundo(q, F.voz && !F.voz.ended, V.L[V.i + 1]);
+    if (!V.on) return; const dt = Math.min(.05, (now - V.last) / 1000), q = V.q; V.last = now; V.raf = requestAnimationFrame(passoF);
+    if (gl.isContextLost()) { V.caiu = (V.caiu || 0) + dt; if (V.troca || V.caiu < .4) return; if (V.caiu > 8) return acaba(); if (liga()) { V.caiu = 0; V.i--; V.q = null; F.l = null; avanca(); } return; } V.caiu = 0; if (!q) return; V.t += dt; som.fundo(q, F.voz && !F.voz.ended, V.L[V.i + 1]);
     if (q.cam3) atuaCam(q, dt); else if (q.A) atua(q, dt);
     let pronto = !V.troca && (F.l ? falaPasso(dt, 0) : 1); if (q.T && V.t < q.T && !V.pulaQ) pronto = 0;
     if (pronto && q.gatilho && !V.troca) { eGat.children[0].textContent = q.gatilho; eGat.classList.add("on"); mostraDica(""); const a = V.seg; V.seg = V.aperta ? Math.min(1, V.seg + dt / 2.2) : Math.max(0, V.seg - dt * .8); if ((V.seg * 5 | 0) > (a * 5 | 0)) som.toca("coracao"); eGat.querySelector("i").style.width = V.seg * 100 + "%"; if (V.seg < 1) pronto = 0; else mostraDica("TOQUE PARA CONTINUAR"); }
     if (pronto && !V.sai && !V.troca) V.sai = .001; if (V.sai) V.sai += dt / .42; const pr = q.preto || q.titulo ? 1 : Math.max(1 - V.t / .5, V.sai || 0); pinta(q, V.t, cl(pr, 0, 1)); if (V.sai >= 1 && !V.troca) { V.pulaQ = 0; avanca(); }
   }
-  function acaba() { if (!V.on) return; V.on = 0; cancelAnimationFrame(V.raf); som.cama(null); som.fundo(null); if (F.voz) { F.voz.pause(); F.voz = null; } F.l = null; fecha0(); for (const n in VD) { VD[n].pause(); delete VD[n]; } soltaLacos(); for (const n in TX) { gl.deleteTexture(TX[n]); delete TX[n]; } const f = V.fim; V.fim = null; if (f) f(); }
+  function acaba() { if (!V.on) return; V.on = 0; cancelAnimationFrame(V.raf); som.cama(null); som.fundo(null); if (F.voz) { F.voz.pause(); F.voz = null; } F.l = null; fecha0(); for (const n in VD) { VD[n].pause(); delete VD[n]; } soltaLacos(); for (const n in TX) { gl.deleteTexture(TX[n]); delete TX[n]; } solta0(); const f = V.fim; V.fim = null; if (f) f(); }
+  /** o filme acabou: a tela grande e as ilustrações dele não ficam ocupando memória durante a partida */
+  function solta0() { cv.width = cv.height = 2; const L = (V.L || []).flatMap((q) => [q.img, q.alt]).filter(Boolean); for (const n in IM) if (L.some((q) => n === q || n === q + "_z" || n.startsWith("cam/" + q + "_"))) delete IM[n]; V.L = null; V.q = null; }
   /** PULAR leva ao próximo momento que o jogador precisa decidir; se não há, termina */
   function pula() { if (V.on) { const j = V.L.findIndex((q, i) => i > V.i && q.gatilho); if (V.q && V.q.gatilho) return; if (j > 0) { V.i = j - 1; V.q = null; F.l = null; avanca(); } else acaba(); } else if (T.on) { F.l = null; T.pular = 1; } }
   function fecha0() { E.className = ""; [eNome, eTit, eGat, eCap].forEach((e) => e.classList.remove("on")); tiraRetrato(); eFala.children[0].textContent = eFala.children[1].textContent = ""; mostraDica(""); }

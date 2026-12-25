@@ -86,6 +86,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 - **Emenda na música.** `<audio loop>` deixa um buraco. A música do menu usa a classe `Laco`.
 - **Nomes globais ocupados:** `FORCA`, `DEG`, `TONS`, `LUZPX`, `NIT`, `soltaTudo`, `TAM`, `BONECO`, `FIGURA`, `POSES`, `ROUPAS`, `COMBATE`, `FASES`, `ARSENAL`, `CHEFEON`. Os scripts dividem o mesmo espaço, então confira antes de criar `const` no topo de um arquivo.
 
+- **O aparelho pode tirar a imagem do jogo a qualquer hora** (v30.04). Não guardar `MOTOR.gl` nem `MOTOR.cv` em const; quem cria buffer ou desenha numa textura registra o refazer em `MOTOR.aoVoltar(fn)`. Conferir com `tools/qa/travas.js`. Memória é o limite no iPhone: carregar só na hora de usar e soltar depois.
+
 ## 6. Regras de criação que não podem quebrar
 A lista toda está em `docs/REGRAS-DE-ARTE.md`. As principais:
 - O rosto, o corpo e as cores de cada personagem são fixos.
@@ -128,5 +130,5 @@ Os arquivos de origem da arte e do som (3,4 GB: folhas, camadas, geradores) est�
 > Leia `noir/CONTINUACAO.md`, `noir/docs/REGRAS-DE-ARTE.md` e `docs/REGISTRO-DE-UPDATES.md`. Abra o jogo no servidor local e confira que o menu, o prólogo e um capítulo funcionam. Depois me diga o que falta e proponha a ordem, sem mudar o jogo publicado.
 
 - **Acessórios da conta** (mochila, capa, asas, violão...): `noir/aderecos.js` desenha, `noir/guarda-roupa.js` prende no osso (`em`) e `noir/atelie.js` mostra nas prévias. Tipo novo de acessório = função nova em `T`.
-- **150 roupas novas (v30.04):** o desenho de cada peça é uma função em `tools/noir/roupas150/{chapeus,camisetas,blusas,calcas,tenis}.py`. Mudou alguma: `python3 tools/noir/roupas150/monta.py` (junta nos atlas de `pecas/atelie` e `pecas/corpo` e escreve `roupas-novas.js`; rodar de novo não duplica), depois `node tools/noir/monta.js`. Para ver a folha: `python3 tools/noir/roupas150/ver.py saida.png chapeus`. Na conta a peça é `nv_<lugar>_<nome>` (ROUPA150 no index.html, campo `nv`), no ateliê é `nv-<nome>`.
+- **150 roupas novas (v30.05):** o desenho de cada peça é uma função em `tools/noir/roupas150/{chapeus,camisetas,blusas,calcas,tenis}.py`. Mudou alguma: `python3 tools/noir/roupas150/monta.py` (junta nos atlas de `pecas/atelie` e `pecas/corpo` e escreve `roupas-novas.js`; rodar de novo não duplica), depois `node tools/noir/monta.js`. Para ver a folha: `python3 tools/noir/roupas150/ver.py saida.png chapeus`. Na conta a peça é `nv_<lugar>_<nome>` (ROUPA150 no index.html, campo `nv`), no ateliê é `nv-<nome>`.
 - **Balanço:** pedaço com `fis` ("pano", "bolsa", "pendulo", "mola", "helice", "pluma") é desenhado por `balanco.js`, preso no ponto `u`,`v` do osso `em`. Sem `fis` ele é duro. O estado sai da posição de cada pessoa na tela, então vale para o parceiro online sem mandar nada pela rede. Acessório novo: passar `fis` e o ponto preso no `F.corta` de `aderecos.js`. Pontas de chapéus antigos: `PONTA` em `atelie.js`.
