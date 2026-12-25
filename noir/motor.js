@@ -185,9 +185,9 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
   }
   function some(o) { if (o) { gl.deleteFramebuffer(o.f); o.t.forEach((t) => gl.deleteTexture(t)); } }
   let cw = 0, ch = 0, cAte = 0; { const v = () => { cAte = 0; }; new ResizeObserver(v).observe(cv); addEventListener("resize", v); } // medir a tela só quando ela muda
-  function tamanho() {
+  function tamanho(fixo) {
     const dpr = Math.min(devicePixelRatio || 1, 2), ag = performance.now(); if (ag > cAte) { cw = cv.clientWidth || innerWidth; ch = cv.clientHeight || innerHeight; cAte = ag + 2000; }
-    const a = cw * dpr, b = ch * dpr, k = Math.min(1, 1080 / b) * Q.esc, w = Math.max(320, Math.round(a * k)), h = Math.max(180, Math.round(b * k));
+    const a = fixo ? fixo[0] : cw * dpr, b = fixo ? fixo[1] : ch * dpr, k = fixo ? 1 : Math.min(1, 1080 / b) * Q.esc, w = Math.max(320, Math.round(a * k)), h = Math.max(180, Math.round(b * k));
     if (w === W && h === H) return; W = w; H = h; cv.width = w; cv.height = h;
     for (const k2 in F) Array.isArray(F[k2]) ? F[k2].forEach(some) : some(F[k2]);
     const X = Q.fino || !f11 ? gl.RGBA16F : gl.R11F_G11F_B10F; F = { g: alvo(w, h, [gl.RGBA8, gl.RGBA8, gl.DEPTH_COMPONENT24], 0, 1), h: alvo(w, h, [X], 1), r: alvo(w, h, [X], 1), a: alvo(Math.ceil(w / Q.ar), Math.ceil(h / Q.ar), [gl.RGBA16F]), b: [] };
@@ -209,7 +209,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
   const Lp = new Float32Array(NL * 4), Lc = new Float32Array(NL * 4), Ld = new Float32Array(NL * 4), Sr = new Float32Array(NS * 4), Su = new Float32Array(NS * 4), Sz = new Float32Array(NS);
   // c = { cam:{x,y,d,mh,sh}, planos:[], luzes:[], corpos:[], part:[], ar:{}, atlas, t, preto }
   function desenha(c) {
-    tamanho(); const cam = [c.cam.x, c.cam.y, c.cam.d, c.cam.mh], asp = [W / H, c.cam.sh], q = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    tamanho(c.tam); const cam = [c.cam.x, c.cam.y, c.cam.d, c.cam.mh], asp = [W / H, c.cam.sh], q = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     const base = (p) => { gl.useProgram(p.p); v4(p, "uCam", cam); v2(p, "uAsp", asp); f1(p, "uTime", c.t % 1000); liga(p, "uC", F.g.t[0], 0); liga(p, "uNn", F.g.t[1], 1); liga(p, "uD", F.g.t[2], 2); };
     gl.bindVertexArray(vq); gl.disable(gl.BLEND);
     // 1
