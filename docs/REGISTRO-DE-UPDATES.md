@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.04 — 2026-12-25 — 150 roupas novas e física nos acessórios
+- Quem: dono (thread "Criar 150 roupas novas com física")
+- Status: ABERTO (branch claude/project-thread-6ldth6), esperando ok do dono
+- O que mudou: **vale para todos os jogadores:** 1) 150 peças novas, cada uma com desenho próprio: 30 chapéus e capacetes, 30 camisetas, 30 blusas, 30 calças e 30 tênis. De cada tipo, 10 comuns, 10 roxas e 10 lendárias (várias acendem no escuro). 2) Física: capa, barra de casaco, saia, cachecol e bandana voam; mochila, bag, violão, prancha e jetpack sacodem; corrente, medalha e borla pendem; asa, auréola, pompom e pluma tremem; hélice gira. Vale também para o que já existia. 3) MEU PERSONAGEM mostra as 150 com "Na loja" até a pessoa comprar.
+- Preço (proposta, o dono confirma): comuns 160 a 260 moedas, roxas 800 a 1.200 moedas, lendárias 600 Z-Coin (blusas 900). Quem está no passe de skins (skin_vip) recebe as 150 sozinho.
+- Online: cada um vê a roupa do outro balançando; nada novo vai pela rede (a física sai da posição que já chega). Checagem nova em tools/qa/multi.js --so-sala.
+- Arquivos principais: tools/patches/v30.04-roupas150.js; tools/noir/roupas150/ (os desenhos e monta.py); noir/roupas-novas.js (gerado), noir/balanco.js (física), noir/atelie.js, noir/guarda-roupa.js, noir/aderecos.js, noir/provador.js; QA tools/qa/roupas150.js <saida> [--celular] [--so=pecas,corpos,fisica,telas,jogo] e tests/integration/roupas150/run.sh; prints production/qa/evidence/roupas150-v30.04/
+- SQL: supabase/migrations/v30_04_roupas150.sql (só preços) — PENDENTE. **Aplicar só na hora de publicar:** antes disso a loja do dia sortearia peça que o jogo no ar não conhece.
+- Versão: QZ_VERSION 30.04, CACHE qz-v30.04 (a 30.03 é o PR #137, skins de arma; se a ordem mudar, renumerar com o 2º argumento do patch)
+- Pendências / cuidados: como mexer nas peças e na física está em noir/CONTINUACAO.md. Na campanha quem aparece é o Marcos, com a roupa dele; as roupas da conta aparecem no infinito, nos minigames e no online. As peças de moeda entram no sorteio da loja do dia. Os dois atlas de roupa cresceram (uns 2,3 MB a mais de memória). tools/qa/multi.js segue com os 2 erros de página ("reading 'items'") que já existem na main. Não testado em celular de verdade nem em dois aparelhos.
+
 ### v30.02 — 2026-12-24 — o jogo novo do Diego substitui o visual antigo: tudo noir, história nova, missões com a galera
 - Quem: arte, história, motor e modos do amigo (Diego, PR #131); ligado ao jogo, à conta e ao online pelo dono (thread "Ligar jogo novo ao sistema atual")
 - Status: **NO AR para todos** (PR #136, 24/12), publicado com ok do dono ("você publique o jogo, e aí eu faço os testes com ele publicado já"). Antes ficou só no endereço de teste (PRs #132 a #135); /game/teste/ agora só leva para o jogo.

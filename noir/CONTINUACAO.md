@@ -52,7 +52,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | Chefes | `viloes.js` (um por fase) `ademir.js` `agente.js` `mecha.js` `estilos.js` `golpes.js` `golpesom.js` `entradas.js` `despedidas.js` `respeito.js` `feridas.js` `lente.js` |
 | Combate | `combate.js` `dano.js` `armas.js` `acessorios.js` `mecanicas.js` |
 | Corpos e animação | `boneco.js` `poses.js` `corpos.js` `figura.js` `ator.js` `roupas.js` |
-| Criar personagem | `atelie.js` `provador.js` |
+| Criar personagem | `atelie.js` `provador.js` `roupas-novas.js` (150 peças, gerado) |
+| Física do que se leva solto | `balanco.js` (capa, mochila, corrente, asa, barra de casaco) |
 | Parceiros e lojas | `ajuda.js` `lojistas.js` `herdados.js` |
 | Modos | `menu.js` `missoes.js` |
 | Controle e som do menu | `controle.js` `menusom.js` |
@@ -127,3 +128,5 @@ Os arquivos de origem da arte e do som (3,4 GB: folhas, camadas, geradores) est�
 > Leia `noir/CONTINUACAO.md`, `noir/docs/REGRAS-DE-ARTE.md` e `docs/REGISTRO-DE-UPDATES.md`. Abra o jogo no servidor local e confira que o menu, o prólogo e um capítulo funcionam. Depois me diga o que falta e proponha a ordem, sem mudar o jogo publicado.
 
 - **Acessórios da conta** (mochila, capa, asas, violão...): `noir/aderecos.js` desenha, `noir/guarda-roupa.js` prende no osso (`em`) e `noir/atelie.js` mostra nas prévias. Tipo novo de acessório = função nova em `T`.
+- **150 roupas novas (v30.04):** o desenho de cada peça é uma função em `tools/noir/roupas150/{chapeus,camisetas,blusas,calcas,tenis}.py`. Mudou alguma: `python3 tools/noir/roupas150/monta.py` (junta nos atlas de `pecas/atelie` e `pecas/corpo` e escreve `roupas-novas.js`; rodar de novo não duplica), depois `node tools/noir/monta.js`. Para ver a folha: `python3 tools/noir/roupas150/ver.py saida.png chapeus`. Na conta a peça é `nv_<lugar>_<nome>` (ROUPA150 no index.html, campo `nv`), no ateliê é `nv-<nome>`.
+- **Balanço:** pedaço com `fis` ("pano", "bolsa", "pendulo", "mola", "helice", "pluma") é desenhado por `balanco.js`, preso no ponto `u`,`v` do osso `em`. Sem `fis` ele é duro. O estado sai da posição de cada pessoa na tela, então vale para o parceiro online sem mandar nada pela rede. Acessório novo: passar `fis` e o ponto preso no `F.corta` de `aderecos.js`. Pontas de chapéus antigos: `PONTA` em `atelie.js`.
