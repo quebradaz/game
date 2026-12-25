@@ -30,7 +30,7 @@ window.CASAS = (() => {
   C.perto = (p, cand) => {
     if (!vale() || C.tr || Math.abs(p.y - G0) > 20) return; const px = p.x * K;
     if (C.at) { const h = C.at, f = guarda(h); const aj = gente(h) && AJUDA.perto(h, px); if (aj) cand({ k: "casa", a: "solta", id: aj.id }, aj.d); if (!gente(h)) COISA[h.n].forEach(([k], i) => { const d = Math.abs(px - lugar(h, i)); if (!f[i] && d < 34) cand({ k: "casa", a: "pega", i, t: k, id: arma(h, i) }, d); }); const d = Math.abs(px - h.porta); if (d < 34) cand({ k: "casa", a: "sai" }, d + 6); return; }
-    for (const v of F().VAOS.values()) if (v.k === "porta" && S.t - v.t < .5 && pode(v)) { const d = Math.abs(px - v.x); if (d < 30) cand({ k: "casa", a: "entra", v }, d); }
+    for (const v of F().VAOS.values()) if (v.k === "porta" && S.t - v.t < .5 && pode(v)) { const d = Math.abs(px - v.x); if (d < 30) cand({ k: "casa", a: "entra", v }, criado() ? d + 60 : d); /* no mapa do criador, o que o autor pôs na frente da porta ganha dela */ }
   };
   C.info = (it) => it.a === "solta" ? { icon: "hand", top: AJUDA.GENTE[it.id].nome, main: "CHAMAR PARA IR JUNTO", price: null } : it.a === "pega" ? it.t === "arma" ? { icon: it.id, top: "ARMA ESCONDIDA", main: "PEGAR " + WEAP[it.id].name, price: null, rk: "blue" } : { icon: "door", top: ROT[it.t][0], main: ROT[it.t][1], price: null } : { icon: "door", top: it.a === "sai" ? C.at ? NOME[C.at.n] : "" : NOME[it.v.casa], main: it.a === "sai" ? "SAIR PARA A RUA" : "ENTRAR", price: null };
   C.prompt = (it) => { const q = C.info(it); return q.top + " · <b>" + q.main + "</b>"; };

@@ -38,6 +38,8 @@ for (const [id, q] of cat) {
   const n = id.slice(2), t = troca[n], f = t ? /\//.test(t) ? t : acha(t) : acha(n); if (!f) continue;
   const [w, h] = mede(f); V[n] = { f, w, h, o: q.o, oy: q.oy, ...forma(f), ...(t ? {} : corte(q, w, h)) };
 }
+// poste: a conta de cima não acha o cano, porque a pintura é gasta. Trecho liso que cresce quando o autor estica, em linhas da arte
+for (const [n, a, b] of [["poste", 137, 160], ["poste-simples", 145, 172], ["poste-trafo", 216, 252]]) V[n].my = [a, b];
 // ---- peças novas: [id, nome, aba, arquivo (vazio = novas-grande/id), campos]
 const N = [], poe = (id, nome, aba, f, x = {}) => { f = f || acha(id); const [w, h] = mede(f), q = cat.get("n-" + id); N.push(Object.assign({ id: "nz-" + id, nome, aba, f, w, h }, forma(f), q ? corte(q, w, h) : null, q && q.faixa ? { faixa: 1 } : null, q && q.wm && !q.faixa ? { cresce: 1, cor: q.cor } : null, q && q.parede ? { parede: 1 } : null, q && q.tras && !q.faixa ? { tras: 1 } : null, q && q.luz ? { luz: q.luz } : null, x)); };
 const nome = (id) => cat.get("n-" + id).nome, lista = (aba, s, x) => s.split(" ").forEach((id) => poe(id, nome(id), aba, "", x));
@@ -45,6 +47,7 @@ lista("n-abrigo", "radio-amador fogareiro cama-papelao galoes-agua bau-mantiment
 lista("n-abrigo", "quadro-pistas riscos-dias santo-nicho ventilador-exaustor ar-cond-ferrugem caixa-luz-gato");
 poe("mesa-dobra", "Mesa dobrável", "n-abrigo", "pecas/etapas/mesa-dobra.png"); poe("caixa-ferramenta", "Caixa de ferramentas", "n-abrigo", "pecas/etapas/caixa-ferramenta.png"); poe("cadeira-nenem", "Cadeira da Dona Neném", "n-abrigo", "pecas/etapas/cadeira-nenem.png"); poe("cartolina", "Cartolina na parede", "n-abrigo", "pecas/etapas/cartolina.png", { parede: 1 });
 lista("n-rua", "latao-fogo carrinho-mercado placa-evacuacao barreira-portas cruz-beira orelhao-morto caixa-correio hidrante-quebrado poste-luz-noir semaforo-caido proto-barricada proto-kombi proto-moto proto-poste proto-tambor onibus-tombado fusca-mato caminhao-lixo viatura-batida banca-abandonada altar-rua posto-triagem palco-caixas");
+N.find((q) => q.id === "nz-proto-poste").my = [268, 300];
 for (const [id, n, f] of [["m-ambulancia", "Ambulância parada", "m_ambulancia"], ["m-cacamba", "Caçamba", "m_cacamba"], ["m-entulho", "Monte de entulho", "m_entulho"], ["m-onibus", "Ônibus parado", "m_onibus"], ["m-ponto-onibus", "Ponto de ônibus", "m_ponto-onibus"], ["m-tambores", "Tambores", "m_tambores-militar"], ["m-viatura", "Viatura", "m_viatura"], ["m-placa-rua", "Placa de rua", "m_placa-rua"], ["m-muro-gabiao", "Muro de gabião", "m_muro-gabiao"]]) poe(id, n, "n-rua", "jogo/" + f + ".png");
 poe("moto-rafael", "Moto do Rafael", "n-rua", "pecas/etapas/moto-rafael.png"); poe("bonde", "Bonde de Santa Teresa", "n-rua", "pecas/etapas/bonde.png"); poe("trem-corcovado", "Trem do Corcovado", "n-rua", "pecas/etapas/trem-corcovado.png");
 lista("n-predio", "casa-a casa-b casa-c casa-d casa-porta casa-escada escada-morro barraco-zinco bar-esquina casa-queimada cinema-fechado farmacia-saqueada igreja-tabua muro-onca");

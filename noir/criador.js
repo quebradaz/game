@@ -65,11 +65,15 @@ window.CRIA = (() => {
     for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 9) continue; const v = hsv(a[i], a[i + 1], a[i + 2]), e = Math.abs((v[0] - D[0] + 540) % 360 - 180); if (D[1] > .2 ? e < 34 && v[1] > .16 : v[1] < .28 && v[2] > .22) S.push(i); }
     return S;
   }
+  /** Pichação e peça preta: nenhum ponto tem cor, então todos trocam. */
+  const tudo = (S, d) => { if (!S.length) for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3] > 99) S.push(i); return S; };
+  /** A tinta principal da peça. Quando a arte nova tem outra cor que a do desenho antigo, vale a cor que mais aparece nela. */
+  function principal(d, de) { const S = mancha(d, de, 0); if (S.length && !de) return S; let n = 0; for (let i = 3; i < d.data.length; i += 4) if (d.data[i] > 99) n++; return S.length > n * .06 ? S : tudo(mancha(d, "", 0), d); }
   /** Troca a tinta dos pontos S pela cor pedida, guardando luz e sujeira. */
   function pinta(d, S, para) { if (!S.length) return; const a = d.data, P0 = hex(para), pc = lum(...P0), P = P0.map((v) => (pc + (v - pc) * .62) * .9), pl = lum(...P); let m = 0; for (const i of S) m += lum(a[i], a[i + 1], a[i + 2]); m = m / S.length || 1; for (const i of S) { const k = lum(a[i], a[i + 1], a[i + 2]) / m * .85; for (let c = 0; c < 3; c++) a[i + c] = Math.min(255, Math.round((pl + (P[c] - pl) * .75) * k / 6) * 6); } }
   function tingida(a, im, D, it) {
     const cor = D.cor && it.cor && it.cor !== D.cor ? it.cor : "", c1 = it.c1 || "", c2 = it.c2 || D.cor2 && it.cor2 && it.cor2 !== D.cor2 && it.cor2 || ""; if (!cor && !c1 && !c2) return im; const ch = a.f + cor + c1 + c2; let c = TINTAS.get(ch); if (c) return c; let x; [c, x] = folha(a.w, a.h); x.drawImage(im, 0, 0, a.w, a.h);
-    const d = x.getImageData(0, 0, a.w, a.h), S1 = cor || c1 ? mancha(d, cor && D.cor, 0) : [], S2 = c2 ? mancha(d, "", 1) : []; pinta(d, S1, cor || c1 || "#000000"); if (c2) pinta(d, S2, c2); x.putImageData(d, 0, 0); if (TINTAS.size > 160) TINTAS.clear(); TINTAS.set(ch, c); return c;
+    const d = x.getImageData(0, 0, a.w, a.h), S1 = cor || c1 ? principal(d, cor && D.cor) : [], S2 = c2 ? mancha(d, "", 1) : []; pinta(d, S1, cor || c1 || "#000000"); if (c2) pinta(d, S2, c2); x.putImageData(d, 0, 0); if (TINTAS.size > 160) TINTAS.clear(); TINTAS.set(ch, c); return c;
   }
   /** Divide n em pontas inteiras e miolo repetido até dar v. */
   const eixo = (n, v, k) => { if (v === n) return [[0, n, 0, n]]; const [a, b] = k || [Math.round(n * .3), Math.round(n * .7)], m = b - a, fim = n - b, o = []; if (v < n) return v <= a + fim ? [[0, n, 0, v]] : [[0, v - fim, 0, v - fim], [b, fim, v - fim, fim]]; o.push([0, a, 0, a]); let p = a; while (p < v - fim) { const l = Math.min(m, v - fim - p); o.push([a, l, p, l]); p += l; } o.push([b, fim, v - fim, fim]); return o; };
@@ -219,6 +223,18 @@ window.CRIA = (() => {
   function fundura(P, o, n, D) {
     if (o.zz) return o.zz; const ZF = P.ZF, k = (n % 60) * .05; if (o.pf > 3) return zDe(o.pf); if (o.pf || o.cam === 2) return 20; if (o.cam) return -34 + k; if (o.z <= -1000) return D.tras ? ZF - 1 : ZF + 1 + k * .2; if (D.tras || D.zona) return ZF + k * .3; if (D.parede) return ZF + 4 + k; if (D.atras) return ZF + 6 + k; return o.y < G - 4 && !D.linha ? -56 + k : -52 + k;
   }
+  /** A peça da frente está tapando alguém? Compara no plano de quem anda, que fica mais longe da câmera do que ela. */
+  function cobre(x, px, W, y, H, z) {
+    if (x.m.tela || S.mode !== "play" || H < 34) return false; const cx = (S.camX + VW / 2) * K, k = (1100 - 12) / (1100 - z), a = cx + (px - cx) * k - 6, b = cx + (px + W - cx) * k + 6;
+    const tapa = (p) => p && !p.dead && p.x * K > a && p.x * K < b && (G - p.y) * K < y + H - 9 && (G - p.y) * K + 86 > y; return tapa(S.player) || (S.bots || []).some(tapa) || S.zs.some((q) => q.state === "in" && tapa(q));
+  }
+  /** A mesma arte furada em xadrez: dá para ver quem está atrás sem a peça sumir (o motor não mistura transparência). */
+  const VAZ = new Map();
+  function vazada(q, f, nome) {
+    let v = VAZ.get(nome); if (v) return v; const im = f.hd || f.c, [c, g] = folha(im.width, im.height), d = (g.drawImage(im, 0, 0), g.getImageData(0, 0, im.width, im.height)), a = d.data, w = im.width;
+    for (let i = 3; i < a.length; i += 4) { const X = (i >> 2) % w, Y = (i >> 2) / w | 0, ponta = X < 1 || X > w - 2 || !a[i - 4] || !a[i + 4]; if (!ponta && (X >> 1) + (Y >> 1) & 1) a[i] = 0; } g.putImageData(d, 0, 0);
+    v = MOTOR.textura(c); if (VAZ.size > 40) { const k = VAZ.keys().next().value; MOTOR.gl.deleteTexture(VAZ.get(k).t); VAZ.delete(k); } VAZ.set(nome, v); return v;
+  }
   function objeto(P, o, n, x) {
     const D = O[o.t]; if (D.marca) return; if (/^(beco|escadaria)$/.test(o.t) && x.s.fora && x.s.itens.some((q) => (q.k === "saida" || q.k === "teto") && Math.abs(q.x - o.x) < 40)) return; if (x.e && !x.e.vivo) return; if (D.linha) return linha(P, o, x, D); if (D.pz) return poeObra(P, o, D, x.sobe); if (D.vivo && !D.arte) return vivo(P, o, n, x, D);
     const f = MAPA.figObj(o), W = f.hd ? f.hd.width : f.w * K, H = f.hd ? f.hd.height : f.h * K, ex = x.e ? x.e.x - x.r.x0 : o.x, ey = x.e && x.e.y != null ? x.e.y - (o.y + MAPA.pe(o)) : 0, px = ex * K - W / 2, topo = D.parede ? o.y : o.y + f.oy, y = (G - topo - ey) * K - H + x.sobe, z = fundura(P, o, n, D), X = P.X; if (!P.ve(X + px, W, z)) return;
@@ -226,6 +242,7 @@ window.CRIA = (() => {
     if (D.soChao) { const h = Math.min(120, H * 1.6), z0 = o.zz || -46; P.L.push({ tex: q, o: [X + px, y < 3 ? .6 : y + .6, z0], u: [W, 0, 0], w: [0, 0, h], n: [0, 1, 0], uv: o.vira ? [1, 1, 0, 0] : [0, 1, 1, 0], cor: c || [.95, .95, .95, 0], rug: .85 }); return; }
     const apaga = x.off && D.luz; if (apaga) c = [.5, .5, .55, 0]; const vol = !D.parede && !D.tras && !D.atras && !D.zona && W < 300 && !PLANA.test(o.t.replace("nz-", "")) && f.hd;
     if (o.fio && D.parede) fios(P, o, f, x.s, z);
+    if (o.pf > 3 && cobre(x, X + px, W, y, H, z)) { const v = vazada(q, f, nome); P.L.push(P.plano(v, X + px, y, z, { w: W, h: H, vira: o.vira, p: c ? { cor: c } : {} })); return; }
     if (o.t === "nz-poste-luz-noir" || D.tras && P.PORTA_DE[nome] && !o.vira && Math.abs(y) < 2 && (!o.zz || Math.abs(o.zz - P.ZF) < 1) && !o.tm) { if (D.tras) { P.fachada(nome, px); const p = P.PORTA_DE[nome]; for (const v of PONTE.F.VAOS.values()) if (v.casa === nome && Math.abs(v.x - X - px - p[0] - p[1] / 2) < 2) v.fecha = o.fecha || 0; return; } }
     if (Math.abs(W - q.w) > 1 || Math.abs(H - q.h) > 1) { P.L.push(P.plano(q, X + px, y, z, { w: W, h: H, vira: o.vira, p: c ? { cor: c } : {} })); return; }
     if (vol && y + H > 6) P.caixa(nome, px, z, cl(W * .3, 8, 26), { y, vira: o.vira ? 1 : 0, cor: c || void 0 }); else P.p(nome, px, z, { y, vira: o.vira ? 1 : 0, cor: c || void 0, off: apaga ? 1 : 0 });
@@ -336,5 +353,5 @@ window.CRIA = (() => {
   const tapa = (o) => prof(o) > -46 && !/poste/.test(o.t);
   /** A fachada tem cômodo por dentro e está inteira no lugar dela? */
   const temCasa = (o) => { const D = O[o.t], n = D && D.tras && D.arte && nomeTex(MAPA.figObj(o)); return !!(n && window.CASAS && CASAS.SALA[n] && !o.vira && !o.tm && !o.ew && !o.eh && (!o.zz || F() && Math.abs(o.zz - F().ZF) < 1)); };
-  return { temCasa, get fundoZ() { return F() ? F().ZF : -76; }, tapa, ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
+  return { temCasa, get fundoZ() { return F() ? F().ZF : -76; }, tapa, ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, get furadas() { return [...VAZ.keys()]; }, arte, gasto, conteudo, IMG };
 })();
