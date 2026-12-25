@@ -291,6 +291,14 @@ async function player(b, uid, size, mobile) {
       ok(v[0] === v[1] && JSON.parse(v[1])[0] === 4 + slot && (slot || /#/.test(v[1])), 'o outro vê a troca do ' + n + ' em menos de 1 s ' + v.join(' / '));
       await wait(1500);
       ok(await visto(outro, slot) === v[0], 'e a troca não volta atrás quando a sala atualiza pelo servidor');
+      // v30.14: o corpo é de MEU PERSONAGEM (aberto pelo vestiário) e a roupa é da conta; o outro vê os dois juntos
+      const ap = (q, i) => q.evaluate((i) => { const m = ONL.st.L.members.find((x) => x.slot === i), o = m && m.no; return o ? [o.corpo, o.cabelo, o.camiseta, o.blusa, o.calca, o.chapeu].join() : ''; }, i), ap0 = await ap(outro, slot);
+      await p.click('#lbPers'); await wait(600);
+      await p.evaluate(() => { document.querySelector('#vstScr [data-t="corpo"]').click(); PROVADOR.aba('corpo'); [...document.querySelectorAll('#qzPr .gr .it')].find((q) => /gordo/.test(q.textContent)).click(); PROVADOR.aba('cabelo'); [...document.querySelectorAll('#qzPr .gr .it')].find((q) => /Moicano$/.test(q.textContent)).click(); });
+      await wait(300); await p.evaluate(() => PROVADOR.fecha()); await pronto(p); await wait(900);
+      const ap1 = await ap(outro, slot), roupa = (t) => t.split(',').slice(2).join();
+      ok(/^gordo,c-moicano,/.test(ap1) && roupa(ap1) === roupa(ap0) && ap1 === await ap(p, slot), 'o outro vê o corpo novo do ' + n + ' com a mesma roupa ' + ap0 + ' / ' + ap1);
+      await outro.screenshot({ path: path.join(OUT, 'sala-corpo-novo-do-' + n + '.png') });
     }
     for (const [p, n] of nome) await p.screenshot({ path: path.join(OUT, 'sala-' + n + '-depois.png') });
     // tocar no próprio boneco também abre; HABILIDADES e ESC voltam para a sala

@@ -25,14 +25,16 @@
 
 ## Entradas (mais nova primeiro)
 
-### 2026-12-25 — teste de dois jogadores: Observador e erro "reading 'items'" (sem versão de jogo)
-- Quem: dono (thread "Ligar jogo novo ao sistema atual")
-- Status: ABERTO (PR #146, branch claude/project-thread-i6ii1p)
-- O que mudou: **nada no jogo.** O jogo já mandava a troca de fase e os espinhos do Observador para o convidado; o teste é que chamava o Seu Ademir no lugar dele, porque hoje ele é o chefe da Adega. O erro "reading 'items'" vinha do servidor falso do teste, que não respondia à loja do dia.
-- Arquivos principais: tools/qa/multi.js
+### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
+- Quem: dono (thread "Separar roupas do meu personagem")
+- Status: NO AR (PR #149, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** 1) MEU PERSONAGEM só tem rosto, corpo e tatuagem, cabelo e barba, com as cores e o desenho na pele. Mostra a pessoa com a roupa de base; VER COM A ROUPA mostra vestida. 2) Roupa e acessório: escolhe no VESTIÁRIO (voltou ao menu), que mostra o que a pessoa tem, e compra na LOJA. O vestiário ganhou os atalhos ROSTO E CORPO e LOJA. 3) Trocar de roupa não muda mais o rosto e o corpo. 4) LOJA: provador bem maior, que chega perto da parte do corpo onde a peça fica (cabeça, rosto, pescoço, peito, costas, cintura, pernas, pés), com CORPO INTEIRO para afastar; miniaturas maiores. Vale também em LENDÁRIOS: tocar no cartão prova a peça.
+- **Quem já jogava:** mantém o corpo que montou e passa a vestir a roupa da conta. Peça grátis que só existia em MEU PERSONAGEM (uniformes e fantasias, luvas, cotoveleiras, joelheiras, alguns chapéus e máscaras, desenho em cima da roupa) não dá mais para escolher; o dono decidiu vender essas peças na LOJA por moedas normais, e isso vem na próxima versão. Nada comprado muda.
+- Online: o parceiro vê o corpo de MEU PERSONAGEM com a roupa da conta (mensagem "lk" de sempre); checagem nova em tools/qa/multi.js --so-sala.
+- Arquivos principais: tools/patches/v30.14-roupa-no-vestiario.js; noir/provador.js, noir/guarda-roupa.js (CORPO, meu, confere), noir/manequim.js (perto, PERTO), noir/menus.js; QA tools/qa/roupa-vestiario.js <saida> [--celular] [--pequeno]; prints production/qa/evidence/roupa-vestiario-v30.14/
 - SQL: nenhum
-- Versão: não muda (jogo continua 30.13)
-- Pendências / cuidados: erro de página no multi.js agora é problema de verdade. "robô vira aliado" ainda falha às vezes por tempo. Teste que chama spawnBoss() e quer um chefe certo tem que fixar VILOES.tipo antes.
+- Versão: QZ_VERSION 30.14, CACHE qz-v30.14 (30.13 é o PR #148)
+- Pendências / cuidados: a marca `noirRoupaConta` no aparelho agora começa com "2"; sem o "2" é de antes desta versão e é convertida uma vez. O perfil visto por outro jogador (fora da sala) mostra a roupa com o corpo da conta, não o de MEU PERSONAGEM (já era assim: o servidor não guarda esse corpo no perfil). Não testado em celular de verdade nem em dois aparelhos.
 
 ### v30.13 — 2026-12-25 — o HUD da partida não fica mais por cima do menu
 - Quem: dono (thread "Corrigir HUD presa no menu"), que mandou o print
@@ -44,6 +46,15 @@
 - SQL: nenhum
 - Versão: QZ_VERSION 30.13, CACHE qz-v30.13
 - Pendências / cuidados: a classe `noir` no body quer dizer "partida na tela". Não testado em iPhone de verdade. tools/qa/multi.js segue com os 2 erros de página ("reading 'items'") que já existem na main.
+
+### 2026-12-25 — teste de dois jogadores: Observador e erro "reading 'items'" (sem versão de jogo)
+- Quem: dono (thread "Ligar jogo novo ao sistema atual")
+- Status: ABERTO (PR #146, branch claude/project-thread-i6ii1p)
+- O que mudou: **nada no jogo.** O jogo já mandava a troca de fase e os espinhos do Observador para o convidado; o teste é que chamava o Seu Ademir no lugar dele, porque hoje ele é o chefe da Adega. O erro "reading 'items'" vinha do servidor falso do teste, que não respondia à loja do dia.
+- Arquivos principais: tools/qa/multi.js
+- SQL: nenhum
+- Versão: não muda (só o teste)
+- Pendências / cuidados: erro de página no multi.js agora é problema de verdade. "robô vira aliado" ainda falha às vezes por tempo. Teste que chama spawnBoss() e quer um chefe certo tem que fixar VILOES.tipo antes.
 
 ### v30.12 — 2026-12-25 — skins de arma animadas maiores no ARMÁRIO e na mão
 - Quem: dono (thread "Criar 20 skins para cada arma"); ele viu no iPhone que estavam pequenininhas
