@@ -27,7 +27,7 @@
 
 ### v30.09 — 2026-12-25 — 46 skins animadas de arma, lendárias, só por Z-Coin
 - Quem: dono (thread "Criar 20 skins para cada arma")
-- Status: NO AR (PR #NN, 25/12), publicado com ok do dono ("pode subir todas")
+- Status: NO AR (PR #143, 25/12), publicado com ok do dono ("pode subir todas")
 - O que mudou: **para todos os jogadores:** 46 skins que se mexem, cada uma nas 40 armas, na aba nova ANIMADAS do ARMÁRIO. Tem gore e zumbi (AÇOUGUE DO ZUMBI, SIMBIONTE, PLANTA CARNÍVORA, FORMIGUEIRO...), geek (CHUVA DE CÓDIGO, LABIRINTO, BLOCOS, PORTAL, TELA AZUL...) e festa (FOGOS, PIPA VOADORA, AQUÁRIO, OURO LÍQUIDO...). Algumas têm partes que saem da arma: olhos, asas, tentáculos, fogo. Todas são lendárias e só saem por Z-Coin: 300 cada, e o que faltar de uma classe por no máximo 900. Mesma compra das lendárias da v30.08 (segundo toque para confirmar).
 - Só desenho: dano, mira e tamanho da arma não mudam. Com a violência desligada não pinga sangue. Nada pisca mais de 3 vezes por segundo.
 - Peso: nenhuma imagem nova. Só a arma que está na mão se mexe; a das costas, a do chão e as miniaturas ficam paradas. 36 quadros por volta de 3 s no computador, 24 no celular.
