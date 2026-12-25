@@ -27,7 +27,7 @@
 
 ### v30.05 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
 - Quem: dono (thread "Adaptar estúdios de armas e roupas")
-- Status: ABERTO (PR #NN, branch claude/project-thread-50talw), esperando ok do dono
+- Status: ABERTO (PR #141, branch claude/project-thread-50talw), esperando ok do dono
 - O que mudou (só para admin): 1) **ESTÚDIO DE ROUPA novo:** desenha na grade do personagem de agora, com o corpo por baixo e o boneco vestido andando do lado. Faz chapéu, óculos, máscara, fone e brinco, camiseta, blusa e jaqueta, calça, calçado, costas, e frente e pescoço. Começa do zero ou de qualquer peça do jogo. Tem camadas, estampas, texto, VOLUME (põe luz e sombra sozinho), cor fixa ou que muda com a tinta spray, cor que brilha no escuro, balanço do acessório (pano, bolsa, pêndulo, mola, hélice, pluma), PNG e arquivo. 2) **ESTÚDIO DE ARMAS:** abre as armas com o desenho novo e a skin sai na partida ponto por ponto como foi desenhada, com animação. 3) TESTAR NO JOGO dos dois abre a Adega de verdade, sem valer nada na conta. 4) LOJA DO DIA com a letra nova.
 - **Vale para todos os jogadores:** peça e skin publicadas pelos estúdios aparecem no personagem novo. As peças do estúdio antigo são convertidas sozinhas; as skins de arma que já existem não mudam.
 - Online: o parceiro vê a peça do estúdio mesmo se o aparelho dele ainda não a conhecia (busca o catálogo e veste no meio da partida). Skin e arma animadas também.
