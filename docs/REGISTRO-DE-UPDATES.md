@@ -27,7 +27,7 @@
 
 ### v30.03 — 2026-12-25 — HUD da Rua, menu do personagem no celular e chefe que não fica preso na porta
 - Quem: dono (thread "Ligar jogo novo ao sistema atual"); ele escolheu esta entre três imagens
-- Status: ABERTO (branch claude/project-thread-i6ii1p)
+- Status: NO AR (PR #138, 25/12), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores, no celular e no PC.** 1) Em cima, à esquerda: foto com fita (Marcos na campanha; o personagem da pessoa no infinito e nos minigames), vida como pincelada de tinta, grana e bebidas. A foto fica vermelha com pouca vida. 2) Missão num papel rasgado. 3) Onda numa faixa vermelha, com etiqueta amarela de quantos faltam ou do tempo da pausa. 4) Arma e munição numa chapa embaixo, com as outras armas e as granadas em papéis. 5) Botões do toque em papel, com o nome embaixo; AÇÃO e o que está escolhido ficam amarelos. 6) Avisos de porta e compra, chefe, van e combo no mesmo estilo.
 - **Telas de vestir no celular (noir/camarim.js, novo):** em MEU PERSONAGEM as peças e as cores apareciam cortadas, e no VESTIÁRIO as miniaturas eram quase pretas sobre preto (o jeans escuro aparecia como um boneco cinza). Agora cabem duas fileiras, as cores ficam numa linha que rola e o fundo é claro. A miniatura que sai da tela é esvaziada na hora: o iPhone tem limite de memória de canvas e passa a desenhar em branco (causa provável do "ficando invisível", não medida num iPhone).
 - **Chefe preso atrás de porta fechada:** acontecia desde a v30.02 com os chefes novos (Seu Ademir, Moacir, Toninho, Afogado, Rei Momo, Agente). Com parede no meio por meio segundo, somem na fumaça e aparecem do lado do jogador (`parede` em noir/viloes.js). QA: tools/qa/chefe-parede.js agora passa pelos dez chefes.
