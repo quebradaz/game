@@ -577,6 +577,8 @@ async function player(b, uid, size, mobile) {
     await A.evaluate(() => UI.over(false));
     await wait(2500);
     for (const p of all) await p.evaluate(() => { if (S.mode !== 'menu') ONL.backToLobby(); });
+    await wait(300);
+    for (const [p, n] of [[A, 'anfitrião'], [B, 'convidado']]) ok(await p.evaluate(() => S.mode === 'menu' && !$('lobbyScr').classList.contains('hidden') && getComputedStyle(document.getElementById('nh')).display === 'none'), n + ' volta para a sala sem o HUD da partida por cima');
     await A.waitForFunction(() => ONL.st.L.state === 'open' && ONL.st.L.members.length === 2, null, { timeout: 10000 });
     await B.waitForFunction(() => ONL.st.L.state === 'open', null, { timeout: 10000 });
     // ITENS RECEBIDOS do fim de partida: passa com Enter, como o jogador

@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.13 — 2026-12-25 — o HUD da partida não fica mais por cima do menu
+- Quem: dono (thread "Corrigir HUD presa no menu"), que mandou o print
+- Status: ABERTO (PR #NNN, branch claude/project-thread-dsz7t8)
+- O que mudou: **vale para todos os jogadores.** Ao sair da partida, a foto, a vida, a grana, a onda e as armas continuavam desenhadas por cima do menu. Agora somem na hora, saindo pela pausa, depois de cair ou no fim da partida, e voltam na partida seguinte.
+- Causa: quem liga e desliga o HUD (classe `noir` do body) é PONTE.nativa(), que só era chamada ao desenhar a partida; no menu nada é desenhado. Já era assim antes da v30.11.
+- Online: nada vai pela rede. A volta para a sala também ficou limpa para os dois (checagem nova em tools/qa/multi.js --so-sala).
+- Arquivos principais: tools/patches/v30.13-hud-menu.js; QA tools/qa/hud-menu.js <saida> [--celular]; prints production/qa/evidence/hud-menu-v30.13/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.13, CACHE qz-v30.13
+- Pendências / cuidados: a classe `noir` no body quer dizer "partida na tela". Não testado em iPhone de verdade. tools/qa/multi.js segue com os 2 erros de página ("reading 'items'") que já existem na main.
+
 ### v30.12 — 2026-12-25 — skins de arma animadas maiores no ARMÁRIO e na mão
 - Quem: dono (thread "Criar 20 skins para cada arma"); ele viu no iPhone que estavam pequenininhas
 - Status: NO AR (PR #147, 25/12), pedido do dono
