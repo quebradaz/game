@@ -13,7 +13,7 @@
 ```
 ### vXX.YY — AAAA-MM-DD — título curto
 - Quem: dono | amigo (nome do Claude/thread se quiser)
-- Status: ABERTO (PR #NN, branch tal) | NO AR (merge abc1234) | FECHADO sem publicar
+- Status: ABERTO (PR #145, branch tal) | NO AR (merge abc1234) | FECHADO sem publicar
 - O que mudou: 2 a 5 linhas, do jeito que o jogador percebe
 - Arquivos principais: tools/patches/vXX.YY-nome.js, ...
 - SQL: nenhum | supabase/migrations/vXX_YY_nome.sql — PENDENTE (quem aplica: dono) | APLICADO em AAAA-MM-DD
@@ -27,7 +27,7 @@
 
 ### v30.11 — 2026-12-25 — saiu do jogo tudo que sobrava do visual antigo
 - Quem: dono (thread "Ligar jogo novo ao sistema atual"), que pediu para eliminar os assets e o visual de antes e manter o de hoje
-- Status: NO AR (PR #NN, 25/12), publicado com ok do dono
+- Status: NO AR (PR #145, 25/12), publicado com ok do dono
 - O que mudou: **para quem joga a cara é a mesma, só fica mais leve.** O `index.html` caiu de 3,8 para 3,0 MB, o jogo abre em metade do tempo no teste (5,4 s para 2,7 s, celular simulado) e o preparo de cada mapa foi de uns 250 ms para 1 ms. Saíram: o desenho antigo de cenário, zumbis, chefes, boneco, luz, efeitos e cenas; o menu antigo que ficava escondido atrás do novo (vídeo, imagens, logo e abertura); o desenho antigo de 392 peças do criador de mapas que já têm arte nova; 1.090 arquivos de imagem e vídeo sem uso.
 - **`?noir=0` não existe mais.** Aparelho sem WebGL2, sem internet na primeira vez ou em que o desenho parou vê um aviso claro com TENTAR DE NOVO, no lugar do visual antigo.
 - Launcher do PC: fundo e novidades com imagens do jogo novo (launcher/img/, news.json).
