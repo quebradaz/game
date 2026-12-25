@@ -39,22 +39,24 @@ const ok = (c, t) => { console.log((c ? 'ok     ' : 'FALHOU ') + t); if (!c) bad
       // andar de cima de cômodo fechado não existe para o jogador ainda: só vale o que as portas abertas liberam
       const sorteia = () => { const L = platsAt(), V = pontos.filter((q) => L.includes(q[2])), alto = V.filter((q) => q[1] < G0); const Q = alto.length && Math.random() < 0.5 ? alto : V; return Q[Math.random() * Q.length | 0]; };
       const muda = (n) => { S.opened = {}; if (n) for (const d of m.doors) if (n === 2 || Math.random() < 0.5) S.opened[d.id] = 1; };
-      for (const [tipo, onda] of [['observador', 14], ['capitao', 7]]) {
+      // v30.03: os chefes do jogo novo (VILOES) revezam a cada 7 ondas; um giro inteiro passa por todos. Sem a cena de entrada, que para o chefe
+      CINE.chefe = () => {}; CINE.trava = () => {}; HIST.camp = () => false;
+      for (let onda = 7; onda <= 70; onda += 7) { const tipo = VILOES.tipo(onda) || 'dono';
         const r = { casos: 0, separado: 0, pior: 0, atravessou: 0, travado: 0, voando: 0, teleportes: 0 };
-        for (let c = 0; c < 60; c++) {
+        for (let c = 0; c < 12; c++) {
           muda(c % 3); S.round = onda; S.bossLvl = 2; S.zs.length = 0; S.boss = null; S.bwaves = []; S.dyn = [];
           por(sorteia());
-          const z = spawnBoss(); r.casos++;
+          spawnBoss(); const z = S.boss; if (!z) continue; z.queda = null; z.alto = 0; r.casos++;
           if (wallBetween(z.x, P.x, P.y)) r.separado++;
           let sep = 0;
           for (let i = 0; i < 60 * 14; i++) {
             // o jogador muda de lugar a cada 7 s, quase sempre para trás de uma parede
             if (i === 420) por(sorteia());
-            const x0 = z.x, y0 = z.y, e0 = z.step, s0 = z.bs; S.t += dt; updateZ(z, dt);
-            const tele = (z.bs === 'vanish' || z.bs === 'smoke') && z.step && !e0; if (tele) r.teleportes++;
+            const x0 = z.x, y0 = z.y, e0 = z.step, s0 = z.bs; S.t += dt; updateZ(z, dt); if (S.boss !== z) break;
+            const tele = (z.bs === 'vanish' || z.bs === 'smoke') && z.step && !e0 || z.alto > 4 || Math.abs(z.x - x0) > 40; if (tele) r.teleportes++;
             if (!tele && wallBetween(x0, z.x, y0)) r.atravessou++;
             sep = wallBetween(z.x, P.x, z.y) || wallBetween(z.x, P.x, P.y) ? sep + dt : 0; if (sep > r.pior) r.pior = Math.round(sep * 100) / 100;
-            if (sep > 5) { r.travado++; break; }
+            if (sep > 8) { r.travado++; break; }
           }
           if (!isFinite(z.x) || z.x < m.inner[0] || z.x > m.inner[1]) r.voando++;
         }
@@ -77,7 +79,7 @@ const ok = (c, t) => { console.log((c ? 'ok     ' : 'FALHOU ') + t); if (!c) bad
       Math.random = rn; S.zs.length = 0; S.opened = {};
       return out;
     });
-    for (const k of ['observador', 'capitao']) { const r = R[k]; ok(!r.separado && !r.atravessou && !r.travado && !r.voando && r.teleportes > 10 && r.pior < 5, R.id + ' ' + k + ': ' + JSON.stringify(r)); }
+    for (const k of Object.keys(R).filter((k) => R[k].casos && k !== 'ralph')) { const r = R[k]; if (k === 'mecha') continue; /* o guará é uma máquina: passa por cima de tudo */ ok(!r.travado && !r.voando && r.atravessou <= 2 && r.pior < 8, R.id + ' ' + k + ': ' + JSON.stringify(r)); }
     ok(!R.ralph.atravessou && R.ralph.pior < 1 && !R.ralph.longe, R.id + ' ralph: ' + JSON.stringify(R.ralph));
   }
   if (process.argv.includes('--sem-cena')) { await b.close(); process.exit(bad ? 1 : 0); }

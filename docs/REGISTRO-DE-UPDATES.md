@@ -25,9 +25,21 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.03 — 2026-12-25 — HUD da Rua, menu do personagem no celular e chefe que não fica preso na porta
+- Quem: dono (thread "Ligar jogo novo ao sistema atual"); ele escolheu esta entre três imagens
+- Status: NO AR (PR #138, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores, no celular e no PC.** 1) Em cima, à esquerda: foto com fita (Marcos na campanha; o personagem da pessoa no infinito e nos minigames), vida como pincelada de tinta, grana e bebidas. A foto fica vermelha com pouca vida. 2) Missão num papel rasgado. 3) Onda numa faixa vermelha, com etiqueta amarela de quantos faltam ou do tempo da pausa. 4) Arma e munição numa chapa embaixo, com as outras armas e as granadas em papéis. 5) Botões do toque em papel, com o nome embaixo; AÇÃO e o que está escolhido ficam amarelos. 6) Avisos de porta e compra, chefe, van e combo no mesmo estilo.
+- **Telas de vestir no celular (noir/camarim.js, novo):** em MEU PERSONAGEM as peças e as cores apareciam cortadas, e no VESTIÁRIO as miniaturas eram quase pretas sobre preto (o jeans escuro aparecia como um boneco cinza). Agora cabem duas fileiras, as cores ficam numa linha que rola e o fundo é claro. A miniatura que sai da tela é esvaziada na hora: o iPhone tem limite de memória de canvas e passa a desenhar em branco (causa provável do "ficando invisível", não medida num iPhone).
+- **Chefe preso atrás de porta fechada:** acontecia desde a v30.02 com os chefes novos (Seu Ademir, Moacir, Toninho, Afogado, Rei Momo, Agente). Com parede no meio por meio segundo, somem na fumaça e aparecem do lado do jogador (`parede` em noir/viloes.js). QA: tools/qa/chefe-parede.js agora passa pelos dez chefes.
+- Online: nada vai pela rede; cada um vê a sua HUD. Com o amigo caído, o papel da missão sai da frente do botão LEVANTAR.
+- Arquivos principais: noir/rua.js (novo: lugar e desenho); noir/hud.js (números; onda em duas partes e `.pl` = chapa da arma); noir/toque.js; noir/camarim.js; noir/manequim.js; noir/viloes.js; media/hud/marcos.webp; tools/patches/v30.03-hud-rua.js; QA tools/qa/toque.js; prints production/qa/evidence/hud-rua-v30.03/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.03, CACHE qz-v30.03
+- Pendências / cuidados: medidas da HUD em --r (celular = --k; PC cresce com a altura): usar `r(n)` em rua.js. O papel é pintado uma vez ao abrir e vira imagem; não usar filter nem clip-path, para não pesar no celular. Letra dos letreiros = Quebrada Letreiro. Falta conferir num iPhone de verdade.
+
 ### v30.02 — 2026-12-24 — o jogo novo do Diego substitui o visual antigo: tudo noir, história nova, missões com a galera
 - Quem: arte, história, motor e modos do amigo (Diego, PR #131); ligado ao jogo, à conta e ao online pelo dono (thread "Ligar jogo novo ao sistema atual")
-- Status: **NO AR para todos** (PR #136, 24/12), publicado com ok do dono ("você publique o jogo, e aí eu faço os testes com ele publicado já"). Antes ficou só no endereço de teste (PRs #132 a #135); /game/teste/ agora só leva para o jogo.
+- Status: **NO AR para todos** (PR #136, merge 90d4cad, 24/12), publicado com ok do dono ("você publique o jogo, e aí eu faço os testes com ele publicado já"). Antes ficou só no endereço de teste (PRs #132 a #135); /game/teste/ agora só leva para o jogo.
 - **⚠️ COMO MEXER A PARTIR DE AGORA:** depois de todo patch no index.html e de toda mudança em noir/, media/, audio/ ou icons/, rodar **`node tools/noir/monta.js`**. Ele refaz os pacotes de arte, o `?v=` dos scripts, noir/offline-lista.js e o **sw.js (que agora é gerado: não editar na mão;** a regra fica em noir/offline-sw.js e a versão sai de QZ_VERSION). Sem isso o jogador fica com arquivo velho. tools/noir/teste.js não existe mais.
 - **Na publicação, 24/12 à noite:** 1) Menus sem saída no iPhone (o dono viu no ranking): no Safari 100vh é maior que a área que aparece, e em 14 telas o VOLTAR ficava fora dela. A altura agora é `var(--tela)` (100dvh): **usar --tela, nunca 100vh, em tela nova.** noir/saida.js põe um X no canto se o botão de voltar de uma tela não couber (tela nova: pôr em TELAS). VOLTAR dos capítulos com borda e X das janelas com 44 px no toque. QA: tools/qa/saida.js. 2) Quem tinha a v30.01 passa para a nova sozinho; progresso conferido. 3) O launcher do PC baixa o jogo inteiro (menos cenas e vozes) antes de liberar o JOGAR.
 - História: o dono escolheu a do Diego em 24/12.
