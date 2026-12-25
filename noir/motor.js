@@ -2,10 +2,10 @@
 // Unidade do mundo = 1 pixel de arte (~2 cm). x para a direita, y para cima (chão = 0), z para a câmera.
 "use strict";
 const MOTOR = (() => {
-  const cv = document.getElementById("tela");
-  const gl = cv.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+  const abreGL = (c) => { const g = c.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (g) for (const n of ["EXT_color_buffer_float", "EXT_color_buffer_half_float", "OES_texture_float_linear"]) g.getExtension(n); return g; };
+  // cv e gl podem ser trocados no meio da partida: quando o aparelho tira a placa de vídeo do jogo, tudo é refeito (ver "volta da imagem")
+  let cv = document.getElementById("tela"), gl = abreGL(cv);
   if (!gl) return null;
-  gl.getExtension("EXT_color_buffer_float"); gl.getExtension("EXT_color_buffer_half_float"); gl.getExtension("OES_texture_float_linear");
   const NL = 24, NS = 10; // luzes por quadro, corpos que fazem sombra
   const V = `#version 300 es
 precision highp float; precision highp int;
@@ -23,7 +23,10 @@ float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); retur
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15; }
 `;
-  function prog(v, f) {
+  const PROGS = [];
+  /** programa de vídeo. O registro devolvido é sempre o mesmo objeto, mesmo quando a placa volta e o programa é compilado de novo */
+  function prog(v, f) { const r = Object.assign(compila(v, f), { v, f }); PROGS.push(r); return r; }
+  function compila(v, f) {
     const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, V + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) + "\n" + s.split("\n").map((l, i) => (i + 2) + ": " + l).join("\n")); return o; };
     const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, v)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, f));
     gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
@@ -169,12 +172,16 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
   c+=texture(uB,s).rgb*uF.y; c=filme(c); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06*uSat); c=mix(c*mix(vec3(.93,1.,1.06),vec3(1.05,1.,.93),smoothstep(.05,.6,l)),c,.35)*uTom;
   c=pow(c,vec3(1./2.2)); vec2 q=s-.5; c*=1.-smoothstep(.28,.95,length(q*vec2(1.,.92)))*uF.z; c+=(h12(gl_FragCoord.xy+fract(uTime*7.)*91.)-.5)*.028; o=vec4(c*uF.w,1.); }`);
   // ---------- buffers ----------
-  const vq = gl.createVertexArray(); gl.bindVertexArray(vq); const bq = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const NP = 2200, pd = new Float32Array(NP * 12), vp = gl.createVertexArray(); gl.bindVertexArray(vp); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, pd.byteLength, gl.DYNAMIC_DRAW);
+  const NP = 2200, pd = new Float32Array(NP * 12); let vq, bq, vp, bp, vf;
+  function monta() {
+  vq = gl.createVertexArray(); gl.bindVertexArray(vq); bq = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  vp = gl.createVertexArray(); gl.bindVertexArray(vp); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, pd.byteLength, gl.DYNAMIC_DRAW);
   ["b", "c", "e"].forEach((n, i) => { const l = gl.getAttribLocation(pPar.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); });
-  const vf = gl.createVertexArray(); gl.bindVertexArray(vf); gl.bindBuffer(gl.ARRAY_BUFFER, bq); { const l = gl.getAttribLocation(pFum.p, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); } gl.bindBuffer(gl.ARRAY_BUFFER, bp); ["b", "c", "e"].forEach((n, i) => { const l = gl.getAttribLocation(pFum.p, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); });
+  vf = gl.createVertexArray(); gl.bindVertexArray(vf); gl.bindBuffer(gl.ARRAY_BUFFER, bq); { const l = gl.getAttribLocation(pFum.p, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); } gl.bindBuffer(gl.ARRAY_BUFFER, bp); ["b", "c", "e"].forEach((n, i) => { const l = gl.getAttribLocation(pFum.p, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); });
   gl.bindVertexArray(vq);
+  }
+  monta();
   let W = 0, H = 0, F = {}, Q = { esc: 1, som: 6, pasAr: 10, pasR: 26, ar: 2, nl: NL, nuv: 260, fo: 8, fino: 1 }, f11 = !!gl.getExtension("EXT_color_buffer_float");
   function alvo(w, h, fmt, mip, prof) {
     const t = fmt.map((f) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, mip ? 5 : 1, f, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f === gl.DEPTH_COMPONENT24 || prof && !mip ? gl.NEAREST : mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f === gl.DEPTH_COMPONENT24 || prof && !mip ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; });
@@ -184,7 +191,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     return { f, t, w, h };
   }
   function some(o) { if (o) { gl.deleteFramebuffer(o.f); o.t.forEach((t) => gl.deleteTexture(t)); } }
-  let cw = 0, ch = 0, cAte = 0; { const v = () => { cAte = 0; }; new ResizeObserver(v).observe(cv); addEventListener("resize", v); } // medir a tela só quando ela muda
+  let cw = 0, ch = 0, cAte = 0; const olhaTela = new ResizeObserver(() => { cAte = 0; }); olhaTela.observe(cv); addEventListener("resize", () => { cAte = 0; }); // medir a tela só quando ela muda
   function tamanho() {
     const dpr = Math.min(devicePixelRatio || 1, 2), ag = performance.now(); if (ag > cAte) { cw = cv.clientWidth || innerWidth; ch = cv.clientHeight || innerHeight; cAte = ag + 2000; }
     const a = cw * dpr, b = ch * dpr, k = Math.min(1, 1080 / b) * Q.esc, w = Math.max(320, Math.round(a * k)), h = Math.max(180, Math.round(b * k));
@@ -195,13 +202,19 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.r.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, F.g.t[2], 0);
     let x = w, y = h; for (let i = 0; i < 6; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); F.b.push(alvo(x, y, [X])); }
   }
+  // toda textura fica anotada com a origem (endereço da imagem ou o canvas), para subir de novo se a placa de vídeo cair
+  let TEX = [], limpaEm = 1500; const REF = window.WeakRef ? (T) => new WeakRef(T) : (T) => ({ deref: () => T });
   function textura(img, o = {}) {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    const u = img._de, T = { t: null, w: img.width, h: img.height, de: typeof u === "string" && !/^(blob|data):/.test(u) ? u : img, o }; envia(T, img);
+    TEX.push(REF(T)); if (TEX.length > limpaEm) { TEX = TEX.filter((r) => r.deref()); limpaEm = TEX.length + 1500; } return T;
+  }
+  function envia(T, img) {
+    const o = T.o, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); if (o.mip) gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (o.rep && an) gl.texParameteri(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     const r = o.rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, r); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, r);
-    return { t, w: img.width, h: img.height };
+    T.t = t;
   }
   function atualiza(T, fonte) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, fonte); }
   const liga = (p, n, t, i) => { if (p.u[n] === undefined) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(p.u[n], i); };
@@ -209,6 +222,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
   const Lp = new Float32Array(NL * 4), Lc = new Float32Array(NL * 4), Ld = new Float32Array(NL * 4), Sr = new Float32Array(NS * 4), Su = new Float32Array(NS * 4), Sz = new Float32Array(NS);
   // c = { cam:{x,y,d,mh,sh}, planos:[], luzes:[], corpos:[], part:[], ar:{}, atlas, t, preto }
   function desenha(c) {
+    if (fora || gl.isContextLost()) { if (!fora) caiu(); return; }
     tamanho(); const cam = [c.cam.x, c.cam.y, c.cam.d, c.cam.mh], asp = [W / H, c.cam.sh], q = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     const base = (p) => { gl.useProgram(p.p); v4(p, "uCam", cam); v2(p, "uAsp", asp); f1(p, "uTime", c.t % 1000); liga(p, "uC", F.g.t[0], 0); liga(p, "uNn", F.g.t[1], 1); liga(p, "uD", F.g.t[2], 2); };
     gl.bindVertexArray(vq); gl.disable(gl.BLEND);
@@ -263,5 +277,33 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
   // mundo -> tela (0..1), para rótulos do HUD
   const naTela = (c, x, y, z) => { const w = c.d - z, k = c.d / c.mh; return [((x - c.x) * k / (innerWidth / innerHeight) / w) * .5 + .5, 1 - (((y - c.y) * k / w + c.sh) * .5 + .5)]; };
   const qualidade = (q) => { Object.assign(Q, q); W = 0; };
-  return { gl, prog, desenha, textura, atualiza, naTela, qualidade, Q, tam: () => [W, H], fim: () => { const b = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } };
+  // ---------- volta da imagem: o iPhone tira a placa de vídeo do jogo quando falta memória ou o app fica guardado. A partida espera e a cena é refeita ----------
+  let fora = 0, vez = 0, relogio = 0; const VOLTA = [], sinal = (v) => { fora = window.IMAGEM_FORA = v; aviso(); };
+  let el = null; const aviso = (t) => {
+    if (!fora) { if (el) el.remove(); el = null; return; }
+    if (!el) { el = document.createElement("div"); el.id = "nmCarga"; el.setAttribute("role", "status"); document.body.append(el); }
+    el.innerHTML = t ? "<b>A imagem não voltou</b>" : "<b>Recuperando a imagem</b><i></i>"; if (!t) return;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "ABRIR DE NOVO"; b.onclick = () => location.reload(); el.append(b);
+  };
+  function caiu() { if (fora) return; sinal(1); vez++; espera(2500, 0); }
+  /** o navegador costuma devolver a placa sozinho. Se não devolver, a tela é trocada por uma nova */
+  function espera(ms, n) { clearTimeout(relogio); relogio = setTimeout(() => { if (!fora) return; if (document.hidden) return espera(700, n); if (!gl.isContextLost()) return refaz(); if (n > 7) return aviso(1); troca(); espera(1500, n + 1); }, ms); }
+  function troca() {
+    const c = cv.cloneNode(false), g = abreGL(c); if (!g || g.isContextLost()) return; olhaTela.unobserve(cv); cv.replaceWith(c); cv = c; gl = g; cAte = 0; olhaTela.observe(cv); vigia(cv); refaz();
+  }
+  async function refaz() {
+    if (gl.isContextLost()) return; clearTimeout(relogio); if (!fora) sinal(1); const v = ++vez;
+    try {
+      f11 = !!abreExt(); for (const r of PROGS) Object.assign(r, compila(r.v, r.f)); monta(); F = {}; W = H = 0; for (const f of VOLTA) f();
+      const L = TEX.map((r) => r.deref()).filter(Boolean), I = []; for (const T of L) if (typeof T.de === "string") { T.t = null; I.push(T); } else envia(T, T.de);
+      const leva = async () => { for (let T; T = I.shift();) { const i = await deNovo(T.de); if (v !== vez) return; if (i) envia(T, i); } }; await Promise.all(Array.from({ length: 12 }, leva));
+    } catch (e) { console.error("volta da imagem", e); if (v === vez) espera(1500, 4); return; }
+    if (v === vez) { sinal(0); MOTOR.voltas++; }
+  }
+  const abreExt = () => { gl.getExtension("EXT_color_buffer_half_float"); gl.getExtension("OES_texture_float_linear"); return gl.getExtension("EXT_color_buffer_float"); };
+  const deNovo = (u, n = 0) => new Promise((ok) => { const i = new Image(), t = setTimeout(() => fim(null), 8000), fim = (r) => { clearTimeout(t); i.onload = i.onerror = null; if (r || n > 1) ok(r); else deNovo(u, n + 1).then(ok); }; i.onload = () => fim(i); i.onerror = () => fim(null); i.src = u; });
+  function vigia(c) { c.addEventListener("webglcontextlost", (e) => { if (c !== cv) return; e.preventDefault(); vez++; if (fora) espera(2500, 0); else caiu(); }); c.addEventListener("webglcontextrestored", () => { if (c === cv) refaz(); }); }
+  vigia(cv); for (const n of ["visibilitychange", "pageshow"]) (n === "pageshow" ? window : document).addEventListener(n, () => { if (!document.hidden && !fora && gl.isContextLost()) caiu(); });
+  /** aoVoltar(fn): quem cria coisa própria no gl refaz ali, com MOTOR.gl novo. fora = 1 enquanto a imagem não voltou */
+  return { get gl() { return gl; }, get cv() { return cv; }, get fora() { return !!fora; }, voltas: 0, aoVoltar: (f) => { VOLTA.push(f); }, refaz, troca, prog, desenha, textura, atualiza, naTela, qualidade, Q, tam: () => [W, H], fim: () => { const b = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } };
 })();

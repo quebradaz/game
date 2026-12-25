@@ -23,7 +23,7 @@ window.PACOTE = (() => {
   const pega = (q) => q.pr || (q.pr = traz(q).then((b) => q.b = b));
   const tem = (k) => Object.hasOwn(I.a, k), pedaco = async (k) => { const [n, o, t] = I.a[k]; const b = await pega(P[n]); return new Blob([new Uint8Array(b, o, t)], { type: TIPO[k.split(".").pop()] || "" }); };
   Object.defineProperty(HTMLImageElement.prototype, "src", { ...src, set(u) {
-    const k = chave(u); if (!k || !tem(k)) return src.set.call(this, u); const v = this._pac = {};
+    this._de = u; const k = chave(u); if (!k || !tem(k)) return src.set.call(this, u); const v = this._pac = {};
     pedaco(k).then((b) => { if (this._pac !== v) return; const w = URL.createObjectURL(b), f = () => { URL.revokeObjectURL(w); this.removeEventListener("load", f); this.removeEventListener("error", f); }; this.addEventListener("load", f); this.addEventListener("error", f); src.set.call(this, w); }, () => { if (this._pac === v) src.set.call(this, u); });
   } });
   window.fetch = (u, o) => { const k = chave(u); return k && tem(k) ? pedaco(k).then((b) => new Response(b, { status: 200 }), () => busca(u, o)) : busca(u, o); };

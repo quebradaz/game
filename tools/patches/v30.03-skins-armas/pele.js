@@ -102,6 +102,8 @@
   const FORA = ["deus", "rojao"];
   const daFolha = (k) => { const p = k.indexOf("."), s = k.slice(p + 1), g = s.endsWith("@2"), id = g ? s.slice(0, -2) : s; return M[id] ? { a: k.slice(0, p), id, g } : null; };
   ARM.pele = {
+    /** lendárias destas 20 são só por Z-Coin: cada uma e o teto do kit. Tem que bater com arm_z_shop no servidor */
+    Z: { r: 2, um: 150, kit: 450 },
     tem: (s) => !!M[s], noir, mini, lista: P.map((p) => ({ id: p[0], n: p[1], r: p[2] })),
     /** recorte da folha pintado (jogo com ?noir=0) */
     folha(k) { const f = daFolha(k); if (!f) return null; const b = ARM.corta(f.a + ".padrao"), c = f.g ? ARM.corta(f.a + ".padrao@2") || b : b; return b && c ? cobre(c, M[f.id], medida(b), c.width / b.width) : null; },

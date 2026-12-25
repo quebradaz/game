@@ -23,13 +23,14 @@ rep(`  const srvItems = () => (typeof ECO !== "undefined" ? (ECO.items || []).co
 rep(`    return srvItems().indexOf(id) >= 0 || D().wsk.indexOf(id) >= 0;`, `    return srvItems().has(id) || D().wsk.indexOf(id) >= 0;`);
 
 // ---------- catálogo e kits ----------
-rep(`    for (const e of ARM.est.filter((x) => x.arma === arma))`, `    if (ARM.pele) for (const p of ARM.pele.lista) if (ARM.q[arma + "." + p.id]) l.push({ id: p.id, n: p.n, r: p.r, preco: P.r[p.r] || 600, geral: 1 });
+rep(`    for (const e of ARM.est.filter((x) => x.arma === arma))`, `    if (ARM.pele) for (const p of ARM.pele.lista) if (ARM.q[arma + "." + p.id]) l.push({ id: p.id, n: p.n, r: p.r, preco: p.r === ARM.pele.Z.r ? ARM.pele.Z.um : P.r[p.r] || 600, z: p.r === ARM.pele.Z.r ? 1 : 0, geral: 1 });
     for (const e of ARM.est.filter((x) => x.arma === arma))`);
 rep(`    const M = ARM.meta, armas = M.classes[M.kits[k].classe].armas.filter((a) => ARM.q[a + ".kit-" + k]);
     const falta = armas.filter((a) => !ARM.tem(a, "kit-" + k));
     return { armas, falta, cheio: armas.length * M.precos.kit_skin, preco: Math.round(falta.length * M.precos.kit_skin * M.precos.kit_desconto / 10) * 10 };
   };`, `    const M = ARM.meta, K = M.kits[k], sk = ARM.kitSkin(k), um = K.pele ? M.precos.r[K.r] : M.precos.kit_skin, armas = M.classes[K.classe].armas.filter((a) => ARM.q[a + "." + sk]);
     const falta = armas.filter((a) => !ARM.tem(a, sk));
+    if (K.pele && K.r === ARM.pele.Z.r) { const Z = ARM.pele.Z; return { armas, falta, z: 1, cheio: falta.length * Z.um, preco: Math.min(falta.length * Z.um, Z.kit) }; }
     return { armas, falta, cheio: armas.length * um, preco: Math.round(falta.length * um * M.precos.kit_desconto / 10) * 10 };
   };
   /** nome da skin que o kit dá: a própria do kit ou uma das que servem em todas as armas */
@@ -41,6 +42,53 @@ rep(`    if (ARM.cut[k]) return ARM.cut[k];
     const r = ARM.q[k];`);
 
 // ---------- ARMÁRIO ----------
+// lendárias por Z-Coin: saldo no topo, preço com o ícone, dois toques para confirmar e compra no servidor (buy_arm_z)
+rep(`<span class="arCoins"><i class="ic coin"></i><b></b></span>`, `<span class="arCoins"><i class="ic coin"></i><b></b></span><span class="arCoins arZc"><i class="ic zc"></i><b></b></span>`);
+rep(`    R.querySelector(".arCoins b").textContent = (SAVE.d.coins | 0).toLocaleString("pt-BR");`, `    R.querySelector(".arCoins b").textContent = (SAVE.d.coins | 0).toLocaleString("pt-BR");
+    R.querySelector(".arZc i").style.backgroundImage = "url(" + ICON_ZC + ")";
+    R.querySelector(".arZc b").textContent = meuZ().toLocaleString("pt-BR");`);
+rep(`eq ? "EQUIPADA" : tem ? "SUA" : s.preco.toLocaleString("pt-BR") + " moedas");`, `eq ? "EQUIPADA" : tem ? "SUA" : quanto(s));`);
+rep(`(kp.preco < kp.cheio ? "<s>" + kp.cheio + "</s> " : "") + kp.preco.toLocaleString("pt-BR") + " moedas";`, `(kp.preco < kp.cheio ? "<s>" + kp.cheio + "</s> " : "") + quanto(kp);`);
+rep(`"COMPRAR \\xB7 " + sk.preco.toLocaleString("pt-BR") + " moedas";`, `"COMPRAR \\xB7 " + quanto(sk);`);
+rep(`  // compra: com conta o servidor`, `  const meuZ = () => typeof ECO !== "undefined" ? ECO.zcoin | 0 : 0, quanto = (o) => o.preco.toLocaleString("pt-BR") + (o.z ? " Z-Coin" : " moedas");
+  /** compra com Z-Coin: vale dinheiro de verdade, então pede um segundo toque e só acontece no servidor */
+  let certeza = null, indo = 0;
+  function compraZ(id, ids, preco, b, fim) {
+    if (indo) return;
+    if (typeof ECO === "undefined" || !ECO.srvOn()) return nega(b, "ENTRE NA SUA CONTA PRA USAR Z-COIN");
+    if (meuZ() < preco) {
+      nega(b, "FALTA " + (preco - meuZ()) + " Z-COIN");
+      // a loja de Z-Coin só abre pelo menu: no meio da partida o jogador perderia a tela do jogo
+      if (ui.from === "title" || ui.from === "profile") setTimeout(() => { if (ui.on) { msTab = "zc"; showMShop(); } }, 700);
+      return;
+    }
+    if (!certeza || certeza.id !== id || certeza.b !== b) {
+      certeza = { id, b };
+      const c = certeza, lab = b.innerHTML;
+      b.textContent = "CONFIRMAR " + preco + " Z-COIN";
+      setTimeout(() => { if (certeza === c) { certeza = null; b.innerHTML = lab; } }, 4000);
+      return;
+    }
+    certeza = null;
+    indo = 1;
+    b.disabled = true;
+    NET.rpc("buy_arm_z", { p_id: id, p_max: preco }).then((r) => {
+      indo = 0;
+      const d = D();
+      if (r && r.zcoin != null) ECO.zcoin = r.zcoin;
+      ids.forEach((q) => { if (d.wsk.indexOf(q) < 0) d.wsk.push(q); });
+      ECO.items = Array.from(new Set((ECO.items || []).concat(ids)));
+      SAVE.save();
+      sfx("buy");
+      fim();
+      if (ui.on) pinta();
+      try { ECO.refresh(); } catch (e) {}
+    }, (e) => { indo = 0; b.disabled = false; if (ui.on) pinta(); nega(b, ecoErr(e)); });
+  }
+  // compra: com conta o servidor`);
+rep(`    compra("buy_look", { p_item: id }, [id], sk.preco, b, () => { equipa(a, s);`, `    (sk.z ? (...q) => compraZ(id, ...q) : (...q) => compra("buy_look", { p_item: id }, ...q))([id], sk.preco, b, () => { equipa(a, s);`);
+rep(`    compra("buy_kit", { p_kit: ARM.kitId(k) }, ids, kp.preco, b, () => {`, `    (kp.z ? (...q) => compraZ(ARM.kitId(k), ...q) : (...q) => compra("buy_kit", { p_kit: ARM.kitId(k) }, ...q))(ids, kp.preco, b, () => {`);
+rep(`const ECO_ERR = { `, `const ECO_ERR = { PRECO_MUDOU: "O preço mudou. Abra de novo pra ver", `);
 rep(`(s.unica ? " \\xB7 \\xDANICA" : s.est ?`, `(s.unica ? " \\xB7 \\xDANICA" : s.geral ? " \\xB7 TODAS" : s.est ?`);
 rep(`      b.style.setProperty("--rc", KITC);
       b.append(h("b", "", "KIT " + M.kits[k].n), h("small", "", kp.armas.length + " skins \\xB7 " + M.classes[M.kits[k].classe].n));`,
@@ -65,7 +113,8 @@ rep(`  function equiparKit(k) {`, `  /** a mesma skin em várias armas, gravando
 rep(`<button class="btn yo arGo"></button></div>`, `<button class="btn yo arGo"></button><button class="btn alt yo arTodas hidden"></button></div>`);
 rep(`    R.querySelector(".arGo").onclick = acao;`, `    R.querySelector(".arGo").onclick = acao;
     R.querySelector(".arTodas").onclick = () => { const s = ui.skin, l = ondeCabe(s); if (!l.length) return; equipaVarias(l, s); sfx("buy"); try { UI.toast(nomeSkin(ui.arma, s) + " EM " + l.length + " ARMAS", "#ffcf3a"); } catch (e) {} pinta(); };`);
-rep(`    go.classList.toggle("poor", !tem && (SAVE.d.coins | 0) < sk.preco);`, `    go.classList.toggle("poor", !tem && (SAVE.d.coins | 0) < sk.preco);
+rep(`    go.classList.toggle("poor", !tem && (SAVE.d.coins | 0) < sk.preco);`, `    go.classList.toggle("poor", !tem && (sk.z ? meuZ() : SAVE.d.coins | 0) < sk.preco);
+    if (certeza && certeza.b === go) certeza = null;
     const td = R.querySelector(".arTodas"), lt = ui.cls === "granadas" ? [] : ondeCabe(s);
     td.classList.toggle("hidden", lt.length < 2 || lt.every((q) => ARM.eq(q) === s));
     td.textContent = s === "padrao" ? "PADR\\xC3O EM TODAS" : "USAR EM " + (lt.length >= ARM.pele.armas().length ? "TODAS AS ARMAS" : lt.length + " ARMAS");`);
