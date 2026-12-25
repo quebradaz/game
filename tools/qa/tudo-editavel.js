@@ -79,7 +79,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
     }
     await foto('02-carro-e-placa-movidos');
     for (const nome of ['Carro na ducha', 'Placa LAVAGEM COMPLETA']) {
-      const a = await acha(nome); await toca(await tela(a.x + a.px, a.y));
+      const a = await acha(nome); await toca(await tela(a.x - a.px, a.y)); // pela direita: na esquerda o buraco do zumbi está na frente do carro
       const del = p.locator('#mzPainel button:visible', { hasText: /APAGAR/ }).first();
       if (await del.count()) await del.evaluate((q) => q.click()); else await p.keyboard.press('Delete');
       await p.waitForTimeout(200); ok((await acha(nome).catch(() => ({ i: -1 }))).i < 0, nome + ' apagado');
@@ -107,7 +107,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
     await E(() => { document.querySelector('#mzTeste .mzAj').click(); for (const t of ['IMORTAL', 'ABRIR TUDO']) [...document.querySelectorAll('#mzTeste button')].find((q) => q.textContent.includes(t)).click(); document.querySelector('#mzTeste .mzAj').click(); });
     for (const [i, x, y, n] of [[1, 700, 322, 'box'], [1, 700, 196, 'box-em-cima'], [3, 560, 196, 'laje']]) {
       await E(([i, x, y]) => { const M = MAPS[S.mi], r = M.rooms[i]; S.player.x = r.x0 + x; S.player.y = y - 14; S.player.vy = 0; S.player.onG = 0; S.zs && (S.zs.length = 0); }, [i, x, y]);
-      await p.waitForTimeout(1300); const py = await E(() => Math.round(S.player.y)); ok(Math.abs(py - y) < 6, n + ': fica de pé em ' + py + ' (piso em ' + y + ')'); await foto('06-jogo-' + n);
+      await p.waitForTimeout(1300); await p.waitForFunction((y) => Math.abs(S.player.y - y) < 6, y, { timeout: 15000 }).catch(() => 0); const py = await E(() => Math.round(S.player.y)); ok(Math.abs(py - y) < 6, n + ': fica de pé em ' + py + ' (piso em ' + y + ')'); await foto('06-jogo-' + n);
     }
   }
   ok(!errs.length, 'sem erro de página: ' + errs.slice(0, 3).join(' | '));
