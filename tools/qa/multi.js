@@ -32,9 +32,11 @@ let invN = 0;
 const byName = (n) => Object.keys(U).find((k) => U[k].name.toLowerCase() === String(n || '').trim().toLowerCase());
 const memberOf = (uid) => Object.values(lobbies).find((l) => l.state !== 'closed' && l.members.some((m) => m.uid === uid));
 function E(code) { const e = new Error(code); e.code = code; throw e; }
+const ROUPAS = []; // peças do estúdio de roupa (v30.03), publicadas depois de todos entrarem
 const ARMAS = [], SKINS = []; // catálogo do estúdio de armas (v29.68): começa vazio, a arma é publicada no meio da partida
 const RPC = {
   arm_weapon_catalog: () => ARMAS,
+  studio_catalog: () => ROUPAS,
   arm_catalog: () => SKINS,
   studio_is_admin: () => false,
   map_can_create: (uid) => uid === 'alfa' && process.argv.includes('--criador'), // só o anfitrião pode criar mapas, e sem ser admin
@@ -302,6 +304,12 @@ async function player(b, uid, size, mobile) {
   await B.click('#lbGo');
   if (C) await C.click('#lbGo');
   await A.waitForFunction(() => !$('lbGo').disabled, null, { timeout: 10000 });
+  // v30.03: o anfitrião veste peças do estúdio de roupa que o convidado ainda não conhece; o aparelho dele busca o catálogo e veste no parceiro
+  if (!OLD) {
+    const pecas = JSON.parse(fs.readFileSync(path.join(__dirname, '../../tests/integration/estudios-noir/envios.json'), 'utf8')).roupas; ROUPAS.push(...pecas);
+    const soR = flags.includes('--so-roupa');
+    await A.evaluate(async (soR) => { await STUDIO.fetchCatalog(); const I = LOOK.ITEMS, e = SAVE.d.eq; for (const id of ['st_teste_chapeu', 'st_teste_pe'].concat(soR ? ['st_mochila_teste'] : [])) { SAVE.d.inv.push(id); const s = LOOK.SLOTS.find((k) => k === (I[id].spot || I[id].slot)) || I[id].spot || I[id].slot; e[s] = id; } ROUPEIRO.usa(); ONL.trocou(); }, soR);
+  }
   // v29.78: no capítulo 1 da campanha o quadrinho abre antes da partida; o anfitrião pula
   await A.evaluate(() => { const iv = setInterval(() => { const q = document.querySelector('#hiHq .hqSkip'); if (q) { q.click(); clearInterval(iv); } }, 100); setTimeout(() => clearInterval(iv), 15000); });
   await A.click('#lbGo');
@@ -310,8 +318,21 @@ async function player(b, uid, size, mobile) {
   for (const p of all) await p.evaluate(() => { window.__ondas = []; if (!window.LETRA) return; const o = LETRA.onda; LETRA.onda = (n, t) => { o(n, t); __ondas.push(n + (t || '') + ' ' + document.querySelector('#banner .ltArte').getAttribute('aria-label')); }; });
   await wait(1500);
   for (const p of all) await p.evaluate(() => { hurtPlayer = ((h) => function (d, kb) { window.__hits = (window.__hits || 0) + 1; if (window.__god) return; return h(d, kb); })(hurtPlayer); window.__god = 1; });
+  if (!OLD) {
+    await B.waitForFunction(() => S.bots[0].noVisual && S.bots[0].noVisual.chapeu === 'st-teste-chapeu', null, { timeout: 20000 }).catch(() => {});
+    const r = await B.evaluate(() => { const v = S.bots[0].noVisual, d = (o) => ATELIE.quadro(o, 'para', 0).data, a = d(v), b = d({ ...v, chapeu: '', pe: 'descalco' }); let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i]) n++; return { chapeu: v.chapeu, pe: v.pe, n, ac: v.ac, meu: ATELIE.AP.chapeu }; });
+    ok(r.chapeu === 'st-teste-chapeu' && r.pe === 'st-teste-pe' && r.n > 60 && r.meu !== r.chapeu, 'convidado vê no anfitrião a roupa feita no estúdio, que não conhecia ' + JSON.stringify(r));
+    if (flags.includes('--so-roupa')) {
+      ok(r.ac.includes('st_mochila_teste') && await B.evaluate(() => ROUPEIRO.pedacos(S.bots[0].noVisual).some((q) => q.p && q.fis === 'bolsa')), 'e a mochila do estúdio, com o balanço');
+      await B.evaluate(() => { S.player.x = S.bots[0].x - 50; }); await wait(1500);
+      for (const [p, n] of [[A, 'anfitriao'], [B, 'convidado']]) await p.screenshot({ path: path.join(OUT, 'roupa-estudio-' + n + '.png') });
+      console.log(bad ? bad + ' FALHAS' : 'TUDO OK'); await b.close(); process.exit(bad ? 1 : 0);
+    }
+  }
   // v29.97: ninguém vem com o cinto marrom no corpo, nem na própria tela nem na do parceiro
   for (const p of all) ok(await p.evaluate(() => !RIG_CUR.eq.belt && ONL.st.L.members.every((m) => !LOOK.eqItems(m.eq || {}, SAVE.d.look).belt)), 'sem cinto no corpo do jogador e do parceiro');
+  // v30.07: a agenda do clima sai da semente da sala: todos com o mesmo clima em cada onda, e o desenho novo usa o que a agenda diz
+  if (all[0] && await A.evaluate(() => !!window.CLIMA)) { const c = await Promise.all(all.map((p) => p.evaluate(() => JSON.stringify([FXV.st.plan.slice(1, 30), FXV.st.wx, CLIMA.agora()[0]])))); ok(c.every((v) => v === c[0]) && JSON.parse(c[0])[1] === JSON.parse(c[0])[2], 'mesmo clima para todos, onda a onda: ' + c[0].slice(0, 110)); }
   for (const p of all) await p.evaluate(() => skipPause());
   await A.waitForFunction(() => S.round >= 1 && !S.buyPhase.active, null, { timeout: 8000 });
   // v29.92: anfitrião numa ponta do mapa e o resto na outra. Ninguém pode ver zumbi sumir da tela, e a horda se divide por pessoa

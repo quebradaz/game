@@ -25,17 +25,40 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.06 — 2026-12-25 — 20 skins novas que servem em todas as armas, com kits; lendárias por Z-Coin
+### v30.08 — 2026-12-25 — 20 skins novas que servem em todas as armas, com kits; lendárias por Z-Coin
 - Quem: dono (thread "Criar 20 skins para cada arma")
-- Status: ABERTO (PR #137, branch claude/project-thread-px4j1a); publicação e preços com ok do dono em 25/12
+- Status: NO AR (PR #137, 25/12), publicado com ok do dono, que também aprovou os preços
 - O que mudou: **para todos os jogadores:** 1) 20 skins novas, cada uma em todas as 40 armas (VAI FALAR COM DEUS e ROJÃO 12 TIROS entram no ARMÁRIO pela primeira vez). Comuns: CALÇADÃO, AZULEJO, XADREZ DE BOTECO, TIJOLINHO, CAIXOTE DE FEIRA, REMENDO. Raras: ONÇA-PINTADA, COBRA-CORAL, PLACA-MÃE, TEIA, TROVOADA, ESCAMA DE DRAGÃO, VACA LOUCA, CARTA MARCADA. Lendárias: LABAREDA, CAVEIRA DE OURO, GALÁXIA, LAVA, CRISTAL, LETREIRO DE NEON. 2) Preço escolhido pelo dono: comum 300 e rara 600 moedas, kit por classe com 20% de desconto. **As 6 lendárias só saem por Z-Coin:** 150 cada, e o que faltar de uma classe por no máximo 450. Pedem um segundo toque para confirmar; faltando Z-Coin, abre a loja (fora da partida). 3) Botão USAR EM TODAS AS ARMAS no ARMÁRIO (e PADRÃO EM TODAS).
 - As lendárias antigas, de uma arma só, continuam em 1.200 moedas.
 - Peso: nenhuma imagem nova. A skin é desenho calculado na hora de aparecer. ARM.tem parou de montar uma lista de mil itens várias vezes por quadro (pesava para quem tem muita skin).
 - Online: o parceiro vê a skin nas 40 armas (mensagem "wsk" de sempre); checagem nova em tools/qa/multi.js. Parceiro em versão antiga vê a arma padrão.
 - Arquivos principais: tools/patches/v30.03-skins-armas.js + tools/patches/v30.03-skins-armas/pele.js (ARM.pele: nome, raridade, cores e motivo de cada skin); noir/pinturas.js (pinta na arte noir); QA tools/qa/skins-armas.js <saida> [--celular] [--so=dados,armario,jogo]; tests/integration/skins-armas/run.sh; prints production/qa/evidence/skins-armas-v30.03/
 - SQL: supabase/migrations/v30_03_skins_armas.sql — APLICADO em 2026-12-25 com ok do dono (conferido: 2392 linhas em arm_z_shop, RLS ligada, anon não compra). Cria a tabela arm_z_shop (preço em Z-Coin de skin e kit de arma) e a função buy_arm_z, que cobra só o que falta e não cobra mais do que apareceu na tela. supabase/migrations/v30_06_skins_animadas.sql vai junto: só preços das skins animadas da próxima versão. As contas do passe de skins recebem tudo sozinhas (as de Z-Coin entram por skin_extras). Em 24/12, a pedido do dono, mais uma conta entrou no passe (skin_vip); são quatro.
-- Versão: QZ_VERSION 30.06, CACHE qz-v30.06 (feita como v30.03 e renumerada; os arquivos guardam o número antigo)
+- Versão: QZ_VERSION 30.08, CACHE qz-v30.08 (feita como v30.03 e renumerada; os arquivos guardam o número antigo)
 - Pendências / cuidados: skin nova = uma linha em P (pele.js) e o preço no servidor. Preço de Z-Coin: ARM.pele.Z no jogo e arm_z_shop no servidor têm que bater. Não pôr skin de arma em shop_items: aquela lista enche a loja de roupa e os baús. **Arma nova na folha ganha as 20 sozinha, mas precisa do preço delas e dos kits da classe no SQL** (o teste de integração acusa). Arma feita no estúdio, facas e granadas não têm essas skins. Kit novo em ARM.meta.kits tem `pele` (nome da skin); usar ARM.kitSkin(k), não "kit-" + k. "robô vira aliado" falhou em 1 de 2 rodadas do multi.js. Já falham na main: em tools/qa/multi.js "chefe preso na parede" e os 2 "sem erro de página"; o tiro em tools/qa/armas-novas.js; "mesa evolui" e o XP em tools/qa/hub-armas.js. Não testado em celular nem em dois aparelhos de verdade.
+
+### v30.07 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
+- Quem: dono (thread "Adaptar estúdios de armas e roupas")
+- Status: NO AR (PR #141, 25/12), publicado com ok do dono
+- O que mudou (só para admin): 1) **ESTÚDIO DE ROUPA novo:** desenha na grade do personagem de agora, com o corpo por baixo e o boneco vestido andando do lado. Faz chapéu, óculos, máscara, fone e brinco, camiseta, blusa e jaqueta, calça, calçado, costas, e frente e pescoço. Começa do zero ou de qualquer peça do jogo. Tem camadas, estampas, texto, VOLUME (põe luz e sombra sozinho), cor fixa ou que muda com a tinta spray, cor que brilha no escuro, balanço do acessório (pano, bolsa, pêndulo, mola, hélice, pluma), PNG e arquivo. 2) **ESTÚDIO DE ARMAS:** abre as armas com o desenho novo e a skin sai na partida ponto por ponto como foi desenhada, com animação. 3) TESTAR NO JOGO dos dois abre a Adega de verdade, sem valer nada na conta. 4) LOJA DO DIA com a letra nova.
+- **Vale para todos os jogadores:** peça e skin publicadas pelos estúdios aparecem no personagem novo. As peças do estúdio antigo são convertidas sozinhas; as skins de arma que já existem não mudam.
+- Online: o parceiro vê a peça do estúdio mesmo se o aparelho dele ainda não a conhecia (busca o catálogo e veste no meio da partida). Skin e arma animadas também.
+- Arquivos principais: noir/estudio-roupa.js, noir/pecas-estudio.js, noir/pinturas.js, noir/atelie.js, noir/guarda-roupa.js; tools/patches/v30.03-estudios.js + pasta; QA tools/qa/estudios-noir.js <saida> [--celular] [--so=roupa,armas,jogo] e tools/qa/multi.js --so-roupa; SQL testado em tests/integration/estudios-noir/run.sh; prints production/qa/evidence/estudios-v30.03/
+- SQL: supabase/migrations/v30_03_estudios_noir.sql — APLICADO em 2026-12-25 com ok do dono (conferido: visitante não executa nada além do catálogo). Não cria tabela nem mexe em preço, moeda ou no que já estava guardado.
+- Versão: QZ_VERSION 30.07, CACHE qz-v30.07 (feita como v30.03 e renumerada porque a 30.03, a 30.04, a 30.05 e a 30.06 saíram antes. Os arquivos guardam o número antigo: `node tools/patches/v30.03-estudios.js index.html 30.07`)
+- Pendências / cuidados: o formato da peça está no começo de noir/pecas-estudio.js; mudou medida em TAM, mudar em studio_px2 no SQL. O campo `fis` (balanço) usa a física da v30.05 (noir/balanco.js). As 150 roupas novas também abrem no estúdio como ponto de partida: pompom, borla e fita entram no desenho parados, e a barra de casaco comprido fica de fora. Roupa não tem mais quadros de animação, o balanço ficou no lugar. Projeto antigo do estúdio de armas guardado no aparelho (sem `noir`) passa só as cores para a arma nova. Com `?noir=0` abre o estúdio antigo, que não edita peça nova. tools/qa/estudio.js é do estúdio antigo. MAPA.testa ganhou `fase` (id de uma fase da campanha). Não testado em celular nem em dois aparelhos de verdade.
+
+### v30.06 — 2026-12-25 — climas novos: neblina, ventania, cinzas e garoa, e chuva mais rara
+- Quem: dono (thread "Corrigir travamentos do jogo")
+- Status: NO AR (PR #142, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** No visual novo chovia em toda noite na rua. Agora o clima muda com as ondas: limpo (perto de 40% das ondas), GAROA, CHUVA, TEMPESTADE, NEBLINA, VENTANIA (folhas e papéis voando), CINZAS (com brasas, céu alaranjado) e, só em Copacabana, AREIA. Chuva e tempestade juntas ficam em pouco mais de 10% das ondas. Relâmpago só na tempestade, junto com o trovão. Vale de dia, de tarde e de noite. Dentro de casa não cai nada.
+- Celular: menos partículas (até 170, contra 405 no computador), e a neblina, a ventania e as cinzas saem mais leves que a chuva. O computador fica completo.
+- Criador de mapas: Garoa, Neblina, Ventania e Cinzas entraram na lista de clima fixo.
+- Online: nada novo vai pela rede. O clima sai da semente da sala e da onda, igual para todos (checagem nova em tools/qa/multi.js). Sala com alguém na versão antiga mostra climas diferentes.
+- Arquivos principais: noir/clima.js (novo, window.CLIMA); noir/ponte.js; tools/patches/v30.07-climas.js; QA tools/qa/climas.js <saida> [--pc] [--mapa=5] [--so=sand,nevoa]; prints production/qa/evidence/climas-v30.07/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.06, CACHE qz-v30.06 (feita como v30.07; os arquivos guardam o número antigo: `node tools/patches/v30.07-climas.js index.html 30.06`)
+- Pendências / cuidados: clima novo = entrada em CLIMA.T (desenho), peso em PESOS ou PRAIA e duração em DURA (FXV.plan, no index.html) e nome em CLIMAS e WX (criador). Partícula com `br` brilha sozinha; sem `br` só aparece onde há luz. Nos trechos entre capítulos (van, metrô, trem) continua como antes. O vento usa a gravação da areia e a garoa a da chuva, mais baixas. Não testado em iPhone de verdade nem de ouvido.
 
 ### v30.05 — 2026-12-25 — 150 roupas novas e física nos acessórios
 - Quem: dono (thread "Criar 150 roupas novas com física")
@@ -50,7 +73,7 @@
 
 ### v30.04 — 2026-12-25 — o jogo para de travar e de reiniciar no celular
 - Quem: dono (thread "Corrigir travamentos do jogo")
-- Status: NO AR (PR #139, 25/12), publicado com ok do dono
+- Status: NO AR (PR #139, merge 1826de2, 25/12), publicado com ok do dono
 - O que mudou: 1) TELA PRETA: quando o aparelho tira a imagem do jogo (falta de memória, trocar de aplicativo), ela volta sozinha em poucos segundos e a partida continua de onde estava; sozinho a partida espera, no online ela segue. Vale na partida, na van e nas cenas. Se o aparelho não devolver, aparece o botão ABRIR DE NOVO. 2) TELA BRANCA COM REINÍCIO: é o iPhone fechando a página por falta de memória. No celular simulado o uso caiu de 627 para 418 MB na partida e de 454 para 359 MB no menu. 3) CELULAR: sem reflexo no molhado e com a chuva rala (80 gotas no lugar de 300), a pedido do dono. O computador continua completo. 4) Cena não fica mais parada esperando imagem quando a internet falha. 5) AJUSTES ganhou uma linha no fim que diz quando e onde o jogo fechou sozinho pela última vez (fica só no aparelho).
 - Online: nada novo vai pela rede. Se a imagem de um cai, o jogo dos dois continua e ele volta para a mesma partida (checagem nova em tools/qa/multi.js).
 - Arquivos principais: tools/patches/v30.04-travas.js; noir/motor.js, boneco.js, ponte.js, cinema.js, leve.js, particulas.js, menu.js, offline.js, pacote.js e noir/caixa.js (novo, window.CAIXA); QA tools/qa/travas.js <saida> [--so=partida,etapa,cena,laco,memoria]; prints production/qa/evidence/travas-v30.04/

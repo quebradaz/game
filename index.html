@@ -2588,135 +2588,156 @@ body.stuOn #stuOpen{display:none}
 }
 @media (min-width:1000px) and (min-height:700px){#armScr{zoom:var(--auto,1)}}
 @media (prefers-reduced-motion:reduce){.arGun,.arShine.go{animation:none}}
-/* ---- estúdio de armas v29.74 (só admin; mesma cara do estúdio de pixel) ---- */
+/* ---- estúdio de armas (:is(#arEst,#esRou)) e estúdio de roupa (#esRou, noir/estudio-roupa.js) v30.03: só admin, no visual do jogo novo ---- */
 #armScr .arEstB { margin-right: 8px; }
-#arEst{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#0c0a11;color:#f3ead8;font-family:var(--fz);
-  --tape:#d9c99b;--ink:#0b0910;--line:#2c2636;--hi:#ffd84a;--go:#8be04e;--bad:#e0283a;--dim:#a79db8}
-#arEst.hidden{display:none}
-#arEst *{box-sizing:border-box}
-#arEst button,#arEst input,#arEst select{font-family:var(--fz);color:inherit}
-#arEst button{cursor:pointer;background:#1c1824;border:2px solid var(--line);padding:6px 9px;font-size:12px;letter-spacing:.04em;line-height:1.1;touch-action:manipulation}
-#arEst button:hover{border-color:#5a5068}
-#arEst button:focus-visible,#arEst input:focus-visible,#arEst select:focus-visible,#arEst summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
-#arEst button.on{background:var(--tape);color:var(--ink);border-color:var(--tape)}
-#arEst button.go{background:var(--go);color:var(--ink);border-color:var(--go)}
-.aeTop{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#15121c;border-bottom:2px solid var(--line)}
-.aeTop b{font-family:var(--fy);font-size:22px;letter-spacing:.06em;color:var(--hi);text-shadow:2px 2px 0 #000;white-space:nowrap;font-weight:normal}
+:is(#arEst,#esRou){position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#0a0b0f;color:#e9dfc6;font-family:var(--nmF,Jost,sans-serif);
+  --tape:#c98a2e;--ink:#140d04;--line:#33302a;--hi:#e6b45a;--go:#c98a2e;--bad:#c2452f;--dim:#a39c8c}
+:is(#arEst,#esRou).hidden{display:none}
+:is(#arEst,#esRou) *{box-sizing:border-box}
+:is(#arEst,#esRou) button,:is(#arEst,#esRou) input,:is(#arEst,#esRou) select{font-family:inherit;color:inherit}
+:is(#arEst,#esRou) button{cursor:pointer;background:#14151a;border:1px solid #4a4130;min-height:30px;padding:6px 9px;font-size:13px;letter-spacing:.03em;line-height:1.15;touch-action:manipulation}
+:is(#arEst,#esRou) button:hover{border-color:#e6b45a}
+:is(#arEst,#esRou) button:focus-visible,:is(#arEst,#esRou) input:focus-visible,:is(#arEst,#esRou) select:focus-visible,:is(#arEst,#esRou) summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+:is(#arEst,#esRou) button.on{background:var(--tape);color:var(--ink);border-color:var(--tape)}
+:is(#arEst,#esRou) button.go{background:var(--go);color:var(--ink);border-color:var(--go)}
+.aeTop{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#0f1014;border-bottom:1px solid var(--line)}
+.aeTop b{font-family:inherit;font-size:22px;letter-spacing:.06em;color:var(--hi);white-space:nowrap;font-weight:normal}
 .aeNome{line-height:1.6;font-size:13px;color:var(--tape);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .aeMsg{flex:1;font-size:13px;color:#cfc6b4;min-width:0}
 .aeMsg.ruim{color:#ff8a8a}
-.aeAbas{display:none;gap:4px;padding:4px 6px;background:#15121c}
+.aeAbas{display:none;gap:4px;padding:4px 6px;background:#0f1014}
 .aeAbas button{flex:1}
 .aeBody{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:10px;padding:10px}
 .aeCol{min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px}
-.aeEsq,.aeDir{overflow:auto;scrollbar-width:thin;scrollbar-color:#4a4256 transparent;padding-right:4px}
-#arEst h4{margin:6px 0 0;font-size:12px;letter-spacing:.1em;color:var(--dim);font-weight:normal}
-#arEst small{font-size:10px;letter-spacing:.04em}
+.aeEsq,.aeDir{overflow:auto;scrollbar-width:thin;scrollbar-color:#7a6334 transparent;padding-right:4px}
+:is(#arEst,#esRou) h4{margin:6px 0 0;font-size:12px;letter-spacing:.1em;color:var(--dim);font-weight:normal}
+:is(#arEst,#esRou) small{font-size:12px;letter-spacing:.04em}
 .aeBts{display:flex;flex-wrap:wrap;gap:5px}
 .aeBts button{flex:1 1 auto}
-.aeSec{border-top:2px solid var(--line);padding-top:6px}
+.aeSec{border-top:1px solid var(--line);padding-top:6px}
 .aeSec summary{cursor:pointer;font-size:12px;letter-spacing:.1em;color:var(--dim);padding:3px 0 6px}
 .aeMeus,.aeCam,.aeRap,.aeTam,.aePecas,.aeForm{display:flex;flex-direction:column;gap:5px}
 .aeIt{display:flex;gap:4px;align-items:stretch}
-#arEst .aeItB{flex:1;display:flex;gap:8px;align-items:center;text-align:left;padding:5px 7px;min-width:0;width:100%}
-#arEst .aeIt.on>.aeItB{border-color:var(--hi)}
+:is(#arEst,#esRou) .aeItB{flex:1;display:flex;gap:8px;align-items:center;text-align:left;padding:5px 7px;min-width:0;width:100%}
+:is(#arEst,#esRou) .aeIt.on>.aeItB{border-color:var(--hi)}
 .aeItB canvas{flex:none}
 .aeItB span{display:flex;flex-direction:column;gap:3px;min-width:0}
 .aeItB b{line-height:1.5;font-weight:normal;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aeItB small{color:var(--dim)}
-#arEst small.st-publicado{color:var(--go)}#arEst small.st-fora{color:#ff9a3c}
+:is(#arEst,#esRou) small.st-publicado{color:var(--go)}:is(#arEst,#esRou) small.st-fora{color:#ff9a3c}
 .aeSub{color:var(--dim);margin-top:4px}
-#arEst .aeXis{padding:0 8px}
-.aeNota{margin:2px 0;font-size:11px;color:var(--dim);line-height:1.35}
+:is(#arEst,#esRou) .aeXis{padding:0 8px}
+.aeNota{margin:2px 0;font-size:13px;color:var(--dim);line-height:1.35}
 .aeCm{display:flex;gap:3px}
-#arEst .aeCm button{padding:4px 6px;font-size:10px}
-#arEst .aeCm .off{opacity:.5}
-#arEst .aeCm .aeCn{flex:1;display:flex;gap:6px;align-items:center;text-align:left;font-size:11px;min-width:0;overflow:hidden;white-space:nowrap}
-#arEst .aeCm.on .aeCn{border-color:var(--hi)}
-#arEst canvas{image-rendering:pixelated}
+:is(#arEst,#esRou) .aeCm button{padding:4px 6px;font-size:12px}
+:is(#arEst,#esRou) .aeCm .off{opacity:.5}
+:is(#arEst,#esRou) .aeCm .aeCn{flex:1;display:flex;gap:6px;align-items:center;text-align:left;font-size:13px;min-width:0;overflow:hidden;white-space:nowrap}
+:is(#arEst,#esRou) .aeCm.on .aeCn{border-color:var(--hi)}
+:is(#arEst,#esRou) canvas{image-rendering:pixelated}
 .aePg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}
-#arEst .aePc{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding:7px 4px 5px;min-height:62px;background:#262b33}
+:is(#arEst,#esRou) .aePc{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding:7px 4px 5px;min-height:62px;background:#262b33}
 .aePc canvas{max-width:100%;object-fit:contain}
 .aePc small{color:#e0d8c8;text-align:center;overflow-wrap:anywhere}
 .aePecas .aePg{max-height:300px;overflow:auto}
-#arEst label{display:flex;flex-direction:column;gap:3px;font-size:10px;letter-spacing:.06em;color:var(--dim)}
-#arEst input,#arEst select{background:#15121c;border:2px solid var(--line);padding:6px;font-size:13px;color:#f3ead8;min-width:0;width:100%}
+:is(#arEst,#esRou) label{display:flex;flex-direction:column;gap:3px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+:is(#arEst,#esRou) input,:is(#arEst,#esRou) select{background:#0f1014;border:1px solid var(--line);padding:6px;font-size:13px;color:#f3ead8;min-width:0;width:100%}
 .aeFerr,.aeAcoes{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-#arEst .aeFerr button,#arEst .aeAcoes button{font-size:11px;padding:6px 8px}
+:is(#arEst,#esRou) .aeFerr button,:is(#arEst,#esRou) .aeAcoes button{font-size:13px;padding:6px 8px}
 .aeFerr i{width:2px;height:22px;background:var(--line);margin:0 3px}
-#arEst .aeFerr .marca{border-bottom-color:var(--m)}
+:is(#arEst,#esRou) .aeFerr .marca{border-bottom-color:var(--m)}
 .aeGr{flex:none;display:flex;flex-wrap:wrap;max-width:100%;gap:3px;margin-right:6px}
-.aeTela{flex:1;min-height:140px;overflow:auto;background:#1a1d23;border:2px solid var(--line);scrollbar-width:thin;scrollbar-color:#4a4256 transparent;touch-action:none}
+.aeTela{flex:1;min-height:140px;overflow:auto;background:#1a1d23;border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#7a6334 transparent;touch-action:none}
 .aePad{min-width:100%;min-height:100%;width:max-content;display:flex;align-items:center;justify-content:center}
 .aeCv{display:block;cursor:crosshair;touch-action:none;flex:none}
-.aeTempo{display:flex;flex-direction:column;gap:5px;border:2px solid var(--line);background:#15121c;padding:5px}
+.aeTempo{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:#0f1014;padding:5px}
 .aeTempo.fora{display:none}
-.aeQs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#4a4256 transparent;position:relative}
-#arEst .aeQd{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:4px 5px 3px;min-width:58px;min-height:46px;background:#262b33}
-#arEst .aeQd.on{background:#3d4450;color:var(--hi);border-color:var(--hi)}
-#arEst .aeTempo select{width:auto;padding:4px;font-size:11px}
-#arEst .aeTempo input[type=range]{width:90px;padding:0;border:0;background:none;accent-color:var(--hi)}
+.aeQs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#7a6334 transparent;position:relative}
+:is(#arEst,#esRou) .aeQd{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:4px 5px 3px;min-width:58px;min-height:46px;background:#262b33}
+:is(#arEst,#esRou) .aeQd.on{background:#3d4450;color:var(--hi);border-color:var(--hi)}
+:is(#arEst,#esRou) .aeTempo select{width:auto;padding:4px;font-size:13px}
+:is(#arEst,#esRou) .aeTempo input[type=range]{width:90px;padding:0;border:0;background:none;accent-color:var(--hi)}
 .aeTempo .aeGr{align-items:center}
 .aeTempo .aeGr small{color:var(--dim);min-width:72px}
-#arEst .gA{border-bottom-color:#ff4a4a}#arEst .gD{border-bottom-color:#4a9bff}
+:is(#arEst,#esRou) .gA{border-bottom-color:#ff4a4a}:is(#arEst,#esRou) .gD{border-bottom-color:#4a9bff}
 .aeProntas{display:flex;flex-direction:column;gap:5px}
 .aeCmO{display:flex;gap:3px;margin:-2px 0 3px}
-#arEst .aeCmO button{flex:1;padding:4px 3px;font-size:9px}
+:is(#arEst,#esRou) .aeCmO button{flex:1;padding:4px 3px;font-size:12px}
 .aeCor{display:flex;flex-direction:column;gap:6px}
 .aeC1{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .aeC1>small{color:var(--dim)}
-#arEst .aeC1 input[type=color]{width:42px;height:30px;padding:0;cursor:pointer}
-#arEst .aeHex{width:84px}
+:is(#arEst,#esRou) .aeC1 input[type=color]{width:42px;height:30px;padding:0;cursor:pointer}
+:is(#arEst,#esRou) .aeHex{width:84px}
 .aeTons,.aeUsadas{display:flex;flex-wrap:wrap;gap:1px}
-#arEst .aeAm{width:19px;height:19px;padding:0;border:1px solid #000}
-#arEst .aeAm.on{outline:2px solid #fff;outline-offset:0;z-index:1;position:relative}
-.aeRps{display:flex;flex-wrap:wrap;gap:4px 12px;max-height:104px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4a4256 transparent;padding:2px}
+:is(#arEst,#esRou) .aeAm{width:19px;height:19px;padding:0;border:1px solid #000}
+:is(#arEst,#esRou) .aeAm.on{outline:2px solid #fff;outline-offset:0;z-index:1;position:relative}
+.aeRps{display:flex;flex-wrap:wrap;gap:4px 12px;max-height:104px;overflow:auto;scrollbar-width:thin;scrollbar-color:#7a6334 transparent;padding:2px}
 .aeRp{display:flex;align-items:center;gap:1px}
 .aeRp small{color:var(--dim);margin-right:5px}
-#arEst .aePv{width:100%;border:2px solid var(--line);display:block;flex:none}
+:is(#arEst,#esRou) .aePv{width:100%;border:1px solid var(--line);display:block;flex:none}
 .aeDens{align-items:center}
 .aeModo{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-#arEst .aeModo button{padding:11px 4px;font-size:13px}
+:is(#arEst,#esRou) .aeModo button{padding:11px 4px;font-size:13px}
 .aeDps{margin:0;font-size:12px;color:var(--go)}
 .aeDps.ruim{color:#ffb86a}
-#arEst .aeNum{display:grid;grid-template-columns:1fr 74px;gap:2px 8px;align-items:center}
-#arEst .aeNum input[type=range]{grid-column:1;padding:0;accent-color:var(--hi);border:0;background:none}
-#arEst .aeNum input[type=number]{grid-column:2;grid-row:1/3;padding:5px}
-#arEst .aeChk{flex-direction:row;align-items:center;gap:8px;font-size:12px;color:#cfc6b4;cursor:pointer}
-#arEst .aeChk input{width:16px;height:16px;accent-color:var(--hi)}
-#arEst .testar{background:var(--hi);color:var(--ink);border-color:var(--hi);padding:10px;font-size:14px;margin-top:4px}
+:is(#arEst,#esRou) .aeNum{display:grid;grid-template-columns:1fr 74px;gap:2px 8px;align-items:center}
+:is(#arEst,#esRou) .aeNum input[type=range]{grid-column:1;padding:0;accent-color:var(--hi);border:0;background:none}
+:is(#arEst,#esRou) .aeNum input[type=number]{grid-column:2;grid-row:1/3;padding:5px}
+:is(#arEst,#esRou) .aeChk{flex-direction:row;align-items:center;gap:8px;font-size:12px;color:#cfc6b4;cursor:pointer}
+:is(#arEst,#esRou) .aeChk input{width:16px;height:16px;accent-color:var(--hi)}
+:is(#arEst,#esRou) .testar{background:var(--hi);color:var(--ink);border-color:var(--hi);padding:10px;font-size:14px;margin-top:4px}
 #aeJan{position:absolute;inset:0;z-index:5;background:rgba(5,4,8,.85);display:flex;align-items:center;justify-content:center;padding:14px}
-.aeJc{background:#15121c;border:2px solid var(--tape);padding:12px 14px;max-width:940px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#4a4256 transparent}
-.aeJt{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#15121c;padding:6px 0;z-index:1}
-.aeJt b{font-family:var(--fy);font-weight:normal;font-size:20px;color:var(--hi)}
+.aeJc{background:#0f1014;border:2px solid var(--tape);padding:12px 14px;max-width:940px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#7a6334 transparent}
+.aeJt{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#0f1014;padding:6px 0;z-index:1}
+.aeJt b{font-family:inherit;font-weight:normal;font-size:20px;color:var(--hi)}
 .aeJc .aePg{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 .aeJc table{border-collapse:collapse;font-size:13px}.aeJc td{padding:5px 14px 5px 0;border-bottom:1px solid var(--line)}.aeJc td:first-child{color:var(--hi);white-space:nowrap}
 @media (max-width:1100px){.aeBody{grid-template-columns:190px minmax(0,1fr) 250px}}
 @media (max-width:900px),(max-height:500px){
-  .aeTop{padding:4px 8px;gap:8px}.aeTop b{font-size:15px}.aeMsg{font-size:11px;max-height:2.6em;overflow:hidden}
+  .aeTop{padding:4px 8px;gap:8px}.aeTop b{font-size:15px}.aeMsg{font-size:13px;max-height:2.6em;overflow:hidden}
   .aeAbas{display:flex}
   .aeBody{display:block;padding:6px}
   .aeCol{display:none;height:100%}
-  #arEst[data-aba=meus] .aeEsq,#arEst[data-aba=desenho] .aeMeio,#arEst[data-aba=sai] .aeDir{display:flex}
+  :is(#arEst,#esRou)[data-aba=meus] .aeEsq,:is(#arEst,#esRou)[data-aba=desenho] .aeMeio,:is(#arEst,#esRou)[data-aba=sai] .aeDir{display:flex}
   /* desenho: ferramentas numa fila que rola, tela no meio, cores numa coluna à direita */
-  #arEst[data-aba=desenho] .aeMeio{display:grid;grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px}
+  :is(#arEst,#esRou)[data-aba=desenho] .aeMeio{display:grid;grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px}
   .aeFerr,.aeAcoes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .aeFerr{grid-column:1/3}.aeAc0{grid-column:1;grid-row:4}.aeTempo{grid-column:1;grid-row:3;padding:3px;gap:3px;min-width:0}
-  #arEst .aeQd{min-height:34px;min-width:46px;padding:2px 3px}.aeQd canvas{max-height:20px;max-width:60px;object-fit:contain}
+  :is(#arEst,#esRou) .aeQd{min-height:34px;min-width:46px;padding:2px 3px}.aeQd canvas{max-height:20px;max-width:60px;object-fit:contain}
   .aeFerr button,.aeAcoes button,.aeAcoes select,.aeAcoes input{flex:none}
   .aeGr{flex-wrap:nowrap;max-width:none}
   .aeTela{min-height:0;grid-column:1;grid-row:2}
   .aeCor{grid-column:2;grid-row:2/5;overflow:auto;min-height:0;scrollbar-width:none}
   .aeRps{max-height:none;overflow:visible;flex-wrap:wrap}
   .aeRp{flex-wrap:wrap}.aeRp small{width:100%}
-  #arEst .aeAm{width:23px;height:23px}
+  :is(#arEst,#esRou) .aeAm{width:23px;height:23px}
   .aeDir .aePv{max-width:300px}
 }
 @media (max-width:900px) and (orientation:portrait){
-  #arEst[data-aba=desenho] .aeMeio{display:flex}
+  :is(#arEst,#esRou)[data-aba=desenho] .aeMeio{display:flex}
   .aeCor{max-height:200px}
 }
-#arEst .aeForm input:not([type]){text-transform:uppercase}
+:is(#arEst,#esRou) .aeForm input:not([type]){text-transform:uppercase}
+
+/* ---- só no estúdio de roupa ---- */
+#esRou .esPartes{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch}
+#esRou .esPt{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:40px}
+#esRou .esPed{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+#esRou .esPed select{width:auto;padding:5px 6px}
+#esRou .esPed button{align-self:flex-end}
+#esRou .aeDir .aeBts select{width:auto;flex:1 1 130px;padding:5px}
+#esRou .esPv{width:auto;max-width:100%;height:min(44vh,440px);align-self:center;aspect-ratio:344/616;background:radial-gradient(ellipse 70% 60% at 50% 52%,#4a4030,#1b1a1e 66%,#0a0b0f)}
+@media (max-width:900px),(max-height:500px){
+  #esRou .aeTop :is(.esLoja,.esArma){padding:4px 8px;font-size:12px}
+  #esRou[data-aba=desenho] .aeMeio{grid-template-rows:auto auto minmax(0,1fr) auto}
+  #esRou .esPartes{grid-column:1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#esRou .esPartes>*{flex:none}#esRou .esPed{flex-wrap:nowrap}
+  #esRou .aeTela{grid-row:3}#esRou .aeCor{grid-row:2/5}
+  #esRou .esPt{padding:2px 8px;min-height:36px}
+  #esRou .esPv{height:70vh}
+}
+@media (pointer:coarse){:is(#arEst,#esRou) button{min-height:36px}:is(#arEst,#esRou) .aeAm{min-height:23px}}
+
+/* LOJA DO DIA: a tela é a de antes, com a letra e as cores do jogo novo */
+#stuScr{--line:#3a3428;--tape:#c98f2b;--hi:#e6b655;--ink:#141008;background:#0b0c0f}
 </style>
 <style id="hubArmCss">
 /* v29.44: aba ACESSÓRIOS do armário */
@@ -3328,7 +3349,7 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
   <div class="dvSec"><b>Partida</b>
     <label>Mapa <select id="dvMap"></select></label>
     <label>Período <select id="dvPer"><option value="dia">Dia</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select></label>
-    <label>Clima <select id="dvWx"><option value="clear">Limpo</option><option value="rain">Chuva</option><option value="storm">Tempestade</option><option value="sand">Areia (praia)</option></select></label>
+    <label>Clima <select id="dvWx"><option value="clear">Limpo</option><option value="rain">Chuva</option><option value="storm">Tempestade</option><option value="sand">Areia (praia)</option><option value="garoa">Garoa</option><option value="nevoa">Neblina</option><option value="vento">Ventania</option><option value="cinza">Cinzas</option></select></label>
     <div class="dvRow"><button id="dvGo">Jogar aqui</button><button id="dvWxNow">Trocar clima agora</button></div>
   </div>
   <div class="dvSec"><b>Ondas e chefes</b>
@@ -3702,7 +3723,7 @@ const VESTS = { "1": { "x": 52, "y": 81, "src": "data:image/png;base64,iVBORw0KG
 const ART = { "dia": "media/a/16f0a19b6cd1.webp", "tarde": "media/a/255865ed3a44.webp", "noite": "media/a/95b3b736b606.webp", "logo": "media/a/3e8fa60e1bf0.webp", "help": "media/a/1a1d50345142.webp" };
 const GORE_MASKS = [{ "k": "crown", "a": 2.33, "S": [35, 22, 19, 11, "AAAMAAAAAcADgAB4B/4AHwHv4APgff8AXA+f8AuD8/GAOPw+EAcXg8AA4OA8ABw4B8ADhwB4IHDgDwYMOADw4cYADx/54Abz//gAP3//AAP//8AAf//8AAH//wAAD8AAAA=="], "L": [59, 37, 31, 19, "AAAAADAAAAAAAAAPAAAAAAAAAfAAAAAAAAA+AAD/gAAAD8AAf/8AAAP4AB+/+AAAf4AH9/+AAA/wA/7/+AADvgB/j//AAGfAH/H//AAE+Af+P/3AAI+B/8P/DgAB8D/wP+DgAD8G/Af4BgAH4J+Af4BAAPwj4APwAAAfgHwAfwAAA+AfAA/wAAB8A+AA/wAAD4B4AA/gCAHwHwAA+AEAPgPgAB+AMAeA+AAB+A8A8B4AAB+B8B8HgAAD+D8/4fQAAj+D//5/AAAz+H///8AAAz0H//74AAAb8f/7vgAAAb9//3+AAAAf////4AAAA/////+AAAAf////4AAAAH////AAAAAB//xwAAAAAB/wAAAA"] }, { "k": "jet", "a": -0.641, "S": [40, 60, 1, 43, "AAAAACAAAAAB4AAAAAPAAAAAB8AAAAAPgAAAAB+AAAAAPwAAAAB/AAAAAP4AAAAB/gAAAAP+AAAAA/wAAAAD/AAAAAf8AAAAD/wAAAAf+AAAAD/4AAAAf/AAAAD/8AAAAf/4AAAD//wAAAf//gAAB///4AAD///4AAH///wAAf///gAD///+AAP///8AB////wAH////AA///34AH//8PgD///AAAP//4AAF9//AAA/B/gAAD8D8AAAAQPwBgAAAfgAAAAB/7AAAAP/8AAAA//gAAAP8zAAAD/H8AAAfAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAEAAAAAAwAAAAADAAAAAAIAAAAAAgAAAAA"], "L": [67, 100, 1, 72, "AAAAAAAAAGAAAAAAAAAAPAAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAA/wAAAAAAAAA/4AAAAAAAAA/4AAAAAAAAA/8AAAAAAAAA/8AAAAAAAAA/+AAAAAAAAA/+AAAAAAAAA//AAAAAAAAA//AAAAAAAAA//gAAAAAAAA//wAAAAAAAAf/4AAAAAAAAf/4AAAAAAAAH/8AAAAAAAAH/+AAAAAAAAH//AAAAAAAAH//gAAAAAAAH//wAAAAAAAH//wAAAAAAAH//wAAAAAAAD//wAAAAAAAD//4AAAAAAAD//4AAAAAAAH//8AAAAAAAH//+AAAAAAAH///AAAAAAAH///wAAAAAAH///8AAAAAAH////AAAAAAH////wAAAAAD/////8AAAAA/////+AAAAAf/////wAAAAP/////+AAAAB//////wAAAA//////4AAAAf/////8AAAAf//////gAAAP//////wAAAP//////8AAAH//////+AAAD///////AAAD///////gAAD///////wAAD/////3/wAAD/////w/4AAD////+AP4AAF////8APwAAf////8AAAAAP////8AAAACH////8AAAABn8P//8AAAAA/8B//wAAAAA/8Af/gAAAAA/+AH/gAAAAAQOAD/gAA4AAABAD/wAA8AAAAAA/8AAcAAAAAAH/AAAAAAAAAD//jgAAAAAAH///gAAAAAAD///8AAAAAAB///8AAAAAAA///4AAAAAAD/+PGAAAAAAD//HPwAAAAAH/4H/4AAAAAD/gHwAAAAAAP+AAAAAAAAA/4AAAAAAAAA3gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAIAAAAAAAAAAEAAAAAAAAAAGAAAAAAAAAADAAAAAAAAAABgAAAAAAAAABwAAAAAAAAAA4AAAAAAAAAAYAAAAAAAAAAMAAAAAAAAAAEAAAAAAAAAACAAAAAAAAAAA=="] }, { "k": "burst", "a": -1.983, "S": [34, 31, 21, 25, "AAADwAAAA/4AAAD/8AAAP/gAAH/4AAAf+AAAB/4AAAP/AAAA/8AAAB/wAAAH/AAAA/8AAAD/wAAAP/AAAA//gAAH//gAAf//gAB//+AAf//8AD///js///4f////h///88H//4AQf/8AAB//wAAP+fwAA/4fgAB/h+AAAAHwAAAAOAAA"], "L": [56, 52, 36, 41, "AAAAAAfgAAAAAAAf/AAAAAAAP/4AAAAAAH//4AAAAAB///AAAAAAf//gAAAAAf//wAAAAAf//gAAAAAP//gAAAAAD//4AAAAAA//8AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAAf/8AAAAAAH//AAAAAAA//wAAAAAAP/8AAAAAAD//AAAAAAB//4AAAAAAf/+AAAAAAH//gAAAAAB//4AAAAAA///AAAAAAP///AAAAAD///4AAAAB////gAAAAf///+AAAAP////wAAAD////+AAAB/////wAAB/////8AAA/////8AAA/////+A84/////+Af///////gP///////4D//////H8B/////+APAf////gAAwH///+AAAAA////AAAAAP///wAAAAP/+//AAAAD//D/8AAAA//wX/gAAAH/8A/4AAAB//gf+AAAAH54H8AAAAAAAB/gAAAAAAAP4AAAAAAAB8AAAAA=="] }, { "k": "burst", "a": -2.542, "S": [28, 46, 26, 21, "wAAABAAAABAAACAAAAIHAAAgfAAAA/gAAD+CAgH+ICAP9wYB/zhAD/GOAD+/4AP//gAZ/7ABn+oAcJgjA70AAA/gAAB8AAAPwAAA8AAAD+gAAHmAAAY+AAAGAAAAQAAAAAAACAAAAgAAAGAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAA="], "L": [46, 76, 43, 35, "wAAAAAADgAAAAAADAAAAAAACAAAAAAgEAAAAADAAAAAAAMAHAAAAAwAeAAAADAB8AAAAEAH8AAAAAAP5AAAAAA/+AIAIAB/8AgAwAH/4GADAAP/4cAMAAf/7wBwAD//PgGAAP/4PgYAAf/geDgAA//B4fAAA/+P/8AAB////wAAH////AAAPP//vAAA4//+cAADh7/ZgAA8DHAGAAHgMMAQMQPD5gBA8AG/2AAAAAf/gAAAAAf8AAAAAA/wAAAAAP+AAAAAB/AAAAAAH8AAAAAAf7AAAAAA//QAAAAB/DAAAAADgPwAAAAODeAAAAAAPAAAAAADAAAAAAAIAAAAAAEAAAAAAAAAAAAAAQAAAAAADAAAAAABAAAAAAAEAAAAAABgAAAAAAOAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAwAAAAAACAAA="] }, { "k": "jet", "a": -1.01, "S": [29, 35, 1, 32, "AAAYAAABwAQAHAAgAeABAB8ACBvwAMD/gAcP+AA4/8ABz3wAD/ngAH+PAAf48AA/z4AB//wAD//AAH/+AAP/8AAX/4ACv/wAKf/gAE//gBp8PADBwMAIDAYAAAAwAAAD4AAAH/YAAH/gAAP8AAD/AAAHwAAAfAAAA4AAACAAAA=="], "L": [49, 58, 2, 53, "AAAAAGAAAAAAAHAAAAAAAHgAAEAAAPwAACAAAPwAABAAAPwAABgAAP4AAAwAAP8AAAYAMP+AAAMAOf+AAAOAHf/AAAHgH//AAADwH//gAAB4D//gAAA8D5/wAAAfH4/wAAAPn8P4AAAP/+H8AAAH/+D8AAAD/+D+AAAB//B+AAAB//B/AAAA//D/gAAAf/5/wAAAP///4AAAP///4AAAH///8AAAD///+AAAB///+AAAA7///AAAAZ///gAABs///gAAA2f//4AAAiH//8AAADD///AAABh///wAAMg/4f4AAOQfwD4AAOAPwA4AAMADgAcAAIABwAOAAAAAwAHgAAAAAADwAAAAAAD+AAAAAAB/4AAAAAA//zgAAAAP//4AAAAD//gAAAAD/+AAAAAH/4AAAAAf/gAAAAAP/AAAAAAP+AAAAAAH8AAAAAAD4AAAAAABwAAAAAABgAAAAAABAAAAAAA="] }, { "k": "jet", "a": -0.461, "S": [41, 50, 1, 27, "AAAAAMAAAAAH4AAACB/AABgOH8AADAe/4AAHh//AAAPH/8AAA8P/8AADw//8AAHn5/wAAf/D+AAA/4P4AABfw/gAAA/A/AAAHoB/AAAeAH8AAAwAEAAAACAAAAAAMADwAAAQA/AAAAAH4AAAAB/AAAAAB8AAAAABwAAAAAH4AAAAD/wAAAAH/gAAAAIMAAAAADAAAAAADAAAACFvAAAAGP/gAAAGP/gAAAG/fgAAAP+AAAAAP+AAAAAP+AAAAAH+AAAAAH+AAAAAD+AAAAAB+AAAAAB+AAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAIA="], "L": [69, 83, 1, 45, "AAAAAAAAA4AAAAAAAAAB/gAAAAAAAAA/4AAAAAAAAD/+AAAAEAAwA//AAAABwAPAP/wAAAAOAB4D/8AAAABwAOR//AAAAAfgD/f/wAAAAD+A///4AAAAAfwf//+AAAAAD8H///4AAAAA/Af///gAAAAPwB///+AAAAB+Bv///wAAAAfw/8//8AAAAD//sD/8AAAAA///A//AAAAAH//AH/wAAAAB//4B/8AAAAAO/+Af/gAAAAAn/gB/4AAAAAB/4AP/gAAAAAPcAD/+AAAAAPwAAP/gAAAAB8AAD/4AAAAAfAAAfoAAAAADgAABAAAAAAAICAAAAAAAAAABwAAAMAAAAAAMAAAfwAAAAAAgAA/8AAAAAAIAAP/AAAAAAAAAP/AAAAAAAAAD/gAAAAAAAAH/4AAAAAAAAA/+AAAAAAAAAB/AAAAAAAAAAH4AAAAAAAAAB+AAAAAAAAAAf+AAAAAAAACH/gAAAAAAAAf/+AAAAAAAAH//4AAAAAAAA//+AAAAAAAACAOAAAAAAAAAAQAAAAAAAAAAHAAAAAAAAAAA8AAAAAAAAAADwAAAAAAAQCc/AAAAAAAHA//+AAAAAAAcD//4AAAAAABwf//wAAAAAAHB///AAAAAAAcf+/8AAAAAAD3/A5AAAAAAAP/8AAAAAAAAA//wAAAAAAAAD//AAAAAAAAAP/8AAAAAAAAA//wAAAAAAAAB//AAAAAAAAAH/8AAAAAAAAAb/wAAAAAAAAAP/AAAAAAAAAA/8AAAAAAAAAB/wAAAAAAAAAH/AAAAAAAAAAP8AAAAAAAAAAPgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAB4AAAAAAAAAAOAAAAAAAAAABg="] }, { "k": "crown", "a": -1.647, "S": [40, 34, 19, 34, "AAAwAAAAADAAAAAAMAAAAAAwAAAAAHgAAAAAeAAAAAD4AAAAAPgAAAAA/AAAAAH8AAAAAfwAAAAD/AAAAAP8AAAAC/4AAAAf/gAAAB/+AAAAD/4AAIAP9gAAAG/mAAI4efIABzx78AAMHn/xAEAPOP+HwA/wQ8+wB/jB7wAD/8D+AAH/4P8AAf8B/gAB3wP4AABvB/AAAA4DgAAADgEAAAAEBAAAAAAAAAA="], "L": [67, 58, 31, 56, "AAAAAYAAAAAAAAAAOAAAAAAAAAAHAAAAAAAAAAHgAAAAAAAAADwAAAAAAAAAB4AAAAAAAAAB8AAAAAAAAAA/AAAAAAAAAAfgAAAAAAAAAfwAAAAAAAAAf4AAAAAAAAAP8AAAAAAAAAH+AAAAAAAAAD/gAAAAAAAAB/wAAAAAAAAB/4AAAAAAAAB/8AAAAAAAAA/+AAAAAAAAAf/AAAAAAAAAf/wAAAAAAAAP/4AAAAAAAAH/8AAAAAAAAz//AAAAAAAA///gAAAAAAAf//wAAAAAAAP//4AAAAAAAH//8AAAAAAAB//+AAAADAAA///AAAABgAAf/zgAAAAwADP/54AAAAAAD3f4cAAABg4B/v+OAAAB4eA/z/jAAAB8Pgfz/xgAAB8H4P5/4QAAA4D+H//8OAAIAA/x/3/PgDsAAP8/h//wH+AAD//gP/8P+wAB//gGD+P+cAA//wOA/n+OAAP/5/AH7+AAAD/9/wD/+AAAAf+/8A//gAAAP/f+A//wAAAH/v6Af/wAAAD//wAf/wAAAA//4Af/AAAAAPv8Af/gAAAABz+AP/gAAAAAJ+AH/gAAAAAB+AA5AAAAAAA/AAYAAAAAAAHgA4AAAAAAABgAYAAAAAAAAQAIAAAAAAAAAAAAAAAA"] }, { "k": "jet", "a": -0.766, "S": [40, 38, 1, 37, "AACAAAAAAYAAAAADAAAAAAAAAAAAADwAAAAD+AAAAAf4AAAAH/AAAAH/4AAAA8PAAAADg8AAAAcDgAAABgPAAAAEA8AAAAQBwAAAAAGAAAAAAcY8HwAB//wfAAH//n4wAf///DAB///8ODP///A998P/gH/mAH4AfMAAPAFwwAA8A2AAAHgAQAAAYAAAAACAIAAAH8AAAAf/gAAAA/gAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="], "L": [67, 64, 1, 62, "AAAAGAAAAAAAAAAHAAAAAAAAAAHAAAAAAAAAADAAAAAAAAAADAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAA/wAAAAAAAAH/wAAAAAAAAP/4AAAAAAAAf/4AAAAAAAAf/4AAAAAAAP//4AAAAAAAf//4AAAAAAAPgP4AAAAAAAPgD8AAAAAAAHgB+AAAAAAADgA+AAAAAAADgA/AAAAAAADgAfgAAAAAABwAP4AAAAAAAwAD8AAAAAAAYAA+AAAAAAAEAAfAAAAAAAAAAHAAAAAAAAAADgAAAADwAAAB4OB8Af8AAAA+fz/gD+AAAAf///wH/AAAAP///4H/BgAAH///+P/AwAAH//////AcAAD//////geAAB//////wPgBh//////wHwDw//////AD+P4/////+AB//8/4P//8AB//8fgAf/wAA//8eAAB/gAAf8+MAAAfgADPwOAAAAfwADvwGAAAAP4AB3gAAAAAP4AADwAAAAAH8AABwAAAAAHwAIAYAAAAAHAAMAAAAAAAPAAGAAAAAAP/wAAAAAAAD//4AAAAAAA///8AAAAAAAf//8AAAAAAAD/8AAAAAAAAAH8AAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.455, "S": [35, 33, 1, 25, "AAAAAOAAAAH8AAAB/wAAAP/AAAB/8AAAP/wAAA//AAAD/8AADv/wAAH//AAA//8AAB//wAAH//AAAf/8gAB//4AAD//4AAf//gAA//+AAD//8AAH//wAAd//AAAh/+AADB//AAED//4AcP//gAgf/+AAg//AADD/4AAH//4AAH//8AAA//8AAD//AAAA8AAAAA=="], "L": [58, 55, 1, 42, "AAAAAAAAA8AAAAAAAA/wAAAAAAAf+AAAAAAAH/4AAAAAAD//AAAAAAB//wAAAAAAf/+AAAAAAH//wAAAAAA//+AAAAAAP//wAAAAAD//+AAAAAAf//wAAAAAD//+AAAAAOf//wAAAAD7//+AAAAAP///wAAAAB///+AAAAAf///4AAAAD////AAAAAP///4AAAAB////AAAAAP///4AAAAB////GAAAAP///8QAAAA////gAAAAH////gAAAA////+AAAAH////wAAAA////+AAAAD////4AAAAf////AAAAB////4AAAAH////gAAAB////+AAAAHz///gAAAAcH//+AAAADgP//8AAAAcA///4AAABwB////wAAPAH////gAA+A////8AAHwH////gAAcAP///4AAAAB///+AAADgD//8AAAAeB//+AAAAB8///8AAAAH////4AAAA/////4AAAAf////wAAAAA////wAAAAH///+AAAAA///+AAAAAA/wB4AAAAAAfwAAAAAA"] }, { "k": "crown", "a": 2.121, "S": [30, 27, 16, 14, "AABgAAABgAAABgD4ADhH+ADwe/ADwe/gHwefwBw+f4Ax+fMA58fGA5cPAA4cHgA44HgAw4DwAwwDgAwwDwgxwB5wxgA47zgA8/7wAc//gA+//gAf//AAf//gAP//AAD/+AAB+AAA"], "L": [50, 45, 26, 23, "AAAABgAAAAAAA8AAAAAAAPAAAAAAADwABwAAAA8AA/wAAAfAwf/wAAPwAPv+AAD+Af7/wAA/gD+/+AAP4B/v/gAHeAf5/+ABngP+f/wAJ4D/n/8ACfB/5/7wAHwf8f8cAB8H/D/DgAfh/g/wMAH4X4H8BAB+B8A/AQAfgfAH4AAHwHwB+AAB8D4AfwAAfA+AD+AAHwPAA/gAB8DwAHwCAfA8AB8AgHwPAAfgMB4HgAD8HgeB4AAfh8Hw8AAH4fH8PAAA/D7/HyAAPw//7+AAB+P///AAAPh///wAAP8f//4AAD/P/38AAAf////AAAD////gAAA/////AAAH////gAAA////wAAAD///4AAAAP/84AAAAB/gAAAA"] }, { "k": "jet", "a": -0.462, "S": [51, 51, 1, 37, "AAAAAAAYAAAAAAAfAAAAAAAfgAAAAAAH8AAAAAAB/AAAAAAA/wAAAAAAP8AAAAAAH/gAAAAAB/8AAAAAAP/AAAAAAD/4AAAAAB//AAAAAAf/wAAAAAH/8AAAAAB//AAAAAB//8AAAAAf//gAAAAP//+AAAAB////wAAAH////gAAAf////gAAD////8AAA/////wAAH/////AAB/////4AA//////AAP///wPwAH///4D4Aj///8AAAG+H//AAAB/gP+EAAAQcB/gAcAAAAH8ADAAAAAf/uAAAAAP//4AAAAB//8AAAAD/8/4AAAAfwPAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAABwAAAAAAAGAAAAAAABwAAAAAAAMAAAAAAABAAAAAAAAA="], "L": [86, 85, 1, 61, "AAAAAAAAAAAAcAAAAAAAAAAAAD/AAAAAAAAAAAAB/wAAAAAAAAAAAB/wAAAAAAAAAAAB/4AAAAAAAAAAAA/8AAAAAAAAAAAA//AAAAAAAAAAAA//gAAAAAAAAAAAf/wAAAAAAAAAAAP/8AAAAAAAAAAAP/8AAAAAAAAAAGH//AAAAAAAAAAAH//gAAAAAAAAAAH//4AAAAAAAAAAB//+AAAAAAAAAAA///gAAAAAAAAAAH//wAAAAAAAAAAH//8AAAAAAAAAAH///AAAAAAAAAAD///wAAAAAAAAAD///4AAAAAAAAAB///4AAAAAAAAAAf//8AAAAAAAAAAf///AAAAAAAAAA////gAAAAAAAAAf///8AAAAAAAAAf////AAAAAAAAAP////wAAAAAAAAP////+AAAAAAAAP/////4AAAAAAAD///////wAAAAAA///////+AAAAAAH///////4AAAAAB////////wAAAAAD////////AAAAAA////////wAAAAAf////////AAAAAP////////4AAAAD/////////AAAAB/////////wAAAAf////////8AAAAf/////////AAAAP/////////wAAAP//////+f/4AAAH//////gA/8AAAN//////gAf4AAA///////gAAAAAIP//////wAAAAADj//////wAAAAAA//wP///4AAAAAAf/wAf/+BgAAAAB//8AD//AIAAAAAKAeAB//gAAHwAAAABAAf/4AAB8AAAAAAAB//gAAcAAAAAAAAH//8PAAAAAAAAAP////gAAAAAAAAD/////AAAAAAAAA/////AAAAAAAAB/////gAAAAAAAA///Hz+AAAAAAAB//wD//wAAAAAAAf/gB/AAAAAAAAf/8AAAAAAAAAAAP/wAAAAAAAAAAADPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAYAAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAAA4AAAAAAAAAAAAAeAAAAAAAAAAAAAHgAAAAAAAAAAAABwAAAAAAAAAAAAAYAAAAAAAAAAAAAEAAAAAAAAAAAAA="] }, { "k": "burst", "a": -2.142, "S": [43, 26, 27, 21, "AAAAD4AAAAAH/8AAAAH/+AAAAP/+AAAAP/4AAAAP/4AAAAH/4AAAAD/4AAAAA/8AAAAA//AAAAAf/gAAAAf/wAAAAP//wAAAP//+gAAP///wAAf///8AA////4f/////wf/////4P///+A8H//8AAAH//+QAAD/4/8AAA/8H+AAAHmD8AAAAAA+AAAA="], "L": [72, 44, 45, 35, "AAAAAAAB/wAAAAAAAAAP//AAAAAAAAAf//+AAAAAAAA////gAAAAAAA////AAAAAAAD///+AAAAAAAf///wAAAAAAA///8AAAAAAAA///8AAAAAAAB///wAAAAAAAD///wAAAAAAAD///wAAAAAAAD///AAAAAAAAB///AAAAAAAAA///AAAAAAAAA///AAAAAAAAD///wAAAAAAAD///wAAAAAAAD///wAAAAAAAH///wAAAAAAAH////wAAAAAAH////4AAAAAAP/////MAAAAAf/////8AACAA//////8AAAAA///////AAAAH///////AAAAf//////8AAAB///////wD//////////AH//////////AP/////////+Af///////AB+Af/////8AAAOAP////8AAAAAAP////4YAAAAA//////QAAAAA///D//4AAAAA///A//8AAAAAf//AL/8AAAAAP//gH/8AAAAAD+PgH/gAAAAAAMAAH/wAAAAAAAAAB/AAAAAA"] }, { "k": "burst", "a": -2.669, "S": [35, 39, 33, 18, "AAAAAAAAAAAAAAAAAwDgAADgHwAAAAP2AAAAP+DAMAP/GAYAf/eBgAf8PHAAP+f/AAP//+AAN//uAB47gIADjzAQAB/4AAAA/gAAAD+AAAAP+AAAAH5gAAAGD4AAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [58, 64, 55, 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAABgABAAAAAAHAAfAAAAAA8AB+AAAAABwAH/AAAAACAAP+IAAAAAAA//wAIABAAA//wBgAHAAD//gOAAcAAD//98AHwAAP//34AeAAB//8f8BwAAD//wPwHAAAD//gfB/AAAD//H//8AAAH/////wAAAP/////wAAAf////fAAAB4f//c4AAA/A4eADgAAHwDg4AMAAAHz/nAAgAAAD//4AAAAAAP/+AAAAAACD/wAAAAAAB/+AAAAAAAP+AAAAAAAA/9gAAAAAAB//EAAAAAAB/g/wAAAAADwP/AAAAAAOB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.825, "S": [38, 29, 2, 27, "AAAAYAAAAAeAAEAAfAADAAPwAAwH/4AAcF/+AAHA//AAB58/gAAe/H4AAP/h8AAD/w+AAB/8/gAA///wAAH//8AAB//+AAAb//gAAE//4AADH//gAEh/H4ADAeAYABAGAHAAAAABwAAAAA/+YAAAD/8AAAB/4AAAH/AAAAD/AAAAA8AAAAAAAAAA"], "L": [62, 49, 3, 45, "AAAAAABwAAAAAAAAB8AAAAgAAAB/AAAAYAAAB/wAAAGAEAA/wAAADgAAA/8AAAA4AAAf/AAAAOAA///gAAAHgGff/4AAAB8An//8AAAAfAH//+AAAAHwB///AAAAB+D/H/wAAAAfz/x/4AAAAP//4P+AAAAD//8D+AAAAA//+B/sAAAAf//A/wAAAAP//h/8AAAAD//8f/AAAAA/////wAAAAf////4AAAAH////+AAAAB/////AAAAAf////wAAAAHv///8AAAAB7///8AAAAAc////wAAAAOH///8AAAADh////wAAAYwf///8AAAPMH/4P/AAAHgB/wAPAAAHAAHgADwAAAAAB4AA8AAAAAAYAAPgAAAAAAAAH+AAAAAAAAB/+AAAAAAAAf//PgAAAAAD///8AAAAAA///wAAAAAA///AAAAAAH//hAgAAAAB//AAAAAAAA//AAAAAAAAP+QAAAAAAAD+AAAAAAAAB8AAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [53, 42, 1, 23, "AAAAAABwAAAAAAP/AAAGAOA/4AAAMAcH/gAAA+B//+AAAB8P//gAAAP4P//wAAAfH+//gAAB//g/4AAAH/8D/gAAAN/wP+AAAAH+Af8AAAA+AA/4AAADwAB4AAAACAAAAAAAAAAABfAAAAAAAP8AAAAAAD/AAAAAAA/4AAAAAAAfAAAAAAAB/gAAAAAB//AAAAAAD/+AAAAAAAIAAAAAAAA8AAAAACBN8AAAAAHD//AAAAADn//gAAAAD/5fAAAAAD/4AAAAAAL/4AAAAAAA/8AAAAAAA/+AAAAAAAH+AAAAAAAD+AAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAGA"], "L": [88, 70, 1, 38, "AAAAAAAAAAAHgAAAAAAAAAAAB//AAAAAAAAAAAH//wAAAAAQAAGAA//+AAAAADwAB8AP//AAAAAAPAAHwB//4AAAAAA8AAeY///gAAAAAP+AH////wAAAAAA/8D////4AAAAAAD/gf////gAAAAAMf4A/////gAAAAAD/YB/////AAAAAAf9H/////8AAAAAB////j///AAAAAAP///gP//AAAAAAB///8A//4AAAAAAP//+AH/+AAAAAAA9//wB//4AAAAAAAv/+AB//gAAAAAAA//gAP//AAAAAAA/5wAA//8AAAAAAD+AAAH//AAAAAAAfwAAAf7AAAAAAAB4AAAAQACAAAAAACAAAAAABgAAAAAAAAAAABn/AAAAAAAAAAAAP/8AAAAAAAAAAAB//AAAAAAAAAAAB//AAAAAAAAAAAH//gIAAAAAAAAAA//8AgAAAAAAAAAB//AAAAAAAAAAAAB/wAAAAAAAAAAAAH+AAAAAAAAAAAAA//gAAAAAAAAAAP//+AAAAAAAAAAB///8AAAAAAAAAAH///AAAAAAAAAAAICHgAAAAAAAAAAAAcAAAAAAAAAAAAAD4AAAAAAAAAAAAAD4AAAAAAAAAEAM8/4AAAAAAAAA+B///8AAAAAAAAB8D///8AAAAAAAAD4H///8AAAAAAAAB4//v/4AAAAAAAAH3/4TzAAAAAAAAAP//wAAAAAAAAAAAP//wAAAAAAAAAACf//gAAAAAAAAAAA///gAAAAAAAAAAAf//gAAAAAAAAAAAf//gAAAAAAAAAAA7//AAAAAAAAAAAAD/+AAAAAAAAAAAAH/8AAAAAAAAAAAAH/8AAAAAAAAAAAAB/4AAAAAAAAAAAAAfgAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAHwAAAAAAAAAAAAAfAAAAAAAAAAAAABw="] }, { "k": "crown", "a": -1.633, "S": [34, 42, 16, 41, "AACAAAAAIAAAABgAAAAGAAAAAYAAAABwAAAAPAAAAA8AAAADwAAAAPAAAAA8AAAAHwAAAAfAAAAD+AAAAP4AAAA/gAAAL+AAAA/4AAAD/gAAAP+AAAA/4AAAD/gAAAvzAADH/sADMe+QAI575ABDz/2AgHvP4KAP4fzwA/AHeAD+YO4AH/w/AAP/D+AA/4P4AD/B+AAG8PwAALw/AAAOBgAAA4EAAABAAAAAEAAAAAAAAAA="], "L": [56, 70, 26, 69, "AAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAD4AAAAAAAA+AAAAAAAAPgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfwAAAAAAAH8AAAAAAAD/AAAAAAAB/wAAAAAAAf8AAAAAAAH/AAAAAAAB/wAAAAAAA/+AAAAAAAP/gAAAAAAj/4AAAAAAI/+AAAAAABv/wAAAAAA//8AAAAAAP//AAAAAAD//wAAAAAA//8AAAAAAP//AAAAAAB//wAAAAAAf/8AAAAAAH//AAAAAAJ/9wAAAAAHf+OAAAIAD3/jgAAGHA/384AADx4P5/OAAA4eD+/xgAAeHw/v8YAAGB+P7/GAAAAPx/v9wAMAB+fx/+A7AAf34f/gfgAD/8D/8fwAA/+Aw/H8AAP/gMPz+AAD/8HA+PAAAf/fwP/wAAD/38B/4AAAP9/h//AAAD/f4H/4AAB/39D/8AAAf94A/+AAAD/+Af8AAAA//gH/IAAAHv4D/yAAAA5+A/4AAAACfAP+AAAAAHgBwAAAAAD4AcAAAAAA+AGAAAAAADgAAAAAAAAwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA=="] }, { "k": "jet", "a": -0.578, "S": [51, 32, 1, 32, "AAAMAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAEf+AAAAAAP/gAAAAB//4AAAAAOA+AAAAADgHgAAAAA4E+AAAAAGAHwAAAAAQAeAAAAAAABwwcB/AAAPfv4H4gAB///P+GAAf////h4AT////4Pz4////wB//PEH/wAfzzAAHwADwIAAA+AAcAAAAPgADAAAADAAAAAAABwAAAAAD//AAAAAB/4AAAAAAAYAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "L": [86, 54, 1, 53, "AAAAADgAAAAAAAAAAAAD4AAAAAAAAAAAAA4AAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAAAH//AAAAAAAAAAQP//gAAAAAAAAAGP//4AAAAAAAAAAP//wAAAAAAAAAP///4AAAAAAAAAP///4AAAAAAAAAH8AP+AAAAAAAAAB+YD/gAAAAAAAAAeAA/gAAAAAAAAAfAEf4AAAAAAAAAPABn/AAAAAAAAADwAA/4AAAAAAGAA4ADH+IAAAAAAAAGAgA/iAAAAAAAAAAAAHgAAAAAAAAAAAAB8B4B+AB/8AAAAAfj/j/4Af/AAAAAH/////AH/wAAAAB/////wn/8HAAAAf////+P/8BwAEAP///////8AeABBD////////APgAAw////////gD8ABw///////+AA/4f8P//////8AAP//+P/+H///8AAH///D+BAD//wAAD/8/hwAAAD/hAAA/wDzAAAAA/4QAAP4AwAAAAAf8AAAH4AAAAAAAP+AAAB8AAAAAAAD/gAAAOAAAAAAAB+AAAAAAAAAAAABwAAAAAAAAAAAAB8AAAAAAAAAAH///wAAAAAAAAB////4AAAAAAAAAf///8AAAAAAAAAAD/wAMAAAAAAAAAAHAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="] }, { "k": "jet", "a": -0.319, "S": [45, 28, 1, 22, "AAAAAAC4AAAAAP+AAAAAf/QAAAAP/yAAAAf/8AAAAP/+AAAAH//AAAAd//wAAAH//8AAAD///AAAA///gAAAf//4AAAH///AAAB///8AAAf//+AAAH///wAAA///4AAAe//+AAAGB//4AAAgP///AAeB///4ADAP//8AAIB//gAADj//4AAA////wAAA////AAAAf//4AAAAfAQAAAA="], "L": [74, 46, 1, 36, "AAAAAAAAAAAHwAAAAAAAAAP/8AAAAAAAAAP/+AAAAAAAAA///AAAAAAAAD//+QAAAAAAAH///MAAAAAAAP///gAAAAAAAf///gAAAAAAAf///wAAAAAABf///wAAAAAAAf///wAAAAAAOH///4AAAAAAPn///8AAAAAAH/////AAAAAAH////+AAAAAAH/////AAAAAAB/////gAAAAAB/////gAAAAAB/////wAAAAAA/////4AAAAAAP////8AAAAAAP/////wAAAAAH/////8AAAAAH/////8AAAAAB//////AAAAAB//////gAAAAAf/////gAAAAAf/////4AAAAAHw////wAAAAABwH///8AAAAAB4A////wAAAAA4AH/////gAAAeAB/////+AAAHwAf/////gAAD4Af/////gAAA4AD/////AAAAAAB////+AAAADwB////gAAAAA8H////AAAAAAP/////8AAAAAP//////wAAAAAP//////AAAAAAA/////8AAAAAAf////8AAAAAAH////wAAAAAAAB/gAAAAAAAA"] }];
 "use strict";
-const QZ_VERSION='30.06';
+const QZ_VERSION='30.08';
 const QZ_NOTE='20 skins novas que servem em todas as armas, com kits e botão para usar em todas de uma vez';
 // Modo de teste: ligado e desligado pelo código em Ajustes › Resgatar código, só nesta sessão (some ao recarregar).
 // REGRA: com o modo ligado nada é salvo (local ou nuvem) e nada conta para ranking, missões ou passe.
@@ -5425,9 +5446,9 @@ setInterval(() => {
     // v29.14: chuva/tempestade em qualquer mapa, tempestade de areia na praia; abafado dentro de sala
     if (SFX.musWx) {
       const live = S.mode === "play" || S.mode === "pause", wx = live && !(window.CINE && CINE.filmeOn) && typeof FXV !== "undefined" ? FXV.st.wx : null;
-      const k = wx === "rain" || wx === "storm" ? "chuva" : wx === "sand" ? "areia" : null;
+      const k = wx === "rain" || wx === "storm" || wx === "garoa" ? "chuva" : wx === "sand" || wx === "vento" ? "areia" : null;
       // v29.27: clima bem abaixo da música (chuva ~10 dB mais baixa)
-      let v = (wx === "storm" ? 1.15 : 1) * FXV.st.k;
+      let v = (wx === "storm" ? 1.15 : wx === "garoa" ? 0.4 : wx === "vento" ? 0.8 : 1) * FXV.st.k;
       const m = k && MAPS[S.mi], p = S.player;
       if (m && p && indoorAt(m, p.x)) v *= 0.18;
       SFX.musWx(k, v);
@@ -21397,9 +21418,17 @@ const ONL = (function () {
   }
   function lkRecebe(who, d) {
     if (who == null || who === st.me || !d || typeof d !== "object") return;
+    (st.lkR = st.lkR || {})[who] = d;
     (st.lk = st.lk || {})[who] = lkLimpa(d);
     if (st.L) lkVeste(st.L.members);
     lkVeste(st.members); // partida começando: os bonecos saem desta lista
+    paint();
+  }
+  function lkDeNovo() {
+    for (const k in st.lkR || {}) st.lk[k] = lkLimpa(st.lkR[k]);
+    if (st.L) lkVeste(st.L.members);
+    lkVeste(st.members);
+    for (const m of st.members || []) { const b = m.slot !== st.me && pup(m.slot); if (b) { b.noVisual = m.no || ATELIE.limpa(ROUPEIRO.converte(m.look, m.eq, m.tint)); b.auT = ROUPEIRO.raro(m.eq); } }
     paint();
   }
   function lkManda(ja) {
@@ -21477,7 +21506,7 @@ const ONL = (function () {
     st.rt = null;
     st.L = null; st.id = null; st.me = -1; st.open = false; st.match = 0; st.role = null;
     st.cm = null; st.cmId = "";
-    st.lk = {}; st.lkJ = ""; st.vest = 0;
+    st.lk = {}; st.lkR = {}; st.lkJ = ""; st.vest = 0;
     if (S.mode === "menu") try { MAPA.saiu(); } catch (e) {}
   }
   function create() {
@@ -22686,7 +22715,7 @@ const ONL = (function () {
   return {
     T, SAY, st, live, guest, host, isHost, create, join, leave, invite, answer, setReady, setMap, setCM, start, say, paint, refresh, ping, banner,
     kickOut, rttOf, hazTick, netStats: () => ({ tx: st.tx || 0, rx: st.rx || 0, txN: st.txN || 0 }),
-    vestiario, trocou, puppets, tickRemote, zNew, zTick, hitOut, killOut, hurtRemote, revOut, barFix, round, cleared, paused, skipOk, anyUp, keepWatching, camP,
+    vestiario, trocou, lkDeNovo, puppets, tickRemote, zNew, zTick, hitOut, killOut, hurtRemote, revOut, barFix, round, cleared, paused, skipOk, anyUp, keepWatching, camP,
     over, quit, backToLobby, guestRounds, tick, begin, drawSays, toastMenu, lobbyMsg,
     petSend: (d) => { if (live()) send(-1, { k: "pet", d }, true); },
     itemOk, itemNew, takeOk, powNew, powTake, bossExtra,
@@ -26508,7 +26537,7 @@ const TEMPO = (() => {
   };
   const on = () => MAPS[S.mi] && PROF.ON[MAPS[S.mi].id];
   let cov = 0, fim = -99, eraChuva = false, de = null, sv = 1, pass = 0;
-  const molhado = (w) => w === "rain" || w === "storm";
+  const molhado = (w) => w === "rain" || w === "storm" || w === "garoa";
   function upd(dt, st) {
     if (de !== S) {
       de = S;
@@ -27993,13 +28022,17 @@ function cutDraw(c) {
 const FXV = (() => {
   const st = { wx: "clear", flash: 0, bolt: 8, pts: null, gust: 0, sand: [], beach: 0, force: null, k: 0, tk: 0, next: null, plan: null, rd: 0 };
   // v29.14: agenda do clima por rodada (plan[n] = clima da rodada n)
+  // v30.07: peso de cada clima no sorteio. Chuva e tempestade juntas ficam em menos de um quarto das vezes que o tempo vira
+  const PESOS = { garoa: 16, rain: 13, storm: 10, nevoa: 22, vento: 22, cinza: 17 }, PRAIA = { garoa: 10, rain: 12, storm: 12, nevoa: 16, vento: 20, sand: 30 };
+  const DURA = { clear: 2, garoa: 2, rain: 2, storm: 1, nevoa: 2, vento: 2, cinza: 2, sand: 2 };
   function plan(seed, beach, night) {
-    const R = RNG(seed >>> 0), out = [null];
-    let w = R() < 0.42 + night ? beach ? R() < 0.5 ? "sand" : R() < 0.5 ? "storm" : "rain" : R() < 0.55 ? "rain" : "storm" : "clear";
+    const R = RNG(seed >>> 0), P = beach ? PRAIA : PESOS, out = [null];
+    let ult = "";
+    const vira = () => { const L = Object.keys(P).filter((k) => k !== ult); let r = R() * L.reduce((t, k) => t + P[k], 0); for (const k of L) if ((r -= P[k]) <= 0) return ult = k; return ult = L[0]; };
+    let w = R() < 0.45 + night ? vira() : "clear";
     while (out.length < 120) {
-      const len = w === "storm" || w === "sand" ? 3 : w === "rain" ? 2 + (R() * 2 | 0) : 2 + (R() * 3 | 0);
-      for (let i = 0; i < len; i++) out.push(w);
-      w = w !== "clear" ? "clear" : beach ? R() < 0.45 ? "sand" : R() < 0.55 ? "rain" : "storm" : R() < 0.6 + night ? "rain" : "storm";
+      for (let i = DURA[w] + (R() * 2 | 0); i > 0; i--) out.push(w);
+      w = w === "clear" || R() < 0.35 ? vira() : "clear";
     }
     return out;
   }
@@ -28031,7 +28064,7 @@ const FXV = (() => {
   const C = {}, REFL = { dia: 0.22, tarde: 0.27, noite: 0.3 };
   let softOk = null;
   const per = () => S.period || "noite";
-  const wet = () => st.wx === "rain" || st.wx === "storm";
+  const wet = () => st.wx === "rain" || st.wx === "storm" || st.wx === "garoa";
   function disc(x, cx0, cy0, r, col, flat) {
     x.fillStyle = col;
     for (let dy = -r; dy <= (flat ? Math.min(r, flat) : r); dy++) {
@@ -28122,6 +28155,7 @@ const FXV = (() => {
     const r = R(), night = per() === "noite" ? 0.1 : 0;
     st.wx = st.force || (st.beach ? r < 0.4 ? "sand" : r < 0.52 ? "storm" : r < 0.64 ? "rain" : "clear" : r < 0.22 + night ? "rain" : r < 0.36 + night ? "storm" : "clear");
     // v29.14: o clima segue a agenda da partida (rodada 1 já começa nela, na força toda)
+    st.sorteia = plan;
     st.plan = plan(((S.matchSeed || 3) ^ 0x5bd1e995) + (m && m.id ? m.id.length * 131 : 0), st.beach, night);
     if (m && m.criador) st.plan = MAPA.VIDA.plano(m) || st.plan;
     if (!st.force) st.wx = st.plan[1];
@@ -29937,7 +29971,7 @@ function ambReset() {
   AMB.wind = R.r(0.6, 1.4) * (R() < 0.5 ? -1 : 1);
   FXV.reset(R, MAPS[S.mi]);
   AMB.wet = FXV.wet() ? 1 : 0;
-  if (FXV.st.wx === "storm" || FXV.st.wx === "sand") AMB.wind *= 2.2;
+  if (FXV.st.wx === "storm" || FXV.st.wx === "sand" || FXV.st.wx === "vento") AMB.wind *= 2.2;
 }
 function ambSpawn(m, camX) {
   const per = S.period || "noite", x = camX + Math.random() * VW, room = m.rooms.find((r2) => x >= r2.x0 && x < r2.x1), out = !room || room.T.out, r = Math.random();
@@ -41533,6 +41567,7 @@ document.addEventListener("visibilitychange", () => {
     let n = 0;
     list.forEach((o) => { if (o && /^st_/.test(o.id) && register(o)) n++; });
     if (fromNet) try { localStorage.setItem(CAT_LS, JSON.stringify(list)); } catch (e) {}
+    if (window.PECAEST) PECAEST.todas(); // no personagem novo
     if (fromNet && n) { try { LOOK.checkUnlocks(); LOOK.apply(); } catch (e) {} }
   }
   try { useCatalog(JSON.parse(localStorage.getItem(CAT_LS) || "[]"), false); } catch (e) {}
@@ -41635,7 +41670,7 @@ document.addEventListener("visibilitychange", () => {
     ed = $("stuEd"); edx = ed.getContext("2d"); pv = $("stuPv"); pvx = pv.getContext("2d"); msg = $("stuMsg"); cw = $("stuCW");
     $("stuX").onclick = close;
     $("stuHelp").onclick = help;
-    R.querySelectorAll(".stuTabs button").forEach((b) => b.onclick = () => b.dataset.t === "armas" ? window.ARM && ARM.estudio && ARM.estudio() : tab(b.dataset.t));
+    R.querySelectorAll(".stuTabs button").forEach((b) => b.onclick = () => b.dataset.t === "armas" ? window.ARM && ARM.estudio && ARM.estudio() : b.dataset.t === "draw" && novo() ? (close(), ESTROUPA.abre()) : tab(b.dataset.t));
     $("stuNew").onclick = () => { if (!st.dirty || confirmLose()) fresh(st.slot); };
     $("stuLAdd").onclick = () => { push(); st.layers.splice(st.L + 1, 0, newLayer("Camada " + (st.layers.length + 1), st.nF)); st.L++; changed(1); };
     $("stuLDup").onclick = () => { push(); const L = st.layers[st.L]; st.layers.splice(st.L + 1, 0, { name: (L.name + " c\xF3pia").slice(0, 24), vis: L.vis, op: L.op, cels: L.cels.slice() }); st.L++; changed(1); };
@@ -41950,7 +41985,7 @@ document.addEventListener("visibilitychange", () => {
       let r;
       try { r = LOOK.RSLOT(it); } catch (e) { continue; }
       if (r !== rs) continue;
-      if (it.px || D.map) out.push([k, it.name + (it.studio ? " ★" : "")]);
+      if (it.px ? it.px.rows : D.map) out.push([k, it.name + (it.studio ? " ★" : "")]);
     }
     out.sort((a, b) => a[1].localeCompare(b[1]));
     return out;
@@ -41959,7 +41994,7 @@ document.addEventListener("visibilitychange", () => {
     if (st.ghostRows && st.ghostRows.k === st.ghost + st.body + st.slot) return st.ghostRows.g;
     const it = ITEMS[st.ghost], D = DIM();
     let g = null;
-    if (it && it.px) { const P = palOf([it.c[0], it.c[1], it.c[2], it.d || it.c[2]]); g = it.px.rows.map((r) => [...r].map((c) => c !== "." ? P[c] : null)); }
+    if (it && it.px && it.px.rows) { const P = palOf([it.c[0], it.c[1], it.c[2], it.d || it.c[2]]); g = it.px.rows.map((r) => [...r].map((c) => c !== "." ? P[c] : null)); }
     else if (it && D.map) {
       // tira a diferença do personagem com e sem a peça no quadro parado e leva para o molde
       try {
@@ -42228,7 +42263,7 @@ document.addEventListener("visibilitychange", () => {
     if (!st.list.length) { L.append(h("p", "stuEmpty", st.admin ? "Nada criado ainda." : "")); return; }
     st.list.forEach((o) => {
       const b = h("button", "stuItem" + (st.cur === o.id ? " on" : ""));
-      b.append(miniCanvas(o.px.rows, palOf(o.c)));
+      b.append(o.px.rows ? miniCanvas(o.px.rows, palOf(o.c)) : PECAEST.mini(o));
       const t = h("div");
       t.append(h("b", null, o.name), h("small", "st" + o.status, (SL[o.slot] || {}).nm + " \xB7 " + (o.status === "publicado" ? "\xC0 VENDA" : o.status === "fora" ? "FORA DE VENDA" : "RASCUNHO") + (o.px.frames ? " \xB7 ANIMADO" : "")));
       b.append(t);
@@ -42468,6 +42503,7 @@ document.addEventListener("visibilitychange", () => {
     refresh();
   }
   function load(o) {
+    if (o.px && o.px.v === 2) return say("Pe\xE7a do personagem novo: abra o jogo sem ?noir=0 para mexer nela.", 1);
     const D = SL[o.slot], p = o.px;
     st.slot = o.slot; st.c = o.c.slice(); st.cur = o.id; st.undo = []; st.redo = []; st.dirty = 0; st.sel = null; st.float = null; st.ghost = ""; st.ghostRows = null;
     const frames = Array.isArray(p.frames) && p.frames.length > 1 ? p.frames : [p.rows];
@@ -42484,7 +42520,10 @@ document.addEventListener("visibilitychange", () => {
     if (!NET.logged) { st.admin = 0; return Promise.resolve(false); }
     return NET.rpc("studio_is_admin", {}).then((v) => { st.admin = v === true; btn(); return st.admin; }, () => { st.admin = false; return false; });
   }
-  function open() {
+  const novo = () => !!(window.ESTROUPA && ATELIE.lig() && ATELIE.cx()); // sem o motor noir (?noir=0) vale a tela antiga
+  const loja = () => { st.tab = "shop"; open(1); };
+  function open(so) {
+    if (so !== 1 && novo()) return ESTROUPA.abre();
     if (!R) build();
     st.on = 1;
     R.classList.remove("hidden");
@@ -42617,7 +42656,7 @@ document.addEventListener("visibilitychange", () => {
 
   setTimeout(() => { if (NET.logged) checkAdmin(); }, 2500);
   if (/[?&]estudio\b/.test(location.search)) setTimeout(open, 1500);
-  window.STUDIO = { open, close, register, fetchCatalog, st, SL, palOf, toItem, tab, SHOP, flat, genPalettes, ramp };
+  window.STUDIO = { open, loja, close, register, fetchCatalog, st, SL, palOf, toItem, tab, SHOP, flat, genPalettes, ramp };
 })();
 </script>
 <script>
@@ -43036,7 +43075,7 @@ document.addEventListener("visibilitychange", () => {
   } catch (e) {}
 })();
 
-/* ==== ESTÚDIO DE ARMAS v29.74 (núcleo): skin de arma e arma nova feitas no jogo, com ou sem animação ====
+/* ==== ESTÚDIO DE ARMAS v30.03 (núcleo): skin de arma e arma nova feitas no jogo, com ou sem animação ====
    Só admin cria e publica (o banco decide: studio_is_admin / crm_admins). A tela fica no bloco AEST, no fim do arquivo.
    Um desenho serve para duas coisas:
    - SKIN: receita guardada em arm_skins. A antiga (v29.43) é cor em cima da arte de fábrica; a nova leva a arte inteira em receita.arte.
@@ -43047,11 +43086,13 @@ document.addEventListener("visibilitychange", () => {
      px: uma letra por pixel (posição na paleta, "." = vazio). pega = mão, ponta = boca do cano ou ponta da lâmina, apoio = segunda mão.
      anim (opcional) = { ms, modo, t: [duração de cada quadro, 1 a 9], q: [quadro 2, quadro 3...] }; cada quadro são as h linhas, "=" = igual à do 1º.
        modo: sempre | vaivem (vai e volta) | tiro (toca uma vez a cada tiro ou golpe) | recarga (acompanha a recarga).
+     noir (opcional, 1) = desenhada em cima da arma do jogo novo: aparece ponto por ponto como foi feita, com a marca pega no lugar da mão.
+       Sem isso (skin de antes da v30.03) só a troca de cor passa para a arma nova. Quem lê é noir/pinturas.js.
    A arma animada é um canvas "vivo" (canvas.__an): o conteúdo dele troca de quadro no lugar, então mão, chão, HUD e parceiro
    mostram a animação sem saber que ela existe. Quem COPIA a imagem uma vez só (tela em DOM) chama ARM.espelha(copia, imagem).
    Nada disso vai pela rede: a rede manda o id da arma ou da skin, e cada aparelho anima com o catálogo dele.
    Tudo que chega de arquivo ou do servidor passa por limpaArte / limpaArma.
-   Banco: supabase/migrations/v29_43_estudio_armas.sql, v29_68_arma_nova.sql e v29_74_arma_animada.sql. */
+   Banco: supabase/migrations/v29_43_estudio_armas.sql, v29_68_arma_nova.sql, v29_74_arma_animada.sql e v30_03_estudios_noir.sql. */
 (function () {
   "use strict";
   const ARM = window.ARM;
@@ -43154,7 +43195,7 @@ document.addEventListener("visibilitychange", () => {
     if (n < 6) return null;
     const pt = (p, d) => Array.isArray(p) && p.length === 2 ? [Math.round(clampN(p[0], 0, w - 1, d[0])), Math.round(clampN(p[1], 0, hh - 1, d[1]))] : d;
     const anim = limpaAnim(a.anim, w, hh, pal.length);
-    return Object.assign(anim ? { anim } : {}, { w, h: hh, d: a.d === 2 ? 2 : 1, pal, px: a.px.slice(), pega: pt(a.pega, [w >> 2, hh >> 1]), ponta: pt(a.ponta, [w - 1, hh >> 2]), apoio: Array.isArray(a.apoio) ? pt(a.apoio, [w >> 1, hh >> 1]) : null });
+    return Object.assign(anim ? { anim } : {}, a.noir ? { noir: 1 } : {}, { w, h: hh, d: a.d === 2 ? 2 : 1, pal, px: a.px.slice(), pega: pt(a.pega, [w >> 2, hh >> 1]), ponta: pt(a.ponta, [w - 1, hh >> 2]), apoio: Array.isArray(a.apoio) ? pt(a.apoio, [w >> 1, hh >> 1]) : null });
   }
   /** Linhas de cada quadro da arte, o primeiro incluído. */
   const quadros = (a) => a.anim ? [a.px].concat(a.anim.q.map((f) => f.map((r, y) => r === "=" ? a.px[y] : r))) : [a.px];
@@ -43402,6 +43443,7 @@ document.addEventListener("visibilitychange", () => {
     if (!f) return;
     ARM.pts[k] = f.pt;
     const v = (a, b) => a && b ? [a[0] - b[0], a[1] - b[1]] : [0, 0];
+    f.um.__noir = receita.arte.noir ? f.pt : null;
     f.um.__acc = f.dois.__acc = { cano: v(f.pt.muz, B.muz), mao: v(f.pt.grip, B.grip) };
   }
   function monta() {
@@ -45360,7 +45402,7 @@ window.BUYPOP = BUYPOP;
     let c = (r && CHAO[r.t]) || (out ? "concreto" : "azulejo");
     // chuva molha o chão de fora (e o lava-rápido é sempre molhado)
     const wx = typeof FXV !== "undefined" && FXV.st ? FXV.st : null;
-    if ((out && wx && (wx.wx === "rain" || wx.wx === "storm") && wx.k > 0.35 && c !== "areia") || (r && (r.t === "rualava" || r.t === "patio")) && Math.random() < 0.6) c = "agua";
+    if ((out && wx && (wx.wx === "rain" || wx.wx === "storm" || wx.wx === "garoa") && wx.k > 0.35 && c !== "areia") || (r && (r.t === "rualava" || r.t === "patio")) && Math.random() < 0.6) c = "agua";
     return c;
   }
   SOM.chao = chao;
@@ -46811,15 +46853,16 @@ const MAPA = window.MAPA = (() => {
     entra("teste");
     ST.volta = opt.volta || null; ST.j = j; ST.opt = opt;
     fimTela(0);
-    MAPA.VIDA.ondas(j.ondas);
-    const mi = instala(j);
+    if (opt.fase) HIST.escolhe("inf");
+    MAPA.VIDA.ondas(opt.fase ? null : j.ondas);
+    const mi = opt.fase ? MAPS.findIndex((q) => q.id === opt.fase) : instala(j);
     S.mi = mi;
-    S.period = j.periodo;
+    S.period = opt.fase ? "noite" : j.periodo;
     S.matchSeed = (Math.random() * 2147483646 | 0) + 1;
     startGame();
     try { TUT.on = 0; } catch (e) {}
     const m = MAPS[mi];
-    if (opt.sala != null && opt.sala !== j.inicio) {
+    if (!opt.fase && opt.sala != null && opt.sala !== j.inicio) {
       const a = Math.min(opt.sala, j.inicio), b = Math.max(opt.sala, j.inicio);
       for (let i = a; i < b; i++) S.opened["d" + i] = 1;
       const r = m.rooms[opt.sala], p = S.player;
@@ -46911,6 +46954,7 @@ const MAPA = window.MAPA = (() => {
   function saiu() {
     if (!ST.on) return;
     const v = ST.modo === "teste" ? ST.volta : null;
+    if (ST.modo === "teste" && ST.opt && ST.opt.fase) HIST.escolhe(null);
     sai();
     if (v) v();
   }
@@ -47264,7 +47308,7 @@ MAPA.VIDA = (() => {
   const ANIMS1 = ANIMS.map((q) => q[0] === "corre" ? ["corre", "Respira"] : q);
   const MECS = [["", "Fica parada"], ["empurra", "Dá para empurrar"], ["quebra", "Quebra"], ["ambos", "Empurra e quebra"]];
   const CHAVES = [["interruptor", "Interruptor"], ["alavanca", "Alavanca"], ["botao", "Botão"]];
-  const CLIMAS = [["", "Sorteado"], ["limpo", "Limpo"], ["chuva", "Chuva"], ["tempestade", "Tempestade"], ["areia", "Vento com areia"]];
+  const CLIMAS = [["", "Sorteado"], ["limpo", "Limpo"], ["chuva", "Chuva"], ["tempestade", "Tempestade"], ["areia", "Vento com areia"], ["garoa", "Garoa"], ["neblina", "Neblina"], ["ventania", "Ventania"], ["cinzas", "Cinzas"]];
   const NEVOAS = [["0", "Sem neblina"], ["1", "Fraca"], ["2", "Média"], ["3", "Forte"]];
   const SONS = [["", "Automático"], ["nada", "Silêncio"], ["interior", "Dentro de casa"], ["dia", "Rua de dia"], ["noite", "Rua de noite"], ["praia", "Praia"], ["cao", "Cachorros"], ["moto", "Motos"], ["sirene", "Sirenes"], ["fogos", "Fogos"], ["heli", "Helicóptero"]];
   const ids = (L) => L.map((q) => q[0]);
@@ -47712,7 +47756,7 @@ MAPA.VIDA = (() => {
   }
 
   // ---------------------------------------------------------------- clima, neblina e som
-  const WX = { limpo: "clear", chuva: "rain", tempestade: "storm", areia: "sand" };
+  const WX = { limpo: "clear", chuva: "rain", tempestade: "storm", areia: "sand", garoa: "garoa", neblina: "nevoa", ventania: "vento", cinzas: "cinza" };
   /** Agenda do clima do mapa do criador: a mesma a partida toda. null = o jogo sorteia. */
   function plano(m) { const w = m && m.criador && WX[m.criador.clima]; return w ? [null].concat(Array(119).fill(w)) : null; }
   const NEV = {}, TOM = { dia: [216, 226, 232], tarde: [226, 176, 140], noite: [120, 118, 160] };
@@ -51773,7 +51817,7 @@ var HIST = (() => {
       if (!modoRun) { objetivo(); return; }
     } else {
       modoRun = sel.modo || modoDe(m);
-      if (modoRun === "inf" && !infOk(m)) modoRun = "camp";
+      if (modoRun === "inf" && !infOk(m) && !MAPA_ON) modoRun = "camp";
       if (window.MISSOES && MISSOES.q && MISSOES.q.m === m.id) modoRun = "inf";
     }
     if (modoRun === "inf") {
@@ -53252,7 +53296,8 @@ const GRAN = window.GRAN = (() => {
   addEventListener("keydown", (e) => { if (e.code === "KeyH" && !e.repeat && S.mode === "play" && !S.shopOpen) prox(); });
   return { IDS, pega, update, draw, joga, prox, rede, hud, icones, barras, skin, mini };
 })();
-/* ==== AEST v29.74: a tela do ESTÚDIO DE ARMAS ====
+/* ==== AEST v30.03: a tela do ESTÚDIO DE ARMAS ====
+   Trabalha com as armas do jogo novo (noir/jogo/arsenal.png): abrir uma arma ou skin traz o desenho que aparece na partida.
    Editor de pixel com cor livre, camadas, zoom, seleção, paletas, peças tiradas das armas do jogo e três marcas (mão, segunda mão, ponta).
    ANIMAÇÃO: st.P.nq quadros; cada camada guarda um desenho por quadro (Cam.q) ou o mesmo para todos (Cam.fx). st.F = quadro aberto.
    Ghost: os quadros vizinhos aparecem transparentes, vermelho = antes, azul = depois; a arma original também pode ficar de ghost.
@@ -53310,7 +53355,7 @@ const GRAN = window.GRAN = (() => {
   const naSel = (x, y) => !st.sel || x >= st.sel.x && y >= st.sel.y && x < st.sel.x + st.sel.w && y < st.sel.y + st.sel.h;
   const skinNova = (alvo) => ({ alvo: alvo || "rifle", n: "", r: 1, preco: 600, slug: "", id: null, status: "rascunho" });
   const armaNova = (modelo) => Object.assign({ nome: "", id: "", srv: 0, loja: 1, geladeira: 0, status: "rascunho" }, N.fichaDe(modelo || "rifle"));
-  function projeto(o) { return Object.assign({ id: novoId(), nome: "SEM NOME", modo: "skin", w: 48, h: 20, d: 1, cam: [camada("Desenho", 48, 20)], pega: [12, 10], ponta: [46, 5], apoio: [30, 9], nq: 1, an: animNova(), skin: skinNova(), arma: armaNova() }, o); }
+  function projeto(o) { return Object.assign({ id: novoId(), nome: "SEM NOME", modo: "skin", w: 48, h: 20, d: 1, cam: [camada("Desenho", 48, 20)], pega: [12, 10], ponta: [46, 5], apoio: [30, 9], noir: 1, nq: 1, an: animNova(), skin: skinNova(), arma: armaNova() }, o); }
   const animNova = () => ({ ms: 120, modo: "sempre", t: [1] });
 
   // ---------- canvas <-> camada ----------
@@ -53364,7 +53409,7 @@ const GRAN = window.GRAN = (() => {
     const linhas = (q) => { const L = []; for (let y = y0; y < y0 + ch; y++) { let r = ""; for (let x = x0; x < x0 + cw; x++) { const c = x < w && y < hh ? q[y * w + x] : 0; if (!c) { r += "."; continue; } if (!ix.has(c)) { ix.set(c, pal.length); pal.push(praHex(c)); } r += AB[ix.get(c)]; } L.push(r); } return L; };
     const T = Q.map(linhas), an = st.P.an, p = (q) => q && [lim(q[0] - x0, 0, cw - 1), lim(q[1] - y0, 0, ch - 1)];
     const anim = n > 1 ? { ms: an.ms, modo: an.modo === "recarga" && branca() ? "tiro" : an.modo, t: an.t, q: T.slice(1).map((L) => L.map((r, y) => r === T[0][y] ? "=" : r)) } : null;
-    return N.limpaArte({ w: cw, h: ch, d, pal, px: T[0], anim, pega: p(st.P.pega), ponta: p(st.P.ponta), apoio: p(st.P.apoio) });
+    return N.limpaArte({ noir: st.P.noir, w: cw, h: ch, d, pal, px: T[0], anim, pega: p(st.P.pega), ponta: p(st.P.ponta), apoio: p(st.P.apoio) });
   }
   const branca = () => st.P.modo === "arma" && st.P.arma.tipo === "branca";
   /** Projeto a partir de uma arte, com folga em volta para desenhar. */
@@ -53372,10 +53417,25 @@ const GRAN = window.GRAN = (() => {
     const L = N.figuras(a).quadros, F = a.d === 2 ? 8 : 6, w = lim(a.w + F * 2, 24, N.LIM.w), hh = lim(a.h + F * 2, 20, N.LIM.h), ox = Math.floor((w - a.w) / 2), oy = Math.floor((hh - a.h) / 2);
     const Q = L.map((c) => { const [t, x] = N.tela(w, hh); x.drawImage(c, ox, oy); return deCanvas(t); });
     const p = (q) => q && [q[0] + ox, q[1] + oy];
-    return projeto(Object.assign({ w, h: hh, d: a.d, cam: [new Cam("Desenho", Q)], nq: Q.length, an: a.anim ? { ms: a.anim.ms, modo: a.anim.modo, t: a.anim.t.slice() } : animNova(), pega: p(a.pega), ponta: p(a.ponta), apoio: p(a.apoio) }, extra));
+    return projeto(Object.assign({ w, h: hh, d: a.d, cam: [new Cam("Desenho", Q)], noir: a.noir ? 1 : 0, nq: Q.length, an: a.anim ? { ms: a.anim.ms, modo: a.anim.modo, t: a.anim.t.slice() } : animNova(), pega: p(a.pega), ponta: p(a.ponta), apoio: p(a.apoio) }, extra));
   }
+  /** Desenhos do mesmo tamanho (um por quadro) -> arte do estúdio. */
+  function deQuadros(C, pt, extra, an) {
+    const w = Math.max(4, C[0].width), hh = Math.max(4, C[0].height), tudo = new Uint32Array(w * hh * C.length), pal = [], ix = new Map();
+    C.forEach((c, f) => { const [t, x] = N.tela(w, hh); x.drawImage(c, 0, 0); tudo.set(deCanvas(t, 41), f * w * hh); });
+    const px = enxuga(tudo, N.LIM.cores), T = C.map((_, f) => Array.from({ length: hh }, (_, y) => { let r = ""; for (let x = 0; x < w; x++) { const c = px[(f * hh + y) * w + x]; if (!c) { r += "."; continue; } if (!ix.has(c)) { ix.set(c, pal.length); pal.push(praHex(c)); } r += AB[ix.get(c)]; } return r; }));
+    const i = (p) => p && [Math.round(p[0]), Math.round(p[1])];
+    return N.limpaArte(Object.assign({ w, h: hh, d: 1, pal, px: T[0], pega: i(pt.grip), ponta: i(pt.muz), apoio: i(pt.fore), anim: an && C.length > 1 ? { ms: an.ms, modo: an.modo, t: an.t, q: T.slice(1) } : null }, extra));
+  }
+  /** A arma do jogo novo, com a skin pedida e sem acessório, ou null se ela não tem desenho lá. */
+  const noirDe = (id, skin) => { try { return window.PINTURA && window.PONTE && PONTE.pronto ? PINTURA.crua(id, skin) : null; } catch (e) { console.warn("estúdio de armas", id, e); return null; } };
+  const FAB = {}; // armas de fábrica já lidas
   /** Arte de uma arma do jogo (com a skin pedida) no formato do estúdio. */
   function arteDoJogo(id, skin) {
+    const fab = (!skin || skin === "padrao") && WEAP[id] && !WEAP[id].estudio;
+    if (fab && FAB[id]) return FAB[id];
+    const o = noirDe(id, skin);
+    if (o) { const a = deQuadros(o.quadros, o, { noir: 1 }, o.an); if (fab) FAB[id] = a; return a; }
     const c = ARM.corta(id + "." + (skin || "padrao")), pt = ARM.pts[id + "." + (skin || "padrao")] || ARM.pts[id + ".padrao"];
     if (!c) return null;
     const px = deCanvas(c, 41), pal = [], L = [];
@@ -53383,6 +53443,8 @@ const GRAN = window.GRAN = (() => {
     return N.limpaArte({ w: c.width, h: c.height, d: 1, pal: pal.slice(0, 62), px: L, pega: pt.grip, ponta: pt.muz || [c.width - 1, pt.grip[1]], apoio: pt.fore });
   }
   function arteBranca(id) {
+    const B = window.PONTE && PONTE.pronto && PONTE.G.BRANCA[id];
+    if (B) { const g = [Math.round(B.grip[0]), Math.round(B.grip[1])]; return deQuadros([B.c], { grip: g, muz: [B.w - 1, Math.min(B.h - 1, g[1])], fore: null }, { noir: 1 }); }
     const c = ICONS[MELEE[id].icon];
     if (!c) return null;
     const [t, x] = N.tela(c.width, Math.max(4, c.height)); x.drawImage(c, 0, 0);
@@ -53416,7 +53478,7 @@ const GRAN = window.GRAN = (() => {
       for (const k in CAMPOS[ar.tipo]) { const v = a.n && Number(a.n[k]); if (Number.isFinite(v)) ar.n[k] = lim(v, CAMPOS[ar.tipo][k][1], CAMPOS[ar.tipo][k][2]); }
       Object.assign(ar, { nome: N.nomeLimpo(a.nome), id: /^n[a-z0-9]{2,11}$/.test(a.id) ? a.id : "", srv: a.srv ? 1 : 0, preco: lim(a.preco | 0, 50, 35000), loja: a.loja ? 1 : 0, geladeira: a.geladeira ? 1 : 0, status: /^(publicado|fora)$/.test(a.status) ? a.status : "rascunho" });
     }
-    return projeto({ id: /^d[a-z0-9]{4,20}$/.test(o.id) ? o.id : novoId(), nome: N.nomeLimpo(o.nome) || "SEM NOME", modo: o.modo === "arma" ? "arma" : "skin", w, h: hh, d: o.d === 2 ? 2 : 1, cam: o.cam.slice(0, 8).map((c, i) => {
+    return projeto({ id: /^d[a-z0-9]{4,20}$/.test(o.id) ? o.id : novoId(), nome: N.nomeLimpo(o.nome) || "SEM NOME", modo: o.modo === "arma" ? "arma" : "skin", noir: o.noir ? 1 : 0, w, h: hh, d: o.d === 2 ? 2 : 1, cam: o.cam.slice(0, 8).map((c, i) => {
       const L = Array.isArray(c.q) && c.q.length ? c.q : [c.px], q = [], fx = nq > 1 && c.fx ? 1 : 0; // arquivo da v29.68 tem só px
       for (let f = 0; f < (fx ? 1 : nq); f++) q.push(Array.isArray(L[f]) ? unrle(L[f], w * hh) : f ? q[f - 1] : new Uint32Array(w * hh));
       return new Cam(String(c.n || "Camada " + (i + 1)).slice(0, 24), q, { vis: c.vis ? 1 : 0, op: lim(c.op == null ? 4 : c.op | 0, 1, 4), tr: c.tr ? 1 : 0, fx });
@@ -53449,7 +53511,7 @@ const GRAN = window.GRAN = (() => {
   function monta() {
     if (E) return;
     E = h("div", "hidden"); E.id = "arEst";
-    E.innerHTML = '<div class="aeTop"><b>EST\xDADIO DE ARMAS</b><span class="aeNome"></span><span class="aeMsg" role="status"></span><button type="button" class="aeAj" title="Atalhos">?</button><button type="button" class="aeX">FECHAR</button></div>' +
+    E.innerHTML = '<div class="aeTop"><b>EST\xDADIO DE ARMAS</b><span class="aeNome"></span><span class="aeMsg" role="status"></span><button type="button" class="aeRou">ROUPAS</button><button type="button" class="aeAj" title="Atalhos">?</button><button type="button" class="aeX">FECHAR</button></div>' +
       '<div class="aeAbas"><button type="button" data-a="meus">ABRIR</button><button type="button" data-a="desenho">DESENHAR</button><button type="button" data-a="sai">EXPORTAR</button></div>' +
       '<div class="aeBody"><aside class="aeCol aeEsq"></aside><main class="aeCol aeMeio"><div class="aeFerr"></div><div class="aeTela"><div class="aePad"><canvas class="aeCv"></canvas></div></div><div class="aeTempo"></div><div class="aeAcoes aeAc0"></div><div class="aeCor"></div></main><aside class="aeCol aeDir"></aside></div>' +
       '<input type="file" class="aeFile" accept="image/png,image/*,.json,application/json" multiple hidden>';
@@ -53457,6 +53519,7 @@ const GRAN = window.GRAN = (() => {
     cv = q(".aeCv"); cx = cv.getContext("2d"); cw = q(".aeTela");
     q(".aeX").onclick = fecha;
     q(".aeAj").onclick = ajuda;
+    if (temNoir()) q(".aeRou").onclick = () => { fecha(); ESTROUPA.abre(); }; else q(".aeRou").remove();
     E.querySelectorAll(".aeAbas button").forEach((b) => b.onclick = () => aba(b.dataset.a));
     q(".aeFile").onchange = (e) => { const L = [...e.target.files]; e.target.value = ""; importa(L); };
     // desenho com mouse, dedo ou caneta
@@ -53662,7 +53725,8 @@ const GRAN = window.GRAN = (() => {
     const z = st.z || 8, w = W(), hh = H(), x = cx;
     x.imageSmoothingEnabled = false;
     for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) { x.fillStyle = (i + j) & 1 ? "#4b525c" : "#535b66"; x.fillRect(i * z, j * z, z, z); }
-    if (st.fant && ARM.corta(st.fant + ".padrao")) { const c = ARM.corta(st.fant + ".padrao"), d = st.P.d, g = ARM.pts[st.fant + ".padrao"].grip; x.globalAlpha = 0.35; x.drawImage(c, (st.P.pega[0] - g[0] * d) * z, (st.P.pega[1] - g[1] * d) * z, c.width * d * z, c.height * d * z); x.globalAlpha = 1; }
+    const orig = st.fant && arteDoJogo(st.fant);
+    if (orig) { const c = N.figuras(orig).cheio, d = st.P.d, g = orig.pega; x.globalAlpha = 0.35; x.drawImage(c, (st.P.pega[0] - g[0] * d) * z, (st.P.pega[1] - g[1] * d) * z, c.width * d * z, c.height * d * z); x.globalAlpha = 1; }
     const f = st.toca ? Math.min(st.vF, NQ() - 1) : st.F, vis = () => x.drawImage(pinta(junto(0, f), w, hh), 0, 0, w * z, hh * z);
     if (st.gF) vis();
     // ghost: quanto mais longe do quadro aberto, mais fraco
@@ -53790,7 +53854,37 @@ const GRAN = window.GRAN = (() => {
     B.append(h("p", "aeNota", "Entra numa camada nova: d\xE1 para retocar quadro por quadro. ENERGIA usa a cor escolhida."), bot("ABRIR FOLHA DE QUADROS (PNG)", janFolha));
   }
 
-  // ---------- prévia: o personagem de verdade segurando a arma ----------
+  // ---------- prévia: o personagem do jogo novo segurando a arma ----------
+  // 1 ponto do personagem = 2 da tela e 1 ponto da arma = 3: a mesma proporção da partida, sem borrar
+  const temNoir = () => !!(window.ATELIE && ATELIE.lig() && ATELIE.cx());
+  const CORPO0 = {};
+  function corpoMira() {
+    if (CORPO0.c) return CORPO0;
+    const ap = ATELIE.NOVO(), T = {}, im = ATELIE.quadro(ap, "mira", 0, T), c = document.createElement("canvas"), m = document.createElement("canvas"), pm = ATELIE.osso("maoP", "mira", 0), iM = ATELIE.PCS.indexOf("mao");
+    c.width = m.width = ATELIE.LW; c.height = m.height = ATELIE.LH; c.getContext("2d").putImageData(im, 0, 0);
+    const so = new ImageData(new Uint8ClampedArray(im.data), ATELIE.LW, ATELIE.LH); // só a mão da frente, para ficar por cima do cabo
+    for (let i = 0; i < T.H.length; i++) { const x = i % ATELIE.LW, y = i / ATELIE.LW | 0; if (T.H[i] < 0 || (T.H[i] / 1e5 | 0) !== iM || Math.hypot(x - pm[0], y - pm[1]) > 12) so.data[i * 4 + 3] = 0; }
+    m.getContext("2d").putImageData(so, 0, 0);
+    return Object.assign(CORPO0, { c, m, pm });
+  }
+  function previaNoir(x, w, hh, t) {
+    const a = st.previa || (st.previa = (() => { const a = arte(); if (!a) return { vazio: 1 }; const f = N.figuras(a), M = st.P.modo === "arma" ? st.P.arma : null, id = M ? M.modelo : st.P.skin.alvo, W = WEAP[id]; return { f, an: f.um.__an, branca: branca(), rate: M ? M.n.rate || M.n.time : W && W.rate, rel: M ? M.n.rel : W && W.rel }; })());
+    const g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, "#15161c"); g.addColorStop(1, "#2b2824"); x.fillStyle = g; x.fillRect(0, 0, w, hh);
+    const B = corpoMira(), X0 = -18, Y0 = -34, s = t / 1000; // canto do quadro do personagem, em pontos dele
+    x.drawImage(B.c, X0 * 2, Y0 * 2, ATELIE.LW * 2, ATELIE.LH * 2);
+    if (!a.vazio) {
+      const A = a.an, ciclo = Math.max(.35, a.rate || .4, A && A.modo === "tiro" ? A.total / 1000 + .4 : 0) + (a.branca ? .5 : 0), u = s % ciclo, rm = Math.max(.6, a.rel || 1), r = s % (rm + .8);
+      const i = !A ? 0 : A.modo === "recarga" ? r < rm ? N.quadroEm(A, r / rm * A.total * .999) : 0 : A.modo === "tiro" ? u * 1000 < A.total ? N.quadroEm(A, u * 1000) : 0 : N.quadroEm(A, t);
+      const c = A ? A.q[i] : a.f.um, p = a.f.pt, golpe = a.branca ? Math.min(1, u / Math.max(.15, a.rate || .4)) : 1, fogo = !a.branca && !(A && A.modo === "recarga") && u < .06;
+      const dir = a.branca ? Math.atan2(p.muz[1] - p.grip[1], p.muz[0] - p.grip[0]) : 0;
+      x.save(); x.translate(Math.round((B.pm[0] + X0) * 2) - (fogo ? 4 : 0), Math.round((B.pm[1] + Y0) * 2));
+      if (a.branca) x.rotate(-dir + (golpe < 1 ? -1.1 + Math.sin(golpe * Math.PI / 2) * 1.7 : -1.1));
+      x.drawImage(c, -p.grip[0] * 3, -p.grip[1] * 3, c.width * 3, c.height * 3);
+      if (fogo && p.muz) { const mx = (p.muz[0] - p.grip[0] + 1) * 3, my = (p.muz[1] - p.grip[1]) * 3; x.fillStyle = "#ff9a2e"; x.fillRect(mx, my - 6, 15, 15); x.fillStyle = "#ffe9a0"; x.fillRect(mx, my - 3, 24, 9); }
+      x.restore();
+      if (!fogo) x.drawImage(B.m, X0 * 2, Y0 * 2, ATELIE.LW * 2, ATELIE.LH * 2);
+    }
+  }
   let raf = 0;
   const PV = "aeprev";
   function previa(t) {
@@ -53801,6 +53895,7 @@ const GRAN = window.GRAN = (() => {
     if (st.toca) passo(t);
     if (!pv || !pv.isConnected || pv.offsetWidth < 10) return;
     try {
+      if (temNoir()) { const x = pv.getContext("2d"); x.imageSmoothingEnabled = false; return previaNoir(x, pv.width, pv.height, t); }
       if (!st.previa) {
         const a = arte();
         if (!a) { st.previa = { vazio: 1 }; }
@@ -53893,7 +53988,7 @@ const GRAN = window.GRAN = (() => {
     if (S.length) B.append(h("small", "aeSub", "NA CONTA (publicados e rascunhos)"));
     for (const [k, o] of S) {
       const b = bot("", () => { salvaLocal(); k === "arma" ? abreArma(o) : abreSkin(o); }, "aeIt aeItB");
-      try { const im = k === "arma" ? N.figuras(N.limpaArte(o.def.arte)).dois : ARM.receita(o.arma, o.receita || {}, 1); if (im) b.append(mini(im, 76, 34)); } catch (e) { continue; }
+      try { const im = k === "arma" ? N.figuras(N.limpaArte(o.def.arte)).dois : (N.poeSkin(o.arma, o.skin, o.receita || {}), (noirDe(o.arma, o.skin) || { quadros: [ARM.receita(o.arma, o.receita || {}, 1)] }).quadros[0]); if (im) b.append(mini(im, 76, 34)); } catch (e) { continue; }
       const t = h("span"); t.append(h("b", "", k === "arma" ? o.nome : o.n), h("small", "st-" + o.status, (k === "arma" ? "ARMA NOVA" : "SKIN " + ((WEAP[o.arma] || {}).name || o.arma)) + " \xB7 " + { publicado: "NO JOGO", fora: "FORA DE VENDA", rascunho: "RASCUNHO" }[o.status])); b.append(t);
       B.append(b);
     }
@@ -53973,7 +54068,7 @@ const GRAN = window.GRAN = (() => {
   // ---------- direita: prévia e exportar ----------
   function uiDir() {
     const D = q(".aeDir"); D.innerHTML = "";
-    pv = h("canvas", "aePv"); pv.width = 116; pv.height = 78;
+    pv = h("canvas", "aePv"); [pv.width, pv.height] = temNoir() ? [420, 232] : [116, 78];
     D.append(pv);
     const P = st.P, t = h("div", "aeBts aeDens"); t.append(h("small", "", "TAMANHO NA M\xC3O"), bot("INTEIRO", () => dens(1), P.d === 1 ? "on" : "", "1 pixel do desenho = 1 pixel do jogo"), bot("METADE", () => dens(2), P.d === 2 ? "on" : "", "A loja mostra todo o detalhe; na m\xE3o a arma sai com metade do tamanho"));
     D.append(t);
@@ -54004,7 +54099,7 @@ const GRAN = window.GRAN = (() => {
     campo(F, "NOME DA SKIN", texto(s.n, 30, (v) => { s.n = v.toUpperCase(); if (!s.id) s.slug = slug(v); titulo(v); })).placeholder = "EX.: FERRUGEM DO MORRO";
     campo(F, "RARIDADE", escolhe(String(s.r), [["", [["0", "COMUM"], ["1", "RARA"], ["2", "LEND\xC1RIA"]]]], (v) => { s.r = +v; }));
     const p = campo(F, "PRE\xC7O NO ARM\xC1RIO (moedas)", texto(s.preco, 6, (v) => { s.preco = lim(v | 0, 0, 100000); })); p.type = "number";
-    F.append(h("p", "aeNota", (s.id ? "J\xE1 na conta. " : "") + "A skin muda s\xF3 o visual. Os acess\xF3rios da arma acompanham as marcas."));
+    F.append(h("p", "aeNota", (s.id ? "J\xE1 na conta. " : "") + "A skin aparece na partida ponto por ponto como est\xE1 aqui."));
   }
   const dpsDe = (n) => n.dmg * (n.pellets || 1) / (n.rate || n.time);
   function formArma(F) {
@@ -54133,9 +54228,9 @@ const GRAN = window.GRAN = (() => {
 
   // ---------- conta ----------
   function abreSkin(o) {
-    const rc = o.receita || {}, B = arteDoJogo(o.arma);
+    const rc = o.receita || {};
     let a = rc.arte && N.limpaArte(rc.arte);
-    if (!a && B) { const c = ARM.receita(o.arma, rc, 1), px = deCanvas(c, 41), P0 = deArte(B); a = null; const P = projeto({ nome: o.n, modo: "skin", w: P0.w, h: P0.h, d: 1, pega: P0.pega, ponta: P0.ponta, apoio: P0.apoio, cam: [camada("Desenho", P0.w, P0.h)] }), ox = P0.pega[0] - B.pega[0], oy = P0.pega[1] - B.pega[1]; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) P.cam[0].q[0][(y + oy) * P.w + x + ox] = px[y * c.width + x]; return fim(P); }
+    if (!(a && a.noir)) { N.poeSkin(o.arma, o.skin, rc); a = arteDoJogo(o.arma, o.skin) || a; } // skin de antes: abre do jeito que ela aparece na partida
     if (!a) return diz("N\xE3o consegui abrir essa skin.", 1);
     fim(deArte(a, { nome: o.n, modo: "skin" }));
     function fim(P) { P.skin = { alvo: o.arma, n: o.n, r: o.r | 0, preco: o.preco | 0, slug: o.skin.replace(/^e-/, ""), id: o.id, status: o.status }; if (WEAP[o.arma] && !WEAP[o.arma].estudio) P.arma = armaNova(o.arma); carrega(P); }
@@ -54199,7 +54294,7 @@ const GRAN = window.GRAN = (() => {
       SAVE.d.wsk = (SAVE.d.wsk || []).concat(ARM.item(al, sk)); (SAVE.d.weq = SAVE.d.weq || {})[al] = sk; // a cópia do save volta quando o teste acaba
       ARM.aplicar(); giveWeapon(al, "blue");
     };
-    MAPA.testa(MAPA.limpa(MAPA.comeco()), { volta: () => { N.tira(TESTE); N.monta(); abre(); }, depois: da });
+    MAPA.testa(null, { fase: "adega", volta: () => { N.tira(TESTE); N.monta(); abre(); }, depois: da });
   }
 
   // ---------- abrir e fechar ----------
@@ -54223,6 +54318,7 @@ const GRAN = window.GRAN = (() => {
       try { P = g.p[g.cur] && desempacota(g.p[g.cur]); } catch (e) {}
       if (!P) { P = padrao(); if (typeof arma === "string" && ARM.q[arma + ".padrao"]) { const A = arteDoJogo(arma); if (A) P = deArte(A, { modo: "skin", skin: skinNova(arma), arma: armaNova(WEAP[arma].estudio ? WEAP[arma].modelo : arma) }); } }
       carrega(P);
+      if (!P.noir && P.modo === "skin") diz("Desenho feito em cima da arma antiga: na partida s\xF3 as cores dele passam. Use + NOVO para abrir a arma nova.");
       listas();
       cancelAnimationFrame(raf); raf = requestAnimationFrame(previa);
     });
@@ -54230,7 +54326,7 @@ const GRAN = window.GRAN = (() => {
   function some() { fechaJan(); st.on = 0; st.toca = 0; cancelAnimationFrame(raf); N.tira(PV); E.classList.add("hidden"); document.body.classList.remove("aeOn"); }
   function fecha() { fixa(); salvaLocal(); some(); N.monta(); sfx("swap"); }
   ARM.estudio = abre;
-  window.AEST = { st, abre, fecha, arte, carrega, deArte, arteDoJogo, arteBranca, desempacota, empacota, envia, testa, modo, EXTRAS, importa, folha, vaiQ, maisQ, tiraQ, moveQ, toca, pronta, junto };
+  window.AEST = { kit: { h, bot, sfx, lim, deHex, praHex, hsv, deHsv, tom, RAMPAS, baixaBlob }, st, abre, fecha, arte, carrega, deArte, arteDoJogo, arteBranca, desempacota, empacota, envia, testa, modo, EXTRAS, importa, folha, vaiQ, maisQ, tiraQ, moveQ, toca, pronta, junto };
 })();
 
 /* ==== MIRA v29.88: o cursor do mouse vira uma mira ====
@@ -56032,11 +56128,11 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
   };
 })();
 </script>
-<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.06-c778866"></script><script src="noir/pacote.js?v=30.06-c778866"></script><script src="noir/motor.js?v=30.06-c778866"></script><script src="noir/boneco.js?v=30.06-c778866"></script><script src="noir/armas.js?v=30.06-c778866"></script><script src="noir/poses.js?v=30.06-c778866"></script><script src="noir/roupas.js?v=30.06-c778866"></script><script src="noir/combate.js?v=30.06-c778866"></script><script src="noir/mecanicas.js?v=30.06-c778866"></script><script src="noir/espelhos.js?v=30.06-c778866"></script><script src="noir/fases.js?v=30.06-c778866"></script><script src="noir/historia.js?v=30.06-c778866"></script><script src="noir/ponte.js?v=30.06-c778866"></script><script src="noir/casas.js?v=30.06-c778866"></script><script src="noir/ajuda.js?v=30.06-c778866"></script><script src="noir/pinturas.js?v=30.06-c778866"></script><script src="noir/hud.js?v=30.06-c778866"></script><script src="noir/roteiro.js?v=30.06-c778866"></script><script src="noir/particulas.js?v=30.06-c778866"></script>
-<script src="noir/cinema.js?v=30.06-c778866"></script><script src="noir/etapas.js?v=30.06-c778866"></script>
-<script src="noir/palco.js?v=30.06-c778866"></script><script src="noir/momentos.js?v=30.06-c778866"></script><script src="noir/viagem.js?v=30.06-c778866"></script><script src="noir/final.js?v=30.06-c778866"></script><script src="noir/controle.js?v=30.06-c778866"></script><script src="noir/telas.js?v=30.06-c778866"></script><script src="noir/ator.js?v=30.06-c778866"></script><script src="noir/rede.js?v=30.06-c778866"></script><script src="noir/golpes.js?v=30.06-c778866"></script><script src="noir/mecha.js?v=30.06-c778866"></script><script src="noir/estilos.js?v=30.06-c778866"></script><script src="noir/missoes.js?v=30.06-c778866"></script>
-<script src="noir/roupas-novas.js?v=30.06-c778866"></script><script src="noir/balanco.js?v=30.06-c778866"></script><script src="noir/atelie.js?v=30.06-c778866"></script><script src="noir/provador.js?v=30.06-c778866"></script><script src="noir/aderecos.js?v=30.06-c778866"></script><script src="noir/guarda-roupa.js?v=30.06-c778866"></script><script src="noir/conta.js?v=30.06-c778866"></script><script src="noir/menu.js?v=30.06-c778866"></script><script src="noir/menusom.js?v=30.06-c778866"></script><script src="noir/manequim.js?v=30.06-c778866"></script><link rel="stylesheet" href="noir/menus.css?v=30.06-c778866"><script src="noir/menus.js?v=30.06-c778866"></script><script src="noir/acessorios.js?v=30.06-c778866"></script>
-<script src="noir/lente.js?v=30.06-c778866"></script><script src="noir/paredevan.js?v=30.06-c778866" defer></script><script src="noir/motivos.js?v=30.06-c778866"></script><script defer src="noir/pergaminho.js?v=30.06-c778866"></script><script defer src="noir/toque.js?v=30.06-c778866"></script><script defer src="noir/rua.js?v=30.06-c778866"></script><script defer src="noir/camarim.js?v=30.06-c778866"></script>
-<script defer src="noir/leve.js?v=30.06-c778866"></script><script defer src="noir/caixa.js?v=30.06-c778866"></script><script defer src="noir/saida.js?v=30.06-c778866"></script><script defer src="noir/offline-lista.js?v=63a4a7c2"></script><script defer src="noir/offline.js?v=30.06-c778866"></script><script src="noir/corpos.js?v=30.06-c778866"></script><script src="noir/figura.js?v=30.06-c778866"></script><script src="noir/feridas.js?v=30.06-c778866"></script><script src="noir/agente.js?v=30.06-c778866"></script><script src="noir/lojistas.js?v=30.06-c778866"></script><script src="noir/viloes.js?v=30.06-c778866"></script><script src="noir/herdados.js?v=30.06-c778866"></script><script src="noir/guia.js?v=30.06-c778866"></script><script src="noir/ademir.js?v=30.06-c778866"></script><script src="noir/entradas.js?v=30.06-c778866"></script><script src="noir/duvida.js?v=30.06-c778866"></script><script src="noir/humano.js?v=30.06-c778866"></script><script src="noir/respeito.js?v=30.06-c778866"></script><script src="noir/dano.js?v=30.06-c778866"></script><script src="noir/socorro.js?v=30.06-c778866"></script><script src="noir/checkpoint.js?v=30.06-c778866"></script><script src="noir/golpesom.js?v=30.06-c778866"></script><script src="noir/despedidas.js?v=30.06-c778866"></script>
+<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.08-ab50b00"></script><script src="noir/pacote.js?v=30.08-ab50b00"></script><script src="noir/motor.js?v=30.08-ab50b00"></script><script src="noir/boneco.js?v=30.08-ab50b00"></script><script src="noir/armas.js?v=30.08-ab50b00"></script><script src="noir/poses.js?v=30.08-ab50b00"></script><script src="noir/roupas.js?v=30.08-ab50b00"></script><script src="noir/combate.js?v=30.08-ab50b00"></script><script src="noir/mecanicas.js?v=30.08-ab50b00"></script><script src="noir/espelhos.js?v=30.08-ab50b00"></script><script src="noir/fases.js?v=30.08-ab50b00"></script><script src="noir/historia.js?v=30.08-ab50b00"></script><script src="noir/ponte.js?v=30.08-ab50b00"></script><script src="noir/casas.js?v=30.08-ab50b00"></script><script src="noir/ajuda.js?v=30.08-ab50b00"></script><script src="noir/pinturas.js?v=30.08-ab50b00"></script><script src="noir/hud.js?v=30.08-ab50b00"></script><script src="noir/roteiro.js?v=30.08-ab50b00"></script><script src="noir/particulas.js?v=30.08-ab50b00"></script>
+<script src="noir/cinema.js?v=30.08-ab50b00"></script><script src="noir/etapas.js?v=30.08-ab50b00"></script>
+<script src="noir/palco.js?v=30.08-ab50b00"></script><script src="noir/momentos.js?v=30.08-ab50b00"></script><script src="noir/viagem.js?v=30.08-ab50b00"></script><script src="noir/final.js?v=30.08-ab50b00"></script><script src="noir/controle.js?v=30.08-ab50b00"></script><script src="noir/telas.js?v=30.08-ab50b00"></script><script src="noir/ator.js?v=30.08-ab50b00"></script><script src="noir/rede.js?v=30.08-ab50b00"></script><script src="noir/golpes.js?v=30.08-ab50b00"></script><script src="noir/mecha.js?v=30.08-ab50b00"></script><script src="noir/estilos.js?v=30.08-ab50b00"></script><script src="noir/missoes.js?v=30.08-ab50b00"></script>
+<script src="noir/roupas-novas.js?v=30.08-ab50b00"></script><script src="noir/balanco.js?v=30.08-ab50b00"></script><script src="noir/pecas-estudio.js?v=30.08-ab50b00"></script><script src="noir/atelie.js?v=30.08-ab50b00"></script><script src="noir/provador.js?v=30.08-ab50b00"></script><script src="noir/aderecos.js?v=30.08-ab50b00"></script><script src="noir/guarda-roupa.js?v=30.08-ab50b00"></script><script src="noir/conta.js?v=30.08-ab50b00"></script><script src="noir/menu.js?v=30.08-ab50b00"></script><script src="noir/menusom.js?v=30.08-ab50b00"></script><script src="noir/manequim.js?v=30.08-ab50b00"></script><link rel="stylesheet" href="noir/menus.css?v=30.08-ab50b00"><script src="noir/menus.js?v=30.08-ab50b00"></script><script src="noir/acessorios.js?v=30.08-ab50b00"></script><script src="noir/estudio-roupa.js?v=30.08-ab50b00"></script>
+<script src="noir/lente.js?v=30.08-ab50b00"></script><script src="noir/paredevan.js?v=30.08-ab50b00" defer></script><script src="noir/motivos.js?v=30.08-ab50b00"></script><script defer src="noir/pergaminho.js?v=30.08-ab50b00"></script><script defer src="noir/toque.js?v=30.08-ab50b00"></script><script defer src="noir/rua.js?v=30.08-ab50b00"></script><script defer src="noir/camarim.js?v=30.08-ab50b00"></script>
+<script defer src="noir/leve.js?v=30.08-ab50b00"></script><script defer src="noir/clima.js?v=30.08-ab50b00"></script><script defer src="noir/caixa.js?v=30.08-ab50b00"></script><script defer src="noir/saida.js?v=30.08-ab50b00"></script><script defer src="noir/offline-lista.js?v=45f1a4c1"></script><script defer src="noir/offline.js?v=30.08-ab50b00"></script><script src="noir/corpos.js?v=30.08-ab50b00"></script><script src="noir/figura.js?v=30.08-ab50b00"></script><script src="noir/feridas.js?v=30.08-ab50b00"></script><script src="noir/agente.js?v=30.08-ab50b00"></script><script src="noir/lojistas.js?v=30.08-ab50b00"></script><script src="noir/viloes.js?v=30.08-ab50b00"></script><script src="noir/herdados.js?v=30.08-ab50b00"></script><script src="noir/guia.js?v=30.08-ab50b00"></script><script src="noir/ademir.js?v=30.08-ab50b00"></script><script src="noir/entradas.js?v=30.08-ab50b00"></script><script src="noir/duvida.js?v=30.08-ab50b00"></script><script src="noir/humano.js?v=30.08-ab50b00"></script><script src="noir/respeito.js?v=30.08-ab50b00"></script><script src="noir/dano.js?v=30.08-ab50b00"></script><script src="noir/socorro.js?v=30.08-ab50b00"></script><script src="noir/checkpoint.js?v=30.08-ab50b00"></script><script src="noir/golpesom.js?v=30.08-ab50b00"></script><script src="noir/despedidas.js?v=30.08-ab50b00"></script>
 </body>
 </html>
