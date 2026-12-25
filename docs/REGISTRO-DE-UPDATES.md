@@ -25,6 +25,18 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.10 — 2026-12-25 — criador de mapas refeito no visual novo
+- Quem: dono (thread "Refazer criador de mapas no visual novo"); a arte das peças é do amigo (Diego, PR #125 e v30.02)
+- Status: NO AR (PR #144, 25/12), publicado com ok do dono
+- O que mudou (só para quem tem acesso ao criador): 1) A tela do criador, o VER NO JOGO e a partida são desenhados pelo mesmo motor do jogo novo: o que se vê montando é o que se joga. 2) 413 peças que já existiam ganharam a arte nova e entraram 178 novas (prédios, rua, casa, bar, abrigo, metrô, grades, mato, marcas e pixos), fora paredes, blocos e pisos soltos. As antigas sem arte nova saíram da lista de escolher. 3) **Ambientes internos:** sala, quarto, cozinha, oficina, mercado, boteco, igreja, barbearia e outros cômodos prontos, com altura do teto, forro e luz próprios; e casa de rua com porta que abre, onde o jogador entra. 4) COPIAR MAPA DA CAMPANHA traz os 7 mapas do jogo novo com tudo solto. 5) Por cômodo: fundo e céu novos, distância da câmera, claridade, água e reflexo no chão. 6) Chefes do jogo novo para escolher: Seu Ademir, Moacir, Toninho, Observador, Capitão Brito, O Afogado, Rei Momo, Agente 000 e Guará-01.
+- **Mapa já guardado continua abrindo**, com a arte nova nas mesmas peças; o que não tem arte nova aparece com o desenho antigo.
+- Os 7 mapas da campanha não mudam para quem joga.
+- Online: o mapa vai inteiro pela rede como antes e o convidado vê as mesmas peças, cômodos, saídas e chefes. Casa que abre só funciona jogando sozinho, igual na campanha. Convidado com versão antiga não vê as peças novas.
+- Arquivos principais: noir/criador.js (window.CRIA: peça, cômodo e cena), noir/criador-pecas.js (gerado por tools/noir/criador-pecas.js), noir/criador-copia.js (cópia da campanha), noir/criador-texto.js (placa com o texto do autor); noir/casas.js, fases.js, motor.js, ponte.js, viloes.js; tools/patches/v30.06-criador-noir.js + pasta; QA tools/qa/mapas.js, mapas-extra.js, cenarios.js, tudo-editavel.js e tools/qa/multi.js --criador [--rapido]; prints production/qa/evidence/criador-noir-v30.10/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.10, CACHE qz-v30.10 (feita como v30.06 e renumerada; os arquivos guardam o número antigo: `node tools/patches/v30.06-criador-noir.js index.html 30.10`)
+- Pendências / cuidados: roda depois do v30.09-skins-vivas.js. Nunca renomear nem tirar id de peça (V = antigas com arte nova, N = novas, com "nz-"): os mapas guardados usam. Arte nova: pôr em tools/noir/criador-pecas.js, rodar ele e depois monta.js. `PONTE.vista(m, v)` desenha um mapa parado. O chefe que o autor escolhe vale também na última onda. Com a saída fora da tela o zumbi entra andando pela beira, como na campanha. tools/qa/multi.js --criador acusa 5 falhas: "convidado vê a roupa nova do outro" e os 2 "sem erro de página" também na main; "robô reprograma" e "vira aliado" falham às vezes e passam com --chefes=mecha. tools/qa/tudo-editavel.js: "a campanha segue pela rota de antes" e tools/qa/mapas.js: "admin vê os estúdios" já falham na main. Não testado em celular nem em dois aparelhos de verdade, nem com placa de vídeo.
+
 ### v30.09 — 2026-12-25 — 46 skins animadas de arma, lendárias, só por Z-Coin
 - Quem: dono (thread "Criar 20 skins para cada arma")
 - Status: NO AR (PR #143, 25/12), publicado com ok do dono ("pode subir todas")

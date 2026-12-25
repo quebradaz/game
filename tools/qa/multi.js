@@ -398,7 +398,10 @@ async function player(b, uid, size, mobile) {
     const fu = await Promise.all(all.map((p) => p.evaluate(() => { const m = M(), s = m.criador.salas[0], l = s.itens.find((o) => o.t === 'lousa'); return JSON.stringify([m.criador.ceu, s.fd, m.vivos.map((v) => [v.it.t, v.x, v.y, v.w]), m.acima.map((e) => [e.o.t, e.x, e.y]), m.rooms[0].T.sai, S.bars.map((b) => [b.x, b.look, b.vz, b.livre]), MAPA.figObj(l).w]); })));
     ok(fu[0] === fu[1] && /cristo/.test(fu[0]) && /v-fogueira/.test(fu[0]), 'fundo, céu, saídas de zumbi, peças que se mexem e placas iguais nos dois (' + fu[0].length + ')');
     // o zumbi que vem do fundo: os dois veem o mesmo zumbi chegando pela mesma saída
+    // no visual novo o zumbi só sai do vão se a saída está na tela e a mais de 40 pontos de quem joga (senão ele entra pela beira): os dois ficam do lado de uma
+    for (const g of all) await g.evaluate(() => { const m = M(), p = S.player, b = S.bars.find((q) => !q.dir && (!m.rooms[q.room].req || S.opened[m.rooms[q.room].req])); if (!b) return; const r = m.rooms[b.room], d = b.x + 85 < r.x1 - 20 ? 85 : -85; window.__saida = setInterval(() => { p.x = b.x + d; p.y = p.gy = G0; }, 100); });
     const vem = await Promise.all(all.map((p) => p.evaluate(() => new Promise((f) => { const t = performance.now(), v = new Set(), g = () => { for (const z of S.zs) if (z.emerge > 0) v.add(z.id != null ? z.id : z.nid); v.size > 1 || performance.now() - t > 25000 ? f(v.size) : requestAnimationFrame(g); }; g(); }))));
+    for (const g of all) await g.evaluate(() => clearInterval(window.__saida));
     ok(vem[0] > 0 && vem[1] > 0, 'zumbi chega andando do fundo na tela dos dois (' + vem.join(' e ') + ')');
     // convidado no terceiro piso: o anfitrião vê ele lá em cima
     await B.evaluate(() => { for (const d of M().doors) S.opened[d.id] = 1; const r = M().rooms[M().rooms.length - 1], p = S.player; window.__volta = [p.x, p.y]; p.x = r.x0 + 120; p.y = p.gy = 112; p.vy = 0; p.plat = null; });
@@ -848,8 +851,8 @@ async function player(b, uid, size, mobile) {
   await wait(1500);
   await A.evaluate(() => { S.player.x = 800; S.round = 14; const z = spawnBoss(); window.__boss = z.nid; CUT.on = 0; z.emerge = 0; z.x = S.player.x + 160; });
   await wait(800);
-  await B.evaluate(() => { CUT.on = 0; });
-  await A.evaluate(() => { const b = S.bots[0]; S.player.x = S.boss.x - 140; b; });
+  await B.evaluate(() => { CUT.on = 0; if (S.boss) S.player.x = S.boss.x + 120; }); // a barra só acende quando o chefe aparece na tela do convidado
+  await A.evaluate(() => { S.player.x = S.boss.x - 140; });
   await wait(2500);
   const bb = await B.evaluate(() => ({ boss: !!S.boss, nid: S.boss && S.boss.nid, seen: S.boss && S.boss.seen, bar: !$('bossBar').classList.contains('hidden'), ph: S.boss && S.boss.phase }));
   console.log('chefe no convidado', JSON.stringify(bb));

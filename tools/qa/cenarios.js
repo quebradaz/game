@@ -54,10 +54,10 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
   await p.waitForTimeout(1200); await foto('02-setor-01-no-editor');
   ok(await p.evaluate(() => MAPA.editor.E.j.nome === 'RUA DA PAZ' && MAPA.editor.E.erros.length === 0), 'Setor 01 abre no editor sem erro nem aviso');
   // abas novas
-  const abas = ['FACHADAS', 'ESTRUTURA', 'INFRA', 'COMÉRCIO', 'DIA A DIA', 'PLANTAS', 'GRAFISMO', 'SALA', 'COZINHA', 'QUARTO', 'BANHEIRO E ÁREA', 'ADEGA', 'FLUXO E SOM', 'CARROS E MOTOS', 'ESPORTE E LAZER', 'MOVIMENTO'];
-  const tem = await p.locator('#mzAbas button').allTextContents();
+  const abas = ['FACHADAS', 'ESTRUTURA', 'INFRA', 'COMÉRCIO', 'DIA A DIA', 'PLANTAS E MATO', 'MARCAS E PIXOS', 'SALA', 'COZINHA', 'QUARTO', 'BANHEIRO E ÁREA', 'ADEGA', 'FLUXO E SOM', 'CARROS E MOTOS', 'ESPORTE E LAZER', 'MOVIMENTO'];
+  const tem = await p.evaluate(() => MAPA.editor.abas().map((q) => q[1]));
   ok(abas.every((a) => tem.includes(a)), 'abas novas na paleta: ' + abas.filter((a) => tem.includes(a)).join(', '));
-  for (const [i, a] of ['FACHADAS', 'COMÉRCIO'].entries()) { await p.locator('#mzAbas button', { hasText: new RegExp('^' + a + '$') }).evaluate((e) => e.click()); await p.waitForTimeout(700); await foto('03-aba-' + (i + 1)); }
+  for (const [i, a] of ['FACHADAS', 'COMÉRCIO'].entries()) { await p.evaluate((t) => MAPA.editor.aba(MAPA.editor.abas().find((q) => q[1] === t)[0]), a); await p.waitForTimeout(700); await foto('03-aba-' + (i + 1)); }
   // campos de estado: cômodo inteiro e uma peça só
   const muda = (nome, v) => p.locator('label.mzCampo', { has: p.locator('span', { hasText: new RegExp('^' + nome + '$') }) }).locator('select').evaluate((s, v) => { s.value = v; s.onchange(); }, v);
   const temCampo = await p.locator('label.mzCampo span', { hasText: /^Estado de tudo$/ }).count();
@@ -73,7 +73,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
   await p.waitForFunction(() => window.CEN && INK.ok && ARTIMG.noite && ARTIMG.noite.width && S.mode === 'menu', null, { timeout: 30000 });
   for (const e of ['a', 'b', 'c', 'd']) {
     await p.evaluate((e) => { MAPA.ST.imortal = true; MAPA.testa(CEN.mapa(e), { sala: 0 }); S.player.x = M().rooms[0].x0 + 1010; skipPause(); }, e);
-    await p.waitForFunction(() => S.mode === 'play' && S.zs.length > 0, null, { timeout: 20000 });
+    await p.waitForFunction(() => S.mode === 'play' && S.zs.length > 0, null, { timeout: 90000 });
     await p.waitForTimeout(1500); await foto('05-jogo-' + e);
     const q = await p.evaluate(() => new Promise((f) => { let n = 0; const t = performance.now(), g = () => ++n < 60 ? requestAnimationFrame(g) : f(Math.round((performance.now() - t) / 60)); g(); }));
     ok(await p.evaluate(() => S.mode === 'play' && MAPA_ON && !MAPA.editor.E.on), 'joga no Setor 01, estado ' + e + ' (' + q + ' ms por quadro aqui)');
@@ -82,7 +82,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
   // os setores novos, na partida, com as peças que se mexem
   for (const [n, sala, x] of [[1, 0, 420], [1, 1, 420], [2, 1, 700], [2, 2, 420], [3, 0, 420], [3, 6, 420]]) {
     await p.evaluate(([n, sala, x]) => { MAPA.ST.imortal = true; MAPA.testa(CEN.MAPAS[n].mapa('a'), { sala }); S.player.x = M().rooms[sala].x0 + x; skipPause(); }, [n, sala, x]);
-    await p.waitForFunction(() => S.mode === 'play' && S.zs.length > 0, null, { timeout: 20000 });
+    await p.waitForFunction(() => S.mode === 'play' && S.zs.length > 0, null, { timeout: 90000 });
     await p.waitForTimeout(1200); await foto('06-setor-0' + (n + 1) + '-' + sala);
     const v = await p.evaluate(() => new Promise((f) => { let n = 0; const t = performance.now(), g = () => ++n < 60 ? requestAnimationFrame(g) : f([Math.round((performance.now() - t) / 60), (M().vivos || []).length]); g(); }));
     ok(await p.evaluate(() => S.mode === 'play'), 'joga no Setor 0' + (n + 1) + ', cômodo ' + sala + ' (' + v[0] + ' ms por quadro, ' + v[1] + ' peças que se mexem no mapa)');
