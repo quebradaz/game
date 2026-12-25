@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.12 — 2026-12-25 — skins de arma animadas maiores no ARMÁRIO e na mão
+- Quem: dono (thread "Criar 20 skins para cada arma"); ele viu no iPhone que estavam pequenininhas
+- Status: NO AR (PR #147, 25/12), pedido do dono
+- O que mudou: **para todos os jogadores:** 1) ARMÁRIO: a arma animada enche o palco (a pistola ficou 5 vezes maior no celular). O espaço vazio em volta, onde ficam fogo, olhos e asas, entrava na conta do tamanho. Pipa e planta em arma curta são altas, então ali quem limita é a altura. 2) Na mão do personagem ela é desenhada maior: pistola 50%, pesadas 20%, as outras 30%. 3) As cores vivas e claras dela acendem no escuro da rua, sem depender da luz do lugar.
+- Só o desenho: a bala sai do mesmo ponto de antes, e dano, alcance e arma sem animação não mudam. O clarão do tiro acompanha a ponta da arma maior.
+- Online: o parceiro também aparece com a arma maior; nada novo vai pela rede. Conferido com dois jogadores.
+- Arquivos principais: tools/patches/v30.12-vivas-maiores.js; noir/pinturas.js (aumento, acesa), noir/poses.js, noir/ponte.js; QA tools/qa/skins-armas.js --so=vivas (tamanho no palco e saída da bala); prints production/qa/evidence/vivas-maiores-v30.12/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.12, CACHE qz-v30.12
+- Pendências / cuidados: o tamanho na mão fica em `aumento` (noir/pinturas.js). gunPoints devolve `muz` (de onde sai a bala, sem aumento) e `sobra` (dali até a ponta desenhada): efeito visual na ponta do cano soma os dois. Alfa 250 na arma animada quer dizer "acende sozinha" (boneco.js). Não testado em iPhone de verdade.
+
 ### v30.11 — 2026-12-25 — saiu do jogo tudo que sobrava do visual antigo
 - Quem: dono (thread "Ligar jogo novo ao sistema atual"), que pediu para eliminar os assets e o visual de antes e manter o de hoje
 - Status: NO AR (PR #145, 25/12), publicado com ok do dono
