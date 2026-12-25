@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.15 — 2026-12-25 — controles que não congelam e jogo mais leve no celular
+- Quem: dono (thread "Corrigir travamentos do jogo"), que relatou no iPhone o jogo travando e o joystick e os botões congelando
+- Status: ABERTO (PR #NNN)
+- O que mudou: **celular:** 1) Outro dedo que encostava na metade esquerda da tela roubava o direcional, que ficava morto até soltar o polegar. Agora não rouba. 2) Depois de cena, loja, pausa ou giro da tela, o dedo que já estava na tela volta a mandar. 3) PAUSA, MAPA, ADIANTAR e outros botões respondem com o polegar no direcional (o iPhone não manda "click" do segundo dedo). 4) Dois polegares não esticam mais a tela sem querer. 5) O jogo não faz mais perguntas à placa de vídeo a cada quadro (elas param tudo até a resposta) e manda menos da metade dos comandos: 2.693 para 1.156 por quadro no teste. 6) A caixa da arma não é refeita a cada tiro. 7) Menos luzes, sombras e fumaça; a qualidade não sobe mais sozinha no meio da partida. **PC:** a imagem é a mesma, com tudo ligado.
+- AJUSTES: a linha do fim agora diz também quantas travadinhas houve, a maior e onde. Fica só no aparelho.
+- Online: nada novo vai pela rede.
+- Arquivos principais: tools/patches/v30.15-celular.js; noir/motor.js (mudou, lugar), leve.js, hud.js, ponte.js (aquece), caixa.js (quadro, falha), boneco.js, toque.js; QA tools/qa/celular.js <saida>; prints production/qa/evidence/celular-v30.15/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.15, CACHE qz-v30.15
+- Pendências / cuidados: **não testado em iPhone de verdade**; as falhas de toque foram reproduzidas no Chromium com toque simulado, e o jogo abriu e rodou no WebKit do Linux. Que as perguntas à placa sejam a causa da travada no iPhone é o mais provável, não confirmado. Nunca chamar getUniformLocation, getAttribLocation, getParameter ou getError por quadro. Uniform dos programas do motor.js só por f1, i1, v2, v3 e v4: eles guardam o último valor, e mandar por fora deixa o guardado errado. Dedo recusado pelo direcional fica em TC_NO até sair da tela.
+
 ### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
 - Quem: dono (thread "Separar roupas do meu personagem")
 - Status: NO AR (PR #149, 25/12), publicado com ok do dono

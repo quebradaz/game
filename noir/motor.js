@@ -33,8 +33,10 @@ float fbm(vec2 p){ return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15; }
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace("[0]", ""); u[k] = gl.getUniformLocation(p, a.name); }
-    return { p, u };
+    return { p, u, c: {}, at: {} }; // c = último valor mandado de cada uniform; at = lugar de cada atributo
   }
+  /** Lugar do atributo, perguntado uma vez só. No iPhone cada pergunta à placa de vídeo para o jogo até ela responder: nunca chamar getAttribLocation, getUniformLocation, getParameter ou getError por quadro. */
+  const lugar = (p, n) => p.at[n] === undefined ? p.at[n] = gl.getAttribLocation(p.p, n) : p.at[n];
   // ---------- 1. geometria: cor + normal + rugosidade + profundidade ----------
   const pGeo = prog(`in vec2 a; uniform vec3 uO,uU,uW; uniform vec4 uUV; out vec2 uv; out vec3 wp;${PROJ}
 void main(){ wp=uO+uU*a.x+uW*a.y; uv=vec2(mix(uUV.x,uUV.z,a.x),mix(uUV.w,uUV.y,a.y)); gl_Position=proj(wp); }`,
@@ -217,8 +219,10 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     T.t = t;
   }
   function atualiza(T, fonte) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, fonte); }
-  const liga = (p, n, t, i) => { if (p.u[n] === undefined) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(p.u[n], i); };
-  const f1 = (p, n, v) => p.u[n] !== undefined && gl.uniform1f(p.u[n], v), i1 = (p, n, v) => p.u[n] !== undefined && gl.uniform1i(p.u[n], v), v2 = (p, n, v) => p.u[n] !== undefined && gl.uniform2fv(p.u[n], v), v3 = (p, n, v) => p.u[n] !== undefined && gl.uniform3fv(p.u[n], v), v4 = (p, n, v) => p.u[n] !== undefined && gl.uniform4fv(p.u[n], v);
+  // valor igual ao do desenho anterior não é mandado de novo: num quadro cheio isso corta mais da metade das chamadas à placa de vídeo
+  const mudou = (p, n, v) => { if (p.u[n] === undefined) return false; if (typeof v === "number") { if (p.c[n] === v) return false; p.c[n] = v; return true; } const N = v.length; if (N > 4) return true; const c = p.c[n]; if (!c) { p.c[n] = Array.from(v); return true; } let d = false; for (let i = 0; i < N; i++) if (c[i] !== v[i]) { c[i] = v[i]; d = true; } return d; };
+  const liga = (p, n, t, i) => { if (p.u[n] === undefined) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (mudou(p, n, i)) gl.uniform1i(p.u[n], i); };
+  const f1 = (p, n, v) => mudou(p, n, v) && gl.uniform1f(p.u[n], v), i1 = (p, n, v) => mudou(p, n, v) && gl.uniform1i(p.u[n], v), v2 = (p, n, v) => mudou(p, n, v) && gl.uniform2fv(p.u[n], v), v3 = (p, n, v) => mudou(p, n, v) && gl.uniform3fv(p.u[n], v), v4 = (p, n, v) => mudou(p, n, v) && gl.uniform4fv(p.u[n], v);
   const Lp = new Float32Array(NL * 4), Lc = new Float32Array(NL * 4), Ld = new Float32Array(NL * 4), Sr = new Float32Array(NS * 4), Su = new Float32Array(NS * 4), Sz = new Float32Array(NS);
   // c = { cam:{x,y,d,mh,sh}, planos:[], luzes:[], corpos:[], part:[], ar:{}, atlas, t, preto }
   function desenha(c) {
@@ -247,7 +251,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
     // 3
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.a.f); gl.viewport(0, 0, F.a.w, F.a.h); base(pAr); luz(pAr); solar(pAr); v4(pAr, "uNev", [c.ar.z0, c.ar.z1, c.ar.k, c.ar.d]); v3(pAr, "uHaz", c.ar.cor); i1(pAr, "uPas", Q.pasAr); q();
     // 4
-    gl.bindTexture(gl.TEXTURE_2D, F.h.t[0]); gl.generateMipmap(gl.TEXTURE_2D);
+    if (Q.pasR) { gl.bindTexture(gl.TEXTURE_2D, F.h.t[0]); gl.generateMipmap(gl.TEXTURE_2D); } // só o reflexo lê as versões menores
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.r.f); gl.viewport(0, 0, W, H);
     // a profundidade está presa neste buffer: solta para ler no reflexo e prende de novo para as partículas
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0);
@@ -259,7 +263,7 @@ void main(){ float d=texture(uD,s).r; float z=mundo(s,d).z; float zf=z; for(int 
       for (let i = 0; i < n; i++) { const p = P[i], k = i * 12; pd[k] = p.x; pd[k + 1] = p.y; pd[k + 2] = p.z; pd[k + 3] = p.s; pd[k + 4] = p.c[0]; pd[k + 5] = p.c[1]; pd[k + 6] = p.c[2]; pd[k + 7] = p.a; pd[k + 8] = p.dx || 0; pd[k + 9] = p.dy || 0; pd[k + 10] = p.nuv ? p.s : 0; pd[k + 11] = p.luz ? 1 : 0; }
       gl.bindVertexArray(vp); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pd, 0, n * 12);
       gl.useProgram(pPar.p); v4(pPar, "uCam", cam); v2(pPar, "uAsp", asp); luz(pPar); for (let i = 0; i < 6; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
-      gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const pts = (vao, pr, i0, k) => { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, bp); ["b", "c", "e"].forEach((nm, i) => { const l = gl.getAttribLocation(pr.p, nm); if (l >= 0) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i0 * 48 + i * 16); }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, k); };
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const pts = (vao, pr, i0, k) => { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, bp); ["b", "c", "e"].forEach((nm, i) => { const l = lugar(pr, nm); if (l >= 0) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i0 * 48 + i * 16); }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, k); };
       if (nf) { gl.useProgram(pFum.p); v4(pFum, "uCam", cam); v2(pFum, "uAsp", asp); f1(pFum, "uTime", c.t || 0); luz(pFum); pts(vf, pFum, 0, nf); gl.useProgram(pPar.p); }
       if (n > nf) pts(vp, pPar, nf, n - nf); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(vq);
     }

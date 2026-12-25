@@ -15,14 +15,20 @@ window.CAIXA = (() => {
   const anota = (q) => { const l = le(L) || []; l.unshift(q); poe(L, l.slice(0, 8)); mostra(); };
   const vivo = () => { if (!document.hidden) poe(VIVA, foto()); };
   const ant = le(VIVA); poe(VIVA, null);
+  // engasgos: quadros de mais de meio segundo na partida. É o que diz, no aparelho de quem joga, se ele está travando
+  const EN = "qz_engasgo"; let en = null;
+  /** chamado a cada quadro da partida com o tempo desde o anterior, em segundos */
+  const quadro = (d) => { if (d < .5 || d > 20 || document.hidden) return; if (!en) en = { n: 0, max: 0 }; en.n++; if (d > en.max) { en.max = +d.toFixed(1); en.onde = onde(); } Object.assign(en, { em: Date.now(), nivel: window.LEVE ? LEVE.nivel : null, v: typeof QZ_VERSION !== "undefined" ? QZ_VERSION : "", erro }); poe(EN, en); mostra(); };
+  /** erro pego no meio do jogo: a partida segue, mas fica anotado */
+  const falha = (e) => { erro = String(e && e.message || e).slice(0, 160); };
   addEventListener("error", (e) => { erro = String(e.message || "").slice(0, 160); });
   document.addEventListener("visibilitychange", () => { pulso = Date.now(); if (document.hidden) poe(VIVA, null); else vivo(); });
   addEventListener("pagehide", () => poe(VIVA, null));
   setInterval(() => { const a = Date.now(), d = a - pulso; pulso = a; if (!document.hidden && d > 8000 && !prende) { prende = 1; anota(foto({ que: "parou por " + Math.round(d / 1000) + " s" })); setTimeout(() => { prende = 0; }, 60000); } vivo(); }, 2000);
   function mostra() {
-    const l = le(L), c = document.querySelector("#settings .credits"); if (!c || !l || !l.length) return; let e = document.getElementById("cxQueda"); if (!e) { e = document.createElement("p"); e.id = "cxQueda"; e.className = "segNote"; c.before(e); }
-    const q = l[0]; e.textContent = "Última vez que o jogo " + q.que + ": " + new Date(q.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ", " + q.onde + ", " + q.min + " min aberto (v" + q.v + ", nível " + q.n + (q.voltas ? ", imagem voltou " + q.voltas + "x" : "") + (q.erro ? ", " + q.erro : "") + ")";
+    const l = le(L) || [], g = le(EN), c = document.querySelector("#settings .credits"); if (!c || !l.length && !g) return; let e = document.getElementById("cxQueda"); if (!e) { e = document.createElement("p"); e.id = "cxQueda"; e.className = "segNote"; c.before(e); }
+    const q = l[0]; e.textContent = (g ? "Travadinhas na última partida em que houve: " + g.n + ", a maior de " + String(g.max).replace(".", ",") + " s, " + g.onde + " (v" + g.v + ", nível " + g.nivel + (g.erro ? ", " + g.erro : "") + "). " : "") + (!q ? "" : "Última vez que o jogo " + q.que + ": " + new Date(q.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ", " + q.onde + ", " + q.min + " min aberto (v" + q.v + ", nível " + q.n + (q.voltas ? ", imagem voltou " + q.voltas + "x" : "") + (q.erro ? ", " + q.erro : "") + ")");
   }
   if (ant) anota(Object.assign(ant, { que: "fechou sozinho" })); else mostra();
-  return { anota: (que) => anota(foto({ que })), get lista() { return le(L) || []; }, onde };
+  return { quadro, falha, anota: (que) => anota(foto({ que })), get lista() { return le(L) || []; }, onde };
 })();
