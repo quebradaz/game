@@ -85,9 +85,9 @@ const only = process.env.VP ? process.env.VP.split(',') : null;
     // PRONTO: salva tinta e conjunto; volta pro menu
     await p.click('#vstScr .vsOk');
     await p.waitForTimeout(500);
-    const sv = await p.evaluate(() => ({ tint: SAVE.d.tint, sets: (SAVE.d.sets || []).filter(Boolean).length, chest: SAVE.d.eq.chest, title: !document.getElementById('title').classList.contains('hidden'), rig: RIG_CUR && JSON.stringify(RIG_CUR.eq.chest) }));
+    const sv = await p.evaluate(() => ({ tint: SAVE.d.tint, sets: (SAVE.d.sets || []).filter(Boolean).length, chest: SAVE.d.eq.chest, title: !document.getElementById('title').classList.contains('hidden') }));
     console.log(vp, 'salvo', JSON.stringify(sv));
-    if (!sv.tint.jaqueta_couro || sv.sets < 1 || !sv.title || !/pal/.test(sv.rig || '')) bad++;
+    if (!sv.tint.jaqueta_couro || sv.sets < 1 || !sv.title) bad++;
     // foto do personagem no menu também abre
     await p.evaluate(() => document.getElementById('tAvatar').click());
     await p.waitForTimeout(600);

@@ -14,7 +14,7 @@ const ok = (c, t) => { console.log((c ? 'ok  ' : 'FALHOU ') + t); if (!c) falhas
   p.on('pageerror', (e) => erros.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join('|')));
   p.on('console', (m) => { if (/^mapa/i.test(m.text()) && m.type() !== 'log') erros.push(m.text().slice(0, 300)); });
   await p.goto('http://localhost/?mapas', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.MAPA && INK.ok && ARTIMG.noite && ARTIMG.noite.width && MAPA.editor.E.on, null, { timeout: 40000 });
+  await p.waitForFunction(() => window.MAPA && INK.ok && (window.PONTE && PONTE.pronto) && MAPA.editor.E.on, null, { timeout: 40000 });
   await p.waitForTimeout(600);
   const foto = (n) => p.screenshot({ path: path.join(OUT, (CEL ? 'celular-' : 'pc-') + n + '.png') });
   const abre = async (j) => { await p.evaluate((j) => { if (MAPA.ST.modo) MAPA.sai && MAPA.sai(); MAPA.editor.abre(); MAPA.editor.importa(JSON.stringify(j)); }, j); await p.waitForTimeout(400); };

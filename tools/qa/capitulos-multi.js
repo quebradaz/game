@@ -89,7 +89,7 @@ const testes = async ({ A, B, all, ok, wait, OUT }) => {
       await B.evaluate(() => { S.input.act = false; });
     } else if (s.t === 'limpa') { await A.evaluate(() => { S.toSpawn = S.spawned; }); await limpa(); }
     else if (s.t === 'chefe') {
-      for (const p of all) { await p.waitForFunction(() => S.zs.some((z) => z.boss), null, { timeout: 25000 }).catch(() => {}); await p.waitForFunction(() => !CUT.on, null, { timeout: 12000 }).catch(() => {}); }
+      for (const p of all) { await p.waitForFunction(() => S.zs.some((z) => z.boss), null, { timeout: 25000 }).catch(() => {}); }
       await wait(1000); await foto(B, nome); ok(await B.evaluate(() => S.zs.some((z) => z.boss)), nome + ': chefe aparece no convidado');
       await A.evaluate(() => { const z = S.zs.find((q) => q.boss); z.hp = 1; hurtZ(z, 99999, false, 'nuke', 1); });
     }

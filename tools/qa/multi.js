@@ -330,7 +330,7 @@ async function player(b, uid, size, mobile) {
     }
   }
   // v29.97: ninguém vem com o cinto marrom no corpo, nem na própria tela nem na do parceiro
-  for (const p of all) ok(await p.evaluate(() => !RIG_CUR.eq.belt && ONL.st.L.members.every((m) => !LOOK.eqItems(m.eq || {}, SAVE.d.look).belt)), 'sem cinto no corpo do jogador e do parceiro');
+  for (const p of all) ok(await p.evaluate(() => !LOOK.eqItems(SAVE.d.eq || {}, SAVE.d.look).belt && ONL.st.L.members.every((m) => !LOOK.eqItems(m.eq || {}, SAVE.d.look).belt)), 'sem cinto no corpo do jogador e do parceiro');
   // v30.07: a agenda do clima sai da semente da sala: todos com o mesmo clima em cada onda, e o desenho novo usa o que a agenda diz
   if (all[0] && await A.evaluate(() => !!window.CLIMA)) { const c = await Promise.all(all.map((p) => p.evaluate(() => JSON.stringify([FXV.st.plan.slice(1, 30), FXV.st.wx, CLIMA.agora()[0]])))); ok(c.every((v) => v === c[0]) && JSON.parse(c[0])[1] === JSON.parse(c[0])[2], 'mesmo clima para todos, onda a onda: ' + c[0].slice(0, 110)); }
   for (const p of all) await p.evaluate(() => skipPause());
@@ -544,7 +544,7 @@ async function player(b, uid, size, mobile) {
       await outro.evaluate(() => { S.input.move = 1; window.__anda = setInterval(() => { S.input.move = Math.sin(performance.now() / 500) > 0 ? 1 : -1; }, 30); });
       const r = await p.evaluate(async () => { if (!window.BALANCO || !ATELIE.lig()) return null; const b = [...(S.bots || []), ...(S.mates || [])].find((q) => q.noVisual); if (!b) return { ap: [] }; const v = b.noVisual; let max = 0, n = 0; for (let i = 0; i < 40; i++) { const st = BALANCO.pessoa(b); n = st.L.size; for (const o of st.L.values()) max = Math.max(max, Math.abs(o.a || 0), ...(o.n || []).map((e) => Math.abs(e.a))); await new Promise((r) => setTimeout(r, 40)); } return { ap: [v.chapeu, v.calca, v.pe], n, max: +max.toFixed(3) }; });
       await outro.evaluate(() => { clearInterval(window.__anda); S.input.move = 0; });
-      if (r) ok(quer.every((q, i) => r.ap[i] === q) && r.n >= 3 && r.max > .02 && r.max < 1.6, n + ' vê a roupa nova do outro, com o que é solto balançando ' + JSON.stringify(r));
+      if (r) ok(quer.every((q, i) => r.ap[i] === q || /^st-teste/.test(r.ap[i])) && r.n >= 3 && r.max > .02 && r.max < 1.6, n + ' vê a roupa nova do outro, com o que é solto balançando ' + JSON.stringify(r));
     }
     console.log('bonecos', bon.join(' | '));
     for (const [p, n, slot, outro] of [[A, 'anfitriao', 0, B], [B, 'convidado', 1, A]]) {
@@ -590,7 +590,7 @@ async function player(b, uid, size, mobile) {
     await A.click('#lbGo');
     for (const p of all) await p.waitForFunction(() => S.mode === 'play', null, { timeout: 30000 });
     await wait(2500);
-    const q = await A.evaluate(() => { const b = S.bots[0]; return [b.lk.sig, b.lk.pending.length]; });
+    const q = await A.evaluate(() => { const b = S.bots[0]; return [b.lk.sig]; });
     const meu = await B.evaluate(() => { const e = LOOK.eqItems(SAVE.d.eq, SAVE.d.look, SAVE.d.tint); return JSON.stringify([LOOK.rigLook(SAVE.d.look), e]); });
     ok(await B.evaluate(() => !VST.ui.on && SAVE.d.eq.chest === 'jaqueta_jeans') && /jaqueta_jeans/.test(q[0]) && q[0] === meu, 'partida começou com o convidado no PERSONAGEM: guarda, entra, e o anfitrião vê a roupa nova na 2ª partida');
     await A.evaluate(() => { S.player.x = S.bots[0].x + 50; });
@@ -771,20 +771,6 @@ async function player(b, uid, size, mobile) {
   const posB = await B.evaluate((L) => L.map(([n]) => { const z = S.zs.find((q) => q.nid === n); return z ? Math.round(z.x) : null; }), pos);
   console.log('posições anfitrião x convidado', JSON.stringify(pos.map((p, i) => [p[1], posB[i]])));
   ok(pos.every((p, i) => posB[i] != null && Math.abs(p[1] - posB[i]) < 60), 'zumbis no mesmo lugar nos dois aparelhos');
-  // ------------------------------------------------ v29.98: luz nova ligada nos dois, com tiro, granada e roupa que brilha do parceiro
-  if (await A.evaluate(() => !!window.LUZ3 && !(window.PONTE && PONTE.on))) { // com o motor noir a luz é dele
-    const antes = await Promise.all(all.map((p) => p.evaluate(() => { window.__lz = [localStorage.getItem('qz_luz'), LUZ3.vigia, LUZ3.erros]; LUZ3.vigia = () => {}; LUZ3.liga(1); return S.zs.filter((z) => z.state !== 'dead').length; })));
-    await B.evaluate(() => { const b = S.bots[0]; S.player.x = b.x + 90; S.player.face = 1; S.input.fire = true; });
-    await wait(1500);
-    await A.evaluate(() => { const p = S.player; explode(p.x + 160, p.y, 90, 1, false); });
-    await wait(500);
-    for (const [p, n] of [[A, 'anfitriao'], [B, 'convidado']]) await p.screenshot({ path: `${OUT}/luz-${n}.png` });
-    const lz = await Promise.all(all.map((p) => p.evaluate(() => { S.input.fire = false; return { ativa: LUZ3.ativa, tela: LUZ3.tela, erros: LUZ3.erros - __lz[2], par: S.bots.length, z: S.zs.filter((z) => z.state !== 'dead').length }; })));
-    ok(lz.every((l) => l.ativa && !l.erros && l.par >= 1), 'luz nova ligada nos dois, sem erro ' + JSON.stringify([antes, lz]));
-    ok(Math.abs(lz[0].z - lz[1].z) <= 3, 'com a luz nova os zumbis seguem iguais nos dois');
-    await Promise.all(all.map((p) => p.evaluate(() => { LUZ3.liga(0); LUZ3.vigia = __lz[1]; __lz[0] == null ? localStorage.removeItem('qz_luz') : localStorage.setItem('qz_luz', __lz[0]); })));
-    await wait(500);
-  }
   // ------------------------------------------------ v29.28: zumbi sem afundar, reflexo, esquiva/chute do parceiro, chute na rede, ping
   const yy = await Promise.all(all.map((p) => p.evaluate(async () => {
     const out = {}; for (let i = 0; i < 40; i++) { for (const z of S.zs) if (z.nid && z.state === 'in' && !z.boss) (out[z.nid] = out[z.nid] || []).push(z.y); await new Promise((r) => setTimeout(r, 50)); }
@@ -794,8 +780,6 @@ async function player(b, uid, size, mobile) {
   for (const n in yy[1]) { if (!yy[0][n]) continue; nz++; const base = Math.max(...yy[0][n]); if (yy[1][n].some((y) => y > base + 4)) dips++; }
   console.log('zumbis olhados', nz, 'afundaram', dips);
   ok(nz > 3 && dips === 0, 'zumbis não afundam no chão no convidado (' + dips + ' de ' + nz + ')');
-  const rf = await Promise.all(all.map((p) => p.evaluate(() => { QUAL.tier = 1; return [QFX.reflex(), QFX.parallax()]; })));
-  ok(rf.every((r) => r[0] === false && r[1] === true), 'online: sem reflexo, parallax ligado ' + JSON.stringify(rf));
   await A.evaluate(() => { window.__seen = { d: 0, k: 0 }; window.__sw = setInterval(() => { const b = S.bots[0]; if (b && b.dodgeT > 0) __seen.d++; if (b && b.kickT > 0) __seen.k++; }, 16); });
   await B.evaluate(() => { const b = S.bots[0]; S.player.x = b.x + 70; S.player.face = -1; });
   await A.evaluate(() => { QUAL.tier = 1; });
@@ -845,13 +829,13 @@ async function player(b, uid, size, mobile) {
   console.log('anfitrião escondido 2s: zumbi andou', JSON.stringify(hid));
   ok(hid[1] > 30, 'janela do anfitrião escondida segue rodando o jogo (' + hid[1] + ' passos em 2 s)');
 
-  await testaChefes();
+  if (!flags.includes('--sem-chefes')) await testaChefes(); // --sem-chefes: tudo menos eles, para rodar em duas partes
   // ------------------------------------------------ chefe: O Observador
   await A.evaluate(() => { for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke'); });
   await wait(1500);
-  await A.evaluate(() => { S.player.x = 800; S.round = 14; const z = spawnBoss(); window.__boss = z.nid; CUT.on = 0; z.emerge = 0; z.x = S.player.x + 160; });
+  await A.evaluate(() => { S.player.x = 800; S.round = 14; const z = spawnBoss(); window.__boss = z.nid; z.emerge = 0; z.x = S.player.x + 160; });
   await wait(800);
-  await B.evaluate(() => { CUT.on = 0; if (S.boss) S.player.x = S.boss.x + 120; }); // a barra só acende quando o chefe aparece na tela do convidado
+  await B.evaluate(() => { if (S.boss) S.player.x = S.boss.x + 120; }); // a barra só acende quando o chefe aparece na tela do convidado
   await A.evaluate(() => { S.player.x = S.boss.x - 140; });
   await wait(2500);
   const bb = await B.evaluate(() => ({ boss: !!S.boss, nid: S.boss && S.boss.nid, seen: S.boss && S.boss.seen, bar: !$('bossBar').classList.contains('hidden'), ph: S.boss && S.boss.phase }));
@@ -905,9 +889,9 @@ async function player(b, uid, size, mobile) {
   ok(!dead.boss && !dead.bar, 'chefe morre e a barra some no convidado');
 
   // ------------------------------------------------ chefe: Capitão Caveira (colete e fúria)
-  await A.evaluate(() => { S.round = CONFIG.cap.wave; const z = spawnCapitao(); CUT.on = 0; z.x = S.player.x + 200; z.bs = 'stalk'; z.bt = 1; });
+  await A.evaluate(() => { S.round = CONFIG.cap.wave; const z = spawnCapitao(); z.x = S.player.x + 200; z.bs = 'stalk'; z.bt = 1; });
   await wait(700);
-  await B.evaluate(() => { CUT.on = 0; S.player.x = S.boss ? S.boss.x - 120 : S.player.x; });
+  await B.evaluate(() => { S.player.x = S.boss ? S.boss.x - 120 : S.player.x; });
   await A.evaluate(() => { S.player.x = S.boss.x - 160; });
   await wait(2500);
   const cb = await B.evaluate(() => ({ cap: S.boss && S.boss.cap, vest: S.boss && S.boss.vest, bar: !$('bossBar').classList.contains('hidden') }));

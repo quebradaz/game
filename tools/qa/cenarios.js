@@ -70,7 +70,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
   }
   // joga nos 4 estados, com o editor fechado (página sem ?mapas), para o print e o tempo serem do jogo
   await p.goto('http://localhost/', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.CEN && INK.ok && ARTIMG.noite && ARTIMG.noite.width && S.mode === 'menu', null, { timeout: 30000 });
+  await p.waitForFunction(() => window.CEN && INK.ok && (window.PONTE && PONTE.pronto) && S.mode === 'menu', null, { timeout: 30000 });
   for (const e of ['a', 'b', 'c', 'd']) {
     await p.evaluate((e) => { MAPA.ST.imortal = true; MAPA.testa(CEN.mapa(e), { sala: 0 }); S.player.x = M().rooms[0].x0 + 1010; skipPause(); }, e);
     await p.waitForFunction(() => S.mode === 'play' && S.zs.length > 0, null, { timeout: 90000 });

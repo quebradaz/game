@@ -1,6 +1,6 @@
 // TOQUE: botões da tela no celular, no estilo noir. Os botões são os mesmos do jogo (mesmos ids, então o editor de HUD continua valendo);
 // aqui mudam o lugar, o tamanho e o desenho, e entram os que o HUD noir não tinha no toque: AÇÃO, pausa, mapa, adiantar, trocar de arma e de granada.
-// Tudo mede em --k (1 = tela de 390 px de altura). Só vale com o dedo: no mouse, no teclado e no controle nada muda. ?noir=0 usa os botões antigos.
+// Tudo mede em --k (1 = tela de 390 px de altura). Só vale com o dedo: no mouse, no teclado e no controle nada muda.
 "use strict";
 (() => {
   const $ = (i) => document.getElementById(i), B = document.body, H = window.NHUD, T = $("touch"); if (!H || !T || typeof HUD_ELS === "undefined") return;

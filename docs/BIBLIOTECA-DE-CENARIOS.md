@@ -1,5 +1,7 @@
 # Biblioteca de cenários da quebrada (v29.55 e v29.60)
 
+> **Desde a v30.11** as peças que têm arte nova (`noir/criador-pecas.js`) não têm mais o desenho antigo em código, e a pasta `assets/cenarios/` e o `tools/cenarios/exportar.js` saíram. O que está abaixo sobre desenho vale só para as peças antigas que os mapas guardados ainda usam.
+
 Peças de cenário para o CRIADOR DE MAPAS. Entram só em mapa novo: os 7 mapas da campanha não mudam.
 Estado atual: 242 peças em 16 abas, cada uma em 4 estados, 21 cômodos prontos e os Setores 01 a 04 montados.
 
@@ -37,7 +39,6 @@ O estado também funciona nas peças antigas do criador. Fiação não envelhece
 ## 4. Onde fica cada coisa
 
 - Desenho: `tools/patches/v29.55-cenarios/` (`base.js` pincéis e estados, `pecas-*.js` peças, `setores.js` ruas montadas).
-- PNG: `assets/cenarios/<categoria>/<id>/<id>-<a|b|c|d>.png`, com `assets/cenarios/catalogo.json`. Gerados por `node tools/cenarios/exportar.js`; o jogo não lê esses arquivos, então editar um PNG não muda o jogo.
 - Três peças de sujeira (`mancha-umidade`, `rachadura`, `ferrugem`) e parte das peças de MOVIMENTO (fumaça, luz, neblina) têm pixels meio transparentes de propósito. Todo o resto é opaco ou vazio.
 - Peça nova: `CEN.peca(categoria, id, nome, desenho, opções)`. Nunca renomear um id, porque os mapas salvos usam.
 - Teste: `node tools/qa/cenarios.js saida/ [--celular]` e `node tools/qa/multi.js saida/ index.html --criador`.

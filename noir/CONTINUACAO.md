@@ -5,7 +5,7 @@ Para o David e para o Claude dele. Leia inteiro antes de editar. Escrito em 24/1
 ## 1. Onde estamos
 - Desde a **v30.02** isto é o jogo principal: `index.html` da raiz + `noir/`. A demo `prototypes/noir/` (PR 131) deixou de existir. O jogo é o da v30.01, com o criador de mapas solto. Desde a v30.10 o criador de mapas também desenha neste motor (`criador.js`, `criador-pecas.js`, `criador-copia.js`, `criador-texto.js`; `PONTE.vista` mostra um mapa parado).
 - Regras do repositório continuam valendo: ler `docs/REGISTRO-DE-UPDATES.md` antes, escrever a entrada no mesmo PR, nunca empurrar direto na `main`. Mesclar é publicar.
-- `?noir=0` no endereço abre com o desenho antigo (também é o que aparece em aparelho sem WebGL2).
+- Desde a **v30.11** o motor é o único desenho do jogo: o antigo foi apagado e `?noir=0` não faz mais nada. Aparelho sem WebGL2, ou em que a arte não baixou, vê um aviso com TENTAR DE NOVO (`recado` em `ponte.js`).
 - Arquivo novo ou mudado em `noir/`: subir o `?v=` de todas as tags `noir/*.js` no `index.html` junto com a versão, senão o navegador pode misturar versões. Arte nova que aparece já na abertura: rodar `node tools/noir/lista.js` (lista que o app de PC baixa antes do JOGAR).
 
 ## 2. Abrir e testar

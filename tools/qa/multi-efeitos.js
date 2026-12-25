@@ -231,7 +231,7 @@ async function player(b, uid, size, mobile) {
   await B.evaluate(() => skipPause());
   await A.waitForFunction(() => S.round >= 1 && !S.buyPhase.active, null, { timeout: 8000 });
   for (const p of all) await p.evaluate(() => { window.__god = 1; QUAL.tier = 1; });
-  console.log('mapa', await A.evaluate(() => [MAPS[S.mi].id, !!PROF.ON[MAPS[S.mi].id]]));
+  console.log('mapa', await A.evaluate(() => [MAPS[S.mi].id]));
 
   // ------------------------------------------------ aura do parceiro
   await wait(3000);
@@ -251,7 +251,7 @@ async function player(b, uid, size, mobile) {
 
   // ------------------------------------------------ tiro do parceiro: clarão, rastro na cor da arma
   await B.evaluate(() => { const w = S.player.ws[S.player.cur]; w.id = 'rifle'; w.rk = 'gold'; w.mag = 999; S.player.aim = Math.PI; S.player.face = -1; });
-  await A.evaluate(() => { window.__mf = 0; window.__tc = {}; const t0 = setInterval(() => { if (S.mfls && S.mfls.length) __mf++; for (const t of S.tracers) __tc[t.col] = 1; }, 8); window.__t0 = t0; });
+  await A.evaluate(() => { window.__mf = 0; window.__tc = {}; const m0 = muzzleFlash; muzzleFlash = (...a) => { __mf++; m0(...a); }; const t0 = setInterval(() => { for (const t of S.tracers) __tc[t.col] = 1; }, 8); window.__t0 = t0; });
   await B.evaluate(() => { S.input.fire = true; });
   await wait(250);
   await A.screenshot({ path: `${OUT}/pc-2-tiro-dourado-do-parceiro.png` });
@@ -277,11 +277,10 @@ async function player(b, uid, size, mobile) {
 
   // ------------------------------------------------ v29.67: efeitos em sprite do parceiro (mensagem "fx"), nos dois sentidos
   for (const [de, para, quem] of [[B, A, 'convidado -> anfitrião'], [A, B, 'anfitrião -> convidado']]) {
-    ok(await para.evaluate(() => FXP.on()), 'atlas de efeitos carregado, ' + quem);
     await de.waitForFunction(() => S.zs.some((q) => q.nid && q.state !== 'dead' && !q.boss), null, { timeout: 15000 });
     await de.evaluate((x) => { S.player.x = x + 40; }, await para.evaluate(() => S.player.x));
     await wait(400);
-    await para.evaluate(() => { window.__fx = []; const t = setInterval(() => { for (const e of FXP.lista()) { if (!e.__v) { e.__v = 1; __fx.push(e.n); } } }, 8); window.__tf = t; for (const e of FXP.lista()) e.__v = 1; });
+    await para.evaluate(() => { window.__fx = []; const r = FXP.rede0 = FXP.rede0 || FXP.rede; FXP.rede = (L, b) => { try { for (const q of L) __fx.push(q[0]); } catch (e) {} return r(L, b); }; }); // o desenho é do motor: aqui se confere o que chegou
     await de.evaluate(async () => {
       const p = S.player, w = (ms) => new Promise((r) => setTimeout(r, ms)), z = S.zs.find((q) => q.nid && q.state !== 'dead' && !q.boss);
       if (z) FXP.acerto(z, p.x + 20, p.y - 40, 0, 'melee', false, false);
@@ -292,10 +291,10 @@ async function player(b, uid, size, mobile) {
     await wait(300);
     await para.screenshot({ path: `${OUT}/${para === A ? 'pc' : 'celular'}-4b-efeitos-do-parceiro.png` });
     await wait(500);
-    const v = await para.evaluate(() => { clearInterval(__tf); return { n: [...new Set(__fx)], fogo: S.zs.some((z) => z.fxFogo > S.t) }; });
+    const v = await para.evaluate(() => { FXP.rede = FXP.rede0; return { n: [...new Set(__fx)], fogo: S.zs.some((z) => z.fxFogo > S.t) }; });
     console.log(quem, JSON.stringify(v));
-    for (const n of ['chute', 'corte', 'luz', 'brilho', 'poeira', 'raioG', 'cura']) ok(v.n.includes(n), quem + ': ' + n);
-    ok(v.n.includes('sangueB') && v.fogo, quem + ': sangue e zumbi em chamas');
+    for (const [n, d] of [['k', 'chute'], ['s', 'corte'], ['p', 'bebida'], ['d', 'poeira'], ['u', 'arma evoluída'], ['r', 'levantou']]) ok(v.n.includes(n), quem + ': ' + d);
+    ok(v.n.includes('h') && v.fogo, quem + ': acerto e zumbi em chamas');
   }
   // porta aberta por um: o outro vê o parceiro fazendo o gesto e a porta abrindo do mesmo jeito
   for (const [de, para, quem, m] of [[B, A, 'convidado -> anfitrião', 1], [A, B, 'anfitrião -> convidado', 0]]) {

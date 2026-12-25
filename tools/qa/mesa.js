@@ -17,7 +17,7 @@ const ok = (c, t) => { console.log((c ? 'ok     ' : 'FALHOU ') + t); if (!c) bad
   const p = await ctx.newPage(), foto = (n) => p.screenshot({ path: path.join(OUT, N + n + '.png') });
   p.on('pageerror', (e) => { bad++; console.log('ERRO de página', e.message, (e.stack || '').split('\n').slice(1, 5).join(' ')); });
   await p.goto('http://localhost/?mapas', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.MAPA && INK.ok && window.ARM && ARM.ok && ARTIMG.noite && ARTIMG.noite.width && MAPA.editor.E.on, null, { timeout: 40000 });
+  await p.waitForFunction(() => window.MAPA && INK.ok && window.ARM && ARM.ok && (window.PONTE && PONTE.pronto) && MAPA.editor.E.on, null, { timeout: 40000 });
   await p.waitForTimeout(800);
 
   // 1. sorteio: 7 fases x 150 sementes, com a loja andando 10 vezes em cada partida
