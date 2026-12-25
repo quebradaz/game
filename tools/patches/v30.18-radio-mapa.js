@@ -12,7 +12,7 @@ s = s.replace(/const QZ_VERSION='[^']*';/, () => "const QZ_VERSION='" + V + "';"
 
 // ---------- arquivo novo, depois de tudo que ele usa. papel.js e eu-cena.js tinham entrado sem ?v= e podiam ficar velhos no aparelho ----------
 { const m = s.match(/<script defer src="noir\/leve\.js[^"]*"><\/script>/); if (!m) throw new Error("leve.js"); rep(m[0], m[0] + '<script defer src="noir/radio.js?v=0"></script>'); }
-rep('<script src="noir/papel.js"></script><script src="noir/eu-cena.js"></script>', '<script src="noir/papel.js?v=0"></script><script src="noir/eu-cena.js?v=0"></script>');
+s = s.replace(/noir\/(papel|eu-cena)\.js"/g, 'noir/$1.js?v=0"'); // quem já corrigiu antes não atrapalha
 
 // ---------- estilo ----------
 corta("/* ---------- Nokia minimap ---------- */\n", "/* ranks */");
