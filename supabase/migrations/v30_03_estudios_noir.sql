@@ -39,7 +39,7 @@ begin
     if n < 0 then raise exception 'DESENHO_INVALIDO'; end if;
     pintados := pintados + n; o := jsonb_build_object('d', q->'d');
     if k ~ '^f' then
-      if coalesce(q->>'em', '') not in ('cabeca', 'peito', 'coxaP') or coalesce(q->>'fis', '') not in ('', 'pano', 'bolsa', 'pendulo', 'mola') then raise exception 'DESENHO_INVALIDO'; end if;
+      if coalesce(q->>'em', '') not in ('cabeca', 'peito', 'coxaP') or coalesce(q->>'fis', '') not in ('', 'pano', 'bolsa', 'pendulo', 'mola', 'helice', 'pluma') then raise exception 'DESENHO_INVALIDO'; end if;
       o := o || jsonb_build_object('em', q->'em', 'atras', case when q->>'atras' = '1' then 1 else 0 end, 'fis', coalesce(q->>'fis', ''));
       if jsonb_typeof(q->'fx') = 'number' and jsonb_typeof(q->'fy') = 'number' then
         o := o || jsonb_build_object('fx', least(119, greatest(0, round((q->>'fx')::numeric))), 'fy', least(129, greatest(0, round((q->>'fy')::numeric))));

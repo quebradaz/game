@@ -8,7 +8,7 @@
 // O desenho antigo (28 x 28, 56 x 56...) é convertido na hora: aumenta para a grade nova e entra no mesmo lugar do corpo.
 "use strict";
 window.PECAEST = (() => {
-  const CAB = [70, 74], FOLHA = [120, 130], PIVO = { cabeca: [56, 52], peito: [56, 69], coxaP: [56, 88] }, FIS = ["", "pano", "bolsa", "pendulo", "mola"];
+  const CAB = [70, 74], FOLHA = [120, 130], PIVO = { cabeca: [56, 52], peito: [56, 69], coxaP: [56, 88] }, FIS = ["", "pano", "bolsa", "pendulo", "mola", "helice", "pluma"];
   /** lugar -> { ponto do servidor, partes, nome } */
   const LUGAR = {
     chapeu: { slot: "hat", nome: "Chapéu", partes: ["cab"] }, oculos: { slot: "face", nome: "Óculos", partes: ["cab"] }, mascara: { slot: "face", nome: "Máscara", partes: ["cab"] }, ouvido: { slot: "face", nome: "Fone e brinco", partes: ["cab"] },
@@ -65,7 +65,10 @@ window.PECAEST = (() => {
     if (lugar(it)) return []; const px = desenho(it); let L = PED.get(px); if (L) return L; L = []; const R = le(px);
     for (const k in R.p) { const q = R.p[k], s = q.ped, em = PIVO[s.em] ? s.em : "peito"; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let i = 0; i < q.w * q.h; i++) if (q.d[i * 4 + 3]) { const x = i % q.w, y = i / q.w | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const w = x1 - x0 + 1, h = y1 - y0 + 1, c = document.createElement("canvas"), im = new ImageData(w, h); c.width = w; c.height = h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let e = 0; e < 4; e++) { const v = q.d[((y + y0) * q.w + x + x0) * 4 + e]; im.data[(y * w + x) * 4 + e] = e === 3 && v ? 255 : v; }
-      c.getContext("2d").putImageData(im, 0, 0); const o = { c, d: im.data, w, h, ox: PIVO[em][0] - x0, oy: PIVO[em][1] - y0, em, atras: !!s.atras }; if (FIS.includes(s.fis) && s.fis) { o.fis = s.fis; if (Number.isFinite(s.fx) && Number.isFinite(s.fy)) { o.fx = s.fx - x0; o.fy = s.fy - y0; } } L.push(o); }
+      c.getContext("2d").putImageData(im, 0, 0); const o = { c, d: im.data, w, h, ox: PIVO[em][0] - x0, oy: PIVO[em][1] - y0, em, atras: !!s.atras }; if (s.fis && FIS.includes(s.fis)) o.fis = s.fis; if (o.fis && window.BALANCO) { // balança (noir/balanco.js): gira em volta do ponto preso; sem ponto marcado, o meio do topo
+        const tem = Number.isFinite(s.fx) && Number.isFinite(s.fy), fx = tem ? s.fx : x0 + w / 2, fy = tem ? s.fy : y0;
+        Object.assign(o, { ox: fx - x0, oy: fy - y0, u: (fx - 56) / 1.5, v: ({ cabeca: 52.3, coxaP: 97, peito: 82.5 }[em] - fy) / 1.5 }); }
+      L.push(o); }
     PED.set(px, L); return L;
   }
   /** miniatura da peça: a primeira parte desenhada, sem as sobras */
