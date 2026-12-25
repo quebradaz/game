@@ -1,14 +1,14 @@
-/* v30.04: o CRIADOR DE MAPAS passa a desenhar no motor noir, com as peças novas.
-   Uso, na raiz do repositório e em cima da v30.03: node tools/patches/v30.04-criador-noir.js index.html [versão]
+/* v30.05: o CRIADOR DE MAPAS passa a desenhar no motor noir, com as peças novas.
+   Uso, na raiz do repositório e em cima da v30.04: node tools/patches/v30.05-criador-noir.js index.html [versão]
    Cada troca exige que o trecho antigo exista uma vez só. No fim roda tools/noir/monta.js (pacotes, lista do offline e sw.js). */
 "use strict";
 const fs = require("fs"), path = require("path");
-const alvo = process.argv[2] || "index.html", V = process.argv[3] || "30.04", PASTA = path.join(__dirname, "v30.04-criador-noir");
+const alvo = process.argv[2] || "index.html", V = process.argv[3] || "30.05", PASTA = path.join(__dirname, "v30.05-criador-noir");
 let s = fs.readFileSync(alvo, "utf8");
 function rep(a, b, n = 1) { const q = s.split(a).length - 1; if (q !== n) throw new Error("esperava " + n + ", achei " + q + ": " + a.slice(0, 160)); s = s.split(a).join(b); }
 const corte = (ini, fim) => { const a = s.indexOf(ini), b = s.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("trecho não achado: " + ini.slice(0, 80)); return s.slice(a, b); };
 
-rep("const QZ_VERSION='30.03';", `const QZ_VERSION='${V}';`);
+rep("const QZ_VERSION='30.04';", `const QZ_VERSION='${V}';`);
 rep(corte("const QZ_NOTE=", "\n"), "const QZ_NOTE='Criador de mapas refeito no visual novo: peças, interiores, becos e luz do jogo noir';");
 
 // ---------------------------------------------------------------- núcleo: figura, medidas e campos novos

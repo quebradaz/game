@@ -42,7 +42,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
   const tela = (x, y) => p.evaluate(([x, y]) => { const E = MAPA.editor.E, c = document.getElementById('mzCv'), b = c.getBoundingClientRect(), k = c.width / b.width, t = Math.round((c.height - VH * E.cam.z) / 2); return [b.left + (x - E.cam.x) * E.cam.z / k, b.top + (t + y * E.cam.z) / k]; }, [x, y]);
   const toque = async (x, y) => { const [a, c] = await tela(x, y); return CEL ? p.touchscreen.tap(a, c) : p.mouse.click(a, c); };
   const X0 = (i) => p.evaluate((i) => MAPA.editor.E.mm.rooms[i].x0, i);
-  const aba = (t) => p.locator('#mzAbas button', { hasText: new RegExp('^' + t + '$') }).evaluate((b) => b.click());
+  const aba = (t) => p.evaluate((t) => MAPA.editor.aba(MAPA.editor.abas().find((q) => q[1] === t)[0]), t);
   const peca = async (t) => { const l = p.locator('#mzLista .mzPeca', { hasText: new RegExp('^' + t + '$') }).first(); await l.scrollIntoViewIfNeeded(); await (CEL ? l.tap() : l.click()); };
   const n0 = await p.evaluate(() => MAPA.editor.E.j.salas[1].itens.length);
   await aba('BAR'); await p.waitForTimeout(300);

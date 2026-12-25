@@ -55,9 +55,9 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FALHOU ') + m); if (!c) bad++;
   ok(await p.evaluate(() => MAPA.editor.E.j.nome === 'RUA DA PAZ' && MAPA.editor.E.erros.length === 0), 'Setor 01 abre no editor sem erro nem aviso');
   // abas novas
   const abas = ['FACHADAS', 'ESTRUTURA', 'INFRA', 'COMÉRCIO', 'DIA A DIA', 'PLANTAS', 'GRAFISMO', 'SALA', 'COZINHA', 'QUARTO', 'BANHEIRO E ÁREA', 'ADEGA', 'FLUXO E SOM', 'CARROS E MOTOS', 'ESPORTE E LAZER', 'MOVIMENTO'];
-  const tem = await p.locator('#mzAbas button').allTextContents();
+  const tem = await p.evaluate(() => MAPA.editor.abas().map((q) => q[1]));
   ok(abas.every((a) => tem.includes(a)), 'abas novas na paleta: ' + abas.filter((a) => tem.includes(a)).join(', '));
-  for (const [i, a] of ['FACHADAS', 'COMÉRCIO'].entries()) { await p.locator('#mzAbas button', { hasText: new RegExp('^' + a + '$') }).evaluate((e) => e.click()); await p.waitForTimeout(700); await foto('03-aba-' + (i + 1)); }
+  for (const [i, a] of ['FACHADAS', 'COMÉRCIO'].entries()) { await p.evaluate((t) => MAPA.editor.aba(MAPA.editor.abas().find((q) => q[1] === t)[0]), a); await p.waitForTimeout(700); await foto('03-aba-' + (i + 1)); }
   // campos de estado: cômodo inteiro e uma peça só
   const muda = (nome, v) => p.locator('label.mzCampo', { has: p.locator('span', { hasText: new RegExp('^' + nome + '$') }) }).locator('select').evaluate((s, v) => { s.value = v; s.onchange(); }, v);
   const temCampo = await p.locator('label.mzCampo span', { hasText: /^Estado de tudo$/ }).count();
