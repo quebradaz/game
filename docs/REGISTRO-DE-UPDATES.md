@@ -27,7 +27,7 @@
 
 ### v30.07 — 2026-12-25 — climas novos: neblina, ventania, cinzas e garoa, e chuva mais rara
 - Quem: dono (thread "Corrigir travamentos do jogo")
-- Status: ABERTO (PR #NNN, branch claude/project-thread-vb6kbh), esperando ok do dono
+- Status: ABERTO (PR #142, branch claude/project-thread-vb6kbh), esperando ok do dono
 - O que mudou: **vale para todos os jogadores.** No visual novo chovia em toda noite na rua. Agora o clima muda com as ondas: limpo (perto de 40% das ondas), GAROA, CHUVA, TEMPESTADE, NEBLINA, VENTANIA (folhas e papéis voando), CINZAS (com brasas, céu alaranjado) e, só em Copacabana, AREIA. Chuva e tempestade juntas ficam em pouco mais de 10% das ondas. Relâmpago só na tempestade, junto com o trovão. Vale de dia, de tarde e de noite. Dentro de casa não cai nada.
 - Celular: menos partículas (até 170, contra 405 no computador), e a neblina, a ventania e as cinzas saem mais leves que a chuva. O computador fica completo.
 - Criador de mapas: Garoa, Neblina, Ventania e Cinzas entraram na lista de clima fixo.
