@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.21 — 2026-12-25 — o som não corta nem engasga mais com a tela cheia
+- Quem: dono (thread "Corrigir travamentos do jogo"), que relatou no iPhone o áudio cortando e engasgando na hora da ação
+- Status: NO AR (PR #154, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** Com muito tiro e muito zumbi na tela o som acumulava trabalho até engasgar. 1) Cada som é solto da mesa assim que termina (antes ficavam todos ligados até o navegador limpar, uns 40 por segundo). 2) O volume só é mexido quando muda de verdade: de umas 245 ordens por segundo, que nunca saíam da fila, para 8 a 15. 3) A saída não passa mais do limite: antes estourava (pico 1,16 a 1,27) e isso já chiava. 4) Tiro cortado pelo tiro seguinte some suave, sem estalo. 5) Várias explosões seguidas não abafam mais tudo de novo a cada uma. 6) Celular: eco leve e até 24 sons ao mesmo tempo (passo de zumbi, cápsula e som distante param em 14). **PC:** eco completo, como antes. 7) Com internet lenta a música podia ficar muda até o próximo toque, que religava todas as trilhas de uma vez: corrigido.
+- A VAI FALAR COM DEUS abria um segundo aparelho de som só dela; agora usa o do jogo.
+- Online: nada novo vai pela rede. Os sons do parceiro passam pelo mesmo caminho.
+- Arquivos principais: tools/patches/v30.18-audio.js; noir/viagem.js, cinema.js, menusom.js; QA tools/qa/audio.js [index.html] [segundos] (celular e PC, 1 min); resultado em production/qa/evidence/audio-v30.18/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.21, CACHE qz-v30.21 (feita como v30.18; a 30.20 é o PR #156. Os arquivos guardam o número antigo: `node tools/patches/v30.18-audio.js index.html 30.21`)
+- Pendências / cuidados: **não testado em iPhone de verdade.** Que seja a causa do engasgo dele é o mais provável, não confirmado (bate com um defeito conhecido do Safari: https://bugs.webkit.org/show_bug.cgi?id=222098). Regras para som novo: som de um toque só chama `SFX.solta(fonte, ...nós)`; volume mexido por quadro só por `SFX.mira(param, valor, tempo)`; saída nova liga em `SFX.fim`, nunca em ctx.destination; não criar outro AudioContext. Som que enfeita entra em ENFEITE, para ceder lugar no celular. tools/qa/multi.js --rapido: só falhas que já existem na main (robô que vira aliado falhou uma vez e passou sozinho; chefe preso na parede e os 2 "sem erro de página").
+
 ### v30.20 — 2026-12-25 — rádio com as missões e mapa interativo no lugar do Okia
 - Quem: dono (thread "Criar rádio de missões e mapa"), que pediu para esquecer o Nokia e ver as missões no rádio pelo qual os personagens falam com o protagonista
 - Status: NO AR (PR #156, 25/12), publicado com ok do dono

@@ -8,7 +8,7 @@ window.MENUSOM = (() => {
   function toca(k, de, ate) {
     const ac = SFX.ctx, L = SOM.buf[k]; if (!L) { SOM.load(k); return 0; }
     const b = L[R() * L.length | 0], s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(), t = ac.currentTime; s.buffer = b; s.playbackRate.value = rnd(.92, 1.05); g.gain.value = VOL[k] * rnd(.7, 1);
-    p.pan.setValueAtTime(de, t); p.pan.linearRampToValueAtTime(ate, t + b.duration); s.connect(g); g.connect(p); p.connect(G); s.start(); log.push(k); if (log.length > 30) log.shift(); return b.duration;
+    p.pan.setValueAtTime(de, t); p.pan.linearRampToValueAtTime(ate, t + b.duration); s.connect(g); g.connect(p); p.connect(G); SFX.solta(s, g, p); s.start(); log.push(k); if (log.length > 30) log.shift(); return b.duration;
   }
   const PLANO = { longe_guerra_heli: [3, () => rnd(14, 30)], longe_guerra_tiros: [8, () => rnd(7, 18)], longe_guerra_bum: [15, () => rnd(16, 38)] }; // [primeira vez, espera depois de acabar]
   setInterval(() => {
