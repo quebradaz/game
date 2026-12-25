@@ -38,5 +38,7 @@ window.MANEQUIM = (() => {
     }
     cv.width = cv.height = TH; cv.getContext("2d").drawImage(c, 0, 0); return true;
   }
-  return { lig, vem, pinta, previa, rosto, mini, visual, tela };
+  /** peça do estúdio nova ou redesenhada: os quadros guardados não valem mais */
+  const esvazia = () => { AP.clear(); Q.clear(); MC.clear(); };
+  return { esvazia, lig, vem, pinta, previa, rosto, mini, visual, tela };
 })();

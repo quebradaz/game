@@ -186,9 +186,11 @@ const T = (ms) => new Promise((r) => setTimeout(r, ms));
     pl.ws[0] = { id, rk: 'blue', mag: 6, res: 30 }; pl.swapT = 0; pl.relT = 0; pl.fireT = 0;
     const vis = []; const d0 = CanvasRenderingContext2D.prototype.drawImage, im = GUNS[id].img;
     CanvasRenderingContext2D.prototype.drawImage = function (a) { if (a === im) vis.push(im.__an.i); return d0.apply(this, arguments); };
+    // no visual novo a arma é pintada por noir/pinturas.js: o quadro é perguntado a ela
+    const noir = window.PONTE && PONTE.on && window.PINTURA, iv = noir && setInterval(() => vis.push(PINTURA.quadroDe(pl, id, 'padrao')), 16);
     await new Promise((r) => setTimeout(r, 300)); const parada = new Set(vis); vis.length = 0;
     for (const z of S.zs) z.x = pl.x + 700;
-    pl.fireT = 0; fire(pl); await new Promise((r) => setTimeout(r, 900)); const atirou = [...new Set(vis)], fim = im.__an.i;
+    pl.fireT = 0; fire(pl); await new Promise((r) => setTimeout(r, 900)); const atirou = [...new Set(vis)], fim = noir ? PINTURA.quadroDe(pl, id, 'padrao') : im.__an.i; clearInterval(iv);
     CanvasRenderingContext2D.prototype.drawImage = d0;
     return { mode: S.mode, sempre: s.size, parada: [...parada], atirou, fim };
   }, id);

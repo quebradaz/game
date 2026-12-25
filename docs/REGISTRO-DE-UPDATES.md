@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.03 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
+- Quem: dono (thread "Adaptar estúdios de armas e roupas")
+- Status: ABERTO (PR #NN, branch claude/project-thread-50talw), esperando ok do dono
+- O que mudou (só para admin): 1) **ESTÚDIO DE ROUPA novo:** desenha na grade do personagem de agora, com o corpo por baixo e o boneco vestido andando do lado. Faz chapéu, óculos, máscara, fone e brinco, camiseta, blusa e jaqueta, calça, calçado, costas, e frente e pescoço. Começa do zero ou de qualquer peça do jogo. Tem camadas, estampas, texto, VOLUME (põe luz e sombra sozinho), cor fixa ou que muda com a tinta spray, cor que brilha no escuro, balanço do acessório (pano, bolsa, pêndulo, mola), PNG e arquivo. 2) **ESTÚDIO DE ARMAS:** abre as armas com o desenho novo e a skin sai na partida ponto por ponto como foi desenhada, com animação. 3) TESTAR NO JOGO dos dois abre a Adega de verdade, sem valer nada na conta. 4) LOJA DO DIA com a letra nova.
+- **Vale para todos os jogadores:** peça e skin publicadas pelos estúdios aparecem no personagem novo. As peças do estúdio antigo são convertidas sozinhas; as skins de arma que já existem não mudam.
+- Online: o parceiro vê a peça do estúdio mesmo se o aparelho dele ainda não a conhecia (busca o catálogo e veste no meio da partida). Skin e arma animadas também.
+- Arquivos principais: noir/estudio-roupa.js, noir/pecas-estudio.js, noir/pinturas.js, noir/atelie.js, noir/guarda-roupa.js; tools/patches/v30.03-estudios.js + pasta; QA tools/qa/estudios-noir.js <saida> [--celular] [--so=roupa,armas,jogo] e tools/qa/multi.js --so-roupa; SQL testado em tests/integration/estudios-noir/run.sh; prints production/qa/evidence/estudios-v30.03/
+- SQL: supabase/migrations/v30_03_estudios_noir.sql — PENDENTE (quem aplica: dono). **Aplicar antes de mesclar:** sem ele o estúdio de roupa não consegue guardar a peça nova. Não cria tabela nem mexe em preço, moeda ou no que já está guardado, e o jogo no ar continua funcionando com ele aplicado.
+- Versão: QZ_VERSION 30.03, CACHE qz-v30.03
+- Pendências / cuidados: o formato da peça está no começo de noir/pecas-estudio.js; mudou medida em TAM, mudar em studio_px2 no SQL. O campo `fis` (balanço) é guardado aqui e quem mexe a peça é a thread das 150 roupas (noir/balanco.js): até ela entrar, o acessório fica parado no corpo. Roupa não tem mais quadros de animação, o balanço ficou no lugar. Projeto antigo do estúdio de armas guardado no aparelho (sem `noir`) passa só as cores para a arma nova. Com `?noir=0` abre o estúdio antigo, que não edita peça nova. tools/qa/estudio.js é do estúdio antigo. MAPA.testa ganhou `fase` (id de uma fase da campanha). Não testado em celular nem em dois aparelhos de verdade.
+
 ### v30.02 — 2026-12-24 — o jogo novo do Diego substitui o visual antigo: tudo noir, história nova, missões com a galera
 - Quem: arte, história, motor e modos do amigo (Diego, PR #131); ligado ao jogo, à conta e ao online pelo dono (thread "Ligar jogo novo ao sistema atual")
 - Status: **NO AR para todos** (PR #136, 24/12), publicado com ok do dono ("você publique o jogo, e aí eu faço os testes com ele publicado já"). Antes ficou só no endereço de teste (PRs #132 a #135); /game/teste/ agora só leva para o jogo.

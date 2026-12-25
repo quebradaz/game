@@ -2,7 +2,9 @@
 // A skin guarda o desenho antigo pintado. Aqui cada ponto da arma noir procura o mesmo lugar no desenho antigo: onde a
 // skin mudou a cor, o ponto ganha a cor nova e fica com a luz e o volume da arte noir; onde não mudou, continua igual.
 // Cada pessoa aparece com as skins dela: as minhas saem do ARMÁRIO, as do parceiro chegam pela rede (ARM.net).
-// Arma feita no ESTÚDIO DE ARMAS não tem arte noir: entra com o próprio desenho e a pose da arma que serviu de modelo.
+// Skin feita no ESTÚDIO DE ARMAS em cima da arma noir (im.__noir) aparece ponto por ponto como foi desenhada.
+// Arma feita no estúdio não tem arte noir: entra com o próprio desenho e a pose da arma que serviu de modelo.
+// Skin ou arma animada (im.__an): cada quadro é uma pintura; quem segura decide qual aparece.
 "use strict";
 window.PINTURA = (() => {
   const G = () => PONTE.G, MAX = 4; // no máximo 4 pinturas da mesma arma no atlas, uma por jogador da sala
@@ -30,28 +32,60 @@ window.PINTURA = (() => {
     };
   }
 
-  const FEITA = {}; // "arma.skin" -> arma noir pintada (mesmos campos de G.ARMA)
+  /** pinta a arma com o desenho exato do estúdio: pt.grip do desenho cai na mão da arma. O que se mexe (ferrolho, bomba) e o pente continuam soltos */
+  function exata(o, im, pt) {
+    const dx = Math.round(o.grip[0]) - pt.grip[0], dy = Math.round(o.grip[1]) - pt.grip[1], L = Math.max(0, -dx), T = Math.max(0, -dy), W = Math.max(o.w, dx + im.width) + L, H = Math.max(o.h, dy + im.height) + T;
+    const le = (c, x, y) => { if (!c) return null; const [n, k] = G().novo(W, H); k.drawImage(c, x, y); return k.getImageData(0, 0, W, H); }, N = le(im, dx + L, dy + T), B = o.quadros.map((c) => le(c, L, T)), M = le(o.movel, L, T), P = le(o.pente, L, T), op = (d, i) => d && d.data[i + 3] > 40;
+    const cor = (d, i) => d.data[i] << 16 | d.data[i + 1] << 8 | d.data[i + 2], troca = new Map(); let havia = 0, ficou = 0;
+    for (let i = 0; i < N.data.length; i += 4) { const a = op(M, i) ? M : op(B[0], i) ? B[0] : op(P, i) ? P : null; if (!a) continue; havia++; if (!op(N, i)) continue; ficou++; const k = cor(a, i), q = troca.get(k) || new Map(), n = cor(N, i); q.set(n, (q.get(n) || 0) + 1); troca.set(k, q); }
+    const nova = new Map(); for (const [k, q] of troca) nova.set(k, [...q].reduce((a, b) => b[1] > a[1] ? b : a)[0]);
+    const poe = (d, i, n) => { d.data[i] = n >> 16; d.data[i + 1] = n >> 8 & 255; d.data[i + 2] = n & 255; d.data[i + 3] = 255; }, velha = (d, i) => { const n = nova.get(cor(d, i)); if (n != null) poe(d, i, n); }, inteira = ficou < havia * .6; // desenho de outra forma: a arma vira uma peça só
+    const B0 = new Uint8ClampedArray(B[0].data);
+    for (let i = 0; i < N.data.length; i += 4) {
+      const n = op(N, i), m = op(M, i), b = B0[i + 3] > 40, p = op(P, i);
+      B.forEach((d) => { if (inteira) { if (n) poe(d, i, cor(N, i)); else d.data[i + 3] = 0; return; } const tem = op(d, i); if (!m && n && (b || !p) && (!b || tem)) poe(d, i, cor(N, i)); else if (!m && !n && b) d.data[i + 3] = 0; else if (tem) velha(d, i); });
+      if (inteira) continue; if (m) { if (n) poe(M, i, cor(N, i)); else M.data[i + 3] = 0; } if (p) { if (!m && !b) { if (n) poe(P, i, cor(N, i)); else P.data[i + 3] = 0; } else velha(P, i); }
+    }
+    const tela = (d) => { const [c, x] = G().novo(W, H); x.putImageData(d, 0, 0); return c; }, anda = (v) => v && [v[0] + L, v[1] + T, ...v.slice(2)], base = B.map(tela), mv = M && !inteira ? tela(M) : null, pe = P && !inteira ? tela(P) : null;
+    const r = Object.assign({}, o, { w: W, h: H, w0: o.w, h0: o.h, dx: L, dy: T, base: base[0], quadros: base, movel: mv, pente: pe, q: base.map((c) => { const [t, x] = G().novo(W, H); for (const k of [pe, c, mv]) if (k) x.drawImage(k, 0, 0); return t; }) });
+    for (const c of PONTOS) if (Array.isArray(o[c])) r[c] = anda(o[c]); return r;
+  }
+  const PONTOS = ["grip", "fore", "muz", "jan", "tubo", "pt", "pb", "pm"];
+
+  const FEITA = {}; // "arma.skin.quadro" -> arma noir pintada (mesmos campos de G.ARMA)
   function antiga(id, skin) { return ARM.cut[id + "." + skin] || (ARM.q && ARM.q[id + "." + skin] ? ARM.img(id, skin) : null); }
-  function pintada(id, skin) {
-    const o = G().ARMA[id]; if (!o || !skin || skin === "padrao" || typeof ARM === "undefined" || !ARM.ok) return o; const k = id + "." + skin, im = antiga(id, skin), pd = antiga(id, "padrao"); if (!im || !pd) return o;
-    const f = FEITA[k]; if (f && f.de === im) return f; const t = tinta(pd, im, o.q[0]); if (!t) return o;
-    const r = Object.assign({}, o, { de: im, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) }); return FEITA[k] = r;
+  /** desenho antigo que manda na pintura e a animação dele, se tiver */
+  function fonte(id, skin) { if (typeof ARM === "undefined" || !ARM.ok) return null; if (skin && skin !== "padrao") return antiga(id, skin); const W = WEAP[id]; return W && W.estudio ? deFab(id) : null; }
+  const deFab = (id) => ARM.cut && ARM.cut[id + ".padrao"] || GUNS[id] && GUNS[id].img; // a arma do estúdio sem skin e sem acessório
+  /** f: quadro da animação (0 = parada) */
+  function pintada(id, skin, f = 0) {
+    const o = G().ARMA[id], im = o && fonte(id, skin); if (!im) return o; const an = im.__an, propria = !skin || skin === "padrao"; if (propria && !an) return o; const c = an ? an.q[f] || an.q[0] : im, k = id + "." + skin + (an ? "." + f : ""), F0 = FEITA[k]; if (F0 && F0.de === c) return F0;
+    if (propria) return FEITA[k] = Object.assign({}, o, { de: c, k, tx: null, base: c, quadros: [c], q: [c] });
+    if (im.__noir) return FEITA[k] = Object.assign(exata(o, c, im.__noir), { de: c, k, tx: null });
+    const pd = antiga(id, "padrao"), t = pd && tinta(pd, c, o.q[0]); if (!t) return o;
+    return FEITA[k] = Object.assign({}, o, { de: c, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) });
+  }
+  const DONO = new WeakMap(); /** quadro da animação para quem está segurando: sozinha, a cada tiro ou junto da recarga */
+  function quadroDe(p, id, skin) {
+    const im = fonte(id, skin), A = im && im.__an; if (!A) return 0; const t = performance.now(), em = ARM.NOVA.quadroEm; if (A.modo === "sempre" || A.modo === "vaivem") return em(A, t); if (!p || curW(p) && curW(p).id !== id) return 0;
+    if (A.modo === "recarga") return p.relT > 0 ? em(A, Math.min(.999, Math.max(0, 1 - p.relT / (p.relMax || 1))) * A.total) : 0;
+    let e = DONO.get(p); if (!e) DONO.set(p, e = { f: 0, t0: -1e9 }); if (p.flashT > e.f + 1e-4 && t - e.t0 >= A.total) e.t0 = t; e.f = p.flashT || 0; return t - e.t0 < A.total ? em(A, t - e.t0) : 0;
   }
 
   /** acessórios do armário (luneta, silenciador, coronha...) por cima da arma já pintada. A tela cresce para caber o que passa da ponta */
   const COMAC = {}, FOLGA = [10, 9, 18, 8];
   function comAc(o, id) {
-    let ts = []; try { ts = Object.values(ARM.accEq(id)).sort(); } catch (e) {} if (!o || !ts.length) return o; const pd = antiga(id, "padrao"), A = ARM.accDe(id); if (!pd) return o; const k = id + (o.k || "") + ts.join(), f = COMAC[k]; if (f && f.mae === o) return f;
-    const [L, T, D, B] = FOLGA, kx = o.w / pd.width, ky = o.h / pd.height, W = o.w + L + D, H = o.h + T + B, P = ts.map((t) => A[t] && { m: A[t], c: ARM.corta(id + ".acc-" + t) }).filter((q) => q && q.c);
-    const cresce = (c, ac) => { if (!c) return c; const [n, x] = G().novo(W, H); x.drawImage(c, L, T); if (ac) for (const q of P) x.drawImage(q.c, Math.round(L + q.m.o[0] * kx), Math.round(T + q.m.o[1] * ky), Math.max(1, Math.round(q.c.width * kx)), Math.max(1, Math.round(q.c.height * Math.max(ky, kx * .9)))); return n; }, anda = (v) => v && [v[0] + L, v[1] + T, ...v.slice(2)];
-    const r = Object.assign({}, o, { mae: o, k, tx: null, w: W, h: H, base: cresce(o.base, 1), movel: cresce(o.movel), pente: cresce(o.pente), quadros: o.quadros.map((c) => cresce(c, 1)), q: o.q.map((c) => cresce(c, 1)) }); for (const c of ["grip", "fore", "muz", "jan", "tubo", "pt", "pb", "pm"]) if (Array.isArray(o[c])) r[c] = anda(o[c]); return COMAC[k] = r;
+    let ts = []; try { ts = Object.values(ARM.accEq(id)).sort(); } catch (e) {} if (!o || !ts.length) return o; const pd = antiga(id, "padrao"), A = ARM.accDe(id); if (!pd) return o; const k = id + (o.k || "") + ts.join(), f = COMAC[k], ex = o.dx || 0, ey = o.dy || 0; if (f && f.mae === o) return f;
+    const [L, T, D, B] = FOLGA, kx = (o.w0 || o.w) / pd.width, ky = (o.h0 || o.h) / pd.height, W = o.w + L + D, H = o.h + T + B, P = ts.map((t) => A[t] && { m: A[t], c: ARM.corta(id + ".acc-" + t) }).filter((q) => q && q.c);
+    const cresce = (c, ac) => { if (!c) return c; const [n, x] = G().novo(W, H); x.drawImage(c, L, T); if (ac) for (const q of P) x.drawImage(q.c, Math.round(L + ex + q.m.o[0] * kx), Math.round(T + ey + q.m.o[1] * ky), Math.max(1, Math.round(q.c.width * kx)), Math.max(1, Math.round(q.c.height * Math.max(ky, kx * .9)))); return n; }, anda = (v) => v && [v[0] + L, v[1] + T, ...v.slice(2)];
+    const r = Object.assign({}, o, { mae: o, k, tx: null, w: W, h: H, base: cresce(o.base, 1), movel: cresce(o.movel), pente: cresce(o.pente), quadros: o.quadros.map((c) => cresce(c, 1)), q: o.q.map((c) => cresce(c, 1)) }); for (const c of PONTOS) if (Array.isArray(o[c])) r[c] = anda(o[c]); return COMAC[k] = r;
   }
 
   // ---------- peças no atlas do personagem ----------
   const VAGA = {}; let vez = 0;
-  function noAtlas(id, skin, ac) {
-    const P = G().PO, p0 = pintada(id, skin), o = ac ? comAc(p0, id) : p0; if (o === G().ARMA[id]) return P.AR[id]; const L = VAGA[id] || (VAGA[id] = []); let v = L.find((q) => q.o === o); if (v) { v.t = ++vez; return v.a; }
-    const B = G().B, IG = L.filter((q) => q.o.w === o.w && q.o.h === o.h); if (L.length < MAX || !IG.length) { const p = (c) => B.poe3(c, o.grip[0], o.grip[1]); v = { a: { q: o.quadros.map(p), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && B.poe3(o.pente, o.pm[0], o.pm[1]), todo: p(o.q[0]) } }; L.push(v); }
+  function noAtlas(id, skin, ac, f) {
+    const P = G().PO, p0 = pintada(id, skin, f), o = ac ? comAc(p0, id) : p0; if (o === G().ARMA[id]) return P.AR[id]; const L = VAGA[id] || (VAGA[id] = []); let v = L.find((q) => q.o === o); if (v) { v.t = ++vez; return v.a; }
+    const B = G().B, IG = L.filter((q) => q.o.w === o.w && q.o.h === o.h && !q.o.movel === !o.movel && !q.o.pente === !o.pente); if (L.length < MAX || !IG.length) { const p = (c) => B.poe3(c, o.grip[0], o.grip[1]); v = { a: { q: o.quadros.map(p), mov: o.movel && p(o.movel), pente: o.pente && p(o.pente), pmao: o.pente && B.poe3(o.pente, o.pm[0], o.pm[1]), todo: p(o.q[0]) } }; L.push(v); }
     else { v = IG.reduce((a, b) => a.t < b.t ? a : b); const p = (c, q) => { B.ctx.clearRect(...q.c); B.ctx.drawImage(c, 0, 0, c.width, c.height, ...q.c); }; o.quadros.forEach((c, i) => p(c, v.a.q[i])); if (o.movel) p(o.movel, v.a.mov); if (o.pente) { p(o.pente, v.a.pente); p(o.pente, v.a.pmao); } p(o.q[0], v.a.todo); }
     v.o = o; v.t = ++vez; const l = [...v.a.q, v.a.mov, v.a.pente, v.a.pmao, v.a.todo].filter(Boolean); for (const q of l) B.sobe(...q.c); return v.a;
   }
@@ -60,7 +94,7 @@ window.PINTURA = (() => {
   function liga() {
     const P = G().PO, d0 = P.desenhaJogador;
     P.desenhaJogador = function (Q, r) {
-      const p = G().quem, volta = []; try { for (const w of Q.ws || []) { if (!w || !P.AR[w.id]) continue; const s = skinDe(p, w.id), ac = p === S.player; if (s === "padrao" && !ac || volta.some((v) => v[0] === w.id)) continue; const a = noAtlas(w.id, s, ac); if (a !== P.AR[w.id]) { volta.push([w.id, P.AR[w.id]]); P.AR[w.id] = a; } } return d0.call(P, Q, r); }
+      const p = G().quem, volta = []; try { for (const w of Q.ws || []) { if (!w || !P.AR[w.id]) continue; const s = skinDe(p, w.id), ac = p === S.player; const an = s === "padrao" && !(WEAP[w.id] && WEAP[w.id].estudio) ? 0 : quadroDe(p, w.id, s); if (s === "padrao" && !ac && !(fonte(w.id, s) || 0).__an || volta.some((v) => v[0] === w.id)) continue; const a = noAtlas(w.id, s, ac, an); if (a !== P.AR[w.id]) { volta.push([w.id, P.AR[w.id]]); P.AR[w.id] = a; } } return d0.call(P, Q, r); }
       finally { for (const [id, a] of volta) P.AR[id] = a; }
     };
   }
@@ -69,15 +103,19 @@ window.PINTURA = (() => {
   const NEGA = {};
   /** põe a arma do estúdio na lista noir; devolve falso se ela não existe neste aparelho */
   function nova(id) {
-    if (G().ARMA[id]) return true; const W = WEAP[id], g = GUNS[id], P = G().PO; if (!W || !g || !W.modelo || NEGA[id]) return false; const M = G().ARMA[W.modelo]; if (!M) { NEGA[id] = 1; return false; }
-    const [c, x] = G().novo(g.img.width, g.img.height); x.drawImage(g.img, 0, 0); const gr = g.grip, k = W.kind, eixo = gr[1] - g.muz[1], h = P.PEGA[W.modelo], B = G().B, p = (q) => B.poe3(q, gr[0], gr[1]);
-    G().ARMA[id] = { w: c.width, h: c.height, grip: gr, fore: g.fore || M.fore, muz: g.muz, jan: [Math.round((gr[0] + g.muz[0]) / 2), g.muz[1]], tubo: M.tubo && gr, comp: M.comp, kind: k, base: c, quadros: [c], q: [c], tipo: "" };
+    const W = WEAP[id], g = GUNS[id], im = W && W.estudio && g ? deFab(id) : null; if (G().ARMA[id] && (!im || G().ARMA[id].im === im)) return true; const P = G().PO; if (!W || !g || !W.modelo || NEGA[id]) return false; const M = G().ARMA[W.modelo]; if (!M) { NEGA[id] = 1; return false; }
+    const [c, x] = G().novo(im.width, im.height); x.drawImage(im.__an ? im.__an.q[0] : im, 0, 0); const gr = g.grip, k = W.kind, eixo = gr[1] - g.muz[1], h = P.PEGA[W.modelo], B = G().B, p = (q) => B.poe3(q, gr[0], gr[1]);
+    G().ARMA[id] = { im, w: c.width, h: c.height, grip: gr, fore: g.fore || M.fore, muz: g.muz, jan: [Math.round((gr[0] + g.muz[0]) / 2), g.muz[1]], tubo: M.tubo && gr, comp: M.comp, kind: k, base: c, quadros: [c], q: [c], tipo: "" };
     const D = G().D.WEAP; D[id] = Object.assign({}, D[W.modelo], { name: W.name, kind: k, mag: W.mag });
     P.PEGA[id] = { t: h.t, v: h.t === "pistola" ? [h.v[0], 6 - eixo] : h.t === "fuzil" ? [gr[0] + 4.5, 4 - eixo] : h.v }; P.AR[id] = { q: [p(c)], todo: p(c) }; for (const q of [P.AR[id].q[0], P.AR[id].todo]) B.sobe(...q.c); return true;
   }
+  /** gira sem borrar: cada ponto da folha nova pega o ponto de origem mais perto */
+  function gira(im, p, g, x, n) { const S = pontos(im), D = x.createImageData(n, n), c = Math.cos(g), s = Math.sin(g), m = n / 2; for (let Y = 0; Y < n; Y++) for (let X = 0; X < n; X++) { const u = X - m, v = Y - m, a = Math.round(p[0] + u * c - v * s), b = Math.round(p[1] + u * s + v * c); if (a < 0 || b < 0 || a >= im.width || b >= im.height) continue; const i = (b * im.width + a) * 4, k = (Y * n + X) * 4; if (S.data[i + 3] > 40) { for (let e = 0; e < 3; e++) D.data[k + e] = S.data[i + e]; D.data[k + 3] = 255; } } x.putImageData(D, 0, 0); }
   function branca(id) {
-    if (G().BRANCA[id]) return true; const m = MELEE[id], a = m && m.mao; if (!a || !a.im) return false; const [c, x] = G().novo(a.im.width, a.im.height); x.drawImage(a.im, 0, 0); const B = G().B, d = G().BRANCA[id] = { w: c.width, h: c.height, grip: a.pega, c };
-    G().PO.MEL[id] = B.poe3(c, a.pega[0], a.pega[1]); B.sobe(...G().PO.MEL[id].c); return !!d;
+    const m = MELEE[id], a = m && m.mao; if (G().BRANCA[id] && (!a || G().BRANCA[id].im === a.im)) return true; if (!a || !a.im) return false;
+    // as lâminas noir são deitadas, com o cabo à esquerda: desenho na diagonal é girado para ficar igual
+    const g = Math.abs(a.ang) > .12 ? a.ang : 0, F = a.im.__an ? a.im.__an.q[0] : a.im, n = Math.ceil(Math.hypot(F.width, F.height)) + 2, [c, x] = g ? G().novo(n * 2, n * 2) : G().novo(F.width, F.height); let pg = a.pega; if (g) { pg = [n, n]; gira(F, a.pega, g, x, n * 2); } else x.drawImage(F, 0, 0); const B = G().B, d = G().BRANCA[id] = { im: a.im, w: c.width, h: c.height, grip: pg, c };
+    G().PO.MEL[id] = B.poe3(c, pg[0], pg[1]); B.sobe(...G().PO.MEL[id].c); return !!d;
   }
 
   // ---------- granadas ----------
@@ -86,6 +124,11 @@ window.PINTURA = (() => {
     const g = G().GRANADA[k]; if (!g || !sk || sk === "padrao" || !ARM.ok) return null; const n = k + "." + sk, im = antiga(k, sk), pd = antiga(k, "padrao"); if (!im || !pd) return null; if (GR[n] && GR[n].de === im) return GR[n];
     const t = tinta(pd, im, g.c); if (!t) return null; const c = t(g.c), x = MOTOR.textura(c); x.fonte = c; x.de = im; return GR[n] = x;
   }
+  /** para telas: o desenho da arma com a skin; animada vira um canvas que ARM.espelha sabe tocar */
+  const VISTA = new Map();
+  function vista(id, skin) { nova(id); const im = fonte(id, skin), A = im && im.__an, o = comAc(pintada(id, skin), id); if (!A || !o) return o && o.q[0]; const v = VISTA.get(id + skin); if (v && v.de === im && v.o === o) return v.c; const c = ARM.vivo(A.q.map((_, f) => comAc(pintada(id, skin, f), id).q[0]), A); VISTA.set(id + skin, { de: im, o, c }); return c; }
+  /** para o estúdio: a arma sem acessório { quadros, an, grip, muz, fore } */
+  function crua(id, skin) { if (!nova(id)) return null; const im = fonte(id, skin), A = im && im.__an, L = (A ? A.q : [0]).map((_, f) => pintada(id, skin, f)); return { quadros: L.map((o) => o.q[0]), an: A, grip: L[0].grip, muz: L[0].muz, fore: L[0].fore }; }
   const doChao = (id) => { const o = comAc(pintada(id, minha(id)), id); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
-  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista: (id, skin) => { nova(id); const o = comAc(pintada(id, skin), id); return o && o.q[0]; }, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
+  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista, crua, quadroDe, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
 })();
