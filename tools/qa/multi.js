@@ -518,6 +518,15 @@ async function player(b, uid, size, mobile) {
   const wk = await B.evaluate(() => ({ net: JSON.stringify(ARM.net[0] || null), minha: GUNS.rifle.skin }));
   ok(/pente-duplo/.test(wk.net) && wk.minha !== 'pente-duplo', 'skin de arma do anfitrião chegou no convidado (' + wk.net + ', a do convidado segue ' + wk.minha + ')');
 
+  // v30.03: as skins que servem em todas as armas chegam no outro nas 40 armas de uma vez, e ele pinta a arma do parceiro com a dele
+  if (!OLD && await A.evaluate(() => !!ARM.pele)) {
+    await A.evaluate(() => { window.__weq = JSON.stringify(SAVE.d.weq); ARM.pele.armas().forEach((a, i) => { const s = ARM.pele.lista[i % 20].id; SAVE.d.wsk.push(ARM.item(a, s)); SAVE.d.weq[a] = s; }); ARM.aplicar(); });
+    await wait(2500);
+    const g = await B.evaluate(() => { const n = ARM.net[0] || {}, L = ARM.pele.armas(); return { n: L.length, ok: L.filter((a, i) => { const s = ARM.pele.lista[i % 20].id, o = window.PINTURA && window.PONTE && PONTE.pronto ? PINTURA.pintada(a, PINTURA.skinDe({ remote: 1, slot: 0 }, a)) !== PONTE.G.ARMA[a] : 1; return n[a] === s && o && ARM.gunFor(a, s).skin === s; }).length, eu: L.filter((a) => ARM.eq(a) !== 'padrao').length }; });
+    ok(g.n === 40 && g.ok === 40 && !g.eu, 'convidado vê a skin do anfitrião nas 40 armas e as dele não mudam ' + JSON.stringify(g));
+    await A.evaluate(() => { SAVE.d.weq = JSON.parse(window.__weq); ARM.aplicar(); }); await wait(1500);
+  }
+
   // v29.94: ARMÁRIO na pausa, no meio da partida: o jogo segue, a skin troca nos dois e ESC volta para a pausa
   if (!OLD) {
     const bon = await Promise.all(all.map((p) => p.evaluate(() => JSON.stringify([S.bots[0].lk.sig.length > 10, S.bots[0].lk.E.chest || S.bots[0].lk.E.torso]))));

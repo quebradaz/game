@@ -25,6 +25,18 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.08 — 2026-12-25 — 20 skins novas que servem em todas as armas, com kits; lendárias por Z-Coin
+- Quem: dono (thread "Criar 20 skins para cada arma")
+- Status: NO AR (PR #137, 25/12), publicado com ok do dono, que também aprovou os preços
+- O que mudou: **para todos os jogadores:** 1) 20 skins novas, cada uma em todas as 40 armas (VAI FALAR COM DEUS e ROJÃO 12 TIROS entram no ARMÁRIO pela primeira vez). Comuns: CALÇADÃO, AZULEJO, XADREZ DE BOTECO, TIJOLINHO, CAIXOTE DE FEIRA, REMENDO. Raras: ONÇA-PINTADA, COBRA-CORAL, PLACA-MÃE, TEIA, TROVOADA, ESCAMA DE DRAGÃO, VACA LOUCA, CARTA MARCADA. Lendárias: LABAREDA, CAVEIRA DE OURO, GALÁXIA, LAVA, CRISTAL, LETREIRO DE NEON. 2) Preço escolhido pelo dono: comum 300 e rara 600 moedas, kit por classe com 20% de desconto. **As 6 lendárias só saem por Z-Coin:** 150 cada, e o que faltar de uma classe por no máximo 450. Pedem um segundo toque para confirmar; faltando Z-Coin, abre a loja (fora da partida). 3) Botão USAR EM TODAS AS ARMAS no ARMÁRIO (e PADRÃO EM TODAS).
+- As lendárias antigas, de uma arma só, continuam em 1.200 moedas.
+- Peso: nenhuma imagem nova. A skin é desenho calculado na hora de aparecer. ARM.tem parou de montar uma lista de mil itens várias vezes por quadro (pesava para quem tem muita skin).
+- Online: o parceiro vê a skin nas 40 armas (mensagem "wsk" de sempre); checagem nova em tools/qa/multi.js. Parceiro em versão antiga vê a arma padrão.
+- Arquivos principais: tools/patches/v30.03-skins-armas.js + tools/patches/v30.03-skins-armas/pele.js (ARM.pele: nome, raridade, cores e motivo de cada skin); noir/pinturas.js (pinta na arte noir); QA tools/qa/skins-armas.js <saida> [--celular] [--so=dados,armario,jogo]; tests/integration/skins-armas/run.sh; prints production/qa/evidence/skins-armas-v30.03/
+- SQL: supabase/migrations/v30_03_skins_armas.sql — APLICADO em 2026-12-25 com ok do dono (conferido: 2392 linhas em arm_z_shop, RLS ligada, anon não compra). Cria a tabela arm_z_shop (preço em Z-Coin de skin e kit de arma) e a função buy_arm_z, que cobra só o que falta e não cobra mais do que apareceu na tela. supabase/migrations/v30_06_skins_animadas.sql vai junto: só preços das skins animadas da próxima versão. As contas do passe de skins recebem tudo sozinhas (as de Z-Coin entram por skin_extras). Em 24/12, a pedido do dono, mais uma conta entrou no passe (skin_vip); são quatro.
+- Versão: QZ_VERSION 30.08, CACHE qz-v30.08 (feita como v30.03 e renumerada; os arquivos guardam o número antigo)
+- Pendências / cuidados: skin nova = uma linha em P (pele.js) e o preço no servidor. Preço de Z-Coin: ARM.pele.Z no jogo e arm_z_shop no servidor têm que bater. Não pôr skin de arma em shop_items: aquela lista enche a loja de roupa e os baús. **Arma nova na folha ganha as 20 sozinha, mas precisa do preço delas e dos kits da classe no SQL** (o teste de integração acusa). Arma feita no estúdio, facas e granadas não têm essas skins. Kit novo em ARM.meta.kits tem `pele` (nome da skin); usar ARM.kitSkin(k), não "kit-" + k. "robô vira aliado" falhou em 1 de 2 rodadas do multi.js. Já falham na main: em tools/qa/multi.js "chefe preso na parede" e os 2 "sem erro de página"; o tiro em tools/qa/armas-novas.js; "mesa evolui" e o XP em tools/qa/hub-armas.js. Não testado em celular nem em dois aparelhos de verdade.
+
 ### v30.07 — 2026-12-25 — os dois estúdios (roupa e armas) refeitos no visual novo
 - Quem: dono (thread "Adaptar estúdios de armas e roupas")
 - Status: NO AR (PR #141, 25/12), publicado com ok do dono

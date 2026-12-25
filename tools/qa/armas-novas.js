@@ -22,7 +22,7 @@ async function roda(b, vp) {
   const base = await p.evaluate((N) => {
     const cores = (im) => { const d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data, s = {}; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) s[[d[i], d[i + 1], d[i + 2]].join()] = 1; return s; };
     const bege = '147,123,95', ak = '196,95,81';
-    return { faltam: N.filter((a) => !(WEAP[a] && GUNS[a] && GUNS[a].skin === 'padrao' && ARM.skins(a).filter((x) => !x.kit && !x.est && x.id !== 'padrao').length === 6 && ARM.skins(a).some((x) => x.kit) && MF_KIND[a])),
+    return { faltam: N.filter((a) => !(WEAP[a] && GUNS[a] && GUNS[a].skin === 'padrao' && ARM.skins(a).filter((x) => !x.kit && !x.est && !x.geral && x.id !== 'padrao').length === 6 && ARM.skins(a).some((x) => x.kit) && MF_KIND[a])),
       fora: N.concat('glock').filter((a) => { const G = GUNS[a]; return [G.grip, G.muz].some((q) => q[0] < 0 || q[1] < 0 || q[0] >= G.w || q[1] >= G.h) || !G.set.has(G.muz.join()); }),
       fuzis: ARM.meta.classes.fuzis.armas.filter((a) => { const c = cores(ARM.corta(a + '.padrao')); return !c[ak] || c[bege]; }),
       glock: [GUNS.glock.w, GUNS.glock.h, !!cores(ARM.corta('glock.padrao'))['0,0,0']], loja: shopItems('primary').map((x) => x.id) };

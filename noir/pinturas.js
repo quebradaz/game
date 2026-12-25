@@ -57,9 +57,10 @@ window.PINTURA = (() => {
   /** desenho antigo que manda na pintura e a animação dele, se tiver */
   function fonte(id, skin) { if (typeof ARM === "undefined" || !ARM.ok) return null; if (skin && skin !== "padrao") return antiga(id, skin); const W = WEAP[id]; return W && W.estudio ? deFab(id) : null; }
   const deFab = (id) => ARM.cut && ARM.cut[id + ".padrao"] || GUNS[id] && GUNS[id].img; // a arma do estúdio sem skin e sem acessório
+  const daPele = (skin) => !!skin && typeof ARM !== "undefined" && ARM.ok && !!ARM.pele && ARM.pele.tem(skin); // uma das que servem em todas as armas
   /** f: quadro da animação (0 = parada) */
   function pintada(id, skin, f = 0) {
-    const o = G().ARMA[id], im = o && fonte(id, skin); if (!im) return o; const an = im.__an, propria = !skin || skin === "padrao"; if (propria && !an) return o; const c = an ? an.q[f] || an.q[0] : im, k = id + "." + skin + (an ? "." + f : ""), F0 = FEITA[k]; if (F0 && F0.de === c) return F0;
+    const o = G().ARMA[id]; if (o && daPele(skin)) return geral(o, id + "." + skin, skin); const im = o && fonte(id, skin); if (!im) return o; const an = im.__an, propria = !skin || skin === "padrao"; if (propria && !an) return o; const c = an ? an.q[f] || an.q[0] : im, k = id + "." + skin + (an ? "." + f : ""), F0 = FEITA[k]; if (F0 && F0.de === c) return F0;
     if (propria) return FEITA[k] = Object.assign({}, o, { de: c, k, tx: null, base: c, quadros: [c], q: [c] });
     if (im.__noir) return FEITA[k] = Object.assign(exata(o, c, im.__noir), { de: c, k, tx: null });
     const pd = antiga(id, "padrao"), t = pd && tinta(pd, c, o.q[0]); if (!t) return o;
@@ -67,10 +68,16 @@ window.PINTURA = (() => {
   }
   const DONO = new WeakMap(); /** quadro da animação para quem está segurando: sozinha, a cada tiro ou junto da recarga */
   function quadroDe(p, id, skin) {
-    const im = fonte(id, skin), A = im && im.__an; if (!A) return 0; const t = performance.now(), em = ARM.NOVA.quadroEm; if (A.modo === "sempre" || A.modo === "vaivem") return em(A, t); if (!p || curW(p) && curW(p).id !== id) return 0;
+    if (daPele(skin)) return 0; const im = fonte(id, skin), A = im && im.__an; if (!A) return 0; const t = performance.now(), em = ARM.NOVA.quadroEm; if (A.modo === "sempre" || A.modo === "vaivem") return em(A, t); if (!p || curW(p) && curW(p).id !== id) return 0;
     if (A.modo === "recarga") return p.relT > 0 ? em(A, Math.min(.999, Math.max(0, 1 - p.relT / (p.relMax || 1))) * A.total) : 0;
     let e = DONO.get(p); if (!e) DONO.set(p, e = { f: 0, t0: -1e9 }); if (p.flashT > e.f + 1e-4 && t - e.t0 >= A.total) e.t0 = t; e.f = p.flashT || 0; return t - e.t0 < A.total ? em(A, t - e.t0) : 0;
   }
+  const veste = (o, de, k, t) => Object.assign({}, o, { de, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) });
+  /** skin que serve em todas as armas (ARM.pele): o motivo é pintado direto na arte noir. Guarda as últimas 60 armas pintadas */
+  const GERAL = new Map();
+  function geral(o, k, skin) { let r = GERAL.get(k); if (r && r.de === o) { GERAL.delete(k); GERAL.set(k, r); return r; } r = veste(o, o, k, ARM.pele.noir(o.q[0], skin)); GERAL.set(k, r); if (GERAL.size > 60) GERAL.delete(GERAL.keys().next().value); return r; }
+  /** miniatura do ARMÁRIO: sem acessório basta o desenho inteiro, sem separar pente e ferrolho */
+  function miniatura(id, skin) { const o = G().ARMA[id]; if (!o || !ARM.pele || !ARM.pele.tem(skin)) return null; try { if (Object.keys(ARM.accEq(id)).length) return null; } catch (e) {} return ARM.pele.mini(id, skin, o.q[0]); }
 
   /** acessórios do armário (luneta, silenciador, coronha...) por cima da arma já pintada. A tela cresce para caber o que passa da ponta */
   const COMAC = {}, FOLGA = [10, 9, 18, 8];
@@ -126,7 +133,7 @@ window.PINTURA = (() => {
   }
   /** para telas: o desenho da arma com a skin; animada vira um canvas que ARM.espelha sabe tocar */
   const VISTA = new Map();
-  function vista(id, skin) { nova(id); const im = fonte(id, skin), A = im && im.__an, o = comAc(pintada(id, skin), id); if (!A || !o) return o && o.q[0]; const v = VISTA.get(id + skin); if (v && v.de === im && v.o === o) return v.c; const c = ARM.vivo(A.q.map((_, f) => comAc(pintada(id, skin, f), id).q[0]), A); VISTA.set(id + skin, { de: im, o, c }); return c; }
+  function vista(id, skin) { nova(id); const m = miniatura(id, skin); if (m) return m; const im = fonte(id, skin), A = im && im.__an, o = comAc(pintada(id, skin), id); if (!A || !o) return o && o.q[0]; const v = VISTA.get(id + skin); if (v && v.de === im && v.o === o) return v.c; const c = ARM.vivo(A.q.map((_, f) => comAc(pintada(id, skin, f), id).q[0]), A); VISTA.set(id + skin, { de: im, o, c }); return c; }
   /** para o estúdio: a arma sem acessório { quadros, an, grip, muz, fore } */
   function crua(id, skin) { if (!nova(id)) return null; const im = fonte(id, skin), A = im && im.__an, L = (A ? A.q : [0]).map((_, f) => pintada(id, skin, f)); return { quadros: L.map((o) => o.q[0]), an: A, grip: L[0].grip, muz: L[0].muz, fore: L[0].fore }; }
   const doChao = (id) => { const o = comAc(pintada(id, minha(id)), id); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
