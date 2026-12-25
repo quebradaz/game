@@ -27,7 +27,7 @@
 
 ### v30.13 — 2026-12-25 — o HUD da partida não fica mais por cima do menu
 - Quem: dono (thread "Corrigir HUD presa no menu"), que mandou o print
-- Status: ABERTO (PR #148, branch claude/project-thread-dsz7t8)
+- Status: NO AR (PR #148, 25/12), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores.** Ao sair da partida, a foto, a vida, a grana, a onda e as armas continuavam desenhadas por cima do menu. Agora somem na hora, saindo pela pausa, depois de cair ou no fim da partida, e voltam na partida seguinte.
 - Causa: quem liga e desliga o HUD (classe `noir` do body) é PONTE.nativa(), que só era chamada ao desenhar a partida; no menu nada é desenhado. Já era assim antes da v30.11.
 - Online: nada vai pela rede. A volta para a sala também ficou limpa para os dois (checagem nova em tools/qa/multi.js --so-sala).
