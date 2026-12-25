@@ -27,7 +27,7 @@
 
 ### v30.15 — 2026-12-25 — 102 peças que eram grátis agora à venda na LOJA por moedas
 - Quem: dono (thread "Separar roupas do meu personagem"), que pediu "todas essas peças à venda na loja por moedas normais"
-- Status: ABERTO (branch claude/project-thread-yl2zjr), esperando ok do dono
+- Status: ABERTO (PR #150, branch claude/project-thread-yl2zjr), esperando ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) As peças que só existiam de graça em MEU PERSONAGEM entram na LOJA por moedas normais, nenhuma por Z-Coin: 24 uniformes e fantasias, 22 chapéus e capacetes, 13 óculos, 9 fones e brincos, 5 máscaras, 5 luvas, 4 cotoveleiras, 4 joelheiras, 4 meias, 7 camisetas e blusas, 4 calças e 1 tênis. 2) VESTIÁRIO com lugares novos: OUVIDO, MÃOS, COTOVELOS, JOELHOS e MEIAS (13 no total; em tela baixa a coluna rola). Dá para usar um acessório em cada lugar ao mesmo tempo (antes o limite era 4). 3) A prévia da LOJA chega perto da mão, do ouvido, do cotovelo, do joelho e da meia; fantasia aparece de corpo inteiro.
 - Preços (escolhidos pelo Claude na faixa já aprovada pelo dono): comuns 80 a 260 moedas; raras 500 a 900; fantasias e armaduras 1.200 a 1.800.
 - Fantasia vai no lugar do TRONCO e cobre o corpo todo. Escolher uma tira chapéu, óculos e fone; pôr um deles depois mostra o rosto da pessoa. Escolher calça, tênis, luva, joelheira ou meia tira a fantasia.
