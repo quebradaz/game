@@ -25,6 +25,19 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.15 — 2026-12-25 — 102 peças que eram grátis agora à venda na LOJA por moedas
+- Quem: dono (thread "Separar roupas do meu personagem"), que pediu "todas essas peças à venda na loja por moedas normais"
+- Status: ABERTO (branch claude/project-thread-yl2zjr), esperando ok do dono
+- O que mudou: **vale para todos os jogadores.** 1) As peças que só existiam de graça em MEU PERSONAGEM entram na LOJA por moedas normais, nenhuma por Z-Coin: 24 uniformes e fantasias, 22 chapéus e capacetes, 13 óculos, 9 fones e brincos, 5 máscaras, 5 luvas, 4 cotoveleiras, 4 joelheiras, 4 meias, 7 camisetas e blusas, 4 calças e 1 tênis. 2) VESTIÁRIO com lugares novos: OUVIDO, MÃOS, COTOVELOS, JOELHOS e MEIAS (13 no total; em tela baixa a coluna rola). Dá para usar um acessório em cada lugar ao mesmo tempo (antes o limite era 4). 3) A prévia da LOJA chega perto da mão, do ouvido, do cotovelo, do joelho e da meia; fantasia aparece de corpo inteiro.
+- Preços (escolhidos pelo Claude na faixa já aprovada pelo dono): comuns 80 a 260 moedas; raras 500 a 900; fantasias e armaduras 1.200 a 1.800.
+- Fantasia vai no lugar do TRONCO e cobre o corpo todo. Escolher uma tira chapéu, óculos e fone; pôr um deles depois mostra o rosto da pessoa. Escolher calça, tênis, luva, joelheira ou meia tira a fantasia.
+- Roupa da conta não vem mais com meia curta de graça (a meia agora é peça).
+- Online: o outro vê luva, fone, cotoveleira, joelheira, meia e fantasia (mensagem "lk" de sempre; checagem nova em tools/qa/multi.js --so-sala). Quem estiver em versão antiga também vê, porque a arte já existia.
+- Arquivos principais: tools/patches/v30.15-pecas-na-loja.js (lista, preços e lugares; `... sql` escreve a migração); noir/guarda-roupa.js, noir/manequim.js; QA tools/qa/pecas-loja.js <saida> [--celular] [--pequeno]; tests/integration/pecas-loja/run.sh; prints production/qa/evidence/pecas-loja-v30.15/
+- SQL: supabase/migrations/v30_15_pecas_na_loja.sql (só preço e lugar) — PENDENTE. **Aplicar na hora de publicar, nem antes:** antes disso a loja do dia sortearia peças que o jogo no ar não conhece. Contas do passe de skins recebem as 102 sozinhas.
+- Versão: QZ_VERSION 30.15, CACHE qz-v30.15
+- Pendências / cuidados: com a loja do dia ligada, só dá para comprar as que saem no sorteio. Os ids são `at_<lugar>_<peça>` e não podem mudar depois de vendidos. LOOK.SLOTS agora vai até acc9. Quem escolhe peça por toque usa LOOK.wear (cuida da fantasia); equipInto continua sem essa regra, para conjuntos e kits. Roupa de baixo (cueca) ficou de fora: não aparece por baixo da calça. Não testado em celular de verdade.
+
 ### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
 - Quem: dono (thread "Separar roupas do meu personagem")
 - Status: NO AR (PR #149, 25/12), publicado com ok do dono

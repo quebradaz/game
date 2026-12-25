@@ -35,7 +35,7 @@ const only = process.env.VP ? process.env.VP.split(',') : null;
     await shot('1-vestiario');
     const lay = await p.evaluate(() => {
       const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
-      const out = [...document.querySelectorAll('#vstScr .vsSlot, #vstScr .vsTop > *, #vstScr .vsBot button')].filter((e) => e.offsetWidth).map(r).filter((q) => q[0] < 0 || q[1] < 0 || q[2] > innerWidth + 1 || q[3] > innerHeight + 1);
+      const out = [...document.querySelectorAll('#vstScr .vsSlot, #vstScr .vsTop > *, #vstScr .vsBot button')].filter((e) => e.offsetWidth && !(e.matches('.vsSlot') && e.parentElement.scrollHeight > e.parentElement.clientHeight)) /* coluna que rola: o lugar pode ficar para baixo */.map(r).filter((q) => q[0] < 0 || q[1] < 0 || q[2] > innerWidth + 1 || q[3] > innerHeight + 1);
       const ch = r(document.querySelector('#vstScr .vsChar'));
       return { out: out.length, char: ch, open: !document.getElementById('vstScr').classList.contains('hidden') };
     });
