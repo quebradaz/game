@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.19 — 2026-12-25 — no celular, câmera mais longe e HUD menor e meio transparente
+- Quem: dono (thread "Afastar câmera e diminuir a HUD")
+- Status: NO AR (PR #155, 25/12), publicado com ok do dono
+- O que mudou: **só no celular; no computador nada muda.** 1) A câmera ficou mais longe: 18% na rua e 36% dentro de casa. 2) O personagem não vai mais para trás da HUD: do lado da porta e na ponta do mapa ele ia parar embaixo do direcional ou dos botões, e os pés ficavam atrás da arma. Agora ele fica sempre no meio livre da tela, também no andar de cima e nas etapas a pé (posto, metrô, trem, túnel). Na ponta do mapa aparece um pedaço escuro do lado. 3) Botões 10% menores com a mesma área de toque; foto, vida, onda, missão e arma 17% menores. Tudo com um pouco de transparência; o que está sendo tocado, AÇÃO e LEVANTAR ficam inteiros. 4) A fala no rádio saiu de cima do personagem e foi para baixo da faixa da ONDA.
+- Online: cada aparelho tem a sua câmera; o anfitrião já recebia o tamanho da tela do convidado e usa o novo, então zumbi não nasce nem some na tela dele (checagem nova em tools/qa/multi.js).
+- Peso: tempo por quadro igual ao de antes no teste com 19 zumbis (Adega e Lapa); uns 10% a mais de peças desenhadas por quadro na média, 22% na Lapa.
+- Arquivos principais: tools/patches/v30.18-camera-longe.js (CONFIG.view.cel, camCel, camLim); noir/ponte.js (PT.longe, PT.quadro), noir/rua.js, noir/toque.js, noir/hud.js, noir/viagem.js; QA tools/qa/camera.js <saida> [--mapa=0..6] [--etapa=posto]; prints production/qa/evidence/camera-longe-v30.19/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.19, CACHE qz-v30.19 (a 30.18 é o som, PR #154; os arquivos guardam o número antigo: `node tools/patches/v30.18-camera-longe.js index.html 30.19`)
+- Pendências / cuidados: todos os números estão em CONFIG.view.cel, no index.html: rua, dentro, chao, sobe, esq, dir, hud, papel. Quem precisar do tamanho da câmera de uma etapa usa PONTE.longe(mh), não o mh puro. O convidado do tools/qa/multi.js agora se apresenta como iPhone; antes o jogo o tratava como computador. Não testado em iPhone de verdade.
+
 ### v30.17 — 2026-12-25 — criação completa na primeira vez e o personagem da pessoa protagoniza a história
 - Quem: dono (thread "Personalizar o protagonista da história"), que mandou o print e os vídeos
 - Status: NO AR (PR #153, 25/12), publicado com ok do dono
