@@ -27,12 +27,12 @@
 
 ### v30.05 — 2026-12-25 — 150 roupas novas e física nos acessórios
 - Quem: dono (thread "Criar 150 roupas novas com física")
-- Status: ABERTO (PR #140, branch claude/project-thread-6ldth6), esperando ok do dono
+- Status: NO AR (PR #140, 25/12), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores:** 1) 150 peças novas, cada uma com desenho próprio: 30 chapéus e capacetes, 30 camisetas, 30 blusas, 30 calças e 30 tênis. De cada tipo, 10 comuns, 10 roxas e 10 lendárias (várias acendem no escuro). 2) Física: capa, barra de casaco, saia, cachecol e bandana voam; mochila, bag, violão, prancha e jetpack sacodem; corrente, medalha e borla pendem; asa, auréola, pompom e pluma tremem; hélice gira. Vale também para o que já existia. 3) MEU PERSONAGEM mostra as 150 com "Na loja" até a pessoa comprar.
 - Preço (aprovado pelo dono em 25/12): comuns 160 a 260 moedas, roxas 800 a 1.200 moedas, lendárias 600 Z-Coin (blusas 900). Quem está no passe de skins (skin_vip) recebe as 150 sozinho.
 - Online: cada um vê a roupa do outro balançando; nada novo vai pela rede (a física sai da posição que já chega). Checagem nova em tools/qa/multi.js --so-sala.
 - Arquivos principais: tools/patches/v30.04-roupas150.js; tools/noir/roupas150/ (os desenhos e monta.py); noir/roupas-novas.js (gerado), noir/balanco.js (física), noir/atelie.js, noir/guarda-roupa.js, noir/aderecos.js, noir/provador.js; QA tools/qa/roupas150.js <saida> [--celular] [--so=pecas,corpos,fisica,telas,jogo] e tests/integration/roupas150/run.sh; prints production/qa/evidence/roupas150-v30.04/
-- SQL: supabase/migrations/v30_04_roupas150.sql (só preços) — PENDENTE. **Aplicar só na hora de publicar:** antes disso a loja do dia sortearia peça que o jogo no ar não conhece.
+- SQL: supabase/migrations/v30_04_roupas150.sql (só preços) — APLICADO em 2026-12-25 com ok do dono, junto com a publicação (conferido item a item no banco)
 - Versão: QZ_VERSION 30.05, CACHE qz-v30.05 (feita como v30.04 e renumerada porque a correção dos travamentos entrou antes; os arquivos guardam o número antigo: `node tools/patches/v30.04-roupas150.js index.html 30.05`)
 - Pendências / cuidados: como mexer nas peças e na física está em noir/CONTINUACAO.md. Na campanha quem aparece é o Marcos, com a roupa dele; as roupas da conta aparecem no infinito, nos minigames e no online. As peças de moeda entram no sorteio da loja do dia. Os dois atlas de roupa cresceram (uns 2,3 MB a mais de memória). tools/qa/multi.js segue com os 2 erros de página ("reading 'items'") que já existem na main. Não testado em celular de verdade nem em dois aparelhos.
 
