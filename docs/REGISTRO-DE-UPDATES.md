@@ -27,7 +27,7 @@
 
 ### v30.18 — 2026-12-25 — o som não corta nem engasga mais com a tela cheia
 - Quem: dono (thread "Corrigir travamentos do jogo"), que relatou no iPhone o áudio cortando e engasgando na hora da ação
-- Status: ABERTO (branch claude/project-thread-vb6kbh)
+- Status: ABERTO (PR #154, branch claude/project-thread-vb6kbh)
 - O que mudou: **vale para todos os jogadores.** Com muito tiro e muito zumbi na tela o som acumulava trabalho até engasgar. 1) Cada som é solto da mesa assim que termina (antes ficavam todos ligados até o navegador limpar, uns 40 por segundo). 2) O volume só é mexido quando muda de verdade: de umas 245 ordens por segundo, que nunca saíam da fila, para 8 a 15. 3) A saída não passa mais do limite: antes estourava (pico 1,16 a 1,27) e isso já chiava. 4) Tiro cortado pelo tiro seguinte some suave, sem estalo. 5) Várias explosões seguidas não abafam mais tudo de novo a cada uma. 6) Celular: eco leve e até 24 sons ao mesmo tempo (passo de zumbi, cápsula e som distante param em 14). **PC:** eco completo, como antes.
 - A VAI FALAR COM DEUS abria um segundo aparelho de som só dela; agora usa o do jogo.
 - Online: nada novo vai pela rede. Os sons do parceiro passam pelo mesmo caminho.
