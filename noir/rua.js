@@ -82,8 +82,14 @@ body.tq .stick{border:0!important;background:var(--ru-anel) 0 0/100% 100%,radial
 body.tq #tqPula{border:0;border-radius:0;height:auto;padding:.75em .9em .6em;background:#ffd23e;color:#15100e;font:400 max(9px,${r(10)})/1 ${LETRA};letter-spacing:0;rotate:-1.5deg}body.tq #tqPula:active{background:#fff4da}
 body.tq #tqAcao{--d:58px;left:calc(var(--tqL) + ${r(146)});bottom:calc(${r(130)} + var(--tqB))}body.tq.ruAcao #nhRumo.e{visibility:hidden}body.tq.ruRev #ruCol{display:none}
 body.tq #nh #nhArma .sl i{display:none}body.tq #nh #nhArma .sl button.vz::after{content:none}
-body.tq #nh #nhGran{display:none}body.tq #nh #nhGran.tqN{display:flex;right:var(--tqR);bottom:auto;top:calc(var(--rT) + ${r(40)});gap:0;padding:0;background:none}body.tq #nh #nhGran.tqN span{width:${r(32)};height:${r(32)}}body.tq #nh #nhGran canvas{height:${r(15)}!important}
-body.tq #nh #nhLeg{bottom:calc(${r(66)} + var(--tqB));transform:translateX(-50%)}body.tqMin #nh #nhOnda{width:${r(150)}}body.tqMin #nhOnda b{height:${r(40)};font-size:${r(19)}}body.tqMin #ruCol{width:${r(206)}}
+body.tq #nh #nhGran{display:none}body.tq #nh #nhGran.tqN{display:flex;right:var(--tqR);bottom:auto;top:calc(var(--rT) + 41px*var(--k));gap:0;padding:0;background:none}body.tq #nh #nhGran.tqN span{width:${r(32)};height:${r(32)}}body.tq #nh #nhGran canvas{height:${r(15)}!important}
+/* celular: a fala fica em cima, para não cobrir o personagem; com chefe na tela, embaixo da vida dele */
+body.tq #nh #nhLeg{bottom:auto;top:calc(var(--rT) + ${r(80)});transform:translateX(-50%)}body.tq #nh #nhChefe:not(.off)~#nhLeg{top:calc(var(--rT) + ${r(112)})}body.tq #qmStamp{top:calc(var(--rT) + ${r(150)})}body.tq #nh #nhAviso{top:calc(var(--rT) + ${r(176)})}
+/* celular: peças meio transparentes, para ver o cenário atrás; o que está sendo tocado fica inteiro */
+body.tq :is(#nhVida,#nhGrana,#nhOnda,#nhPerks){opacity:.9}body.tq #ruFoto{opacity:.82}body.tq #nh #nhObj.on,body.tq #etObj.on{opacity:.8}body.tq :is(#nhArma,#nhGran,#nhRumo){opacity:.76}body.tq .tbtn{opacity:.72}body.tq .stick{opacity:.7}body.tq :is(#tqAcao,#bRev,#bReload.need,.tbtn:active,.tbtn.on,.stick.on,#nhArma:active){opacity:1}
+/* o botão ficou menor, mas a área de toque é a mesma de antes */
+body.tq .tbtn:not(.rel)::after{content:"";position:absolute;inset:-4px}
+body.tqMin #nh #nhOnda{width:${r(150)}}body.tqMin #nhOnda b{height:${r(40)};font-size:${r(19)}}body.tqMin #ruCol{width:${r(206)}}
 @media(prefers-reduced-motion:reduce){#nh *,body #etObj{animation:none!important}}`; document.head.append(st); botoes.forEach((b, i) => B.style.setProperty("--ru-b" + (i + 1), b));
 
   // ---------- peças novas ----------
@@ -99,7 +105,7 @@ body.tq #nh #nhLeg{bottom:calc(${r(66)} + var(--tqB));transform:translateX(-50%)
     quem = k; F.classList.toggle("eu", eu); nome.textContent = eu && !hist ? String(SAVE.d.name || "VOCÊ").toUpperCase().slice(0, 10) : PAPEL.eu();
   }
   // ---------- medida: só quando a tela muda ----------
-  let mr = ""; function ajusta() { const tq = B.classList.contains("tq"), v = tq ? "var(--k)" : String(Math.max(.9, Math.min(2.6, innerHeight / 620, innerWidth / 900)).toFixed(3)); if (v + tq + innerHeight === mr) return; mr = v + tq + innerHeight; H.topo = (tq ? parseFloat(B.style.getPropertyValue("--k")) || 1 : +v) * (tq ? 136 : 124); B.style.setProperty("--r", v); B.style.setProperty("--hmE", tq ? "var(--tqL)" : "max(3vw,calc((100vw - 205vh)/2))"); }
+  let mr = ""; function ajusta() { const tq = B.classList.contains("tq"), v = tq ? "calc(var(--k)*" + (camCel() ? camCel().papel : 1) + ")" : String(Math.max(.9, Math.min(2.6, innerHeight / 620, innerWidth / 900)).toFixed(3)); if (v + tq + innerHeight === mr) return; mr = v + tq + innerHeight; H.topo = (tq ? parseFloat(B.style.getPropertyValue("--k")) || 1 : +v) * (tq ? 128 : 124); B.style.setProperty("--r", v); B.style.setProperty("--hmE", tq ? "var(--tqL)" : "max(3vw,calc((100vw - 205vh)/2))"); }
   setInterval(ajusta, 300); addEventListener("resize", () => setTimeout(ajusta, 60)); ajusta();
 
   let mal = null, on = null, ac = null, rv = null; const vis = (i) => { const e = $(i); return !!e && !e.classList.contains("hidden"); };

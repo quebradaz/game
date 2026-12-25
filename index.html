@@ -3723,7 +3723,11 @@ const CONFIG = {
   },
   // ---- Capitão Caveira: boss of wave `wave` (7); the Observador is the final boss (CONFIG.boss.final) ----
   // ---- camera: zoom > 1 shows the world bigger (same scale on both axes, never stretched); the frame follows Marcus up and down ----
-  view: { zoom: 1.6, zoomLeve: 1.22, anchor: 0.8, follow: 5 }, // zoomLeve: sem o motor noir (aparelho sem WebGL2, mapa do criador)
+  view: { zoom: 1.6, zoomLeve: 1.22, anchor: 0.8, follow: 5,
+    // celular: rua e dentro = quantas vezes mais mundo aparece; chao = altura do chão na tela (menor = pés mais altos, longe da arma);
+    // sobe = quanto a câmera acompanha quem sobe; esq e dir = faixa da tela em que o personagem fica, livre dos botões (0 = beira esquerda, 1 = direita);
+    // hud = tamanho dos botões; papel = tamanho das outras peças da HUD, em cima do dos botões
+    cel: { rua: 1.18, dentro: 1.36, chao: 0.56, sobe: 0.72, esq: 0.32, dir: 0.66, hud: 0.9, papel: 0.92 } }, // zoomLeve: sem o motor noir (aparelho sem WebGL2, mapa do criador)
   cap: {
     wave: 7,
     hpMul: 45,
@@ -19025,7 +19029,7 @@ function update(dt) {
   } else {
     tx2 = m.w / 2 - VW / 2 + Math.sin(S.t * 0.12) * (m.w / 2 - VW / 2);
   }
-  S.cam.x = lerp(S.cam.x, clamp(tx2, 0, Math.max(0, m.w - VW)), Math.min(1, dt * (S.player ? 7 : 1.5)));
+  S.cam.x = lerp(S.cam.x, camLim(tx2, m, ONL.camP() || S.player), Math.min(1, dt * (S.player ? 7 : 1.5)));
   S.cam.shake = Math.max(0, S.cam.shake - dt * 20);
 }
 function drawPlayer(c, p) {
@@ -20697,9 +20701,16 @@ function rectL(el) {
   const [x0, y0] = rotPt(r.left, r.top), [x1, y1] = rotPt(r.right, r.bottom), left = Math.min(x0, x1), top = Math.min(y0, y1), w = Math.abs(x1 - x0), h = Math.abs(y1 - y0);
   return { left, top, width: w, height: h, right: left + w, bottom: top + h };
 }
+/** Ajuste da câmera no celular (CONFIG.view.cel); null no computador. */
+const camCel = () => DEVP.kind === "pc" ? null : CONFIG.view.cel;
+/** Leva o começo da câmera (x) para dentro do mapa m. No celular ela passa um pouco da ponta, só o bastante para p não ficar debaixo dos botões. */
+function camLim(x, m, p) {
+  const c = camCel(), q = clamp(x, 0, Math.max(0, m.w - VW));
+  return c && p ? clamp(q, p.x - VW * c.dir, p.x - VW * c.esq) : q;
+}
 function resize() {
   rotlApply();
-  const r = ROTL.a ? { width: cv.parentNode.offsetWidth, height: cv.parentNode.offsetHeight } : cv.parentNode.getBoundingClientRect(), cw = r.width || LW(), ch = r.height || LH(), zp = document.body.classList.contains("playing") ? window.PONTE && PONTE.on ? CONFIG.view.zoom : CONFIG.view.zoomLeve : 1;
+  const r = ROTL.a ? { width: cv.parentNode.offsetWidth, height: cv.parentNode.offsetHeight } : cv.parentNode.getBoundingClientRect(), cw = r.width || LW(), ch = r.height || LH(), zp = document.body.classList.contains("playing") ? window.PONTE && PONTE.on ? CONFIG.view.zoom / (camCel() ? camCel().rua : 1) : CONFIG.view.zoomLeve : 1;
   // v26.6: o enquadramento nunca muda com a qualidade (antes o auto-ajuste trocava o VW no meio da horda e dava zoom)
   const rk = cw + "|" + ch + "|" + zp;
   if (resize.k === rk && cv.width > 0) return;
@@ -44575,15 +44586,15 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
   };
 })();
 </script>
-<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.20-d7e0214"></script><script src="noir/pacote.js?v=30.20-d7e0214"></script><script src="noir/motor.js?v=30.20-d7e0214"></script><script src="noir/boneco.js?v=30.20-d7e0214"></script><script src="noir/armas.js?v=30.20-d7e0214"></script><script src="noir/poses.js?v=30.20-d7e0214"></script><script src="noir/roupas.js?v=30.20-d7e0214"></script><script src="noir/combate.js?v=30.20-d7e0214"></script><script src="noir/mecanicas.js?v=30.20-d7e0214"></script><script src="noir/espelhos.js?v=30.20-d7e0214"></script><script src="noir/fases.js?v=30.20-d7e0214"></script><script src="noir/historia.js?v=30.20-d7e0214"></script><script src="noir/ponte.js?v=30.20-d7e0214"></script>
-<script src="noir/criador-pecas.js?v=30.20-d7e0214"></script>
-<script src="noir/criador-texto.js?v=30.20-d7e0214"></script>
-<script src="noir/criador.js?v=30.20-d7e0214"></script>
-<script src="noir/criador-copia.js?v=30.20-d7e0214"></script><script src="noir/casas.js?v=30.20-d7e0214"></script><script src="noir/ajuda.js?v=30.20-d7e0214"></script><script src="noir/pinturas.js?v=30.20-d7e0214"></script><script src="noir/hud.js?v=30.20-d7e0214"></script><script src="noir/roteiro.js?v=30.20-d7e0214"></script><script src="noir/particulas.js?v=30.20-d7e0214"></script>
-<script src="noir/papel.js?v=30.20-d7e0214"></script><script src="noir/eu-cena.js?v=30.20-d7e0214"></script><script src="noir/cinema.js?v=30.20-d7e0214"></script><script src="noir/etapas.js?v=30.20-d7e0214"></script>
-<script src="noir/palco.js?v=30.20-d7e0214"></script><script src="noir/momentos.js?v=30.20-d7e0214"></script><script src="noir/viagem.js?v=30.20-d7e0214"></script><script src="noir/final.js?v=30.20-d7e0214"></script><script src="noir/controle.js?v=30.20-d7e0214"></script><script src="noir/telas.js?v=30.20-d7e0214"></script><script src="noir/ator.js?v=30.20-d7e0214"></script><script src="noir/rede.js?v=30.20-d7e0214"></script><script src="noir/golpes.js?v=30.20-d7e0214"></script><script src="noir/mecha.js?v=30.20-d7e0214"></script><script src="noir/estilos.js?v=30.20-d7e0214"></script><script src="noir/missoes.js?v=30.20-d7e0214"></script>
-<script src="noir/roupas-novas.js?v=30.20-d7e0214"></script><script src="noir/balanco.js?v=30.20-d7e0214"></script><script src="noir/pecas-estudio.js?v=30.20-d7e0214"></script><script src="noir/atelie.js?v=30.20-d7e0214"></script><script src="noir/provador.js?v=30.20-d7e0214"></script><script src="noir/aderecos.js?v=30.20-d7e0214"></script><script src="noir/guarda-roupa.js?v=30.20-d7e0214"></script><script src="noir/conta.js?v=30.20-d7e0214"></script><script src="noir/menu.js?v=30.20-d7e0214"></script><script src="noir/menusom.js?v=30.20-d7e0214"></script><script src="noir/manequim.js?v=30.20-d7e0214"></script><link rel="stylesheet" href="noir/menus.css?v=30.20-d7e0214"><script src="noir/menus.js?v=30.20-d7e0214"></script><script src="noir/acessorios.js?v=30.20-d7e0214"></script><script src="noir/estudio-roupa.js?v=30.20-d7e0214"></script>
-<script src="noir/lente.js?v=30.20-d7e0214"></script><script src="noir/paredevan.js?v=30.20-d7e0214" defer></script><script src="noir/motivos.js?v=30.20-d7e0214"></script><script defer src="noir/pergaminho.js?v=30.20-d7e0214"></script><script defer src="noir/toque.js?v=30.20-d7e0214"></script><script defer src="noir/rua.js?v=30.20-d7e0214"></script><script defer src="noir/camarim.js?v=30.20-d7e0214"></script>
-<script defer src="noir/leve.js?v=30.20-d7e0214"></script><script defer src="noir/radio.js?v=30.20-d7e0214"></script><script defer src="noir/clima.js?v=30.20-d7e0214"></script><script defer src="noir/caixa.js?v=30.20-d7e0214"></script><script defer src="noir/saida.js?v=30.20-d7e0214"></script><script defer src="noir/offline-lista.js?v=8f5b2ff5"></script><script defer src="noir/offline.js?v=30.20-d7e0214"></script><script src="noir/corpos.js?v=30.20-d7e0214"></script><script src="noir/figura.js?v=30.20-d7e0214"></script><script src="noir/feridas.js?v=30.20-d7e0214"></script><script src="noir/agente.js?v=30.20-d7e0214"></script><script src="noir/lojistas.js?v=30.20-d7e0214"></script><script src="noir/viloes.js?v=30.20-d7e0214"></script><script src="noir/herdados.js?v=30.20-d7e0214"></script><script src="noir/guia.js?v=30.20-d7e0214"></script><script src="noir/ademir.js?v=30.20-d7e0214"></script><script src="noir/entradas.js?v=30.20-d7e0214"></script><script src="noir/duvida.js?v=30.20-d7e0214"></script><script src="noir/humano.js?v=30.20-d7e0214"></script><script src="noir/respeito.js?v=30.20-d7e0214"></script><script src="noir/dano.js?v=30.20-d7e0214"></script><script src="noir/socorro.js?v=30.20-d7e0214"></script><script src="noir/checkpoint.js?v=30.20-d7e0214"></script><script src="noir/golpesom.js?v=30.20-d7e0214"></script><script src="noir/despedidas.js?v=30.20-d7e0214"></script>
+<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.20-14bdbbc"></script><script src="noir/pacote.js?v=30.20-14bdbbc"></script><script src="noir/motor.js?v=30.20-14bdbbc"></script><script src="noir/boneco.js?v=30.20-14bdbbc"></script><script src="noir/armas.js?v=30.20-14bdbbc"></script><script src="noir/poses.js?v=30.20-14bdbbc"></script><script src="noir/roupas.js?v=30.20-14bdbbc"></script><script src="noir/combate.js?v=30.20-14bdbbc"></script><script src="noir/mecanicas.js?v=30.20-14bdbbc"></script><script src="noir/espelhos.js?v=30.20-14bdbbc"></script><script src="noir/fases.js?v=30.20-14bdbbc"></script><script src="noir/historia.js?v=30.20-14bdbbc"></script><script src="noir/ponte.js?v=30.20-14bdbbc"></script>
+<script src="noir/criador-pecas.js?v=30.20-14bdbbc"></script>
+<script src="noir/criador-texto.js?v=30.20-14bdbbc"></script>
+<script src="noir/criador.js?v=30.20-14bdbbc"></script>
+<script src="noir/criador-copia.js?v=30.20-14bdbbc"></script><script src="noir/casas.js?v=30.20-14bdbbc"></script><script src="noir/ajuda.js?v=30.20-14bdbbc"></script><script src="noir/pinturas.js?v=30.20-14bdbbc"></script><script src="noir/hud.js?v=30.20-14bdbbc"></script><script src="noir/roteiro.js?v=30.20-14bdbbc"></script><script src="noir/particulas.js?v=30.20-14bdbbc"></script>
+<script src="noir/papel.js?v=30.20-14bdbbc"></script><script src="noir/eu-cena.js?v=30.20-14bdbbc"></script><script src="noir/cinema.js?v=30.20-14bdbbc"></script><script src="noir/etapas.js?v=30.20-14bdbbc"></script>
+<script src="noir/palco.js?v=30.20-14bdbbc"></script><script src="noir/momentos.js?v=30.20-14bdbbc"></script><script src="noir/viagem.js?v=30.20-14bdbbc"></script><script src="noir/final.js?v=30.20-14bdbbc"></script><script src="noir/controle.js?v=30.20-14bdbbc"></script><script src="noir/telas.js?v=30.20-14bdbbc"></script><script src="noir/ator.js?v=30.20-14bdbbc"></script><script src="noir/rede.js?v=30.20-14bdbbc"></script><script src="noir/golpes.js?v=30.20-14bdbbc"></script><script src="noir/mecha.js?v=30.20-14bdbbc"></script><script src="noir/estilos.js?v=30.20-14bdbbc"></script><script src="noir/missoes.js?v=30.20-14bdbbc"></script>
+<script src="noir/roupas-novas.js?v=30.20-14bdbbc"></script><script src="noir/balanco.js?v=30.20-14bdbbc"></script><script src="noir/pecas-estudio.js?v=30.20-14bdbbc"></script><script src="noir/atelie.js?v=30.20-14bdbbc"></script><script src="noir/provador.js?v=30.20-14bdbbc"></script><script src="noir/aderecos.js?v=30.20-14bdbbc"></script><script src="noir/guarda-roupa.js?v=30.20-14bdbbc"></script><script src="noir/conta.js?v=30.20-14bdbbc"></script><script src="noir/menu.js?v=30.20-14bdbbc"></script><script src="noir/menusom.js?v=30.20-14bdbbc"></script><script src="noir/manequim.js?v=30.20-14bdbbc"></script><link rel="stylesheet" href="noir/menus.css?v=30.20-14bdbbc"><script src="noir/menus.js?v=30.20-14bdbbc"></script><script src="noir/acessorios.js?v=30.20-14bdbbc"></script><script src="noir/estudio-roupa.js?v=30.20-14bdbbc"></script>
+<script src="noir/lente.js?v=30.20-14bdbbc"></script><script src="noir/paredevan.js?v=30.20-14bdbbc" defer></script><script src="noir/motivos.js?v=30.20-14bdbbc"></script><script defer src="noir/pergaminho.js?v=30.20-14bdbbc"></script><script defer src="noir/toque.js?v=30.20-14bdbbc"></script><script defer src="noir/rua.js?v=30.20-14bdbbc"></script><script defer src="noir/camarim.js?v=30.20-14bdbbc"></script>
+<script defer src="noir/leve.js?v=30.20-14bdbbc"></script><script defer src="noir/radio.js?v=30.20-14bdbbc"></script><script defer src="noir/clima.js?v=30.20-14bdbbc"></script><script defer src="noir/caixa.js?v=30.20-14bdbbc"></script><script defer src="noir/saida.js?v=30.20-14bdbbc"></script><script defer src="noir/offline-lista.js?v=2c3ec08a"></script><script defer src="noir/offline.js?v=30.20-14bdbbc"></script><script src="noir/corpos.js?v=30.20-14bdbbc"></script><script src="noir/figura.js?v=30.20-14bdbbc"></script><script src="noir/feridas.js?v=30.20-14bdbbc"></script><script src="noir/agente.js?v=30.20-14bdbbc"></script><script src="noir/lojistas.js?v=30.20-14bdbbc"></script><script src="noir/viloes.js?v=30.20-14bdbbc"></script><script src="noir/herdados.js?v=30.20-14bdbbc"></script><script src="noir/guia.js?v=30.20-14bdbbc"></script><script src="noir/ademir.js?v=30.20-14bdbbc"></script><script src="noir/entradas.js?v=30.20-14bdbbc"></script><script src="noir/duvida.js?v=30.20-14bdbbc"></script><script src="noir/humano.js?v=30.20-14bdbbc"></script><script src="noir/respeito.js?v=30.20-14bdbbc"></script><script src="noir/dano.js?v=30.20-14bdbbc"></script><script src="noir/socorro.js?v=30.20-14bdbbc"></script><script src="noir/checkpoint.js?v=30.20-14bdbbc"></script><script src="noir/golpesom.js?v=30.20-14bdbbc"></script><script src="noir/despedidas.js?v=30.20-14bdbbc"></script>
 </body>
 </html>

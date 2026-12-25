@@ -185,7 +185,7 @@ let rtCount = 0, rtBytes = 0;
 
 // ------------------------------------------------------------ páginas
 async function player(b, uid, size, mobile) {
-  const ctx = await b.newContext({ viewport: size, deviceScaleFactor: 1, hasTouch: !!mobile, isMobile: !!mobile });
+  const ctx = await b.newContext({ viewport: size, deviceScaleFactor: 1, hasTouch: !!mobile, isMobile: !!mobile, ...(mobile ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' } : {}) }); // sem isso o jogo trata o convidado como computador
   await ctx.addInitScript(([uid, relay]) => {
     try {
       const d = JSON.parse(localStorage.getItem('qz_save') || '{}');
@@ -353,6 +353,8 @@ async function player(b, uid, size, mobile) {
   if (all[0] && await A.evaluate(() => !!window.CLIMA)) { const c = await Promise.all(all.map((p) => p.evaluate(() => JSON.stringify([FXV.st.plan.slice(1, 30), FXV.st.wx, CLIMA.agora()[0]])))); ok(c.every((v) => v === c[0]) && JSON.parse(c[0])[1] === JSON.parse(c[0])[2], 'mesmo clima para todos, onda a onda: ' + c[0].slice(0, 110)); }
   for (const p of all) await p.evaluate(() => skipPause());
   await A.waitForFunction(() => S.round >= 1 && !S.buyPhase.active, null, { timeout: 8000 });
+  // v30.18: o convidado no celular tem a câmera mais longe. O anfitrião precisa saber o tamanho dela, senão zumbi nasce ou some na tela dele
+  { const larg = await all[1].evaluate(() => VW), cel = await all[1].evaluate(() => typeof camCel === 'function' && !!camCel()); await wait(400); const v = await A.evaluate(() => { const o = S.bots.find((b) => b.vista); return o && o.vista[1]; }); ok(cel && v === larg, 'anfitrião sabe o tamanho da câmera do celular (' + v + ' = ' + larg + ')'); }
   // v29.92: anfitrião numa ponta do mapa e o resto na outra. Ninguém pode ver zumbi sumir da tela, e a horda se divide por pessoa
   if (flags.includes('--longe')) {
     for (const p of all) await p.evaluate(() => { for (const d of M().doors) S.opened[d.id] = 1; });

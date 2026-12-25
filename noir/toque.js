@@ -54,8 +54,8 @@ body.tq #nhArma .sl button{pointer-events:auto;touch-action:none}
 body.tq #nhGran.tqN{pointer-events:auto}
 body.tq #nhMis{display:none}
 body.tq #nh #nhRumo.d{top:max(34%,138px);right:calc(var(--tqR) + 148px*var(--k))}
-body.tq #nhLeg{bottom:calc(62px*var(--k) + var(--tqB));width:calc(270px*var(--k));font-size:max(13px,calc(14px*var(--k)));line-height:1.3}
-body.tq #wt.mini{height:calc(92px*var(--k));left:calc(50% - 192px*var(--k));bottom:calc(56px*var(--k) + var(--tqB))}body.tq.tqMin #wt.mini{display:none}
+body.tq #nhLeg{width:calc(340px*var(--k));font-size:max(13px,calc(14px*var(--k)));line-height:1.3}
+body.tq #wt.mini{height:calc(92px*var(--k));left:calc(50% - 228px*var(--k));bottom:auto;top:calc(8px + var(--sat,0px) + 58px*var(--k))}body.tq.tqMin #wt.mini{display:none}
 body.tq.tqMin #nhLeg{width:calc(206px*var(--k))}
 body.tq #nhDica{pointer-events:auto;touch-action:none}body.tq #nhDica *{pointer-events:none}
 body.tq.noir #hud #topC{top:calc(70px + var(--sat,0px))}body.tq.noir #hud #topC #pickList:not(.hidden),body.tq.noir #hud #topC #pickList:not(.hidden) *{visibility:visible!important;pointer-events:auto!important}
@@ -82,8 +82,8 @@ body.tq.hudEditing #strip,body.tq.hudEditing #topC,body.tq.hudEditing #pauseBar,
   const poe = (e, c, v) => { if (e.classList.contains(c) !== v) e.classList.toggle(c, v); };
   /** liga e desliga o conjunto, e refaz a medida quando a tela muda */
   function ajusta() {
-    const v = !!(window.PONTE && PONTE.pronto && !PONTE.erro && S.input.touch), k = Math.max(.8, Math.min(1.45, Math.min(LH() / 390, LW() / 700))).toFixed(3);
-    if (k !== kk) { kk = k; B.style.setProperty("--k", k); B.classList.toggle("tqMin", LW() / k < 760); }
+    const v = !!(window.PONTE && PONTE.pronto && !PONTE.erro && S.input.touch), k = Math.max(.8, Math.min(1.45, Math.min(LH() / 390, LW() / 700))).toFixed(3), kq = (k * (camCel() ? camCel().hud : 1)).toFixed(3); // kq = tamanho desenhado
+    if (k !== kk) { kk = k; B.style.setProperty("--k", kq); B.classList.toggle("tqMin", LW() / k < 760); }
     if (v === on) return; on = v; B.classList.toggle("tq", v);
     HUD_ELS.length = 0; for (const e of ANTES) if (!v || !VELHOS[e[0]]) HUD_ELS.push(e); const i = TOUCH_IDS.indexOf("tqAcao"); if (v) { HUD_ELS.push(["tqAcao", "Ação"]); if (i < 0) TOUCH_IDS.push("tqAcao"); } else if (i >= 0) TOUCH_IDS.splice(i, 1);
     try { HUDL.apply(); zonesFit(); } catch (e) { console.warn("toque", e); }
