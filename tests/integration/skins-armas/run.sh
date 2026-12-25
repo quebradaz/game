@@ -8,7 +8,8 @@ q() { psql -q -v ON_ERROR_STOP=1 -d $B "$@"; }
 dropdb --if-exists $B; createdb $B
 q -f "$D/../passe-skins/mock.sql" -f "$D/mock.sql"
 q -f "$M/passe_skins.sql" -c "insert into public.skin_vip values ('00000000-0000-0000-0000-000000000001')"
-q -f "$M/v30_03_skins_armas.sql" -f "$M/v30_03_skins_armas.sql"
+q -1 -f "$M/v30_03_skins_armas.sql"
+q -1 -f "$M/v30_03_skins_armas.sql"
 q -c "create table jogo (linha text)" -c "\\copy jogo from '$IDS'" -f "$D/test.sql"
 dropdb $B
 echo "skins de armas: preços, kits, contas com passe e compra com Z-Coin conferidos (e a migração reaplica)"

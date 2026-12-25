@@ -4,6 +4,7 @@
 -- Ids iguais aos do jogo (ARM.pele em tools/patches/v30.03-skins-armas/pele.js): wsk_<arma>_<skin> e wkit_<skin>-<classe>.
 -- Fica fora de shop_items de propósito: aquela lista enche a loja de roupa e o sorteio dos baús.
 -- Quem está em skin_vip recebe todas na hora (as de Z-Coin entram por skin_extras). Pode rodar de novo.
+-- As tabelas _skin e _arma somem no fim da transação: rodar o arquivo inteiro numa só (psql -1).
 -- Conferido contra o catálogo do jogo em tests/integration/skins-armas/run.sh.
 
 -- um = preço de cada skin; teto = o máximo que se paga pelas que faltam do kit
@@ -44,7 +45,7 @@ revoke all on function public.buy_arm_z(text, int) from public, anon;
 grant execute on function public.buy_arm_z(text, int) to authenticated;
 
 -- preço em moedas; sem preço = lendária, vendida em Z-Coin
-create temp table _skin (id text primary key, preco int);
+create temp table _skin (id text primary key, preco int) on commit drop;
 insert into _skin values
   ('calcadao', 300),
   ('azulejo', 300),
@@ -66,7 +67,7 @@ insert into _skin values
   ('lava', null),
   ('cristal', null),
   ('letreiro', null);
-create temp table _arma (classe text, id text primary key);
+create temp table _arma (classe text, id text primary key) on commit drop;
 insert into _arma select c, unnest(l) from (values
   ('pistolas', array['pistol', 'quadrada', 'glock', 'uspb', 'usp', 'fiveseven', 'deagle']),
   ('smg', array['smg', 'uzi', 'skorpion', 'mp5', 'p90']),
@@ -96,5 +97,3 @@ insert into public.skin_extras (item_id)
   select 'wsk_' || a.id || '_' || s.id from _arma a cross join _skin s where s.preco is null
 on conflict do nothing;
 
-drop table _skin;
-drop table _arma;
