@@ -1,21 +1,21 @@
-ok     PC: cena cheia rodando (27 zumbis)
-ok     PC: ordens de volume por segundo: 13.2
-ok     PC: peças de som ligadas não acumulam: 97 antes, 132 depois de 20 s
-ok     PC: saída não estoura: pico 0.81, acima do limite em 0 de 503
-ok     PC: eco completo (2 gravados)
-ok     PC: música tocando: trilha_onda3 {"paused":false,"lvl":0.336,"wa":true}
-ok     PC: um aparelho de som só, com deus
-ok     PC: sons ainda tocando depois da luta: 1 (82 peças ligadas)
-ok     PC: no menu toca só a música do menu
-ok     PC: sem erro de página 
-ok     celular: cena cheia rodando (27 zumbis)
-ok     celular: ordens de volume por segundo: 14.6
-ok     celular: peças de som ligadas não acumulam: 122 antes, 147 depois de 20 s
-ok     celular: saída não estoura: pico 0.98, acima do limite em 0 de 503
+ok     celular: cena cheia rodando (25 zumbis)
+ok     celular: ordens de volume por segundo: 9.8
+ok     celular: peças de som ligadas não acumulam: 125 antes, 134 depois de 20 s
+ok     celular: saída não estoura: pico 0.88, acima do limite em 0 de 503
 ok     celular: eco leve (0 gravados)
-ok     celular: música tocando: trilha_onda3 {"paused":false,"lvl":0.336,"wa":true}
+ok     celular: música tocando: trilha_onda3 {"paused":false,"lvl":0.151,"wa":true}
 ok     celular: um aparelho de som só, com deus
-ok     celular: sons ainda tocando depois da luta: 2 (114 peças ligadas)
+ok     celular: sons ainda tocando depois da luta: 1 (112 peças ligadas)
 ok     celular: no menu toca só a música do menu
 ok     celular: sem erro de página 
+ok     PC: cena cheia rodando (46 zumbis)
+ok     PC: ordens de volume por segundo: 37.3
+ok     PC: peças de som ligadas não acumulam: 89 antes, 114 depois de 20 s
+ok     PC: saída não estoura: pico 0.95, acima do limite em 0 de 502
+ok     PC: eco completo (2 gravados)
+ok     PC: música tocando: trilha_onda3 {"paused":false,"lvl":0.151,"wa":true}
+ok     PC: um aparelho de som só, com deus
+ok     PC: sons ainda tocando depois da luta: 2 (85 peças ligadas)
+ok     PC: no menu toca só a música do menu
+ok     PC: sem erro de página 
 TUDO CERTO

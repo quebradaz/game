@@ -11,6 +11,12 @@ const NOTA = "O som não corta nem engasga mais quando tem muito tiro e muito zu
 s = s.replace(/const QZ_VERSION='[^']*';/, () => "const QZ_VERSION='" + V + "';").replace(/const QZ_NOTE="[^"]*";/, () => 'const QZ_NOTE="' + NOTA + '";');
 
 // ---------- ferramentas do som ----------
+// trilha pausada antes de carregar rejeita o play() com AbortError: não é som bloqueado, não pode desligar as outras
+rep(`if (p && p.then) p.then(after, () => {
+          this.unlocked = 0;
+        });`, `if (p && p.then) p.then(after, (e) => {
+          if (!e || e.name !== "AbortError") this.unlocked = 0;
+        });`);
 rep(`  function mkNoise(ctx, sec) {
     const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * sec), ctx.sampleRate), d`, `  /** celular e tablet: menos conta de som ao mesmo tempo. O PC fica completo */
   const leve = () => typeof DEVP !== "undefined" && DEVP.kind !== "pc";

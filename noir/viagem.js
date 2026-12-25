@@ -8,7 +8,7 @@
     ja = (l) => { if (l && HIST.X.cala) HIST.X.cala(); diz(l); };
   const sala = (i) => M().rooms[i], X = (i, u) => sala(i).x0 + u / K, sv = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const ESC = { ceu: [.05, .06, .085], chao: [.03, .032, .042], cor: [.02, .026, .036], z0: 160, z1: 1000, k: .9, d: .5, exp: 1.34, tom: [.98, 1, 1.02], mh: 150 }, RUA = { ceu: [.06, .09, .15], chao: [.026, .03, .045], cor: [.02, .034, .058], z0: 200, z1: 1300, k: 1.3, d: .6, exp: 1.28, tom: [.98, 1, 1.03], mh: 208 };
-  const meia = () => (E.ar ? E.ar.mh : 160) * innerWidth / innerHeight, fora = (d) => S.player.x + ((E.camD || 0) + d * (meia() + 70)) / K;
+  const meia = () => PONTE.longe(E.ar ? E.ar.mh : 160) * innerWidth / innerHeight, fora = (d) => S.player.x + ((E.camD || 0) + d * (meia() + 70)) / K;
   // ---------- sons da estrada e do trem, feitos na hora ----------
   const saida = () => { try { const q = SFX.noirSaida && SFX.noirSaida(); return q && q.ac.state === "running" ? q : null; } catch (e) { return null; } };
   function chia(t, d, g, f, tipo = "bandpass", Q = .8, f2) { const q = saida(); if (!q) return; const c = q.ac, n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (R() * 2 - 1) * Math.pow(1 - i / n, 2.4); const s = c.createBufferSource(), h = c.createBiquadFilter(), v = c.createGain(), t0 = c.currentTime + t; s.buffer = b; h.type = tipo; h.frequency.setValueAtTime(f, t0); if (f2) h.frequency.exponentialRampToValueAtTime(f2, t0 + d); h.Q.value = Q; v.gain.value = g; s.connect(h); h.connect(v); v.connect(q.master); SFX.solta(s, h, v); s.start(t0); }

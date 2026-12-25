@@ -15,7 +15,8 @@ ok  tocar no próprio boneco abre o personagem, e PRONTO em HABILIDADES volta pa
 ok  convidado vê no anfitrião a roupa feita no estúdio, que não conhecia {"chapeu":"st-teste-chapeu","pe":"st-teste-pe","n":946,"ac":["mochila_tatica"],"meu":"nv-mosqueteiro"}
 ok  sem cinto no corpo do jogador e do parceiro
 ok  sem cinto no corpo do jogador e do parceiro
-ok  mesmo clima para todos, onda a onda: [["clear","clear","clear","vento","vento","clear","clear","clear","storm","storm","clear","clear","clear","nev
+ok  mesmo clima para todos, onda a onda: [["clear","clear","clear","cinza","cinza","clear","clear","clear","nevoa","nevoa","nevoa","rain","rain","rain"
+ok  anfitrião sabe o tamanho da câmera do celular (575 = 575)
 ok  Adega nova igual nos dois: perks, armas, loja, geladeira, portas, andares e saídas
 ok  mesa de upgrade e geladeira no mesmo lugar nos dois, e o anfitrião corrige quem sair do lugar [1753,1,2580,2],[1753,1,2580,2] / [1753,1,2580,2],[1793,0,2610,2]
 ok  convidado evolui a arma na mesa, ela acende nos dois e o anfitrião vê a arma roxa true,true rifle purple
@@ -27,8 +28,8 @@ ok  convidado vê a skin do anfitrião nas 40 armas e as dele não mudam {"n":40
 ok  skin animada do anfitrião se mexe na tela do convidado (32 trocas em 4 s)
 ok  anfitrião vê o violão do convidado {"ac":["pp_violao_roda"],"n":2}
 ok  convidado vê a mochila do anfitrião {"ac":["mochila_tatica"],"n":2}
-ok  anfitrião vê a roupa nova do outro, com o que é solto balançando {"ap":["nv-mosqueteiro","nv-correntes","nv-fogo"],"n":6,"max":0.9}
-ok  convidado vê a roupa nova do outro, com o que é solto balançando {"ap":["st-teste-chapeu","nv-kilt","st-teste-pe"],"n":3,"max":0.255}
+ok  anfitrião vê a roupa nova do outro, com o que é solto balançando {"ap":["nv-mosqueteiro","nv-correntes","nv-fogo"],"n":6,"max":0.872}
+ok  convidado vê a roupa nova do outro, com o que é solto balançando {"ap":["st-teste-chapeu","nv-kilt","st-teste-pe"],"n":3,"max":0.478}
 ok  anfitriao troca a skin no meio da partida e o outro recebe (benzido / benzido)
 ok  a partida não para, a vida aparece no armário e ACESSÓRIOS não aparece (A PARTIDA CONTINUA · VIDA 150)
 ok  ESC volta do armário para a pausa e da pausa para o jogo (0,pause,true,true)
@@ -58,7 +59,7 @@ ok  papo do anfitrião aparece igual no convidado (papo 49 12 666 / papo 49 12 6
 ok  dragunov do anfitrião aparece igual no convidado (dragunov 73 14 882 / dragunov 73 14 882)
 ok  glock do anfitrião aparece igual no convidado (glock 16 13 418 / glock 16 13 418)
 ok  m4 do anfitrião aparece igual no convidado (m4 46 14 798 / m4 46 14 798)
-ok  tiro da DRAGUNOV do convidado tira vida do zumbi no anfitrião (90000 -> dragunov 89486.20000000001)
+ok  tiro da DRAGUNOV do convidado tira vida do zumbi no anfitrião (90000 -> dragunov 88583.2)
 ok  letreiro da ONDA 9 igual nos dois ["9 ONDA 9","9 ONDA 9"]
 ok  mesmos zumbis vivos com a rede nova (20 x 20)
 ok  zumbis no mesmo lugar nos dois aparelhos
@@ -67,52 +68,52 @@ ok  anfitrião vê o convidado rolar/esquivar
 ok  anfitrião vê o convidado chutar
 ok  chute do convidado empurra o zumbi no anfitrião
 ok  ping aparece em cima de cada jogador
-ok  janela do anfitrião escondida segue rodando o jogo (60 passos em 2 s)
-ok  adega: chefe entrou no anfitrião (nid 25)
+ok  janela do anfitrião escondida segue rodando o jogo (61 passos em 2 s)
+ok  adega: chefe entrou no anfitrião (nid 22)
 ok  adega: convidado vê o chefe e a barra
 ok  adega: chefe no mesmo lugar nos dois (2982 e 2982)
 ok  adega: chefe foi atrás do convidado
 ok  adega: golpes chegam no convidado
 ok  adega: chefe cai com o dano do convidado
 ok  adega: a barra some no convidado quando ele cai
-ok  lava: chefe entrou no anfitrião (nid 45)
+ok  lava: chefe entrou no anfitrião (nid 42)
 ok  lava: convidado vê o chefe e a barra
-ok  lava: chefe no mesmo lugar nos dois (3084 e 3084)
+ok  lava: chefe no mesmo lugar nos dois (3083 e 3083)
 ok  lava: chefe foi atrás do convidado
 ok  lava: golpes chegam no convidado
 ok  lava: chefe cai com o dano do convidado
 ok  lava: a barra some no convidado quando ele cai
-ok  quadra: chefe entrou no anfitrião (nid 65)
+ok  quadra: chefe entrou no anfitrião (nid 62)
 ok  quadra: convidado vê o chefe e a barra
-ok  quadra: chefe no mesmo lugar nos dois (3151 e 3151)
+ok  quadra: chefe no mesmo lugar nos dois (3165 e 3165)
 ok  quadra: chefe foi atrás do convidado
 ok  quadra: golpes chegam no convidado
 ok  quadra: chefe cai com o dano do convidado
 ok  quadra: a barra some no convidado quando ele cai
-ok  copa: chefe entrou no anfitrião (nid 87)
+ok  copa: chefe entrou no anfitrião (nid 84)
 ok  copa: convidado vê o chefe e a barra
-ok  copa: chefe no mesmo lugar nos dois (3064 e 3061)
+ok  copa: chefe no mesmo lugar nos dois (3154 e 3156)
 ok  copa: chefe foi atrás do convidado
 ok  copa: golpes chegam no convidado
 ok  copa: chefe cai com o dano do convidado
 ok  copa: a barra some no convidado quando ele cai
-ok  lapa: chefe entrou no anfitrião (nid 107)
+ok  lapa: chefe entrou no anfitrião (nid 104)
 ok  lapa: convidado vê o chefe e a barra
-ok  lapa: chefe no mesmo lugar nos dois (3114 e 3114)
+ok  lapa: chefe no mesmo lugar nos dois (3122 e 3122)
 ok  lapa: chefe foi atrás do convidado
 ok  lapa: golpes chegam no convidado
 ok  lapa: chefe cai com o dano do convidado
 ok  lapa: a barra some no convidado quando ele cai
-ok  agente1: chefe entrou no anfitrião (nid 132)
+ok  agente1: chefe entrou no anfitrião (nid 131)
 ok  agente1: convidado vê o chefe e a barra
-ok  agente1: chefe no mesmo lugar nos dois (3064 e 3064)
+ok  agente1: chefe no mesmo lugar nos dois (3069 e 3065)
 ok  agente1: chefe foi atrás do convidado
 ok  agente1: golpes chegam no convidado
 ok  agente1: chefe cai com o dano do convidado
 ok  agente1: a barra some no convidado quando ele cai
-ok  agente2: chefe entrou no anfitrião (nid 152)
+ok  agente2: chefe entrou no anfitrião (nid 151)
 ok  agente2: convidado vê o chefe e a barra
-ok  agente2: chefe no mesmo lugar nos dois (3046 e 3046)
+ok  agente2: chefe no mesmo lugar nos dois (3048 e 3048)
 ok  agente2: chefe foi atrás do convidado
 ok  agente2: golpes chegam no convidado
 ok  agente2: chefe cai com o dano do convidado
@@ -121,14 +122,14 @@ ok  maleta explode e some no convidado
 ok  agente2: a barra some no convidado quando ele cai
 ok  mecha: chefe entrou no anfitrião (nid 172)
 ok  mecha: convidado vê o chefe e a barra
-ok  mecha: chefe no mesmo lugar nos dois (3108 e 3108)
+ok  mecha: chefe no mesmo lugar nos dois (3099 e 3099)
 ok  mecha: chefe foi atrás do convidado
 ok  mecha: golpes chegam no convidado
 ok  mecha: chefe cai com o dano do convidado
 ok  robô: o convidado reprograma (usou, prog)
-ok  robô vira aliado
+FALHOU robô vira aliado
 ok  mecha: a barra some no convidado quando ele cai
-ok  os chefes machucam o convidado {"adega":84,"lava":28,"quadra":44,"copa":171,"lapa":144,"agente1":272,"agente2":308,"mecha":94}
+ok  os chefes machucam o convidado {"adega":84,"lava":28,"quadra":23,"copa":199,"lapa":49,"agente1":108,"agente2":336,"mecha":192}
 ok  convidado vê a barra de vida do chefe
 ok  troca de fase do Observador chega no convidado
 ok  espinhos do chefe aparecem no convidado (5)
@@ -136,7 +137,7 @@ ok  câmeras do Observador iguais nos dois [[444,322,0],[621,322,0],[1052,322,0]
 ok  câmera que o convidado quebra some nos dois
 ok  chefe caça quem está mais perto (convidado)
 FALHOU chefe preso na parede aparece do lado dos jogadores, nos dois aparelhos (parede 1247, chefe 1291,1291)
-ok  Ralph do convidado fica do lado dele nos dois (1103 / 1099)
+ok  Ralph do convidado fica do lado dele nos dois (1082 / 1082)
 ok  chefe morre e a barra some no convidado
 ok  Capitão com colete e barra no convidado
 ok  morteiro/granada/tiro do Capitão aparece no convidado (4)

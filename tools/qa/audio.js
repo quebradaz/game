@@ -25,7 +25,7 @@ function espia() {
 async function roda(b, nome, opt) {
   const L = [], ok = (c, m) => { L.push((c ? 'ok     ' : 'FALHOU ') + nome + ': ' + m); if (!c) bad++; };
   const x = await b.newContext(opt); await x.addInitScript(espia);
-  await x.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.hostname !== 'localhost') return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); const f = u.pathname === '/' ? HTML : path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: T[path.extname(f)] || 'application/octet-stream' }); });
+  await x.route('**/*', async (r) => { const u = new URL(r.request().url()); if (u.hostname !== 'localhost') return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); const f = u.pathname === '/' ? HTML : path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); if (/audio\/onda/.test(f)) await new Promise((k) => setTimeout(k, 4000)); /* internet lenta: a trilha é pausada antes de carregar */ r.fulfill({ body: fs.readFileSync(f), contentType: T[path.extname(f)] || 'application/octet-stream' }); });
   const p = await x.newPage(), erros = []; p.setDefaultTimeout(60000); p.on('pageerror', (e) => erros.push(e.message));
   await p.goto('http://localhost/'); await p.waitForFunction(() => window.PONTE && PONTE.pronto);
   await p.evaluate(() => {
