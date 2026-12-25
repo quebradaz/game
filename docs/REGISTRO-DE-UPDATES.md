@@ -27,7 +27,7 @@
 
 ### v30.19 — 2026-12-25 — no celular, câmera mais longe e HUD menor e meio transparente
 - Quem: dono (thread "Afastar câmera e diminuir a HUD")
-- Status: ABERTO (PR a preencher, branch claude/project-thread-adx7d1), esperando ok do dono
+- Status: ABERTO (PR #155, branch claude/project-thread-adx7d1), esperando ok do dono
 - O que mudou: **só no celular; no computador nada muda.** 1) A câmera ficou mais longe: 18% na rua e 36% dentro de casa. 2) O personagem não vai mais para trás da HUD: do lado da porta e na ponta do mapa ele ia parar embaixo do direcional ou dos botões, e os pés ficavam atrás da arma. Agora ele fica sempre no meio livre da tela, também no andar de cima e nas etapas a pé (posto, metrô, trem, túnel). Na ponta do mapa aparece um pedaço escuro do lado. 3) Botões 10% menores com a mesma área de toque; foto, vida, onda, missão e arma 17% menores. Tudo com um pouco de transparência; o que está sendo tocado, AÇÃO e LEVANTAR ficam inteiros. 4) A fala no rádio saiu de cima do personagem e foi para baixo da faixa da ONDA.
 - Online: cada aparelho tem a sua câmera; o anfitrião já recebia o tamanho da tela do convidado e usa o novo, então zumbi não nasce nem some na tela dele (checagem nova em tools/qa/multi.js).
 - Peso: tempo por quadro igual ao de antes no teste com 19 zumbis (Adega e Lapa); uns 10% a mais de peças desenhadas por quadro na média, 22% na Lapa.
