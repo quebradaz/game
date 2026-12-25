@@ -53,6 +53,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | Combate | `combate.js` `dano.js` `armas.js` `acessorios.js` `mecanicas.js` |
 | Corpos e animação | `boneco.js` `poses.js` `corpos.js` `figura.js` `ator.js` `roupas.js` |
 | Criar personagem | `atelie.js` `provador.js` `roupas-novas.js` (150 peças, gerado) |
+| Quem protagoniza a história | `papel.js` (nomes e falas para quem joga de Marcos ou de Duda) `eu-cena.js` (o personagem da pessoa no lugar do Marcos pintado) |
+| Miniatura das cenas | `mini.json`, feito por `tools/noir/mini.py`: aparece enquanto a ilustração não chega. Cena nova: rodar de novo |
 | Física do que se leva solto | `balanco.js` (capa, mochila, corrente, asa, barra de casaco) |
 | Parceiros e lojas | `ajuda.js` `lojistas.js` `herdados.js` |
 | Modos | `menu.js` `missoes.js` |
@@ -86,6 +88,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 - **Emenda na música.** `<audio loop>` deixa um buraco. A música do menu usa a classe `Laco`.
 - **Nomes globais ocupados:** `FORCA`, `DEG`, `TONS`, `LUZPX`, `NIT`, `soltaTudo`, `TAM`, `BONECO`, `FIGURA`, `POSES`, `ROUPAS`, `COMBATE`, `FASES`, `ARSENAL`, `CHEFEON`. Os scripts dividem o mesmo espaço, então confira antes de criar `const` no topo de um arquivo.
 
+- **O protagonista é o personagem da pessoa** (v30.17). O roteiro continua escrito para o Marcos; a troca é só na hora de mostrar. Texto novo na tela que cite Marcos ou Duda passa por `PAPEL.t` (ou `PAPEL.fala`). Frase que concorda com homem ou mulher sem dizer o nome: pôr a versão da Duda em `LINHA` (`papel.js`). Cena nova com o rosto do Marcos: pôr em `MARCOS_` (`eu-cena.js`).
+- **Primeira vez no jogo** (v30.17). O pacote do personagem desce sozinho antes de tudo. Nada novo pode baixar arte antes de `PONTE.pronto`. Conferir com `tools/qa/protagonista.js <saida> --mbps=8`.
 - **O aparelho pode tirar a imagem do jogo a qualquer hora** (v30.04). Não guardar `MOTOR.gl` nem `MOTOR.cv` em const; quem cria buffer ou desenha numa textura registra o refazer em `MOTOR.aoVoltar(fn)`. Conferir com `tools/qa/travas.js`. Memória é o limite no iPhone: carregar só na hora de usar e soltar depois.
 
 ## 6. Regras de criação que não podem quebrar

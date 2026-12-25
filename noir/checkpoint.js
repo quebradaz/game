@@ -75,7 +75,7 @@ body.ckCaiu #hiRadio,body.ckCaiu #wt,body.ckCaiu #wt *{visibility:hidden!importa
   /** fim de partida: devolve true quando a campanha continua do checkpoint */
   function fim(ganhou) {
     if (net() || avulsa()) return false; if (ganhou) { if (!etapa() && mapaOk()) apaga(); return false; } if (!c || !(etapa() ? et && c.etapa : mapaOk() && dono === S.player)) return false;
-    try { HIST.X.cala(); } catch (e) {} S.mode = "over"; tela = 1; document.body.classList.add("ckCaiu"); const caiu = S.player && S.player.dead; el.querySelector("h2").textContent = caiu ? "MARCOS CAIU" : "A DEFESA CAIU"; el.querySelector("b").textContent = c.marco && c.marco.nome || c.nome || "onde entrou"; el.classList.add("on"); bV.focus(); return true;
+    try { HIST.X.cala(); } catch (e) {} S.mode = "over"; tela = 1; document.body.classList.add("ckCaiu"); const caiu = S.player && S.player.dead; el.querySelector("h2").textContent = caiu ? PAPEL.eu() + " CAIU" : "A DEFESA CAIU"; el.querySelector("b").textContent = c.marco && c.marco.nome || c.nome || "onde entrou"; el.classList.add("on"); bV.focus(); return true;
   }
   /** botão CONTINUAR da tela de título */
   const bc = document.createElement("button"); bc.id = "bContinua"; bc.className = "bigPlay yo"; bc.type = "button"; bc.textContent = "CONTINUAR"; { const pl = document.getElementById("bPlay"); if (pl) pl.before(bc); }

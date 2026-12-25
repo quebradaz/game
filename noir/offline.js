@@ -33,6 +33,6 @@ window.OFFLINE = (() => {
   function bt(t, f) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = f; el.append(b); }
   function comeca() { if (!tem || !O) return; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} if (!pronto("base")) grupo("base"); else if (le().quer && !pronto("historia")) grupo("historia"); else mostra(); }
   // só depois que o jogo abriu: primeiro o que a pessoa está esperando
-  if (tem) { const t = setInterval(() => { if (!window.PONTE || !PONTE.pronto && PONTE.erro < 4 || !livre()) return; clearInterval(t); setTimeout(comeca, 1500); }, 1000); }
+  if (tem) { const t = setInterval(() => { if (!window.PONTE || !PONTE.pronto && PONTE.erro < 4 || !livre() || typeof SAVE !== "undefined" && SAVE.d && !SAVE.d.created) return; /* quem ainda está criando o personagem precisa da internet para isso */ clearInterval(t); setTimeout(comeca, 1500); }, 1000); }
   return { grupo, pronto, baixaTudo() { poe({ quer: 1, depois: 0 }); return grupo(pronto("base") ? "historia" : "base"); }, get faz() { return faz; }, get erro() { return erro; } };
 })();
