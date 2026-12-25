@@ -1,0 +1,157 @@
+ok  anfitriao abre o PERSONAGEM sem sair da sala
+ok  anfitriao volta para a mesma sala
+ok  o outro vê a troca do anfitriao em menos de 1 s [4,"jaqueta_jeans",{"jaqueta_jeans":"#e86a1a"}] / [4,"jaqueta_jeans",{"jaqueta_jeans":"#e86a1a"}]
+ok  e a troca não volta atrás quando a sala atualiza pelo servidor
+ok  o outro vê o corpo novo do anfitriao com a mesma roupa normal,c-fade,lisa,jaqueta,nv-kilt,nv-bobo / gordo,c-moicano,lisa,jaqueta,nv-kilt,nv-bobo
+ok  o outro vê luva, fone, cotoveleira, joelheira e meia do anfitriao ,1,obra,f-headset,skate,skate,listrada
+ok  convidado abre o PERSONAGEM sem sair da sala
+ok  convidado que estava pronto deixa de estar enquanto se troca
+ok  convidado volta para a mesma sala
+ok  o outro vê a troca do convidado em menos de 1 s [5,"camisa_time",{}] / [5,"camisa_time",{}]
+ok  e a troca não volta atrás quando a sala atualiza pelo servidor
+ok  o outro vê o corpo novo do convidado com a mesma roupa normal,c-fade,time,sem,nv-correntes,nv-mosqueteiro / gordo,c-moicano,time,sem,nv-correntes,nv-mosqueteiro
+ok  o outro vê a fantasia do convidado dino,1,sem,,sem,sem,sem
+ok  tocar no próprio boneco abre o personagem, e PRONTO em HABILIDADES volta para a sala
+ok  convidado vê no anfitrião a roupa feita no estúdio, que não conhecia {"chapeu":"st-teste-chapeu","pe":"st-teste-pe","n":946,"ac":["mochila_tatica"],"meu":"nv-mosqueteiro"}
+ok  sem cinto no corpo do jogador e do parceiro
+ok  sem cinto no corpo do jogador e do parceiro
+ok  mesmo clima para todos, onda a onda: [["clear","clear","clear","vento","vento","clear","clear","clear","storm","storm","clear","clear","clear","nev
+ok  Adega nova igual nos dois: perks, armas, loja, geladeira, portas, andares e saídas
+ok  mesa de upgrade e geladeira no mesmo lugar nos dois, e o anfitrião corrige quem sair do lugar [1753,1,2580,2],[1753,1,2580,2] / [1753,1,2580,2],[1793,0,2610,2]
+ok  convidado evolui a arma na mesa, ela acende nos dois e o anfitrião vê a arma roxa true,true rifle purple
+ok  partida na Adega nova conta para os dois (2 partidas abertas no servidor)
+ok  convidado compra a porta do bar e ela abre nos dois true,true
+ok  anfitrião vê o convidado no andar de cima do bar 0,0
+ok  skin de arma do anfitrião chegou no convidado ({"rifle":"pente-duplo"}, a do convidado segue padrao)
+ok  convidado vê a skin do anfitrião nas 40 armas e as dele não mudam {"n":40,"ok":40,"eu":0}
+ok  skin animada do anfitrião se mexe na tela do convidado (32 trocas em 4 s)
+ok  anfitrião vê o violão do convidado {"ac":["pp_violao_roda"],"n":2}
+ok  convidado vê a mochila do anfitrião {"ac":["mochila_tatica"],"n":2}
+ok  anfitrião vê a roupa nova do outro, com o que é solto balançando {"ap":["nv-mosqueteiro","nv-correntes","nv-fogo"],"n":6,"max":0.9}
+ok  convidado vê a roupa nova do outro, com o que é solto balançando {"ap":["st-teste-chapeu","nv-kilt","st-teste-pe"],"n":3,"max":0.255}
+ok  anfitriao troca a skin no meio da partida e o outro recebe (benzido / benzido)
+ok  a partida não para, a vida aparece no armário e ACESSÓRIOS não aparece (A PARTIDA CONTINUA · VIDA 150)
+ok  ESC volta do armário para a pausa e da pausa para o jogo (0,pause,true,true)
+ok  convidado troca a skin no meio da partida e o outro recebe (blackout / blackout)
+ok  a partida não para, a vida aparece no armário e ACESSÓRIOS não aparece (A PARTIDA CONTINUA · VIDA 150)
+ok  ESC volta do armário para a pausa e da pausa para o jogo (0,pause,true,true)
+ok  convidado ainda não conhece a arma nova
+ok  convidado vê a arma nova na mão do anfitrião {"id":"nqaespinga","img":true,"loja":"nqaespinga"}
+ok  tiro da arma nova aparece no convidado
+ok  arma que anima ao atirar: na tela do convidado fica parada () e anda quando o anfitrião atira ()
+ok  skin feita no estúdio aparece no parceiro {"net":"e-qa-livre","w":43,"eu":"padrao"}
+ok  skin animada do parceiro anda na tela do convidado (4 quadros)
+ok  arma nova largada no chão aparece no convidado (1)
+ok  convidado pega a arma nova do chão e o anfitrião vê
+ok  arma branca nova do convidado aparece no anfitrião
+ok  anfitrião: mira acende em cima do zumbi e apaga fora dele (alvo normal)
+ok  convidado: mira acende em cima do zumbi e apaga fora dele (alvo normal)
+ok  VAI FALAR COM DEUS do anfitrião aparece com o desenho novo no convidado (deus 66 20 1014 / deus 66 20 1014)
+ok  fal do anfitrião aparece igual no convidado (fal 57 14 834 / fal 57 14 834)
+ok  g3 do anfitrião aparece igual no convidado (g3 53 14 826 / g3 53 14 826)
+ok  ia2 do anfitrião aparece igual no convidado (ia2 47 13 754 / ia2 47 13 754)
+ok  galil do anfitrião aparece igual no convidado (galil 48 14 806 / galil 48 14 806)
+ok  akcurta do anfitrião aparece igual no convidado (akcurta 35 13 710 / akcurta 35 13 710)
+ok  caca do anfitrião aparece igual no convidado (caca 62 13 674 / caca 62 13 674)
+ok  mosquetao do anfitrião aparece igual no convidado (mosquetao 68 12 714 / mosquetao 68 12 714)
+ok  papo do anfitrião aparece igual no convidado (papo 49 12 666 / papo 49 12 666)
+ok  dragunov do anfitrião aparece igual no convidado (dragunov 73 14 882 / dragunov 73 14 882)
+ok  glock do anfitrião aparece igual no convidado (glock 16 13 418 / glock 16 13 418)
+ok  m4 do anfitrião aparece igual no convidado (m4 46 14 798 / m4 46 14 798)
+ok  tiro da DRAGUNOV do convidado tira vida do zumbi no anfitrião (90000 -> dragunov 89486.20000000001)
+ok  letreiro da ONDA 9 igual nos dois ["9 ONDA 9","9 ONDA 9"]
+ok  mesmos zumbis vivos com a rede nova (20 x 20)
+ok  zumbis no mesmo lugar nos dois aparelhos
+ok  zumbis não afundam no chão no convidado (0 de 20)
+ok  anfitrião vê o convidado rolar/esquivar
+ok  anfitrião vê o convidado chutar
+ok  chute do convidado empurra o zumbi no anfitrião
+ok  ping aparece em cima de cada jogador
+ok  janela do anfitrião escondida segue rodando o jogo (60 passos em 2 s)
+ok  adega: chefe entrou no anfitrião (nid 25)
+ok  adega: convidado vê o chefe e a barra
+ok  adega: chefe no mesmo lugar nos dois (2982 e 2982)
+ok  adega: chefe foi atrás do convidado
+ok  adega: golpes chegam no convidado
+ok  adega: chefe cai com o dano do convidado
+ok  adega: a barra some no convidado quando ele cai
+ok  lava: chefe entrou no anfitrião (nid 45)
+ok  lava: convidado vê o chefe e a barra
+ok  lava: chefe no mesmo lugar nos dois (3084 e 3084)
+ok  lava: chefe foi atrás do convidado
+ok  lava: golpes chegam no convidado
+ok  lava: chefe cai com o dano do convidado
+ok  lava: a barra some no convidado quando ele cai
+ok  quadra: chefe entrou no anfitrião (nid 65)
+ok  quadra: convidado vê o chefe e a barra
+ok  quadra: chefe no mesmo lugar nos dois (3151 e 3151)
+ok  quadra: chefe foi atrás do convidado
+ok  quadra: golpes chegam no convidado
+ok  quadra: chefe cai com o dano do convidado
+ok  quadra: a barra some no convidado quando ele cai
+ok  copa: chefe entrou no anfitrião (nid 87)
+ok  copa: convidado vê o chefe e a barra
+ok  copa: chefe no mesmo lugar nos dois (3064 e 3061)
+ok  copa: chefe foi atrás do convidado
+ok  copa: golpes chegam no convidado
+ok  copa: chefe cai com o dano do convidado
+ok  copa: a barra some no convidado quando ele cai
+ok  lapa: chefe entrou no anfitrião (nid 107)
+ok  lapa: convidado vê o chefe e a barra
+ok  lapa: chefe no mesmo lugar nos dois (3114 e 3114)
+ok  lapa: chefe foi atrás do convidado
+ok  lapa: golpes chegam no convidado
+ok  lapa: chefe cai com o dano do convidado
+ok  lapa: a barra some no convidado quando ele cai
+ok  agente1: chefe entrou no anfitrião (nid 132)
+ok  agente1: convidado vê o chefe e a barra
+ok  agente1: chefe no mesmo lugar nos dois (3064 e 3064)
+ok  agente1: chefe foi atrás do convidado
+ok  agente1: golpes chegam no convidado
+ok  agente1: chefe cai com o dano do convidado
+ok  agente1: a barra some no convidado quando ele cai
+ok  agente2: chefe entrou no anfitrião (nid 152)
+ok  agente2: convidado vê o chefe e a barra
+ok  agente2: chefe no mesmo lugar nos dois (3046 e 3046)
+ok  agente2: chefe foi atrás do convidado
+ok  agente2: golpes chegam no convidado
+ok  agente2: chefe cai com o dano do convidado
+ok  maleta: o convidado pega a arma e ela apita nos dois (ray,pistol, conta)
+ok  maleta explode e some no convidado
+ok  agente2: a barra some no convidado quando ele cai
+ok  mecha: chefe entrou no anfitrião (nid 172)
+ok  mecha: convidado vê o chefe e a barra
+ok  mecha: chefe no mesmo lugar nos dois (3108 e 3108)
+ok  mecha: chefe foi atrás do convidado
+ok  mecha: golpes chegam no convidado
+ok  mecha: chefe cai com o dano do convidado
+ok  robô: o convidado reprograma (usou, prog)
+ok  robô vira aliado
+ok  mecha: a barra some no convidado quando ele cai
+ok  os chefes machucam o convidado {"adega":84,"lava":28,"quadra":44,"copa":171,"lapa":144,"agente1":272,"agente2":308,"mecha":94}
+ok  convidado vê a barra de vida do chefe
+ok  troca de fase do Observador chega no convidado
+ok  espinhos do chefe aparecem no convidado (5)
+ok  câmeras do Observador iguais nos dois [[444,322,0],[621,322,0],[1052,322,0],[1394,322,0],[1706,322,0],[2033,322,0],[23
+ok  câmera que o convidado quebra some nos dois
+ok  chefe caça quem está mais perto (convidado)
+FALHOU chefe preso na parede aparece do lado dos jogadores, nos dois aparelhos (parede 1247, chefe 1291,1291)
+ok  Ralph do convidado fica do lado dele nos dois (1103 / 1099)
+ok  chefe morre e a barra some no convidado
+ok  Capitão com colete e barra no convidado
+ok  morteiro/granada/tiro do Capitão aparece no convidado (4)
+ok  Capitão em fúria no convidado com a mesma roupa do anfitrião
+ok  anfitrião caiu (não morreu)
+ok  botão LEVANTAR escondido longe do parceiro
+ok  botão LEVANTAR aparece perto do parceiro caído (e não na faixa de cima): LEVANTARALFA · 29s
+ok  anel enche e o progresso chega no anfitrião
+ok  convidado levantou o anfitrião segurando o botão
+ok  botão some depois que levantou
+ok  no PC a faixa de AÇÃO continua levantando (alcance maior)
+ok  anfitrião levantou o convidado pelo PC
+ok  imagem caiu no anfitrião: o mundo não para para ninguém
+ok  imagem voltou no anfitrião e ele segue na sala
+ok  imagem caiu no convidado: o mundo não para para ninguém
+ok  imagem voltou no convidado e ele segue na sala
+FALHOU sem erro de página
+FALHOU sem erro de página
