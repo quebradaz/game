@@ -27,7 +27,7 @@
 
 ### v30.17 — 2026-12-25 — criação completa na primeira vez e o personagem da pessoa protagoniza a história
 - Quem: dono (thread "Personalizar o protagonista da história"), que mandou o print e os vídeos
-- Status: ABERTO (PR #153, branch claude/project-thread-k5c0g2), esperando ok do dono
+- Status: NO AR (PR #153, 25/12), publicado com ok do dono
 - O que mudou: 1) PRIMEIRA VEZ: o personagem baixa antes de tudo. Numa internet simulada de 8 Mbps ele aparece em 12 s (antes 22 s), e a criação não abre mais com o quadro vazio. Cena que ainda não chegou mostra uma versão pequena dela, no lugar da tela preta, e tenta de novo se falhar. 2) CRIE SEU PERSONAGEM é completo: escolhe Marcos ou Duda e passa por rosto, corpo e tatuagem, cabelo, barba, cores, altura, desenho na pele e a roupa de começo. 3) **O personagem da pessoa é o protagonista da campanha, inclusive para quem já jogava:** partida, foto, prólogo, van, metrô, cenas e quadrinho. Quem é Duda joga a história como Duda, com o Marcos ao lado: nomes, falas e objetivos mudam.
 - Nas cenas pintadas em que o Marcos aparecia de rosto, agora aparece o personagem da pessoa sobre o cenário limpo ou desfocado, com o retrato de quem conversa com ele. As de infância ficam como eram.
 - Fala que muda para a Duda não tem voz gravada: sai só o texto com o som de rádio.
