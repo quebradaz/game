@@ -87,12 +87,14 @@ window.PINTURA = (() => {
   const FOLHA = new Map(); function folhaViva(id, skin) {
     const o = G().ARMA[id]; return naCache(FOLHA, id + "." + skin + CONFIG.gore, 4, o, () => { const [L, T, D, B] = ARM.pele.FO, P = [...o.quadros, o.movel, o.pente].filter(Boolean), w = o.w + L + D, h = o.h + T + B, [c, x] = G().novo(w * ARM.pele.quadros(), h * P.length); return { de: o, P, w, h, c, x, tem: new Set() }; });
   }
+  /** cor viva ou clara acende sozinha: alfa 250 é "pintura de luz" no boneco.js (cor pura, sem a sombra da rua). O escuro da arma continua recebendo a luz do lugar */
+  function acesa(d) { for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 251) continue; const a = Math.max(d[i], d[i + 1], d[i + 2]), b = Math.min(d[i], d[i + 1], d[i + 2]); if (a > 120 && (a - b > a * .4 || a > 195)) d[i + 3] = 250; } }
   let RAS = null; /** troca no atlas o quadro da arma que está na mão */
   function anima(v, id, skin) {
     const f = ARM.pele.quadro(), o = v.o; if (v.f === f && v.fo === o) return; v.f = f; v.fo = o; const A = folhaViva(id, skin), O = A.de, a = v.a, B = G().B, ex = (o.dx - ARM.pele.FO[0]) * 3, ey = (o.dy - ARM.pele.FO[1]) * 3, W = o.w * 3, H = o.h * 3;
     if (!A.tem.has(f)) { A.tem.add(f); A.P.forEach((c, i) => A.x.drawImage(ARM.pele.peca(c, O.q[0], skin, f / ARM.pele.quadros(), solta(O, c), 1), f * A.w, i * A.h)); }
     if (!RAS || RAS.width < W || RAS.height < H) { RAS = document.createElement("canvas"); RAS.width = W; RAS.height = H; RAS.x = RAS.getContext("2d", { willReadFrequently: true }); } const x = RAS.x; x.imageSmoothingEnabled = false;
-    A.P.forEach((c, i) => { const n = O.quadros.length, D = i < n ? [a.q[i]] : c === O.movel ? [a.mov] : [a.pente, a.pmao]; x.clearRect(0, 0, W, H); x.drawImage(A.c, f * A.w, i * A.h, A.w, A.h, ex, ey, A.w * 3, A.h * 3); if (o.so && i < n) x.drawImage(o.so, 0, 0, o.w, o.h, 0, 0, W, H); const d = x.getImageData(0, 0, W, H); for (const q of D) if (q) B.sobeDado(q.c[0], q.c[1], d); });
+    A.P.forEach((c, i) => { const n = O.quadros.length, D = i < n ? [a.q[i]] : c === O.movel ? [a.mov] : [a.pente, a.pmao]; x.clearRect(0, 0, W, H); x.drawImage(A.c, f * A.w, i * A.h, A.w, A.h, ex, ey, A.w * 3, A.h * 3); if (o.so && i < n) x.drawImage(o.so, 0, 0, o.w, o.h, 0, 0, W, H); const d = x.getImageData(0, 0, W, H); acesa(d.data); for (const q of D) if (q) B.sobeDado(q.c[0], q.c[1], d); });
   }
   /** para telas: canvas com a arma viva se mexendo (ARM.espelha toca). Devolve null se a skin não é viva */
   const TOCA = new Map(); function tocando(id, skin) {
@@ -133,6 +135,8 @@ window.PINTURA = (() => {
   }
   const minha = (id) => { try { return ARM.eq(id); } catch (e) { return "padrao"; } };
   const skinDe = (p, id) => !p || p.ator ? "padrao" : p === S.player ? minha(id) : p.remote ? (ARM.net[p.slot] || {})[id] || "padrao" : "padrao";
+  /** quanto a arma viva cresce na mão. É só desenho: a bala continua saindo do lugar de sempre (ponte.js) */
+  function aumento(p, id) { const o = G().ARMA[id]; return !o || !daViva(skinDe(p, id)) ? 1 : o.kind === "pistol" ? 1.5 : o.kind === "lmg" || id === "deus" ? 1.2 : 1.3; }
   function liga() {
     const P = G().PO, d0 = P.desenhaJogador;
     P.desenhaJogador = function (Q, r) {
@@ -172,5 +176,5 @@ window.PINTURA = (() => {
   /** para o estúdio: a arma sem acessório { quadros, an, grip, muz, fore } */
   function crua(id, skin) { if (!nova(id)) return null; const im = fonte(id, skin), A = im && im.__an, L = (A ? A.q : [0]).map((_, f) => pintada(id, skin, f)); return { quadros: L.map((o) => o.q[0]), an: A, grip: L[0].grip, muz: L[0].muz, fore: L[0].fore }; }
   const doChao = (id) => { const o = comAc(pintada(id, minha(id)), id); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
-  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista, tocando, crua, quadroDe, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
+  return { liga, aumento, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista, tocando, crua, quadroDe, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
 })();
