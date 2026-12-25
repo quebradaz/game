@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
+- Quem: dono (thread "Separar roupas do meu personagem")
+- Status: NO AR (PR #149, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** 1) MEU PERSONAGEM só tem rosto, corpo e tatuagem, cabelo e barba, com as cores e o desenho na pele. Mostra a pessoa com a roupa de base; VER COM A ROUPA mostra vestida. 2) Roupa e acessório: escolhe no VESTIÁRIO (voltou ao menu), que mostra o que a pessoa tem, e compra na LOJA. O vestiário ganhou os atalhos ROSTO E CORPO e LOJA. 3) Trocar de roupa não muda mais o rosto e o corpo. 4) LOJA: provador bem maior, que chega perto da parte do corpo onde a peça fica (cabeça, rosto, pescoço, peito, costas, cintura, pernas, pés), com CORPO INTEIRO para afastar; miniaturas maiores. Vale também em LENDÁRIOS: tocar no cartão prova a peça.
+- **Quem já jogava:** mantém o corpo que montou e passa a vestir a roupa da conta. Peça grátis que só existia em MEU PERSONAGEM (uniformes e fantasias, luvas, cotoveleiras, joelheiras, alguns chapéus e máscaras, desenho em cima da roupa) não dá mais para escolher; o dono decidiu vender essas peças na LOJA por moedas normais, e isso vem na próxima versão. Nada comprado muda.
+- Online: o parceiro vê o corpo de MEU PERSONAGEM com a roupa da conta (mensagem "lk" de sempre); checagem nova em tools/qa/multi.js --so-sala.
+- Arquivos principais: tools/patches/v30.14-roupa-no-vestiario.js; noir/provador.js, noir/guarda-roupa.js (CORPO, meu, confere), noir/manequim.js (perto, PERTO), noir/menus.js; QA tools/qa/roupa-vestiario.js <saida> [--celular] [--pequeno]; prints production/qa/evidence/roupa-vestiario-v30.14/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.14, CACHE qz-v30.14 (30.13 é o PR #148)
+- Pendências / cuidados: a marca `noirRoupaConta` no aparelho agora começa com "2"; sem o "2" é de antes desta versão e é convertida uma vez. O perfil visto por outro jogador (fora da sala) mostra a roupa com o corpo da conta, não o de MEU PERSONAGEM (já era assim: o servidor não guarda esse corpo no perfil). Não testado em celular de verdade nem em dois aparelhos.
+
 ### v30.13 — 2026-12-25 — o HUD da partida não fica mais por cima do menu
 - Quem: dono (thread "Corrigir HUD presa no menu"), que mandou o print
 - Status: NO AR (PR #148, 25/12), publicado com ok do dono
