@@ -946,6 +946,13 @@ async function player(b, uid, size, mobile) {
   const upB = await B.evaluate(() => ({ down: S.player.down, hp: S.player.hp }));
   console.log('convidado depois', JSON.stringify(upB), JSON.stringify(await A.evaluate(() => { const b = S.bots[0]; return [Math.round(S.player.x - b.x), Math.round(S.player.y - b.y), b.down, b.rev]; })));
   ok(!(upB.down > 0) && upB.hp > 0, 'anfitrião levantou o convidado pelo PC');
+  // ------------------------------------------------ v30.04: a imagem cai num aparelho e a partida dos dois continua; depois ela volta sozinha
+  if (await A.evaluate(() => typeof MOTOR !== 'undefined' && !!MOTOR && 'voltas' in MOTOR)) for (const [p, o, n] of [[A, B, 'anfitrião'], [B, A, 'convidado']]) {
+    const v0 = await p.evaluate(() => { const v = MOTOR.voltas; MOTOR.gl.getExtension('WEBGL_lose_context').loseContext(); return v; }); await wait(400);
+    const t0 = await p.evaluate(() => [S.t, MOTOR.fora]), o0 = await o.evaluate(() => S.t); await wait(900); const t1 = await p.evaluate(() => S.t), o1 = await o.evaluate(() => S.t);
+    ok(t0[1] && t1 > t0[0] && o1 > o0, `imagem caiu no ${n}: o mundo não para para ninguém`);
+    ok(await p.waitForFunction((v) => MOTOR.voltas > v && !MOTOR.fora, v0, { timeout: 30000 }).then(() => 1, () => 0) && await p.evaluate(() => ONL.live() && PONTE.on && !PONTE.erro), `imagem voltou no ${n} e ele segue na sala`);
+  }
   console.log('chamadas', JSON.stringify(calls), 'realtime msgs', rtCount);
   for (const p of all) ok(p.errs === 0, 'sem erro de página');
   await b.close();

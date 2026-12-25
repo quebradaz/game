@@ -85,6 +85,8 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 - **Emenda na música.** `<audio loop>` deixa um buraco. A música do menu usa a classe `Laco`.
 - **Nomes globais ocupados:** `FORCA`, `DEG`, `TONS`, `LUZPX`, `NIT`, `soltaTudo`, `TAM`, `BONECO`, `FIGURA`, `POSES`, `ROUPAS`, `COMBATE`, `FASES`, `ARSENAL`, `CHEFEON`. Os scripts dividem o mesmo espaço, então confira antes de criar `const` no topo de um arquivo.
 
+- **O aparelho pode tirar a imagem do jogo a qualquer hora** (v30.04). Não guardar `MOTOR.gl` nem `MOTOR.cv` em const; quem cria buffer ou desenha numa textura registra o refazer em `MOTOR.aoVoltar(fn)`. Conferir com `tools/qa/travas.js`. Memória é o limite no iPhone: carregar só na hora de usar e soltar depois.
+
 ## 6. Regras de criação que não podem quebrar
 A lista toda está em `docs/REGRAS-DE-ARTE.md`. As principais:
 - O rosto, o corpo e as cores de cada personagem são fixos.

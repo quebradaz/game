@@ -4777,7 +4777,7 @@ const SFX = /* @__PURE__ */ (() => {
     setAttribute() {}
     no(c) { this.c = c; this.g = c.createGain(); this.vai(); return this.g; }
     play() { this.paused = false; this.vai(); return Promise.resolve(); }
-    pause() { this.paused = true; if (this.s) { this.pos = (this.c.currentTime - this.t0) % this.b.duration; try { this.s.stop(); } catch (e) {} this.s = null; } }
+    pause() { this.paused = true; if (this.s) { this.pos = (this.c.currentTime - this.t0) % this.b.duration; try { this.s.stop(); } catch (e) {} this.s = null; } clearTimeout(this.sai); this.sai = setTimeout(() => { if (this.paused) this.b = this.pega = null; }, 8000); }
     vai() {
       if (this.paused || !this.c || this.s) return;
       if (!this.b) { if (!this.pega) this.pega = fetch(this.src).then((r) => r.arrayBuffer()).then((a) => new Promise((ok, no) => this.c.decodeAudioData(a, ok, no))).then((b) => { this.b = b; this.vai(); }).catch(() => { this.pega = null; }); return; }
@@ -14922,7 +14922,11 @@ function rigFlush(C, budgetMs) {
   }
   return !C.pending.length;
 }
+/** true enquanto o jogo desenha (ou ainda vai desenhar) no visual novo */
+function visualNovo() { return !/[?&]noir=0/.test(location.search) && typeof WebGL2RenderingContext !== "undefined" && !(window.PONTE && PONTE.erro > 3); }
+let RIG_ESPERA = 0;
 function rigPump() {
+  if (visualNovo()) { if (!RIG_ESPERA) RIG_ESPERA = setTimeout(() => { RIG_ESPERA = 0; rigPump(); }, 2000); return; }
   const C = RIG_CUR && RIG_CACHE[RIG_CUR.key];
   if (!C || !C.pending.length) return;
   rigFlush(C, 6);
@@ -14957,7 +14961,7 @@ function buildLook(look, eq, opts) {
     if (sync) rigFlush(C, 1e9);
   }
   RIG_CACHE_KEYS.push(key);
-  while (RIG_CACHE_KEYS.length > 2) delete RIG_CACHE[RIG_CACHE_KEYS.shift()];
+  while (RIG_CACHE_KEYS.length > (visualNovo() ? 1 : 2)) delete RIG_CACHE[RIG_CACHE_KEYS.shift()];
   for (const k in C.sheets) {
     SHEETS[k] = C.sheets[k];
     IMG[k] = C.img[k];
@@ -15367,6 +15371,20 @@ const ZRIG = (() => {
     s.sub = cyc ? 2 : 1;
     return t[0];
   }
+  // O visual novo não usa estas folhas: servem para medir cabeça e corpo ao abrir e depois são soltas.
+  // Quem pedir uma (desenho antigo, sem WebGL2) recebe na hora, feita naquele momento.
+  const NOVO = visualNovo();
+  function tarde(O, k, f) {
+    Object.defineProperty(O, k, { configurable: true, enumerable: true, get() { const c = f(); O[k] = c; return c; }, set(c) { Object.defineProperty(O, k, { value: c, writable: true, configurable: true, enumerable: true }); } });
+  }
+  function solta() {
+    if (!NOVO) return;
+    for (const base in BASE) for (const k in SHEETS) if (k.indexOf(base + "_") === 0) {
+      const c = IMG[k];
+      tarde(IMG, k, () => sheet(base, k, lookEq(base, null)));
+      c.width = c.height = 0; // no Safari a memória do canvas só sai na hora assim
+    }
+  }
   function build() {
     if (!RZ.O) RZ.O = RZ.c(RIG_O);
     for (const base in BASE) {
@@ -15380,6 +15398,12 @@ const ZRIG = (() => {
       const v = ZV[vid];
       if (!BASE[v.base]) continue;
       for (const k in SHEETS) if (k.indexOf(v.base + "_") === 0) {
+        if (NOVO) {
+          const muda = v.shirt || v.pants || v.skin || v.hair || VO[vid] || ZHAT[v.acc] || ZBACK[v.acc];
+          tarde(VIMG, vid + ":" + k, () => muda ? sheet(v.base, k, lookEq(v.base, vid)) : IMG[k]);
+          if (ZARM[v.acc]) tarde(VIMG, vid + "~:" + k, () => sheet(v.base, k, lookEq(v.base, vid + "~")));
+          continue;
+        }
         VIMG[vid + ":" + k] = IMG[k];
         if (ZARM[v.acc]) {
           VIMG[vid + "~:" + k] = IMG[k];
@@ -15404,7 +15428,7 @@ const ZRIG = (() => {
     }
     if (pending.length) setTimeout(pump, 30);
   }
-  return { BASE, VO, build, pending };
+  return { BASE, VO, build, solta, pending };
 })();
 function buildVariants() {
   ZRIG.build();
@@ -15487,6 +15511,7 @@ function buildVariants() {
     }
   }
   zGradeAll();
+  ZRIG.solta();
 }
 // v26: one "infected" colour grade for every zombie sheet (they come from 3 different art sources).
 // Same rules for all: saturation capped, brightness pulled to a common level, a shared olive tint, and human skin
@@ -28618,6 +28643,7 @@ function vsyncK(target) {
   const r = target / VSY.iv;
   return Math.max(1, Math.floor(r + 0.25));
 }
+let LOOPID = 0;
 function loop(ts) {
   const d = ts - VSY.prev;
   VSY.prev = ts;
@@ -28629,13 +28655,13 @@ function loop(ts) {
   const exact = Math.abs(VSY.k * VSY.iv - want) < want * 0.1;
   if (DEVP.kind === "pc" || exact) {
     if (ts - last < (VSY.k - 0.5) * VSY.iv) {
-      requestAnimationFrame(loop);
+      LOOPID = requestAnimationFrame(loop);
       return;
     }
     nextT = ts;
   } else {
     if (ts < nextT - 2) {
-      requestAnimationFrame(loop);
+      LOOPID = requestAnimationFrame(loop);
       return;
     }
     nextT = Math.max(nextT + want, ts);
@@ -28645,7 +28671,8 @@ function loop(ts) {
   if (S.mode === "play") fpsWatch(rdt);
   const wt0 = performance.now();
   try {
-    if (S.hitStop > 0) S.hitStop -= dt;
+    if (window.IMAGEM_FORA && !ONL.live()) { // sem imagem ninguém apanha no escuro; no online o mundo não para
+    } else if (S.hitStop > 0) S.hitStop -= dt;
     else if (S.mode === "play" || S.mode === "over" || S.mode === "pause" && ONL.live()) {
       // abaixo de 30 quadros o mundo dá dois passos no mesmo quadro: o jogo não fica em câmera lenta
       try { update(dt); if (window.LEVE && rdt > 0.036 && rdt < 0.25 && !S.slow && S.mode === "play") update(Math.min(0.033, rdt - 0.033)); } catch (e) { S.errN = (S.errN || 0) + 1; if (S.errN < 6) console.error("update error", e); }
@@ -28675,8 +28702,14 @@ function loop(ts) {
     } catch (_) {
     }
   }
-  requestAnimationFrame(loop);
+  LOOPID = requestAnimationFrame(loop);
 }
+// v30.04: ao voltar para o jogo, às vezes o iPhone não chama mais o laço e tudo fica parado. Com a tela à vista e 1,5 s sem quadro, chama de novo
+setInterval(() => {
+  if (document.hidden || !last || performance.now() - last < 1500) return;
+  cancelAnimationFrame(LOOPID);
+  loop(performance.now());
+}, 250);
 // v29.28: no online, aba escondida ou janela coberta (o navegador para de desenhar) não congela a partida:
 // um relógio num Worker (que o navegador não segura) segue rodando o mundo e a rede ~30 vezes por segundo.
 const BGT = { w: null, last: 0 };
@@ -45038,6 +45071,9 @@ window.BUYPOP = BUYPOP;
     }).catch(() => { SOM.idx = {}; });
   }
   const ARMA = { arma_pente_sai: "magOut", arma_pente_entra: "magIn", arma_ferrolho: "rack", arma_cartucho: "shell", arma_bomba: "pump", arma_seca: "dry", arma_capsula: "casing" };
+  // celular: 32 kHz (o ouvido não nota no alto-falante dele) e, em som curto, um canal só. O banco inteiro cai de uns 150 MB para uns 50
+  let dec = null; const magro = () => { if (dec === null) { dec = false; if (typeof DEVP !== "undefined" && DEVP.kind !== "pc") try { dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 32000); } catch (e) {} } return dec || ac; };
+  const junta = (b) => { if (!dec || b.numberOfChannels < 2 || b.duration > 9) return b; const c = ac.createBuffer(1, b.length, b.sampleRate), o = c.getChannelData(0), x = b.getChannelData(0), y = b.getChannelData(1); for (let i = 0; i < o.length; i++) o[i] = (x[i] + y[i]) / 2; return c; };
   function load(k) {
     if (!SOM.idx || !SOM.idx[k] || SOM.buf[k] || SOM.pend[k]) return;
     SOM.pend[k] = 1;
@@ -45045,9 +45081,9 @@ window.BUYPOP = BUYPOP;
     let left = n;
     for (let i = 0; i < n; i++) {
       fetch("media/sfx/" + k + "_" + i + ".mp3").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => {
-        const p = ac.decodeAudioData(ab, ok, no);
+        const p = magro().decodeAudioData(ab, ok, no);
         if (p && p.catch) p.catch(no);
-      })).then((b) => { L.push(b); }).catch(() => {}).then(() => { if (--left === 0 && L.length) { SOM.buf[k] = L; const b = k.indexOf("tiro_") === 0 ? "shot_" + k.slice(5) : ARMA[k]; if (b) SFX.banco(b, L); } });
+      })).then((b) => { L.push(junta(b)); }).catch(() => {}).then(() => { if (--left === 0 && L.length) { SOM.buf[k] = L; const b = k.indexOf("tiro_") === 0 ? "shot_" + k.slice(5) : ARMA[k]; if (b) SFX.banco(b, L); } });
     }
   }
   SOM.load = load;
@@ -55888,11 +55924,11 @@ MAPA.campanha("lapa", {"qzmapa":2,"id":"mmxzvsnvg3u","nome":"ARCOS DA LAPA","sub
   };
 })();
 </script>
-<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.05-993e174"></script><script src="noir/pacote.js?v=30.05-993e174"></script><script src="noir/motor.js?v=30.05-993e174"></script><script src="noir/boneco.js?v=30.05-993e174"></script><script src="noir/armas.js?v=30.05-993e174"></script><script src="noir/poses.js?v=30.05-993e174"></script><script src="noir/roupas.js?v=30.05-993e174"></script><script src="noir/combate.js?v=30.05-993e174"></script><script src="noir/mecanicas.js?v=30.05-993e174"></script><script src="noir/espelhos.js?v=30.05-993e174"></script><script src="noir/fases.js?v=30.05-993e174"></script><script src="noir/historia.js?v=30.05-993e174"></script><script src="noir/ponte.js?v=30.05-993e174"></script><script src="noir/casas.js?v=30.05-993e174"></script><script src="noir/ajuda.js?v=30.05-993e174"></script><script src="noir/pinturas.js?v=30.05-993e174"></script><script src="noir/hud.js?v=30.05-993e174"></script><script src="noir/roteiro.js?v=30.05-993e174"></script><script src="noir/particulas.js?v=30.05-993e174"></script>
-<script src="noir/cinema.js?v=30.05-993e174"></script><script src="noir/etapas.js?v=30.05-993e174"></script>
-<script src="noir/palco.js?v=30.05-993e174"></script><script src="noir/momentos.js?v=30.05-993e174"></script><script src="noir/viagem.js?v=30.05-993e174"></script><script src="noir/final.js?v=30.05-993e174"></script><script src="noir/controle.js?v=30.05-993e174"></script><script src="noir/telas.js?v=30.05-993e174"></script><script src="noir/ator.js?v=30.05-993e174"></script><script src="noir/rede.js?v=30.05-993e174"></script><script src="noir/golpes.js?v=30.05-993e174"></script><script src="noir/mecha.js?v=30.05-993e174"></script><script src="noir/estilos.js?v=30.05-993e174"></script><script src="noir/missoes.js?v=30.05-993e174"></script>
-<script src="noir/pecas-estudio.js?v=30.05-993e174"></script><script src="noir/atelie.js?v=30.05-993e174"></script><script src="noir/provador.js?v=30.05-993e174"></script><script src="noir/aderecos.js?v=30.05-993e174"></script><script src="noir/guarda-roupa.js?v=30.05-993e174"></script><script src="noir/conta.js?v=30.05-993e174"></script><script src="noir/menu.js?v=30.05-993e174"></script><script src="noir/menusom.js?v=30.05-993e174"></script><script src="noir/manequim.js?v=30.05-993e174"></script><link rel="stylesheet" href="noir/menus.css?v=30.05-993e174"><script src="noir/menus.js?v=30.05-993e174"></script><script src="noir/acessorios.js?v=30.05-993e174"></script><script src="noir/estudio-roupa.js?v=30.05-993e174"></script>
-<script src="noir/lente.js?v=30.05-993e174"></script><script src="noir/paredevan.js?v=30.05-993e174" defer></script><script src="noir/motivos.js?v=30.05-993e174"></script><script defer src="noir/pergaminho.js?v=30.05-993e174"></script><script defer src="noir/toque.js?v=30.05-993e174"></script><script defer src="noir/rua.js?v=30.05-993e174"></script><script defer src="noir/camarim.js?v=30.05-993e174"></script>
-<script defer src="noir/leve.js?v=30.05-993e174"></script><script defer src="noir/saida.js?v=30.05-993e174"></script><script defer src="noir/offline-lista.js?v=7d57f4a7"></script><script defer src="noir/offline.js?v=30.05-993e174"></script><script src="noir/corpos.js?v=30.05-993e174"></script><script src="noir/figura.js?v=30.05-993e174"></script><script src="noir/feridas.js?v=30.05-993e174"></script><script src="noir/agente.js?v=30.05-993e174"></script><script src="noir/lojistas.js?v=30.05-993e174"></script><script src="noir/viloes.js?v=30.05-993e174"></script><script src="noir/herdados.js?v=30.05-993e174"></script><script src="noir/guia.js?v=30.05-993e174"></script><script src="noir/ademir.js?v=30.05-993e174"></script><script src="noir/entradas.js?v=30.05-993e174"></script><script src="noir/duvida.js?v=30.05-993e174"></script><script src="noir/humano.js?v=30.05-993e174"></script><script src="noir/respeito.js?v=30.05-993e174"></script><script src="noir/dano.js?v=30.05-993e174"></script><script src="noir/socorro.js?v=30.05-993e174"></script><script src="noir/checkpoint.js?v=30.05-993e174"></script><script src="noir/golpesom.js?v=30.05-993e174"></script><script src="noir/despedidas.js?v=30.05-993e174"></script>
+<canvas id="tela" style="display:none"></canvas><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.05-de08995"></script><script src="noir/pacote.js?v=30.05-de08995"></script><script src="noir/motor.js?v=30.05-de08995"></script><script src="noir/boneco.js?v=30.05-de08995"></script><script src="noir/armas.js?v=30.05-de08995"></script><script src="noir/poses.js?v=30.05-de08995"></script><script src="noir/roupas.js?v=30.05-de08995"></script><script src="noir/combate.js?v=30.05-de08995"></script><script src="noir/mecanicas.js?v=30.05-de08995"></script><script src="noir/espelhos.js?v=30.05-de08995"></script><script src="noir/fases.js?v=30.05-de08995"></script><script src="noir/historia.js?v=30.05-de08995"></script><script src="noir/ponte.js?v=30.05-de08995"></script><script src="noir/casas.js?v=30.05-de08995"></script><script src="noir/ajuda.js?v=30.05-de08995"></script><script src="noir/pinturas.js?v=30.05-de08995"></script><script src="noir/hud.js?v=30.05-de08995"></script><script src="noir/roteiro.js?v=30.05-de08995"></script><script src="noir/particulas.js?v=30.05-de08995"></script>
+<script src="noir/cinema.js?v=30.05-de08995"></script><script src="noir/etapas.js?v=30.05-de08995"></script>
+<script src="noir/palco.js?v=30.05-de08995"></script><script src="noir/momentos.js?v=30.05-de08995"></script><script src="noir/viagem.js?v=30.05-de08995"></script><script src="noir/final.js?v=30.05-de08995"></script><script src="noir/controle.js?v=30.05-de08995"></script><script src="noir/telas.js?v=30.05-de08995"></script><script src="noir/ator.js?v=30.05-de08995"></script><script src="noir/rede.js?v=30.05-de08995"></script><script src="noir/golpes.js?v=30.05-de08995"></script><script src="noir/mecha.js?v=30.05-de08995"></script><script src="noir/estilos.js?v=30.05-de08995"></script><script src="noir/missoes.js?v=30.05-de08995"></script>
+<script src="noir/pecas-estudio.js?v=30.05-de08995"></script><script src="noir/atelie.js?v=30.05-de08995"></script><script src="noir/provador.js?v=30.05-de08995"></script><script src="noir/aderecos.js?v=30.05-de08995"></script><script src="noir/guarda-roupa.js?v=30.05-de08995"></script><script src="noir/conta.js?v=30.05-de08995"></script><script src="noir/menu.js?v=30.05-de08995"></script><script src="noir/menusom.js?v=30.05-de08995"></script><script src="noir/manequim.js?v=30.05-de08995"></script><link rel="stylesheet" href="noir/menus.css?v=30.05-de08995"><script src="noir/menus.js?v=30.05-de08995"></script><script src="noir/acessorios.js?v=30.05-de08995"></script><script src="noir/estudio-roupa.js?v=30.05-de08995"></script>
+<script src="noir/lente.js?v=30.05-de08995"></script><script src="noir/paredevan.js?v=30.05-de08995" defer></script><script src="noir/motivos.js?v=30.05-de08995"></script><script defer src="noir/pergaminho.js?v=30.05-de08995"></script><script defer src="noir/toque.js?v=30.05-de08995"></script><script defer src="noir/rua.js?v=30.05-de08995"></script><script defer src="noir/camarim.js?v=30.05-de08995"></script>
+<script defer src="noir/leve.js?v=30.05-de08995"></script><script defer src="noir/caixa.js?v=30.05-de08995"></script><script defer src="noir/saida.js?v=30.05-de08995"></script><script defer src="noir/offline-lista.js?v=de65c09a"></script><script defer src="noir/offline.js?v=30.05-de08995"></script><script src="noir/corpos.js?v=30.05-de08995"></script><script src="noir/figura.js?v=30.05-de08995"></script><script src="noir/feridas.js?v=30.05-de08995"></script><script src="noir/agente.js?v=30.05-de08995"></script><script src="noir/lojistas.js?v=30.05-de08995"></script><script src="noir/viloes.js?v=30.05-de08995"></script><script src="noir/herdados.js?v=30.05-de08995"></script><script src="noir/guia.js?v=30.05-de08995"></script><script src="noir/ademir.js?v=30.05-de08995"></script><script src="noir/entradas.js?v=30.05-de08995"></script><script src="noir/duvida.js?v=30.05-de08995"></script><script src="noir/humano.js?v=30.05-de08995"></script><script src="noir/respeito.js?v=30.05-de08995"></script><script src="noir/dano.js?v=30.05-de08995"></script><script src="noir/socorro.js?v=30.05-de08995"></script><script src="noir/checkpoint.js?v=30.05-de08995"></script><script src="noir/golpesom.js?v=30.05-de08995"></script><script src="noir/despedidas.js?v=30.05-de08995"></script>
 </body>
 </html>
