@@ -61,8 +61,8 @@ window.ROUPEIRO = (() => {
   ATELIE.vest = (p, at) => veste(v0(p, at), ATELIE.AP, p); ATELIE.vestAmigo = (p) => veste(a0(p), p.noVisual, p);
   // ---------- corpo de MEU PERSONAGEM ----------
   const CORPO = ["rosto", "pele", "olho", "corpo", "alt", "cabelo", "corCabelo", "barba", "corBarba"], DO_LOOK = { skin: ["pele"], eyes: ["olho"], hairStyle: ["cabelo"], hairColor: ["corCabelo", "corBarba"], body: ["corpo", "rosto"] };
-  /** põe em r o corpo que a pessoa montou. O que mudou na aparência da conta (look) desde `antes` vale mais: é a criação do personagem */
-  function corpo(r, look, antes) { const a = ATELIE.AP, muda = new Set(); for (const k in DO_LOOK) if (((look || {})[k] | 0) !== ((antes || {})[k] | 0)) DO_LOOK[k].forEach((q) => muda.add(q)); for (const q of CORPO) if (!muda.has(q)) r[q] = a[q]; for (const k of ["corpo", "cabeca"]) if (a.des && a.des[k]) r.des[k] = a.des[k]; return r; }
+  /** põe em r o corpo que a pessoa montou. O que mudou na aparência da conta (look) desde `antes` vale mais: é a criação antiga, ou a conta que chegou. Quem criou o personagem em MEU PERSONAGEM (SAVE.d.eu) tem o corpo sempre como montou */
+  function corpo(r, look, antes) { const a = ATELIE.AP, muda = new Set(); if (!SAVE.d.eu) for (const k in DO_LOOK) if (((look || {})[k] | 0) !== ((antes || {})[k] | 0)) DO_LOOK[k].forEach((q) => muda.add(q)); for (const q of CORPO) if (!muda.has(q)) r[q] = a[q]; for (const k of ["corpo", "cabeca"]) if (a.des && a.des[k]) r.des[k] = a.des[k]; return r; }
   let ua = null, un = 0; /** muda quando o personagem muda: entra na chave das figuras guardadas */
   const vez = () => { if (ATELIE.AP !== ua) { ua = ATELIE.AP; un++; } return un; };
   /** o próprio jogador com outra roupa ou outra aparência, para os menus */
@@ -76,6 +76,10 @@ window.ROUPEIRO = (() => {
     if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.look || !SAVE.d.eq) return false; const g = guardada(), r = converte(SAVE.d.look, SAVE.d.eq, SAVE.d.tint); let antes = null; if (g) try { antes = JSON.parse(g[0] === V ? g.slice(1) : g)[0]; } catch (e) {}
     if (antes) corpo(r, SAVE.d.look, antes); ATELIE.AP = r; ATELIE.usa = true; try { localStorage.setItem(LS, V + marca()); } catch (e) {} return true;
   }
+  /** a criação terminou: o que está na tela é o corpo da pessoa, e a conta veste a roupa por cima */
+  function fixa() { try { localStorage.setItem(LS, V + marca()); } catch (e) {} usa(); ATELIE.salva(); }
+  /** o mais parecido que a aparência da conta tem com este corpo: é o que aparece no perfil para quem não recebe o desenho todo */
+  function look(ap) { const perto = (L, c) => { let m = 1e9, n = 0; const h = ATELIE.hex(c); L.forEach((q, i) => { const v = ok(q[0]) && ATELIE.hex(q[0]); if (!v) return; const d = h.reduce((s, x, k) => s + (x - v[k]) ** 2, 0); if (d < m) { m = d; n = i; } }); return n; }, f = /^mulher/.test(ap.corpo) ? 1 : 0, i = CABELO.indexOf(ap.cabelo); return { skin: perto(LOOK.SKIN_TONES, ap.pele), eyes: perto(LOOK.EYES, ap.olho), hairColor: perto(LOOK.HAIR_COLS, ap.corCabelo), hairStyle: i >= 0 ? i : f ? 9 : 0, body: f }; }
   function confere() { try { if (typeof SAVE === "undefined" || !SAVE.d || !SAVE.d.eq || !ATELIE.pronta || guardada() === V + marca()) return; usa(); } catch (e) { console.warn("guarda-roupa", e); } }
   ATELIE.pronto.then(() => { ATELIE.pronta = 1; confere(); setInterval(confere, 1500); });
   /** raridade mais alta do que está vestido: 1 raro ou exclusivo, 2 lendário */
@@ -87,5 +91,5 @@ window.ROUPEIRO = (() => {
     const c = r === 2 ? [1, .7, .18] : [.72, .4, 1], i = (r === 2 ? 1.5 : 1) * (menos() ? 1 : .88 + .12 * Math.sin(t * 2.6)); LZ.push({ x, y: y + 52, z: z - 16, r: r === 2 ? 130 : 105, c, i }, { x, y: y + 60, z: z + 24, r: 70, c, i: i * .45 });
   }
   const menos = () => typeof fxReduced === "function" && fxReduced();
-  return { esquece: (id) => { delete ARTE[id]; }, /** chegou peça nova do estúdio: veste de novo */ refaz: () => { try { if (guardada() === V + marca()) usa(); } catch (e) {} }, converte, limpa, CORPO, meu, vez, usa, confere, arte, pedacos, SOBE, raro, aura };
+  return { esquece: (id) => { delete ARTE[id]; }, /** chegou peça nova do estúdio: veste de novo */ refaz: () => { try { if (guardada() === V + marca()) usa(); } catch (e) {} }, converte, limpa, CORPO, meu, vez, usa, fixa, look, confere, arte, pedacos, SOBE, raro, aura };
 })();

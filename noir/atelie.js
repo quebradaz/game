@@ -189,8 +189,8 @@ window.ATELIE = (() => {
   /** a pintura de luz ilumina o cenário de verdade */
   function luzes(V, LZ, P, y, h, al) { if (!V || !V.glow || !V.glow.length) return; const G_ = V.glow.sort((a, b) => b.n - a.n).slice(0, 3); for (const g of G_) { const m = Math.max(...g.c, .2); LZ.push({ x: P.x + P.d * g.x * al, y: y + (h + g.y) * al, z: P.z - 9, r: 60 + Math.min(110, g.n * 2.2), c: g.c.map((v) => v / m), i: .4 + Math.min(2, g.n * .035), limpo: 1 }); } }
   let V0 = null;
-  /** o visual próprio vale nas missões e na sala online. A campanha é do Marcos */
-  const vale = () => usa && !!AT && !!AC && typeof S !== "undefined" && !(window.CINE && CINE.filmeOn) && (window.MISSOES && MISSOES.q ? true : !(window.ETAPA && ETAPA.on) && !(window.HIST && HIST.camp && HIST.camp()));
+  /** o personagem da pessoa é o protagonista em todo lugar: campanha, etapas, minigames e sala online */
+  const vale = () => usa && !!AT && !!AC && typeof S !== "undefined" && !(window.CINE && CINE.filmeOn);
   function vest(p, atual) { if (!vale()) { p.altB = 0; return null; } V0 = atual; const v = vestDe("eu", AP); p.altB = v ? ALT[AP.alt][1] : 0; return v; }
   /** parceiro da sala: veste o que ele mandou, já conferido por limpa() */
   function vestAmigo(p) { const o = p.noVisual; if (!o || !AT || !AC) return null; const v = vestDe("amigo" + (p.idx | 0), o); if (v) p.altB = ALT[o.alt][1]; return v; }

@@ -74,7 +74,11 @@ body.cinema #hud,body.cinema #nh,body.cinema #hiObj,body.cinema #hiRadio,body.ci
     };
   })();
   // ---------- imagens ----------
-  const IM = {}; const img = (n) => IM[n] || (IM[n] = new Promise((k) => { const i = new Image(), t = setTimeout(() => { delete IM[n]; k(null); }, 9000); /* internet parada não prende a cena no escuro: segue só com a fala */ i.onload = () => { clearTimeout(t); k(i); }; i.onerror = () => { clearTimeout(t); k(null); }; i.src = BASE + n + ".webp"; }));
+  const IM = {}; const img = (n) => IM[n] || (IM[n] = new Promise((k) => { let v = 0; const i = new Image(), t = setTimeout(() => { delete IM[n]; k(null); }, 60000); /* internet lenta: quem espera é a miniatura na tela, não a fala */ i.onload = () => { clearTimeout(t); k(i); }; i.onerror = () => { if (++v < 4) return setTimeout(() => { i.src = BASE + n + ".webp?t=" + v; }, 700 * v); clearTimeout(t); delete IM[n]; k(null); }; i.src = BASE + n + ".webp"; }));
+  // miniatura de cada cena (tools/noir/mini.py): aparece na hora, amaciada, enquanto a ilustração não chega
+  let MINI = null; const mini = async (n) => { try { MINI = MINI || await (await fetch("noir/mini.json")).json(); } catch (e) { MINI = null; } if (!MINI || !MINI[n]) return null; const i = new Image(); i.src = "data:image/webp;base64," + MINI[n]; try { await i.decode(); } catch (e) { return null; } return i; }; mini("");
+  /** baixa antes as primeiras cenas de um filme, uma de cada vez, para não disputar a internet com o que está na tela */
+  let esq = 0; async function esquenta(L, n = 5) { if (esq) return; esq = 1; for (const q of (L || []).filter((c) => c.img).slice(0, n)) { const tr = window.EUCENA && EUCENA.troca(q); for (const a of tr ? [tr.img] : CAM[q.img] ? ["cam/" + q.img + "_f", "cam/" + q.img + "_g"] : [q.img, q.img + "_z"]) try { await (await fetch(BASE + a + ".webp")).blob(); } catch (e) {} } }
   // rosto de cada pessoa: [arquivo, x, y, lado] em fração da largura da imagem. As expressões trocam só o arquivo
   const QUEM = {
     MARCOS: { base: ["p07_marcos_vira", .42, .0, .27], boca: 0, ex: {} },
@@ -107,7 +111,7 @@ body.cinema #hud,body.cinema #nh,body.cinema #hiObj,body.cinema #hiRadio,body.ci
   /** rádio durante a ação: a mesma telinha, pequena, enquanto a legenda está na tela */
   const RD = { k: "", t0: 0, l: 0 };
   function radio(quem, txt) {
-    const ag = performance.now() / 1000, dt = Math.min(.1, ag - RD.l); RD.l = ag; if (V.on || T.on) { RD.k = ""; return; } const k = txt && quem && quem !== "MARCOS" ? quem + "|" + txt : ""; if (k !== RD.k) { RD.k = k; RD.t0 = ag; if (!k) { tiraRetrato(); return; } } if (!k) return; eWT.classList.add("mini"); const fa = ag - RD.t0 < txt.length * .058 + .4;
+    const ag = performance.now() / 1000, dt = Math.min(.1, ag - RD.l); RD.l = ag; if (V.on || T.on) { RD.k = ""; return; } const k = txt && quem && quem !== PAPEL.eu() ? quem + "|" + txt : ""; if (k !== RD.k) { RD.k = k; RD.t0 = ag; if (!k) { tiraRetrato(); return; } } if (!k) return; eWT.classList.add("mini"); const fa = ag - RD.t0 < txt.length * .058 + .4;
     if (quem === "RÁDIO") { eRet.getContext("2d").clearRect(0, 0, 224, 224); retAtual = "rd"; eRet2.style.opacity = 0; eWT.classList.remove("dir"); eWT.classList.add("on"); } else retratoFala(quem, "", fa, 0, dt); telinha(quem, fa, dt);
   }
   const LADO = { MARCOS: 0 }, tiraRetrato = () => { eWT.classList.remove("on"); eRet2.style.opacity = 0; RT.m = 0; if (LV[RT.n]) LV[RT.n].pause(); retAtual = ""; };
@@ -149,7 +153,9 @@ void main(){
   const textura = (n, i) => { if (TX[n]) return TX[n]; const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([115, 115, 115, 255])); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return TX[n] = t; };
   // ---------- rosto vivo: vídeo gerado a partir do áudio da fala. Trocar a dublagem = gerar o clipe de novo; o jogo não muda ----------
   let VZ = {}; const leVozes = () => fetch(BASE + "voz/lista.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : {}).then((j) => { VZ = j; if (window.RADIO) RADIO.lista(j); }).catch(() => {}); leVozes(); setInterval(leVozes, 180000); // "QUEM|texto" -> voz. Mudou o texto, a voz velha deixa de valer
-  const voz = (f) => f && (f[3] && /^[nmd]\d/.test(f[3]) ? f[3] : VZ[(f[0] || "NARRADOR") + "|" + f[1]]) || "";
+  /** a fala como está no roteiro, antes da troca de papéis (noir/papel.js) */
+  const cru = (f) => f && f.cru || f;
+  const voz = (f) => f && f.cru && (f.cru[0] !== f[0] || f.cru[1] !== f[1]) ? VZ[f[0] + "|" + f[1]] || "" : f && (f[3] && /^[nmd]\d/.test(f[3]) ? f[3] : VZ[(f[0] || "NARRADOR") + "|" + f[1]]) || "";
   let CL = {}; fetch(BASE + "fala/lista.json").then((r) => r.ok ? r.json() : {}).then((j) => { CL = j; }).catch(() => {}); const VD = {};
   /** clipe da fala: CL[voz] = { img, antes, fim }. "fim" é onde a voz acaba; dali em diante a pessoa segue respirando, indo e voltando */
   function clipe(voz) { const c = CL[voz]; if (!c) return null; if (!VD[voz]) { const v = VD[voz] = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = BASE + "fala/" + voz + ".mp4"; } return { ...c, v: VD[voz], voz }; }
@@ -164,7 +170,7 @@ void main(){
   }
   // ---------- atuação: cada ilustração tem um laço calado (corpo, respiração, vento) e, só quando a pessoa fala em cena, um laço falando ----------
   let VI = {}; fetch(BASE + "vivo/lista.json").then((r) => r.ok ? r.json() : []).then((j) => { for (const n of j) VI[n] = 1; }).catch(() => {}); const LV = {};
-  const chaveFala = (q, f) => f && f[0] ? q.img + "_" + f[0].split(" ").pop().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : "";
+  const chaveFala = (q, f) => (f = cru(f)) && f[0] ? q.img + "_" + f[0].split(" ").pop().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : "";
   function laco(n) { if (!VI[n]) return null; let v = LV[n]; if (!v) { v = LV[n] = document.createElement("video"); v.muted = v.loop = v.playsInline = true; v.preload = "auto"; v.src = BASE + "vivo/" + n + ".mp4"; } return v; }
   // ---------- cena em camadas (cenas/cam): fundo, gente e frente em arquivos separados. lista.json: nome -> [1, tem frente, [variações]] ----------
   let CAM = {}; fetch(BASE + "cam/lista.json").then((r) => r.ok ? r.json() : {}).then((j) => { CAM = j; }).catch(() => {});
@@ -181,7 +187,7 @@ void main(){
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, c.G); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, c.base.height - y - h, gl.RGBA, gl.UNSIGNED_BYTE, r.v); gl.generateMipmap(gl.TEXTURE_2D);
   }
   function atuaCam(q, dt) {
-    const c = q.cam3; c.at = c.G; c.t += dt; if (!c.R) return; const f = F.l && F.l[F.i], quem = f && f[0] ? nomeV(f[0]) : ""; if (f !== c.f) { c.f = f; c.pk = .04; c.ate = 0; c.forte = c.t + .25; }
+    const c = q.cam3; c.at = c.G; c.t += dt; if (!c.R) return; const f = F.l && F.l[F.i], quem = f && f[0] ? nomeV(cru(f)[0]) : ""; if (f !== c.f) { c.f = f; c.pk = .04; c.ate = 0; c.forte = c.t + .25; }
     let n = 0, zc = 0, falando = 0; if (c.R[quem] && F.t >= 0 && f[1] !== "...") { if (F.voz && !F.voz.ended && F.voz.an) { const a = F.voz.an, w = c.w; a.getFloatTimeDomainData(w); for (let i = 0; i < w.length; i++) { n += w[i] * w[i]; if (i && w[i] * w[i - 1] < 0) zc++; } n = Math.sqrt(n / w.length); zc /= w.length; falando = 1; } else if (F.voz ? !F.voz.ended && !F.voz.an : F.t < f[1].length * .058) { n = Math.max(0, Math.sin(c.t * 21)) * .1; zc = Math.sin(c.t * 5) > 0 ? .02 : .08; falando = 1; } } c.pk = Math.max(n, (c.pk || .04) * (1 - dt * .25), .02);
     if ((c.seg -= dt) > 0) return; c.seg = 1 / 12; // doze quadros por segundo, como o resto da animação do jogo
     for (const m in c.R) {
@@ -217,12 +223,12 @@ void main(){
   const SALA = { p04: "sala", p05b: "sala", p06: "sala", p07: "sala", p08b: "sala", p10: "sala", a8: "carro", a9: "sala", b1: "sala", c3: "sala", j3: "sala", j4: "sala", j5: "carro", l2: "sala", l3: "sala", l4: "carro", o3b: "sala", t1: "tunel", t2: "tunel", t5: "sala", v1: "carro", v2: "carro", g2: "sala", g3: "azulejo", g4: "sala", g5: "sala", g6: "azulejo", g7: "azulejo", z4b: "sala", c1: "carro" };
   const VILAO = /^(OBSERVADOR|AGENTE 000|SEU ADEMIR|WAGNER|TONINHO RECIBO|DEDÉ|MOMO|DONO DO ESCURO|MAQUINISTA|SHEILA PEDÁGIO|DRA\. HELENA|GUARÁ-01|ELIAS|SEU MOACIR|CLÁUDIO|SEU NILTON|RAFAEL|CAPITÃO|CAPITÃO BRITO)$/;
   function ondeSoa(f) {
-    const q = f[0]; if (!q || q === "NARRADOR") return "seco"; if (q === "RÁDIO") return "longe";
+    const q = cru(f)[0]; if (!q || q === "NARRADOR") return "seco"; if (q === "RÁDIO") return "longe";
     if (V.on) { const g = V.q && V.q.img || ""; if (g === "a8_radio" && q === "DONA LÚCIA") return "longe"; return SALA[g.split("_")[0]] || (g ? "rua" : "seco"); }
     return q === "MARCOS" || VILAO.test(q) || window.PALCO && PALCO.tem(q) ? window.RADIO && RADIO.lugar ? RADIO.lugar() : "rua" : "radio";
   }
-  function fala(l, i) {
-    const f = l[i]; F.l = l; F.i = i; F.n = 0; F.t = 0; F.fim = 0; if (F.voz) { F.voz.pause(); F.voz = null; } if (!f) return; eFala.classList.toggle("acao", !f[0]); eFala.children[0].textContent = f[0] || ""; eFala.children[1].textContent = ""; som.acorda();
+  function fala(l0, i) {
+    const l = l0.papel ? l0 : l0.map((f) => PAPEL.fala(f)); l.papel = 1; const f = l[i]; F.l = l; F.i = i; F.n = 0; F.t = 0; F.fim = 0; if (F.voz) { F.voz.pause(); F.voz = null; } if (!f) return; eFala.classList.toggle("acao", !f[0]); eFala.children[0].textContent = f[0] || ""; eFala.children[1].textContent = ""; som.acorda();
     const z = voz(f); if (f[3] && f[3] !== z) som.toca(f[3]); if (z) { const a = new Audio(BASE + "voz/" + z + ".mp3"), c = serve(z); a.volume = .9; const mo = ondeSoa(f); a.onerror = () => { F.voz = null; }; const vai = () => { if (F.l === l && F.i === i) if (window.RADIO && RADIO.daTela) RADIO.daTela(a, mo); a.play().then(() => { F.voz = a; }).catch(() => {}); }; if (c) { // rosto e voz largam juntos: espera o vídeo carregar (no máximo 2 s)
         const w = clipe(z).v; let foi = 0; F.t = -99; const larga = () => { if (foi || F.l !== l || F.i !== i) return; foi = 1; w.currentTime = 0; w.play().catch(() => {}); F.t = -c.antes; setTimeout(vai, c.antes * 1000); }; if (w.readyState >= 3) larga(); else { w.addEventListener("canplay", larga, { once: true }); setTimeout(larga, 2000); }
       } else vai(); }
@@ -231,7 +237,7 @@ void main(){
   function falaPasso(dt, ret) {
     const f = F.l && F.l[F.i]; if (!f) return true; F.t += dt; const tx = f[1], v = F.voz, cps = v && v.duration ? tx.length / Math.max(.8, v.duration * .92) : f[0] === "CAPITÃO" || f[0] === "MAQUINISTA" || f[0] === "RAFAEL" && tx[0] === "." ? 11 : 40, n = Math.max(0, Math.min(tx.length, F.t * cps | 0));
     if (n !== F.n) { F.n = n; eFala.children[1].textContent = tx.slice(0, n); if (!v && f[0] && n % 2 && /\w/.test(tx[n - 1] || "")) som.letra(f[0]); }
-    if (ret) { eWT.classList.remove("mini"); const qm = f[0], fa = F.t < tx.length * .058 + .25 && tx !== "...", aqui = qm === "MARCOS" || window.PALCO && PALCO.tem(qm); if (!qm) eWT.classList.add("off2"), eRet2.style.opacity = 0; else if (aqui || qm === "BILHETE") tiraRetrato(); else { eWT.classList.remove("off2"); if (qm === "RÁDIO") { eRet.getContext("2d").clearRect(0, 0, 224, 224); retAtual = "rd"; eRet2.style.opacity = 0; eWT.classList.remove("dir"); eWT.classList.add("on"); } else retratoFala(qm, f[2] || "", fa, 0, dt); } telinha(qm, fa, dt); }
+    if (ret) { eWT.classList.remove("mini"); const qm = f[0], fa = F.t < tx.length * .058 + .25 && tx !== "...", aqui = cru(f)[0] === "MARCOS" || window.PALCO && PALCO.tem(cru(f)[0]); if (!qm) eWT.classList.add("off2"), eRet2.style.opacity = 0; else if (aqui || qm === "BILHETE") tiraRetrato(); else { eWT.classList.remove("off2"); if (qm === "RÁDIO") { eRet.getContext("2d").clearRect(0, 0, 224, 224); retAtual = "rd"; eRet2.style.opacity = 0; eWT.classList.remove("dir"); eWT.classList.add("on"); } else retratoFala(qm, f[2] || "", fa, 0, dt); } telinha(qm, fa, dt); }
     if (n >= tx.length && (!v || v.ended || F.t > v.duration + .1)) F.fim += dt; if (F.fim > (F.auto || 1.1) + tx.length * .032) return prox(); return false;
   }
   function prox() { if (F.voz) { F.voz.pause(); F.voz = null; } if (F.i + 1 >= F.l.length) { F.l = null; return true; } fala(F.l, F.i + 1); return false; }
@@ -241,30 +247,41 @@ void main(){
   const V = { on: 0, q: null, i: -1, t: 0, fim: null, saiu: 0, raf: 0, last: 0, seg: 0 };
   async function filme(L, fim, cap) {
     if (!L || !L.length || !liga()) return fim && fim(); fecha0(); V.on = 1; if (typeof soltaTudo === "function" && S.input) soltaTudo(); try { SFX.mus(null); } catch (e) {} V.L = L; V.i = -1; V.fim = fim; V.pular = 0; E.className = "on filme"; requestAnimationFrame(() => E.classList.add("bar")); mostraDica("TOQUE PARA CONTINUAR"); $q(".pula").style.display = ""; eFala.children[0].textContent = eFala.children[1].textContent = "";
-    if (cap) { eCap.children[0].textContent = cap[0]; eCap.children[1].textContent = cap[1]; setTimeout(() => eCap.classList.add("on"), 700); setTimeout(() => eCap.classList.remove("on"), 5200); }
-    som.acorda(); som.prepara(L[0]); L.slice(0, 3).forEach((q) => q.img && carrega(q)); await avanca(); V.last = performance.now(); cancelAnimationFrame(V.raf); V.raf = requestAnimationFrame(passoF);
+    if (cap) { eCap.children[0].textContent = cap[0]; eCap.children[1].textContent = PAPEL.t(cap[1]); setTimeout(() => eCap.classList.add("on"), 700); setTimeout(() => eCap.classList.remove("on"), 5200); }
+    som.acorda(); som.prepara(L[0]); L.slice(0, 3).forEach((q) => adianta(q)); await avanca(); V.last = performance.now(); cancelAnimationFrame(V.raf); V.raf = requestAnimationFrame(passoF);
   }
   const carrega = async (q) => { let n = q.img, [a, d] = await Promise.all([img(n), img(n + "_z")]); if (!a && q.alt) { n = q.alt; [a, d] = await Promise.all([img(n), img(n + "_z")]); } return [a, d]; };
   async function avanca() {
     V.troca = 1; V.i++; const q = V.L[V.i]; if (!q) return acaba(); const sq = V.i; eTit.classList.remove("on"); eGat.classList.remove("on"); V.seg = 0; som.cama(q.som && ["nada", "esperanca", "horda"].includes(q.som) ? q.som : q.titulo || q.preto ? "nada" : "grave"); if (q.som && !["nada", "esperanca", "horda"].includes(q.som)) som.toca(q.som);
-    const n = { ...q, sat: q.sat == null ? V.sat || .82 : q.sat, A: null, D: null }; if (q.img) { const [a, d] = await carrega(q); if (V.i !== sq || !V.on) return; const cm = await camadas(q); if (V.i !== sq || !V.on) return; if (cm) { const c = n.cam3 = { G: textura("cam_" + q.img + "_g", cm[1]), P: cm[2] ? textura("cam_" + q.img + "_p", cm[2]) : null, V: {}, w: new Float32Array(512), t: 0, pi: 1.2, ate: 0, seg: 0, ab: false }; c.at = c.G; rostos(q, c, cm[1]); (CAM[q.img][2] || []).forEach((v, i) => { if (cm[4 + i]) c.V[v] = textura("cam_" + q.img + "_g_" + v, cm[4 + i]); }); n.A = textura("cam_" + q.img + "_f", cm[0]); n.D = textura(cm[3] ? "cam_" + q.img + "_z" : "_plano", cm[3]); } else if (a) { n.A = textura(q.img, a); n.D = textura(d ? q.img + "_z" : "_plano", d); } prepara(q); }
-    n.dur = q.falas.reduce((s, f) => s + 1.4 + f[1].length * .06, 1); V.q = n; V.t = 0; V.troca = 0; V.sai = 0; if (q.titulo) { eTit.children[0].textContent = q.titulo[0]; eTit.children[1].textContent = q.titulo[1]; eTit.classList.add("on"); eFala.children[0].textContent = eFala.children[1].textContent = ""; }
-    if (q.falas.length) fala(q.falas, 0); else { F.l = null; eFala.children[0].textContent = eFala.children[1].textContent = ""; } const p = V.L[V.i + 1]; if (p && p.img) { carrega(p); prepara(p); }
+    const n = { ...q, sat: q.sat == null ? V.sat || .82 : q.sat, A: null, D: null }; n.eu = window.EUCENA ? EUCENA.troca(q) : null; if (window.EUCENA) EUCENA.nova(V.eu, n.eu); V.eu = n.eu;
+    if (q.img) { const viva = () => V.on && V.i === sq && !gl.isContextLost(), p = sobe(q, n, viva); let ok = await Promise.race([p, passa(280)]); if (V.i !== sq || !V.on) return;
+      if (!ok) { // a ilustração ainda está vindo: mostra a miniatura já, e a fala espera um pouco por ela
+        const a = n.eu ? n.eu.img : q.img, m = await mini(a) || q.alt && await mini(q.alt); if (V.i !== sq || !V.on) return; if (m && !n.A && viva()) { n.A = textura("mini_" + a, m); n.D = textura("_plano"); n.vindo = 1; } if (n.A) { V.q = n; V.t = 0; V.sai = 0; F.l = null; eFala.children[0].textContent = eFala.children[1].textContent = ""; if (n.vindo) mostraDica("CARREGANDO A CENA"); ok = await Promise.race([p, passa(6000)]); if (V.i !== sq || !V.on) return; mostraDica("TOQUE PARA CONTINUAR"); } else { await p; if (V.i !== sq || !V.on) return; } } }
+    n.dur = q.falas.reduce((s, f) => s + 1.4 + f[1].length * .06, 1); V.t = V.q === n ? Math.min(V.t, .5) : 0; V.q = n; V.troca = 0; V.sai = 0; if (q.titulo) { eTit.children[0].textContent = PAPEL.t(q.titulo[0]); eTit.children[1].textContent = PAPEL.t(q.titulo[1]); eTit.classList.add("on"); eFala.children[0].textContent = eFala.children[1].textContent = ""; }
+    if (q.falas.length) fala(q.falas, 0); else { F.l = null; eFala.children[0].textContent = eFala.children[1].textContent = ""; } const p = V.L[V.i + 1]; adianta(p);
+  }
+  const passa = (ms) => new Promise((k) => setTimeout(() => k(0), ms));
+  const adianta = (q) => { if (!q || !q.img) return; const tr = window.EUCENA && EUCENA.troca(q); if (tr) { img(tr.img); return; } if (CAM[q.img]) camadas(q); else { carrega(q); prepara(q); } };
+  /** põe na placa de vídeo a ilustração da cena, em camadas quando existe */
+  async function sobe(q, n, viva) {
+    if (n.eu) { const i = await img(n.eu.img); if (!i || !viva()) return 0; n.A = textura("eu_" + n.eu.img + n.eu.borra, EUCENA.fundo(i, n.eu)); n.D = textura("_plano"); n.vindo = 0; return 1; }
+    { const cm = await camadas(q); if (!viva()) return 0; if (cm) { const c = n.cam3 = { G: textura("cam_" + q.img + "_g", cm[1]), P: cm[2] ? textura("cam_" + q.img + "_p", cm[2]) : null, V: {}, w: new Float32Array(512), t: 0, pi: 1.2, ate: 0, seg: 0, ab: false }; c.at = c.G; rostos(q, c, cm[1]); (CAM[q.img][2] || []).forEach((v, i) => { if (cm[4 + i]) c.V[v] = textura("cam_" + q.img + "_g_" + v, cm[4 + i]); }); n.A = textura("cam_" + q.img + "_f", cm[0]); n.D = textura(cm[3] ? "cam_" + q.img + "_z" : "_plano", cm[3]); n.vindo = 0; return 1; } }
+    const [a, d] = await carrega(q); if (!a || !viva()) return 0; n.A = textura(q.img, a); n.D = textura(d ? q.img + "_z" : "_plano", d); n.vindo = 0; prepara(q); return 1;
   }
   function passoF(now) {
     if (!V.on) return; const dt = Math.min(.05, (now - V.last) / 1000), q = V.q; V.last = now; V.raf = requestAnimationFrame(passoF);
     if (gl.isContextLost()) { V.caiu = (V.caiu || 0) + dt; if (V.troca || V.caiu < .4) return; if (V.caiu > 8) return acaba(); if (liga()) { V.caiu = 0; V.i--; V.q = null; F.l = null; avanca(); } return; } V.caiu = 0; if (!q) return; V.t += dt; som.fundo(q, F.voz && !F.voz.ended, V.L[V.i + 1]);
-    if (q.cam3) atuaCam(q, dt); else if (q.A) atua(q, dt);
+    if (q.cam3) atuaCam(q, dt); else if (q.A && !q.eu && !q.vindo) atua(q, dt); if (window.EUCENA) EUCENA.passo(q.eu, V.t, F.l && F.l[F.i], dt, img, !!V.sai);
     let pronto = !V.troca && (F.l ? falaPasso(dt, 0) : 1); if (q.T && V.t < q.T && !V.pulaQ) pronto = 0;
-    if (pronto && q.gatilho && !V.troca) { eGat.children[0].textContent = q.gatilho; eGat.classList.add("on"); mostraDica(""); const a = V.seg; V.seg = V.aperta ? Math.min(1, V.seg + dt / 2.2) : Math.max(0, V.seg - dt * .8); if ((V.seg * 5 | 0) > (a * 5 | 0)) som.toca("coracao"); eGat.querySelector("i").style.width = V.seg * 100 + "%"; if (V.seg < 1) pronto = 0; else mostraDica("TOQUE PARA CONTINUAR"); }
-    if (pronto && !V.sai && !V.troca) V.sai = .001; if (V.sai) V.sai += dt / .42; const pr = q.preto || q.titulo ? 1 : Math.max(1 - V.t / .5, V.sai || 0); pinta(q, V.t, cl(pr, 0, 1)); if (V.sai >= 1 && !V.troca) { V.pulaQ = 0; avanca(); }
+    if (pronto && q.gatilho && !V.troca) { eGat.children[0].textContent = PAPEL.t(q.gatilho); eGat.classList.add("on"); mostraDica(""); const a = V.seg; V.seg = V.aperta ? Math.min(1, V.seg + dt / 2.2) : Math.max(0, V.seg - dt * .8); if ((V.seg * 5 | 0) > (a * 5 | 0)) som.toca("coracao"); eGat.querySelector("i").style.width = V.seg * 100 + "%"; if (V.seg < 1) pronto = 0; else mostraDica("TOQUE PARA CONTINUAR"); }
+    if (pronto && !V.sai && !V.troca) V.sai = .001; if (V.sai) V.sai += dt / .42; const pr = q.preto || q.titulo ? 1 : Math.max(1 - V.t / .5, V.sai || 0); pinta(q, V.t, cl(Math.max(pr, q.eu ? .22 : 0), 0, 1)); if (V.sai >= 1 && !V.troca) { V.pulaQ = 0; avanca(); }
   }
   function acaba() { if (!V.on) return; V.on = 0; cancelAnimationFrame(V.raf); som.cama(null); som.fundo(null); if (F.voz) { F.voz.pause(); F.voz = null; } F.l = null; fecha0(); for (const n in VD) { VD[n].pause(); delete VD[n]; } soltaLacos(); for (const n in TX) { gl.deleteTexture(TX[n]); delete TX[n]; } solta0(); const f = V.fim; V.fim = null; if (f) f(); }
   /** o filme acabou: a tela grande e as ilustrações dele não ficam ocupando memória durante a partida */
-  function solta0() { cv.width = cv.height = 2; const L = (V.L || []).flatMap((q) => [q.img, q.alt]).filter(Boolean); for (const n in IM) if (L.some((q) => n === q || n === q + "_z" || n.startsWith("cam/" + q + "_"))) delete IM[n]; V.L = null; V.q = null; }
+  function solta0() { cv.width = cv.height = 2; const L = (V.L || []).flatMap((q) => [q.img, q.alt, ((window.EUCENA && EUCENA.troca(q)) || {}).img]).filter(Boolean); for (const n in IM) if (L.some((q) => n === q || n === q + "_z" || n.startsWith("cam/" + q + "_"))) delete IM[n]; V.L = null; V.q = null; }
   /** PULAR leva ao próximo momento que o jogador precisa decidir; se não há, termina */
   function pula() { if (V.on) { const j = V.L.findIndex((q, i) => i > V.i && q.gatilho); if (V.q && V.q.gatilho) return; if (j > 0) { V.i = j - 1; V.q = null; F.l = null; avanca(); } else acaba(); } else if (T.on) { F.l = null; T.pular = 1; } }
-  function fecha0() { E.className = ""; [eNome, eTit, eGat, eCap].forEach((e) => e.classList.remove("on")); tiraRetrato(); eFala.children[0].textContent = eFala.children[1].textContent = ""; mostraDica(""); }
+  function fecha0() { if (window.EUCENA) EUCENA.esconde(); E.className = ""; [eNome, eTit, eGat, eCap].forEach((e) => e.classList.remove("on")); tiraRetrato(); eFala.children[0].textContent = eFala.children[1].textContent = ""; mostraDica(""); }
   // ---------- dentro do jogo: câmera, clima e conversa travada ----------
   const clima = { exp: 1, sat: 1, base: 1, aExp: 1, aSat: 1, tom: [1, 1, 1], aTom: [1, 1, 1] }, cam = { k: 0, x: 0, mh: 160 }, T = { on: 0, t: 0, e: "", z: null };
   const RUBRO = [1.18, .84, .8], AMBAR = [1.06, .98, .84], NEUTRO = [1, 1, 1];
@@ -283,8 +300,8 @@ void main(){
     if (V.on) { if (S.player) S.player.vx = 0; return true; } cam.k = T.on ? Math.min(1, cam.k + dt * 1.5) : Math.max(0, cam.k - dt * 1.7); if (!T.on) return false; if (S.mode !== "play") { if (!S.player || S.mode === "menu") { T.fim = null; solta(); } return false; }
     T.t += dt; S.t += dt; S.player.vx = 0; const cx = (x, mh, v) => { if (T.z && T.z.vag == null && !(window.ETAPA && ETAPA.on)) x = cl(x, 70, M().w - 70); const q = 1 - Math.exp(-dt * v); cam.x += (x - cam.x) * q; cam.mh += (mh - cam.mh) * q; }; if (cam.k < .1) { cam.x = S.player.x; cam.mh = 160; }
     const pj = S.player, lx = T.z ? T.z.x : null; if (lx != null) { pj.face = lx > pj.x ? 1 : -1; const al = pj.face > 0 ? -.04 : Math.PI + .04, d0 = Math.atan2(Math.sin(al - pj.aim), Math.cos(al - pj.aim)); pj.aim += d0 * (1 - Math.exp(-dt * 5)); }
-    if (T.e === "fala" && T.cena) { let ok = 1; try { ok = T.cena(dt, { cx, pular: T.pular, fala: (l) => { fala(l, 0); mostraDica("E  CONTINUA"); }, segue: (d) => falaPasso(d, 1), toque: () => { const v = T.toq; T.toq = 0; return v; }, dica: (x) => mostraDica(x), nome: (n, s) => { if (!n) return eNome.classList.remove("on"); eNome.children[0].textContent = n; eNome.children[2].textContent = s; eNome.classList.add("on"); }, agora: () => F.l && F.l[F.i], cala: () => { F.l = null; tiraRetrato(); eFala.children[0].textContent = eFala.children[1].textContent = ""; mostraDica(""); } }); } catch (e) { console.error("despedida", e); } if (ok) solta(); return true; }
-    if (T.e === "fala") { const f = F.l && F.l[F.i], pa = T.palco && window.PALCO ? PALCO.passo(dt, f, F.i, f && F.t < f[1].length * .058 + .25 && f[1] !== "...") : null; if (pa) { cx(pa.x, pa.mh, pa.v); if (PALCO.espera() && !T.pular) return true; } else cx(T.x, T.mh, 2.2); if (falaPasso(dt, 1) || T.pular) solta(); return true; }
+    if (T.e === "fala" && T.cena) { let ok = 1; try { ok = T.cena(dt, { cx, pular: T.pular, fala: (l) => { fala(l, 0); mostraDica("E  CONTINUA"); }, segue: (d) => falaPasso(d, 1), toque: () => { const v = T.toq; T.toq = 0; return v; }, dica: (x) => mostraDica(x), nome: (n, s) => { if (!n) return eNome.classList.remove("on"); eNome.children[0].textContent = n; eNome.children[2].textContent = s; eNome.classList.add("on"); }, agora: () => cru(F.l && F.l[F.i]), cala: () => { F.l = null; tiraRetrato(); eFala.children[0].textContent = eFala.children[1].textContent = ""; mostraDica(""); } }); } catch (e) { console.error("despedida", e); } if (ok) solta(); return true; }
+    if (T.e === "fala") { const f = F.l && F.l[F.i], pa = T.palco && window.PALCO ? PALCO.passo(dt, cru(f), F.i, f && F.t < f[1].length * .058 + .25 && f[1] !== "...") : null; if (pa) { cx(pa.x, pa.mh, pa.v); if (PALCO.espera() && !T.pular) return true; } else cx(T.x, T.mh, 2.2); if (falaPasso(dt, 1) || T.pular) solta(); return true; }
     const z = T.z, d = T.d, alto = z && z.h > 100 ? 80 : 0; if (z) z.emerge = 0; /* o jogo marca "saindo do chão" depois da cena começar, e o corpo sumia na própria apresentação */ if (!z || z.state === "dead") { if (T.ent) { T.ent = 0; ENTRADAS.fim(); } solta(); return true; }
     if (T.pular && T.e !== "nome" && T.e !== "volta") { if (T.ent) { T.ent = 0; ENTRADAS.fim(); } T.e = "nome"; T.t = 0; z.x = T.x1; F.l = null; tiraRetrato(); }
     if (T.ent && T.e === "cala") { let ok = 1; try { ok = ENTRADAS.passo(dt, cx); } catch (e) { console.error("entrada", e); ENTRADAS.fim(); } if (ok) { T.ent = 0; T.t = 0; z.x = T.x1; if (d.falas.length) { T.e = "conversa"; fala(d.falas, 0); mostraDica("E  CONTINUA"); } else T.e = "nome0"; } }
@@ -326,5 +343,5 @@ void main(){
   addEventListener("keydown", usa, true); addEventListener("keyup", usa, true); E.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (e.target.classList.contains("pula")) return; V.aperta = 1; som.acorda(); toque(); if (V.on && !F.l) V.pulaQ = 1; }); addEventListener("pointerup", () => { V.aperta = 0; }); $q(".pula").addEventListener("click", (e) => { e.stopPropagation(); pula(); });
   for (const n of ["mousedown", "click", "touchstart", "wheel"]) E.addEventListener(n, (e) => e.stopPropagation(), { passive: true });
   aplica();
-  return { radio, luzes, filme: (l, f, c, sat) => { V.sat = sat || .82; filme(l, f, c); }, trava, chefe, passo, clima, cam, som, presagio, pula, toque, get on() { return !!(V.on || T.on); }, get filmeOn() { return !!V.on; }, get estado() { return { V, T, F, X }; } };
+  return { esquenta, radio, luzes, filme: (l, f, c, sat) => { V.sat = sat || .82; filme(l, f, c); }, trava, chefe, passo, clima, cam, som, presagio, pula, toque, get on() { return !!(V.on || T.on); }, get filmeOn() { return !!V.on; }, get estado() { return { V, T, F, X }; } };
 })();

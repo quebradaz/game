@@ -90,13 +90,13 @@ body.tq #nh #nhLeg{bottom:calc(${r(66)} + var(--tqB));transform:translateX(-50%)
   const F = document.createElement("div"); F.id = "ruFoto"; F.innerHTML = '<canvas width="174" height="174"></canvas><b></b>'; const C = document.createElement("div"); C.id = "ruCol"; N.append(F, C); C.append($("nhObj"), $("nhRumo"));
   const cv = F.firstChild, nome = F.lastChild, MARCOS = new Image(); MARCOS.src = "media/hud/marcos.webp"; MARCOS.onload = () => { quem = ""; };
   let quem = "", tFoto = 0;
-  /** na campanha quem joga é o Marcos; nos minigames e no infinito, a foto é do personagem da pessoa */
+  /** a foto é do personagem da pessoa. Embaixo, na campanha, o nome de quem ela protagoniza; no resto, o apelido dela */
   function foto(p) {
     let eu = false; try { eu = !!(window.ATELIE && ATELIE.rigDe && ATELIE.rigDe(p) && window.MANEQUIM && MANEQUIM.lig()); } catch (e) {}
-    const k = eu ? JSON.stringify(ATELIE.AP) : "marcos"; if (k === quem) return; const x = cv.getContext("2d");
+    const hist = !(window.MISSOES && MISSOES.q) && (window.ETAPA && ETAPA.on || window.HIST && HIST.camp && HIST.camp()), k = (eu ? JSON.stringify(ATELIE.AP) : "marcos") + !!hist; if (k === quem) return; const x = cv.getContext("2d");
     if (eu) { const c = MANEQUIM.tela(ATELIE.AP, "para", 0); x.imageSmoothingEnabled = false; const g = x.createLinearGradient(0, 0, 0, 174); g.addColorStop(0, "#5a4a36"); g.addColorStop(1, "#1d1713"); x.fillStyle = g; x.fillRect(0, 0, 174, 174); x.drawImage(c, 30, 22, 50, 50, 0, 0, 174, 174); }
     else { if (!MARCOS.naturalWidth) return; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(MARCOS, 0, 0, 174, 174); }
-    quem = k; F.classList.toggle("eu", eu); nome.textContent = eu ? String(SAVE.d.name || "VOCÊ").toUpperCase().slice(0, 10) : "MARCOS";
+    quem = k; F.classList.toggle("eu", eu); nome.textContent = eu && !hist ? String(SAVE.d.name || "VOCÊ").toUpperCase().slice(0, 10) : PAPEL.eu();
   }
   // ---------- medida: só quando a tela muda ----------
   let mr = ""; function ajusta() { const tq = B.classList.contains("tq"), v = tq ? "var(--k)" : String(Math.max(.9, Math.min(2.6, innerHeight / 620, innerWidth / 900)).toFixed(3)); if (v + tq + innerHeight === mr) return; mr = v + tq + innerHeight; H.topo = (tq ? parseFloat(B.style.getPropertyValue("--k")) || 1 : +v) * (tq ? 136 : 124); B.style.setProperty("--r", v); B.style.setProperty("--hmE", tq ? "var(--tqL)" : "max(3vw,calc((100vw - 205vh)/2))"); }

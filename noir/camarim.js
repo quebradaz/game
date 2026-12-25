@@ -16,7 +16,7 @@
 #vstScr#vstScr .vsChips{margin-bottom:4px}#vstScr#vstScr .vsChip{min-height:32px;padding:2px 6px}
 #vstScr#vstScr .vsTint{display:flex;align-items:center;gap:8px;padding:2px 8px}#vstScr#vstScr .vsTint.hidden{display:none}#vstScr#vstScr .vsTint .hd{flex:0 0 auto;margin:0}#vstScr#vstScr .vsTint .hd span{display:none}#vstScr#vstScr .vsSw{min-width:0}
 }
-@media (max-height:520px) and (min-width:641px){
+@media (max-height:520px) and (min-width:541px){
 #qzPr.on{grid-template-columns:minmax(210px,30vw) minmax(0,1fr)}
 #qzPr .tp{padding-top:4px;padding-bottom:2px}#qzPr h2{font-size:18px}#qzPr .tp button{min-height:40px}
 #qzPr .pe_{flex-wrap:nowrap;padding:2px 4px 6px;gap:4px;font-size:12px}#qzPr .pe_ button{padding:2px 7px;min-height:40px;letter-spacing:0;line-height:1.1}
