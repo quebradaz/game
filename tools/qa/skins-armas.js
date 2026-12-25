@@ -1,5 +1,5 @@
-// QA v30.03: 20 skins em todas as armas. Uso: node tools/qa/skins-armas.js <saida> [--celular] [--so=dados,armario,jogo]
-// Confere que toda arma aceita as 20, que nenhuma fica igual a outra, kit por classe, compra, USAR EM TODAS e a arma na mão nos dois desenhos.
+// QA das skins que servem em todas as armas: 20 paradas (v30.08) e 46 animadas (v30.09). Uso: node tools/qa/skins-armas.js <saida> [--celular] [--so=dados,armario,vivas,jogo]
+// Confere que toda arma aceita as 66, que nenhuma fica igual a outra, kit por classe, compra, USAR EM TODAS e a arma na mão nos dois desenhos.
 // Escreve <saida>/ids.txt (skins e kits do jogo) para tests/integration/skins-armas/run.sh. O servidor é falso.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), OUT = args.find((a) => !a.startsWith('--')) || 'out', CEL = args.includes('--celular'), so = (args.find((a) => a.startsWith('--so=')) || '').slice(5).split(',').filter(Boolean);
@@ -18,14 +18,14 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok     ' : 'FALHOU ') + m)
       const L = ARM.pele.lista, A = ARM.pele.armas(), px = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data, falta = [], iguais = [], forma = [], K = ARM.meta.kits;
       const dif = (a, b) => { let n = 0, t = 0; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 40) { t++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) n++; } return n / t; };
       let t = performance.now(), n = 0;
-      for (const a of A) { const pd = px(PONTE.G.ARMA[a].q[0]), v = L.map((s) => { const c = PINTURA.vista(a, s.id); n++; return c && px(c); }); L.forEach((s, i) => { if (!ARM.skins(a).some((x) => x.id === s.id && x.preco === [300, 600, 150][x.r] && !!x.z === (x.r === 2))) falta.push(a + '.' + s.id); for (let k = 3; k < pd.length; k += 4) if (pd[k] > 40 !== v[i][k] > 40) { forma.push(a + '.' + s.id); break; } if (dif(pd, v[i]) < .3) iguais.push(a + '.' + s.id + '=padrao'); for (let j = 0; j < i; j++) if (dif(v[i], v[j]) < .3) iguais.push(a + '.' + s.id + '=' + L[j].id); }); }
+      for (const a of A) { const pd = px(PONTE.G.ARMA[a].q[0]), v = L.map((s) => { const c = PINTURA.vista(a, s.id); n++; return c && px(c); }); L.forEach((s, i) => { if (!ARM.skins(a).some((x) => x.id === s.id && x.preco === (s.v ? 300 : [300, 600, 150][x.r]) && !!x.z === (x.r === 2))) falta.push(a + '.' + s.id); if (!s.v) for (let k = 3; k < pd.length; k += 4) if (pd[k] > 40 !== v[i][k] > 40) { forma.push(a + '.' + s.id); break; } if (dif(pd, v[i]) < .3) iguais.push(a + '.' + s.id + '=padrao'); for (let j = 0; j < i; j++) if (s.id !== L[j].id + '-viva' && L[j].id !== s.id + '-viva' && dif(v[i], v[j]) < .3) iguais.push(a + '.' + s.id + '=' + L[j].id); }); }
       t = performance.now() - t;
       const ids = []; for (const a of A) for (const s of L) { const x = ARM.skins(a).find((x) => x.id === s.id); ids.push(ARM.item(a, s.id) + ' ' + x.preco + (x.z ? ' z' : ' c')); } for (const k in K) if (K[k].pele) ids.push(ARM.kitId(k) + (ARM.kitPreco(k).z ? ' z ' : ' c ') + ARM.kitPreco(k).armas.map((a) => ARM.item(a, ARM.kitSkin(k))).sort().join(','));
-      return { L: L.length, A: A.length, fora: Object.keys(PONTE.G.ARMA).filter((a) => !A.includes(a) && !WEAP[a].estudio), falta, iguais, forma, ids, kits: Object.keys(K).filter((k) => K[k].pele).length, ms: Math.round(t), n };
+      return { L: L.length, V: L.filter((s) => s.v && s.r === 2).length, A: A.length, fora: Object.keys(PONTE.G.ARMA).filter((a) => !A.includes(a) && !WEAP[a].estudio), falta, iguais, forma, ids, kits: Object.keys(K).filter((k) => K[k].pele).length, ms: Math.round(t), n };
     });
     fs.writeFileSync(path.join(OUT, 'ids.txt'), d.ids.join('\n') + '\n');
-    ok(d.L === 20 && d.A === 40 && !d.fora.length, `20 skins em ${d.A} armas, nenhuma arma de fora ${d.fora}`); ok(!d.falta.length, 'todas com preço da raridade ' + d.falta.slice(0, 5));
-    ok(!d.forma.length, 'a skin não muda o contorno da arma ' + d.forma.slice(0, 5)); ok(!d.iguais.length, 'nenhuma igual ao padrão nem a outra skin ' + d.iguais.slice(0, 8)); ok(d.kits === 120, d.kits + ' kits'); console.log('pintar', d.n, 'miniaturas:', d.ms, 'ms (com a comparação)');
+    ok(d.L === 66 && d.V === 46 && d.A === 40 && !d.fora.length, `66 skins (46 animadas, todas lendárias) em ${d.A} armas, nenhuma arma de fora ${d.fora}`); ok(!d.falta.length, 'todas com preço da raridade ' + d.falta.slice(0, 5));
+    ok(!d.forma.length, 'a skin parada não muda o contorno da arma ' + d.forma.slice(0, 5)); ok(!d.iguais.length, 'nenhuma igual ao padrão nem a outra skin ' + d.iguais.slice(0, 8)); ok(d.kits === 396, d.kits + ' kits'); console.log('pintar', d.n, 'miniaturas:', d.ms, 'ms (com a comparação)');
   }
   if (faz('armario')) {
     await p.evaluate(() => { const e = document.getElementById('qmEntry'); if (e) e.click(); try { TUT.on = 0; } catch (e) {} UI.show('title'); ARM.ui.cls = 'fuzis'; ARM.ui.arma = 'rifle'; ARM.abrir('title'); }); await esp(1500);
@@ -58,6 +58,18 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok     ' : 'FALHOU ') + m)
     ok(td.v && td.dentro && /TODAS AS ARMAS/.test(td.n) && !t2.length, 'USAR EM TODAS AS ARMAS à vista e equipa as 40 ' + JSON.stringify(td) + t2);
     await p.evaluate(() => { SAVE.d.weq = {}; ARM.aplicar(); ARM.fechar(); });
   }
+  if (faz('vivas')) {
+    await p.evaluate(() => { const e = document.getElementById('qmEntry'); if (e) e.click(); try { TUT.on = 0; } catch (e) {} UI.show('title'); ECO.srvOn = () => true; ECO.zcoin = 700; ARM.ui.cls = 'fuzis'; ARM.ui.arma = 'rifle'; ARM.ui.kits = 0; ARM.ui.skin = 'padrao'; ARM.abrir('title'); }); await esp(800);
+    const a = await p.evaluate(() => { document.querySelector('.arSegV').click(); const f = document.querySelector('.arSkins').getBoundingClientRect(); return { n: document.querySelectorAll('.arS').length, fora: [...document.querySelectorAll('.arSeg')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.right > f.right + 1 || b.scrollWidth > b.clientWidth + 1); }).map((b) => b.textContent) }; });
+    ok(a.n === 46 && !a.fora.length, 'aba ANIMADAS mostra as 46 e as quatro abas cabem ' + JSON.stringify(a));
+    await p.evaluate(() => { const o = [...document.querySelectorAll('.arS')].find((x) => /DRAGÃO DE ESTIMAÇÃO/i.test(x.textContent)); o.click(); }); await esp(400); await foto('animadas');
+    const go = await p.evaluate(() => [ARM.ui.skin, document.querySelector('.arGo').textContent]); ok(go[0] === 'dragao' && /300/.test(go[1]), 'animada custa 300 Z-Coin ' + go);
+    // o palco se mexe: quadros diferentes ao longo da volta, e nada pisca mais de 3 vezes por segundo no desenho inteiro
+    const mx = await p.evaluate(async () => { const o = [], A = PONTE.G.ARMA.m249; for (const s of ARM.pele.lista.filter((s) => s.v)) { const v = new Set(); for (let k = 0; k < 12; k++) { const c = ARM.pele.peca(A.q[0], A.q[0], s.id, k / 12, 0, 1), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3]) | 0; v.add(h); } if (v.size < 4) o.push(s.id + ':' + v.size); } return o; });
+    ok(!mx.length, 'as 46 se mexem ' + mx);
+    const kz = await p.evaluate(() => { document.querySelector('.arSeg[data-k="1"]').click(); const K = [...document.querySelectorAll('.arK')].find((x) => /AQUÁRIO/i.test(x.textContent)); K.scrollIntoView(); return K.textContent; }); await esp(500); await foto('kits-animadas'); ok(/3000/.test(kz) && /900/.test(kz), 'kit animado: 900 Z-Coin pela classe ' + kz);
+    await p.evaluate(() => ARM.fechar());
+  }
   if (faz('jogo')) {
     await p.addScriptTag({ path: path.join(ROOT, 'noir/testes/teste.js') }); await p.evaluate(() => TT.ini(0)); await esp(1500); await p.evaluate(() => { for (let i = 0; i < 6; i++) CINE.pula && CINE.pula(); S.spawnT = 999; S.player.hp = 1e6; }); await esp(2000);
     await p.evaluate(() => { for (const a of ARM.pele.armas()) for (const s of ARM.pele.lista) SAVE.d.wsk.push(ARM.item(a, s.id)); });
@@ -65,8 +77,15 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok     ' : 'FALHOU ') + m)
       await p.evaluate(([a, s]) => { S.zs.length = 0; S.buyPhase.t = 99; SAVE.d.weq[a] = s; ARM.aplicar(); giveWeapon(a, 'blue', 0); S.player.cur = S.player.ws.findIndex((x) => x && x.id === a); }, [a, s]); await esp(1500); await foto('mao-' + a + '-' + s);
       ok(await p.evaluate(([a, s]) => PINTURA.skinDe(S.player, a) === s && PINTURA.minha(a) !== PONTE.G.ARMA[a], [a, s]), 'na mão: ' + a + ' ' + s);
     }
+    for (const [a, s] of [['rifle', 'to-de-olho'], ['m249', 'dragao'], ['spas', 'aquario'], ['deus', 'planta-carnivora'], ['deagle', 'portal']]) {
+      await p.evaluate(([a, s]) => { S.zs.length = 0; S.buyPhase.t = 99; SAVE.d.weq[a] = s; ARM.aplicar(); giveWeapon(a, 'blue', 0); S.player.cur = S.player.ws.findIndex((x) => x && x.id === a); }, [a, s]); await esp(1500); await foto('viva-' + a + '-' + s);
+      const n = await p.evaluate(async () => { const B = PONTE.G.B, o = B.sobeDado; let k = 0; B.sobeDado = (...x) => { k++; return o(...x); }; await new Promise((r) => setTimeout(r, 2500)); B.sobeDado = o; return [k, PONTE.erro]; }); ok(n[0] > 2 && !n[1], 'animada se mexe na mão: ' + a + ' ' + s + ' (' + n[0] + ' trocas em 2,5 s)');
+    }
+    // trocar de animada muitas vezes na mesma partida não enche o atlas (com um lugar por arma ele enchia na 34ª e a arma sumia da mão)
+    const enche = await p.evaluate(async () => { let cheio = 0; const e = console.error; console.error = (...a) => { if (/atlas cheio/.test(a[0])) cheio++; e(...a); }; const A = ARM.pele.armas(), L = ARM.pele.lista.filter((s) => s.v), B = PONTE.G.B, y = () => B.reserva(1, 1)[1]; let y40 = 0; for (let i = 0; i < 80; i++) { S.zs.length = 0; S.buyPhase.t = 99; const a = A[i % A.length]; SAVE.d.weq[a] = L[i * 7 % L.length].id; ARM.aplicar(); giveWeapon(a, 'blue', 0); S.player.cur = S.player.ws.findIndex((x) => x && x.id === a); await new Promise((r) => setTimeout(r, 200)); if (i === 39) y40 = y(); } console.error = e; return [cheio, y40, y(), B.ctx.canvas.height]; });
+    ok(!enche[0] && enche[2] < enche[3] - 700, '80 trocas de animada na mesma partida cabem no atlas ' + enche);
     await p.close(); p = await abre('?noir=0');
-    const v = await p.evaluate(() => { const r = []; for (const a of ARM.pele.armas()) for (const s of ['labareda', 'calcadao', 'letreiro']) { SAVE.d.wsk.push(ARM.item(a, s)); SAVE.d.weq[a] = s; ARM.aplicar(); const G = GUNS[a], c = ARM.corta(a + '.padrao'); if (G.skin !== s || !G.img || G.img === c || G.w !== c.width || !G.hd || G.hd === ARM.corta(a + '.padrao@2')) r.push(a + '.' + s); } return r; });
+    const v = await p.evaluate(() => { const r = []; for (const a of ARM.pele.armas()) for (const s of ['labareda', 'calcadao', 'letreiro', 'dragao', 'aquario']) { SAVE.d.wsk.push(ARM.item(a, s)); SAVE.d.weq[a] = s; ARM.aplicar(); const G = GUNS[a], c = ARM.corta(a + '.padrao'); if (G.skin !== s || !G.img || G.img === c || G.w !== c.width || !G.hd || G.hd === ARM.corta(a + '.padrao@2')) r.push(a + '.' + s); } return r; });
     ok(!v.length, 'desenho antigo (?noir=0) também pinta as 40 ' + v);
   }
   console.log(bad ? bad + ' falhas' : 'tudo ok'); await b.close(); process.exit(bad ? 1 : 0);
