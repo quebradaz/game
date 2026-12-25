@@ -27,7 +27,7 @@
 
 ### v30.04 — 2026-12-25 — 150 roupas novas e física nos acessórios
 - Quem: dono (thread "Criar 150 roupas novas com física")
-- Status: ABERTO (branch claude/project-thread-6ldth6), esperando ok do dono
+- Status: ABERTO (PR #140, branch claude/project-thread-6ldth6), esperando ok do dono
 - O que mudou: **vale para todos os jogadores:** 1) 150 peças novas, cada uma com desenho próprio: 30 chapéus e capacetes, 30 camisetas, 30 blusas, 30 calças e 30 tênis. De cada tipo, 10 comuns, 10 roxas e 10 lendárias (várias acendem no escuro). 2) Física: capa, barra de casaco, saia, cachecol e bandana voam; mochila, bag, violão, prancha e jetpack sacodem; corrente, medalha e borla pendem; asa, auréola, pompom e pluma tremem; hélice gira. Vale também para o que já existia. 3) MEU PERSONAGEM mostra as 150 com "Na loja" até a pessoa comprar.
 - Preço (proposta, o dono confirma): comuns 160 a 260 moedas, roxas 800 a 1.200 moedas, lendárias 600 Z-Coin (blusas 900). Quem está no passe de skins (skin_vip) recebe as 150 sozinho.
 - Online: cada um vê a roupa do outro balançando; nada novo vai pela rede (a física sai da posição que já chega). Checagem nova em tools/qa/multi.js --so-sala.
