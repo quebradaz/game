@@ -25,6 +25,19 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.17 — 2026-12-25 — criação completa na primeira vez e o personagem da pessoa protagoniza a história
+- Quem: dono (thread "Personalizar o protagonista da história"), que mandou o print e os vídeos
+- Status: ABERTO (PR #153, branch claude/project-thread-k5c0g2), esperando ok do dono
+- O que mudou: 1) PRIMEIRA VEZ: o personagem baixa antes de tudo. Numa internet simulada de 8 Mbps ele aparece em 12 s (antes 22 s), e a criação não abre mais com o quadro vazio. Cena que ainda não chegou mostra uma versão pequena dela, no lugar da tela preta, e tenta de novo se falhar. 2) CRIE SEU PERSONAGEM é completo: escolhe Marcos ou Duda e passa por rosto, corpo e tatuagem, cabelo, barba, cores, altura, desenho na pele e a roupa de começo. 3) **O personagem da pessoa é o protagonista da campanha, inclusive para quem já jogava:** partida, foto, prólogo, van, metrô, cenas e quadrinho. Quem é Duda joga a história como Duda, com o Marcos ao lado: nomes, falas e objetivos mudam.
+- Nas cenas pintadas em que o Marcos aparecia de rosto, agora aparece o personagem da pessoa sobre o cenário limpo ou desfocado, com o retrato de quem conversa com ele. As de infância ficam como eram.
+- Fala que muda para a Duda não tem voz gravada: sai só o texto com o som de rádio.
+- Online: cada aparelho mostra a história com o seu personagem; nada novo vai pela rede. Conferido com um Marcos e uma Duda na mesma sala.
+- Corrigido junto: em celular de tela baixa e estreita (667x375, 568x320) as opções de MEU PERSONAGEM sumiam.
+- Arquivos principais: tools/patches/v30.17-protagonista.js; noir/papel.js, noir/eu-cena.js, noir/mini.json (tools/noir/mini.py), noir/provador.js, noir/cinema.js, noir/pacote.js; QA tools/qa/protagonista.js <saida> [--celular] [--quem=duda] [--mbps=8]; prints production/qa/evidence/protagonista-v30.17/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.17, CACHE qz-v30.17
+- Pendências / cuidados: como mexer está em noir/CONTINUACAO.md (seção 5). `SAVE.d.eu = 1` = criou na tela nova. tools/qa/historia-multi.js já falha na main (foi feito para o quadrinho de 3 páginas de antes da v30.02). Não testado em aparelho de verdade.
+
 ### 2026-12-25 — página de apresentação nova em noir (site/) e README refeito (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir")
 - Status: NO AR (PR #152, 25/12), publicado com ok do dono
