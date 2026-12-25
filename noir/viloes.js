@@ -38,7 +38,7 @@ window.VILOES = (() => {
   /** a antena viva mais perto de quem joga */
   const antena = () => { const p = S.player; let r = null, d = 1e9; if (V) for (const b of V.bat) if (b.state !== "dead") { const e = Math.abs(b.x - p.x) + Math.abs(b.y - p.y) * 2; if (e < d) { d = e; r = b; } } return r; };
   function comeca(d, m, k = m.id) {
-    const p = S.player, l = p.x > (m.inner[0] + m.inner[1]) / 2 ? -1 : 1, z = nasce(fora(l), CORPO[k], Math.round(zHP(S.round) * (S.round >= 14 ? 30 : 13))); if (!z) return; z.vil = k; if (SC[k]) z.sc = SC[k]; z.nome = d.nome; z.elite = 0; z.ab = null; z.scale = z.scale || 1; V = { z, d, id: k, esc: 1, st: "anda", tq: 0, pn: [], placa: 3, t: 0, cd: 3, lendo: 0, dor: 0, quebra: 0, mare: 0, mt: 0, agarra: 0, sol: 0, bat: [], tum: 0 };
+    const p = S.player, l = p.x > (m.inner[0] + m.inner[1]) / 2 ? -1 : 1, z = nasce(fora(l), CORPO[k], Math.round(zHP(S.round) * (S.round >= 14 ? 30 : 13))); if (!z) return; if (wallBetween(z.x, p.x, p.gy != null ? p.gy : p.y)) { const q = lugarPerto(p, l, VW / 2 + 40, 20); if (Math.abs(q.y - 322) < 4) poeNo(z, q); } z.vil = k; if (SC[k]) z.sc = SC[k]; z.nome = d.nome; z.elite = 0; z.ab = null; z.scale = z.scale || 1; V = { z, d, id: k, esc: 1, st: "anda", tq: 0, pn: [], placa: 3, t: 0, cd: 3, lendo: 0, dor: 0, quebra: 0, mare: 0, mt: 0, agarra: 0, sol: 0, bat: [], tum: 0 };
     if (k === "lapa") antenas(m); if (k === "adega") { if (PONTE.trazChefe) PONTE.trazChefe(z); ADEMIR.arma(V); }
     CINE.chefe(z, d.nome, d.sub, HIST.camp() ? d.falas : null);
   }
@@ -64,8 +64,15 @@ window.VILOES = (() => {
     }
     V.pn = V.pn.filter((o) => o.t < 7);
   }
+  /** parede ou porta fechada entre o vilão e quem ele caça por meio segundo: some na fumaça e aparece do lado certo (como chefeParede no index). Golpe já começado termina antes */
+  function parede(q, dt) {
+    const p = S.player, y = p.gy != null ? p.gy : p.y, ag = q.vil === "agente"; if (!ag && (!V || q !== V.z) || p.dead || q.alto > 4 || q.queda || q.emerge > 0 || CINE.on || !(wallBetween(q.x, p.x, q.y) || wallBetween(q.x, p.x, y))) { q.paT = 0; return; }
+    q.paT = (q.paT || 0) + dt; if (q.paT < .5 || !ag && (!/^(anda|busca)$/.test(V.st) || V.agarra > 0 || V.lendo > 0)) return;
+    q.paT = 0; fumaca(q); poeNo(q, lugarPerto(p, Math.sign(q.x - p.x) || 1, 150, 20)); q.vx = 0; q.face = Math.sign(p.x - q.x) || 1; if (!ag) { V.st = "anda"; V.cd = Math.max(V.cd, .9); V.corta = Math.max(V.corta || 0, 4); } fumaca(q); try { SFX.summon(cl((q.x - S.cam.x) / VW * 2 - 1, -1, 1)); } catch (e) {}
+  }
+  const fumaca = (q) => { for (let i = 0; i < 22; i++) PONTE.G.part.push({ x: q.x * K + rnd(-20, 20), y: (322 - q.y) * K + rnd(4, 96), z: rnd(4, 22), s: rnd(5, 11), c: [.16, .15, .15], a: .6, vx: rnd(-34, 34), vy: rnd(6, 34), vida: rnd(.5, 1.1), cres: 12 }); };
   /** corpo do vilão a cada passo. true = eu mando, o jogo não mexe */
-  function z(q, dt) { if (q.vil === "mecha") return MECHA.z(q, dt); if (q.vil === "agente" || q.vil === "drone") return AGENTE.z(q, dt); if (q.vil === "trem") return ESTILO.trem(q, dt);
+  function z(q, dt) { if (q.vil === "mecha") return MECHA.z(q, dt); parede(q, dt); if (q.vil === "agente" || q.vil === "drone") return AGENTE.z(q, dt); if (q.vil === "trem") return ESTILO.trem(q, dt);
     if (!V) { q.vil = 0; return false; } const p = S.player, dx = p.x - q.x, ad = Math.abs(dx); if (q.vil === "antena") { q.stun = 0; q.anim = "Idle"; q.vx = q.vy = 0; return true; }
     if (V.id !== "adega" && ESTILO.extra(q, dt, V)) { phys(q, dt); return true; }
     if (V.id === "adega") return ADEMIR.z(q, dt);
@@ -82,7 +89,7 @@ window.VILOES = (() => {
       if (V.lendo > 0) { V.lendo -= dt; q.anim = "Idle"; q.vx = 0; if (V.lendo <= 0) { V.dor = 0; for (const l of [-1, 1]) { const x = fora(l); if (!naVista(x)) { const n = nasce(x, ["ze", "ze3", "vovo", "gari", "motoboy"][R() * 5 | 0]); if (n) n.run = true; } } } }
       else { if (V.cd < 0) { V.cd = 6.5; V.lendo = 2.4; V.dor = 0; diz("TONINHO RECIBO", NOMES[V.nn = ((V.nn || 0) + 1) % NOMES.length]); } const m = M(), al = ad < 120 ? -q.face : ad > 210 ? q.face : 0, x = q.x + al * 66 * dt; q.anim = al && x > m.inner[0] + 20 && x < m.inner[1] - 20 ? "Walk" : "Idle"; if (q.anim === "Walk") q.x = x; q.vx = 0; }
       phys(q, dt); return true; }
-    if (V.id === "copa") { V.sol -= dt; if (V.agarra > 0) { V.agarra -= dt; q.vx = 0; q.anim = "Attack"; q.face = Math.sign(dx) || 1; p.vx = 0; p.x = cl(p.x - q.face * 0 + (V.lado || -1) * 34 * dt, M().inner[0] + 10, M().inner[1] - 10); q.x = p.x - q.face * 17; if ((V.dg = (V.dg || 0) - dt) < 0) { V.dg = .6; hurtPlayer(7); } if (V.agarra <= 0) V.sol = 3; phys(q, dt); return true; }
+    if (V.id === "copa") { V.sol -= dt; if (V.agarra > 0) { V.agarra -= dt; q.vx = 0; q.anim = "Attack"; q.face = Math.sign(dx) || 1; p.vx = 0; p.x = cl(p.x - q.face * 0 + (V.lado || -1) * 34 * dt, M().inner[0] + 10, M().inner[1] - 10); q.x = cl(p.x - q.face * 17, M().inner[0], M().inner[1]); if ((V.dg = (V.dg || 0) - dt) < 0) { V.dg = .6; hurtPlayer(7); } if (V.agarra <= 0) V.sol = 3; phys(q, dt); return true; }
       if (V.alta && V.sol <= 0 && ad < 24 && Math.abs(p.y - q.y) < 20 && !(p.iT > 0)) { V.agarra = 3.2; V.dor = 0; V.lado = R() < .5 ? -1 : 1; diz("DUDA", "Ele te pegou! Bate nele que solta!"); return true; }
       q.run = !!V.alta; q.spd = V.s0 = V.s0 || q.spd; q.spd *= V.alta ? 1.45 : .5; q.spdM = 1; return false; }
     if (V.id === "lapa") { ESTILO.momo(q, dt, V); phys(q, dt); return true; }
