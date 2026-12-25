@@ -463,7 +463,7 @@ async function player(b, uid, size, mobile) {
       const cai = async () => { for (let i = 0; i < 60; i++) { const r = await B.evaluate((nid) => { const z = S.zs.find((q) => q.nid === nid); if (!z || z.state === 'dead') return 1; hurtZ(z, z.maxHp * 0.12, false, 'gun', 1); return 0; }, nid); if (r) return true; await wait(300); } return false; };
       ok(await cai(), k + ': chefe cai com o dano do convidado'); await wait(2600);
       if (k === 'agente2') { await A.waitForFunction(() => !!AGENTE.premio && AGENTE.premio.st === 'aberta', null, { timeout: 9000 }).catch(() => 0); await wait(500); const r = await B.evaluate(() => { const c = AGENTE.premio; if (!c) return 'sem maleta'; S.player.x = c.x; const it = AGENTE.perto(S.player); if (!it) return 'longe'; AGENTE.usa(it, 'edge'); return S.player.ws.map((w) => w && w.id).join(); }); await wait(900); const st = await A.evaluate(() => AGENTE.premio && AGENTE.premio.st); ok(/ray/.test(r) && st === 'conta', 'maleta: o convidado pega a arma e ela apita nos dois (' + r + ', ' + st + ')'); await B.screenshot({ path: `${OUT}/chefe-maleta-convidado.png` }); await wait(3500); ok(await B.evaluate(() => !AGENTE.premio), 'maleta explode e some no convidado'); }
-      if (k === 'mecha') { await B.waitForFunction(() => MECHA.A && MECHA.A.st === 'escolha', null, { timeout: 9000 }).catch(() => 0); await B.evaluate(() => { const G = MECHA.A; if (G) S.player.x = G.x + G.face * 36; }); await wait(700); const r = await B.evaluate(() => { const G = MECHA.A; if (!G) return 'sem robô'; const it = MECHA.perto(S.player); if (!it) return G.st; MECHA.usa(it, 'edge'); return 'usou'; }); await wait(1200); const st = await A.evaluate(() => MECHA.A && MECHA.A.st); ok(r === 'usou' && st === 'prog', 'robô: o convidado reprograma (' + r + ', ' + st + ')'); await B.screenshot({ path: `${OUT}/chefe-robo-convidado.png` }); await wait(4000); ok(await A.evaluate(() => !!MECHA.A && MECHA.A.olho === 1), 'robô vira aliado'); await A.evaluate(() => { MECHA.limpa(); }); }
+      if (k === 'mecha') { await B.waitForFunction(() => MECHA.A && MECHA.A.st === 'escolha', null, { timeout: 9000 }).catch(() => 0); await B.evaluate(() => { const G = MECHA.A; if (G) S.player.x = G.x + G.face * 36; }); await wait(700); const r = await B.evaluate(() => { const G = MECHA.A; if (!G) return 'sem robô'; const it = MECHA.perto(S.player); if (!it) return G.st; MECHA.usa(it, 'edge'); return 'usou'; }); await wait(1200); const st = await A.evaluate(() => MECHA.A && MECHA.A.st); ok(r === 'usou' && st === 'prog', 'robô: o convidado reprograma (' + r + ', ' + st + ')'); await B.screenshot({ path: `${OUT}/chefe-robo-convidado.png` }); await A.waitForFunction(() => MECHA.A && MECHA.A.olho === 1, null, { timeout: 12000 }).catch(() => 0); ok(await A.evaluate(() => !!MECHA.A && MECHA.A.olho === 1), 'robô vira aliado'); await A.evaluate(() => { MECHA.limpa(); }); }
       const f = await B.evaluate(() => ({ boss: !!(S.boss && S.boss.state !== 'dead'), bar: !$('bossBar').classList.contains('hidden') }));
       ok(!f.boss && !f.bar, k + ': a barra some no convidado quando ele cai');
       await A.evaluate(() => { VILOES.V = null; if (AGENTE.A) AGENTE.poe({ A: null, D: null, pj: [], sat: [], premio: null }); GOLPES.limpa(); S.boss = null; });
@@ -824,7 +824,7 @@ async function player(b, uid, size, mobile) {
   // ------------------------------------------------ chefe: O Observador
   await A.evaluate(() => { for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke'); });
   await wait(1500);
-  await A.evaluate(() => { S.round = 14; const z = spawnBoss(); window.__boss = z.nid; CUT.on = 0; z.emerge = 0; z.x = S.player.x + 160; });
+  await A.evaluate(() => { S.player.x = 800; S.round = 14; const z = spawnBoss(); window.__boss = z.nid; CUT.on = 0; z.emerge = 0; z.x = S.player.x + 160; });
   await wait(800);
   await B.evaluate(() => { CUT.on = 0; });
   await A.evaluate(() => { const b = S.bots[0]; S.player.x = S.boss.x - 140; b; });
@@ -841,10 +841,10 @@ async function player(b, uid, size, mobile) {
   console.log('fase 2 no convidado', JSON.stringify(ph2));
   ok(ph2.ph === 2 && ph2._ph === 2, 'troca de fase do Observador chega no convidado');
   // ataque: espinhos e raio aparecem no convidado
-  const spA = await A.evaluate(() => { const z = S.boss; z.immune = 0; bossGo(z, 'spikes', 2.4); z.tell = 0; z.step = 0; return new Promise((r) => setTimeout(() => r([S.bspikes.length, z.bs, Math.round(z.x), M().inner, Math.round(bossTgt(z).x)]), 150)); });
+  await B.evaluate(() => { S.player.x = 760; S.player.y = S.player.gy = G0; S.player.plat = null; }); await wait(300); // no meio da rua: encostado no fim do mapa os espinhos cairiam fora dele
+  const spA = await A.evaluate(() => { const z = S.boss; z.immune = 0; z.x = 820; z.y = z.gy = G0; z.plat = null; S.player.x = 640; bossGo(z, 'spikes', 2.4); z.tell = 0; z.step = 0; return new Promise((r) => setTimeout(() => r([S.bspikes.length, z.bs, Math.round(z.x), M().inner, Math.round(bossTgt(z).x)]), 150)); });
   console.log('espinhos no anfitrião', JSON.stringify(spA.slice(0, 2)));
-  await wait(350);
-  const sp = await B.evaluate(() => S.bspikes.length);
+  let sp = 0; for (let i = 0; i < 25 && !sp; i++) { await wait(120); sp = await B.evaluate(() => S.bspikes.length); } // até 3 s: sem placa de vídeo os quadros demoram
   ok(sp > 0, 'espinhos do chefe aparecem no convidado (' + sp + ')');
   await B.screenshot({ path: `${OUT}/celular-2-espinhos.png` });
   // o chefe caça o convidado quando ele está mais perto
@@ -865,7 +865,8 @@ async function player(b, uid, size, mobile) {
     await B.evaluate((x) => { window.__op = S.opened; S.opened = {}; S.player.x = x - 110; S.player.y = S.player.gy = G0; S.player.plat = null; PET.buy('robo'); PET.get().x = x + 60; PET.get().y = G0; }, tp);
     await wait(700);
     for (const [p, n] of [[A, 'pc'], [B, 'celular']]) await p.screenshot({ path: `${OUT}/${n}-chefe-atras-da-parede.png` });
-    await wait(2300);
+    // o Observador pode estar no meio de um golpe ou sem enxergar: espera até 12 s de relógio (tools/qa/chefe-parede.js mede em tempo de jogo)
+    for (let i = 0; i < 40; i++) { await wait(300); if (await A.evaluate((x) => S.boss.x < x && !(S.boss.alto > 0), tp)) break; } await wait(900);
     const v = await Promise.all(all.map((p) => p.evaluate(() => Math.round(S.boss.x)))), pr = await A.evaluate(() => Object.values(PET.remote).map((r) => Math.round(r.x))), pe = await B.evaluate(() => Math.round(PET.get().x));
     for (const [p, n] of [[A, 'pc'], [B, 'celular']]) await p.screenshot({ path: `${OUT}/${n}-chefe-teleportou.png` });
     ok(v[0] < tp && v[1] < tp && Math.abs(v[0] - v[1]) < 90, 'chefe preso na parede aparece do lado dos jogadores, nos dois aparelhos (parede ' + tp + ', chefe ' + v + ')');
