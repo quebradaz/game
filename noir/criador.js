@@ -226,7 +226,7 @@ window.CRIA = (() => {
     if (D.soChao) { const h = Math.min(120, H * 1.6), z0 = o.zz || -46; P.L.push({ tex: q, o: [X + px, y < 3 ? .6 : y + .6, z0], u: [W, 0, 0], w: [0, 0, h], n: [0, 1, 0], uv: o.vira ? [1, 1, 0, 0] : [0, 1, 1, 0], cor: c || [.95, .95, .95, 0], rug: .85 }); return; }
     const apaga = x.off && D.luz; if (apaga) c = [.5, .5, .55, 0]; const vol = !D.parede && !D.tras && !D.atras && !D.zona && W < 300 && !PLANA.test(o.t.replace("nz-", "")) && f.hd;
     if (o.fio && D.parede) fios(P, o, f, x.s, z);
-    if (o.t === "nz-poste-luz-noir" || D.tras && P.PORTA_DE[nome] && !o.vira && Math.abs(y) < 2 && !o.zz && !o.tm) { if (D.tras) { P.fachada(nome, px); return; } }
+    if (o.t === "nz-poste-luz-noir" || D.tras && P.PORTA_DE[nome] && !o.vira && Math.abs(y) < 2 && (!o.zz || Math.abs(o.zz - P.ZF) < 1) && !o.tm) { if (D.tras) { P.fachada(nome, px); const p = P.PORTA_DE[nome]; for (const v of PONTE.F.VAOS.values()) if (v.casa === nome && Math.abs(v.x - X - px - p[0] - p[1] / 2) < 2) v.fecha = o.fecha || 0; return; } }
     if (Math.abs(W - q.w) > 1 || Math.abs(H - q.h) > 1) { P.L.push(P.plano(q, X + px, y, z, { w: W, h: H, vira: o.vira, p: c ? { cor: c } : {} })); return; }
     if (vol && y + H > 6) P.caixa(nome, px, z, cl(W * .3, 8, 26), { y, vira: o.vira ? 1 : 0, cor: c || void 0 }); else P.p(nome, px, z, { y, vira: o.vira ? 1 : 0, cor: c || void 0, off: apaga ? 1 : 0 });
     if (o.pf > 3 || y < 1 && !D.parede && !D.tras) return;
@@ -332,5 +332,7 @@ window.CRIA = (() => {
   }
   /** A peça tapa o que está encostado na parede (máquina, loja, saída)? Só a que fica mais perto da câmera, e poste fino não conta. */
   const tapa = (o) => prof(o) > -46 && !/poste/.test(o.t);
-  return { tapa, ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
+  /** A fachada tem cômodo por dentro e está inteira no lugar dela? */
+  const temCasa = (o) => { const D = O[o.t], n = D && D.tras && D.arte && nomeTex(MAPA.figObj(o)); return !!(n && window.CASAS && CASAS.SALA[n] && !o.vira && !o.tm && !o.ew && !o.eh && (!o.zz || F() && Math.abs(o.zz - F().ZF) < 1)); };
+  return { temCasa, get fundoZ() { return F() ? F().ZF : -76; }, tapa, ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
 })();

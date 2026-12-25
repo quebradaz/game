@@ -30,6 +30,9 @@ rep('if (o.k === "obj" && !o.pf && !O[o.t].zona && !O[o.t].parede', 'if (o.k ===
 
 rep('o.k === "obj" && !o.pf && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)\n', 'o.k === "obj" && !o.pf && (!window.CRIA || CRIA.tapa(o)) && !O[o.t].parede && !O[o.t].tras && !O[o.t].atras && !O[o.t].soChao)\n');
 
+// teste, sala online e convidado: a arte das peças começa a chegar assim que o mapa é montado
+rep('    ST.prev = JSON.stringify(j);\n    const m = compila(j);', '    ST.prev = JSON.stringify(j);\n    if (window.CRIA) CRIA.prepara(j);\n    const m = compila(j);');
+
 // ---------------------------------------------------------------- saídas novas
 rep('["gap", ', '["rombo", "Buraco na parede"], ["aberta", "Passagem aberta"], ["varal", "Beco com varal"], ["sucata", "Beco com sucata"], ["escadaria", "Beco com escadaria"], ["ferro", "Portão de ferro"], ["aco", "Porta de aço erguida"], ["gap", ');
 rep('const l = t === "door" ? "porta" : t;', 'const l = { rombo: "hole", aberta: "beco", door: "porta", varal: "beco", sucata: "beco", escadaria: "beco", ferro: "portao", aco: "shutter" }[t] || t;');

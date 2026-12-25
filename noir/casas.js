@@ -12,15 +12,17 @@ window.CASAS = (() => {
   const MORADOR = { "casa-varanda": ["ze3"], "casa-laje": ["ze3", "ze"], "casa-puxadinho": ["ze"], mercadinho: ["ze2"], boteco: ["ze3", "ze"], igrejinha: ["ze3", "ze2"] };
   const PECA = { grana: "mochila-fuga", bala: "bau-mantimento" }, ROT = { grana: ["MOCHILA", "PEGAR O DINHEIRO"], bala: ["CAIXA", "PEGAR MUNIÇÃO"] };
   let run = null, pedido = 0;
-  const vale = () => !!(window.HIST && HIST.camp() && window.PONTE && PONTE.on && PONTE.F && !(window.ETAPA && ETAPA.on) && !(window.CINE && CINE.on) && !ONL.live());
-  const pode = (v) => { const L = ABRE[M().id]; return L && L.includes(v.casa) && SALA[v.casa]; };
+  /** mapa do CRIADOR sendo testado sozinho: toda casa que tem cômodo abre, menos a que o autor trancou */
+  const criado = () => !!(MAPA_ON && window.CRIA && M().id === CRIA.ID);
+  const vale = () => !!((window.HIST && HIST.camp() || criado()) && window.PONTE && PONTE.on && PONTE.F && !(window.ETAPA && ETAPA.on) && !(window.CINE && CINE.on) && !ONL.live());
+  const pode = (v) => { if (criado()) return SALA[v.casa] && !v.fecha; const L = ABRE[M().id]; return L && L.includes(v.casa) && SALA[v.casa]; };
   function arte() { if (pedido) return; pedido = 1; for (const s of new Set(Object.values(SALA))) { const i = new Image(); i.onload = () => { PONTE.G.tex["e_casa-" + s] = MOTOR.textura(i); }; i.src = "noir/pecas/etapas/casa-" + s + ".png"; } }
   const guarda = (h) => C.feito[h.id] || (C.feito[h.id] = COISA[h.n].map(() => 0)), lugar = (h, i) => h.x0 + (h.x1 - h.x0) * COISA[h.n][i][1];
   /** monta a ficha da casa a partir da porta desenhada */
   const ficha = (v) => ({ id: v.id, v, n: v.casa, sala: SALA[v.casa], porta: v.x, x0: v.cx0 + 18, x1: v.cx1 - 18 });
 
   /** casa sorteada para um ajudante: sem zumbi e sem nada para pegar (ajuda.js) */
-  const gente = (h) => !!(window.AJUDA && AJUDA.deGente(h));
+  const gente = (h) => !criado() && !!(window.AJUDA && AJUDA.deGente(h));
   const arma = (h, i) => { const q = C.troca[h.id + i]; return q ? q.id : COISA[h.n][i][2]; };
   /** quem morava ali: parado de costas para a porta, demora um instante para perceber. Casa com ajudante não tem zumbi */
   function moradores(h) { if (C.foi[h.id]) return; C.foi[h.id] = 1; if (gente(h)) return; const L = MORADOR[h.n] || ["ze2"], lado = h.porta > (h.x0 + h.x1) / 2 ? -1 : 1; L.forEach((v, i) => { const n = S.zs.length; spawnZombie({ x: h.porta / K, y: G0, b: null }, "in", v); const z = S.zs[n]; if (!z) return; z.x = cl(h.porta + lado * (120 + i * 62), h.x0 + 12, h.x1 - 12) / K; z.y = z.gy = G0; z.state = "in"; z.bar = z.saiu = null; z.emerge = 0; z.dropIn = 0; z.run = false; z.casa = h; z.casaZ = F().ZF - 40 - i * 9; z.face = lado; z.stun = 1.5 + i * .5; }); }
@@ -80,7 +82,7 @@ window.CASAS = (() => {
   /** corre junto com o jogo: passagem, limites do cômodo, profundidade e câmera */
   C.passo = (dt) => {
     if (run !== S.player) { run = S.player; C.at = C.tr = null; C.k = C.zz = 0; C.aberta = {}; C.feito = {}; C.foi = {}; C.fica = {}; C.agora = null; C.troca = {}; C.abaixa = 0; if (window.AJUDA) AJUDA.novo(); }
-    const p = S.player; if (!p) return; if (vale() && ABRE[M().id]) arte();
+    const p = S.player; if (!p) return; if (vale() && (criado() || ABRE[M().id])) arte();
     const e = C.tr; C.k += ((C.at ? 1 : 0) - C.k) * (1 - Math.exp(-dt * 4)); if (C.abaixa > 0) { C.abaixa -= dt; p.vx = 0; p.agacha = C.abaixa > .1 ? 1 : 0; }
     if (p.dead && e) { C.tr = null; p.ges = null; }
     else if (e) { // força na maçaneta ou chute. Se a arte da sala ainda está chegando, a pessoa segue forçando a porta: é o carregamento disfarçado
@@ -104,6 +106,6 @@ window.CASAS = (() => {
   /** lá dentro só entra a lanterna: luz de rua não atravessa a parede, e o facho abre para o fundo do cômodo */
   C.luzes = (LZ, A) => { const h = C.at; if (!h) return; const m = (h.x0 + h.x1) / 2, w = (h.x1 - h.x0) / 2; for (const l of A) if (!l.casa && Math.abs(l.x - m) < w + 150) l.i *= .05; for (const l of LZ) { if (l.casa || l.z > F().ZF + 60 && Math.abs(l.x - m) > w) continue; if (l.cone === .945) { const n = Math.hypot(l.dir[0], l.dir[1]) || 1; l.dir = [l.dir[0] / n * .88, l.dir[1] / n * .88, -.475]; l.cone = .82; l.r = 340; l.i = 3.5; l.z = F().ZF - 14; } else if (l.r === 190) l.i = .1; } };
   C.ar = { ceu: [.012, .018, .032], chao: [.008, .01, .015], cor: [.012, .02, .035], z0: 100, z1: 900, k: 1.2, d: .5, exp: 1.3, tom: [.98, 1, 1.03], mh: 160 };
-  C.FUNDO = FUNDO; C.ABRE = ABRE; C.ficha = ficha;
+  C.FUNDO = FUNDO; C.ABRE = ABRE; C.SALA = SALA; C.ficha = ficha;
   return C;
 })();
