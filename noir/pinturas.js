@@ -33,10 +33,15 @@ window.PINTURA = (() => {
   const FEITA = {}; // "arma.skin" -> arma noir pintada (mesmos campos de G.ARMA)
   function antiga(id, skin) { return ARM.cut[id + "." + skin] || (ARM.q && ARM.q[id + "." + skin] ? ARM.img(id, skin) : null); }
   function pintada(id, skin) {
-    const o = G().ARMA[id]; if (!o || !skin || skin === "padrao" || typeof ARM === "undefined" || !ARM.ok) return o; const k = id + "." + skin, im = antiga(id, skin), pd = antiga(id, "padrao"); if (!im || !pd) return o;
-    const f = FEITA[k]; if (f && f.de === im) return f; const t = tinta(pd, im, o.q[0]); if (!t) return o;
-    const r = Object.assign({}, o, { de: im, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) }); return FEITA[k] = r;
+    const o = G().ARMA[id]; if (!o || !skin || skin === "padrao" || typeof ARM === "undefined" || !ARM.ok) return o; const k = id + "." + skin; if (ARM.pele && ARM.pele.tem(skin)) return geral(o, k, skin); const im = antiga(id, skin), pd = antiga(id, "padrao"); if (!im || !pd) return o;
+    const f = FEITA[k]; if (f && f.de === im) return f; const t = tinta(pd, im, o.q[0]); if (!t) return o; return FEITA[k] = veste(o, im, k, t);
   }
+  const veste = (o, de, k, t) => Object.assign({}, o, { de, k, tx: null, base: t(o.base), movel: o.movel && t(o.movel), pente: o.pente && t(o.pente), quadros: o.quadros.map(t), q: o.q.map(t) });
+  /** skin que serve em todas as armas (ARM.pele): o motivo é pintado direto na arte noir. Guarda as últimas 60 armas pintadas */
+  const GERAL = new Map();
+  function geral(o, k, skin) { let r = GERAL.get(k); if (r && r.de === o) { GERAL.delete(k); GERAL.set(k, r); return r; } r = veste(o, o, k, ARM.pele.noir(o.q[0], skin)); GERAL.set(k, r); if (GERAL.size > 60) GERAL.delete(GERAL.keys().next().value); return r; }
+  /** miniatura do ARMÁRIO: sem acessório basta o desenho inteiro, sem separar pente e ferrolho */
+  function miniatura(id, skin) { const o = G().ARMA[id]; if (!o || !ARM.pele || !ARM.pele.tem(skin)) return null; try { if (Object.keys(ARM.accEq(id)).length) return null; } catch (e) {} return ARM.pele.mini(id, skin, o.q[0]); }
 
   /** acessórios do armário (luneta, silenciador, coronha...) por cima da arma já pintada. A tela cresce para caber o que passa da ponta */
   const COMAC = {}, FOLGA = [10, 9, 18, 8];
@@ -87,5 +92,5 @@ window.PINTURA = (() => {
     const t = tinta(pd, im, g.c); if (!t) return null; const c = t(g.c), x = MOTOR.textura(c); x.fonte = c; x.de = im; return GR[n] = x;
   }
   const doChao = (id) => { const o = comAc(pintada(id, minha(id)), id); return o && (o.tx || (o.tx = MOTOR.textura(o.q[0]))); };
-  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista: (id, skin) => { nova(id); const o = comAc(pintada(id, skin), id); return o && o.q[0]; }, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
+  return { liga, nova, branca, granada, pintada, minha: (id) => comAc(pintada(id, minha(id)), id), vista: (id, skin) => { nova(id); const m = miniatura(id, skin); if (m) return m; const o = comAc(pintada(id, skin), id); return o && o.q[0]; }, texArma: doChao, skinDe, sig: () => { try { return JSON.stringify([SAVE.d.weq || 0, SAVE.d.wacc || 0]) + GRAN.IDS.map((k) => GUNS[k].skin || ""); } catch (e) { return ""; } } };
 })();
