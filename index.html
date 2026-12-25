@@ -25869,6 +25869,7 @@ function toMenu() {
   S.matchSeed = 0;
   $("shop").classList.add("hidden");
   document.body.classList.remove("playing");
+  if (window.PONTE && PONTE.nativa) PONTE.nativa(); // no menu ninguém desenha a partida: sem isto o HUD dela (body.noir) ficava por cima do menu
   resize();
   $("hud").classList.add("hidden");
   $("touch").classList.add("hidden");

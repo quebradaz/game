@@ -27,14 +27,25 @@
 
 ### v30.14 — 2026-12-25 — roupa no VESTIÁRIO e na LOJA, PERSONAGEM só com o corpo, e loja que mostra a peça de perto
 - Quem: dono (thread "Separar roupas do meu personagem")
-- Status: ABERTO (PR #149, branch claude/project-thread-yl2zjr), esperando ok do dono
+- Status: NO AR (PR #149, 25/12), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) MEU PERSONAGEM só tem rosto, corpo e tatuagem, cabelo e barba, com as cores e o desenho na pele. Mostra a pessoa com a roupa de base; VER COM A ROUPA mostra vestida. 2) Roupa e acessório: escolhe no VESTIÁRIO (voltou ao menu), que mostra o que a pessoa tem, e compra na LOJA. O vestiário ganhou os atalhos ROSTO E CORPO e LOJA. 3) Trocar de roupa não muda mais o rosto e o corpo. 4) LOJA: provador bem maior, que chega perto da parte do corpo onde a peça fica (cabeça, rosto, pescoço, peito, costas, cintura, pernas, pés), com CORPO INTEIRO para afastar; miniaturas maiores. Vale também em LENDÁRIOS: tocar no cartão prova a peça.
-- **Quem já jogava:** mantém o corpo que montou e passa a vestir a roupa da conta. Peça grátis que só existia em MEU PERSONAGEM (uniformes e fantasias, luvas, cotoveleiras, joelheiras, alguns chapéus e máscaras, desenho em cima da roupa) não dá mais para escolher; os desenhos continuam no jogo para o dono pôr preço, se quiser. Nada comprado muda.
+- **Quem já jogava:** mantém o corpo que montou e passa a vestir a roupa da conta. Peça grátis que só existia em MEU PERSONAGEM (uniformes e fantasias, luvas, cotoveleiras, joelheiras, alguns chapéus e máscaras, desenho em cima da roupa) não dá mais para escolher; o dono decidiu vender essas peças na LOJA por moedas normais, e isso vem na próxima versão. Nada comprado muda.
 - Online: o parceiro vê o corpo de MEU PERSONAGEM com a roupa da conta (mensagem "lk" de sempre); checagem nova em tools/qa/multi.js --so-sala.
 - Arquivos principais: tools/patches/v30.14-roupa-no-vestiario.js; noir/provador.js, noir/guarda-roupa.js (CORPO, meu, confere), noir/manequim.js (perto, PERTO), noir/menus.js; QA tools/qa/roupa-vestiario.js <saida> [--celular] [--pequeno]; prints production/qa/evidence/roupa-vestiario-v30.14/
 - SQL: nenhum
 - Versão: QZ_VERSION 30.14, CACHE qz-v30.14 (30.13 é o PR #148)
 - Pendências / cuidados: a marca `noirRoupaConta` no aparelho agora começa com "2"; sem o "2" é de antes desta versão e é convertida uma vez. O perfil visto por outro jogador (fora da sala) mostra a roupa com o corpo da conta, não o de MEU PERSONAGEM (já era assim: o servidor não guarda esse corpo no perfil). Não testado em celular de verdade nem em dois aparelhos.
+
+### v30.13 — 2026-12-25 — o HUD da partida não fica mais por cima do menu
+- Quem: dono (thread "Corrigir HUD presa no menu"), que mandou o print
+- Status: NO AR (PR #148, 25/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** Ao sair da partida, a foto, a vida, a grana, a onda e as armas continuavam desenhadas por cima do menu. Agora somem na hora, saindo pela pausa, depois de cair ou no fim da partida, e voltam na partida seguinte.
+- Causa: quem liga e desliga o HUD (classe `noir` do body) é PONTE.nativa(), que só era chamada ao desenhar a partida; no menu nada é desenhado. Já era assim antes da v30.11.
+- Online: nada vai pela rede. A volta para a sala também ficou limpa para os dois (checagem nova em tools/qa/multi.js --so-sala).
+- Arquivos principais: tools/patches/v30.13-hud-menu.js; QA tools/qa/hud-menu.js <saida> [--celular]; prints production/qa/evidence/hud-menu-v30.13/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.13, CACHE qz-v30.13
+- Pendências / cuidados: a classe `noir` no body quer dizer "partida na tela". Não testado em iPhone de verdade. tools/qa/multi.js segue com os 2 erros de página ("reading 'items'") que já existem na main.
 
 ### v30.12 — 2026-12-25 — skins de arma animadas maiores no ARMÁRIO e na mão
 - Quem: dono (thread "Criar 20 skins para cada arma"); ele viu no iPhone que estavam pequenininhas
