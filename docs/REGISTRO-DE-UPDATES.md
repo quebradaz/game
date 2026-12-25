@@ -27,7 +27,7 @@
 
 ### v30.18 — 2026-12-25 — rádio com as missões e mapa interativo no lugar do Okia
 - Quem: dono (thread "Criar rádio de missões e mapa"), que pediu para esquecer o Nokia e ver as missões no rádio pelo qual os personagens falam com o protagonista
-- Status: ABERTO (PR #NNN, branch claude/project-thread-a23kgn)
+- Status: ABERTO (PR #156, branch claude/project-thread-a23kgn)
 - O que mudou: **vale para todos os jogadores.** O celular antigo (Okia) saiu. No lugar: 1) RÁDIO: o walkie-talkie com o rosto de quem pediu a missão, o que fazer agora, a lista do capítulo e os desafios com o prêmio. 2) MAPA: a fase inteira com o cenário de verdade, para arrastar, dar zoom (pinça, roda, + e -) e tocar nas coisas: loja, portas com preço, bebidas, armas, geladeira, upgrade, janelas, zumbis e parceiros. Tocar em um tipo leva ao mais perto; MARCAR faz a seta da partida levar até lá, e a marca some ao chegar. 3) CONVERSAS: as últimas 40 falas, com OUVIR quando há voz gravada. 4) FICHA: números da partida e bebidas.
 - Como abre: M no PC, botão RÁDIO no celular, touchpad no controle (VIEW segurado no Xbox). No celular o papel da missão no canto encolhe depois de lido.
 - Online: a marca aparece para os parceiros no mapa e no cenário, com aviso; o jogo segue com o rádio aberto (a vida fica à vista) e ele fecha se a pessoa cair. O botão das frases rápidas, que se chamava RÁDIO, agora é FRASES. Quem estiver em versão antiga não vê a marca.
