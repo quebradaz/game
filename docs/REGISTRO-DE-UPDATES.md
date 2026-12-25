@@ -27,7 +27,7 @@
 
 ### v30.10 — 2026-12-25 — criador de mapas refeito no visual novo
 - Quem: dono (thread "Refazer criador de mapas no visual novo"); a arte das peças é do amigo (Diego, PR #125 e v30.02)
-- Status: ABERTO (PR #NUM, branch claude/project-thread-jcdcp1)
+- Status: ABERTO (PR #144, branch claude/project-thread-jcdcp1)
 - O que mudou (só para quem tem acesso ao criador): 1) A tela do criador, o VER NO JOGO e a partida são desenhados pelo mesmo motor do jogo novo: o que se vê montando é o que se joga. 2) 413 peças que já existiam ganharam a arte nova e entraram 178 novas (prédios, rua, casa, bar, abrigo, metrô, grades, mato, marcas e pixos), fora paredes, blocos e pisos soltos. As antigas sem arte nova saíram da lista de escolher. 3) **Ambientes internos:** sala, quarto, cozinha, oficina, mercado, boteco, igreja, barbearia e outros cômodos prontos, com altura do teto, forro e luz próprios; e casa de rua com porta que abre, onde o jogador entra. 4) COPIAR MAPA DA CAMPANHA traz os 7 mapas do jogo novo com tudo solto. 5) Por cômodo: fundo e céu novos, distância da câmera, claridade, água e reflexo no chão. 6) Chefes do jogo novo para escolher: Seu Ademir, Moacir, Toninho, Observador, Capitão Brito, O Afogado, Rei Momo, Agente 000 e Guará-01.
 - **Mapa já guardado continua abrindo**, com a arte nova nas mesmas peças; o que não tem arte nova aparece com o desenho antigo.
 - Os 7 mapas da campanha não mudam para quem joga.
