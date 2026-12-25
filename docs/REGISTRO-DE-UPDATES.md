@@ -27,7 +27,7 @@
 
 ### v30.03 — 2026-12-24 — 20 skins novas que servem em todas as armas, com kits
 - Quem: dono (thread "Criar 20 skins para cada arma")
-- Status: ABERTO (PR #NN, branch claude/project-thread-px4j1a), esperando ok do dono e o SQL
+- Status: ABERTO (PR #137, branch claude/project-thread-px4j1a), esperando ok do dono e o SQL
 - O que mudou: **para todos os jogadores:** 1) 20 skins novas, cada uma em todas as 40 armas (VAI FALAR COM DEUS e ROJÃO 12 TIROS entram no ARMÁRIO pela primeira vez). Comuns: CALÇADÃO, AZULEJO, XADREZ DE BOTECO, TIJOLINHO, CAIXOTE DE FEIRA, REMENDO. Raras: ONÇA-PINTADA, COBRA-CORAL, PLACA-MÃE, TEIA, TROVOADA, ESCAMA DE DRAGÃO, VACA LOUCA, CARTA MARCADA. Lendárias: LABAREDA, CAVEIRA DE OURO, GALÁXIA, LAVA, CRISTAL, LETREIRO DE NEON. 2) Preço igual ao das outras: 300, 600 e 1.200 moedas. Kit de cada skin por classe, com 20% de desconto. 3) Botão USAR EM TODAS AS ARMAS no ARMÁRIO (e PADRÃO EM TODAS).
 - Peso: nenhuma imagem nova. A skin é desenho calculado na hora de aparecer. ARM.tem parou de montar uma lista de mil itens várias vezes por quadro (pesava para quem tem muita skin).
 - Online: o parceiro vê a skin nas 40 armas (mensagem "wsk" de sempre); checagem nova em tools/qa/multi.js. Parceiro em versão antiga vê a arma padrão.
