@@ -43,6 +43,7 @@ module.exports = ({ rep, corte, ler }) => {
   rep('const f = o.k === "obj" ? MAPA.figObj(o).c : miniItem({ k: o.k, t: o.t }), [c, x] = mkCanvas(34, 26), k = Math.min(1, 32 / f.width, 24 / f.height)', 'const f = o.k === "obj" ? miniItem(o) : miniItem({ k: o.k, t: o.t }), [c, x] = mkCanvas(68, 52), k = Math.min(2, 64 / f.width, 48 / f.height)');
   rep("x.translate(17, 13); if (o.vira) x.scale(-1, 1);", "x.translate(34, 26); c.style.width = \"34px\"; c.style.height = \"26px\"; if (o.vira) x.scale(-1, 1);");
   // abrir, ver no jogo
+  rep("try { E.mm = MAPA.compila(E.j, 1); }", "try { E.mm = semSorte(MAPA.compila(E.j, 1)); }");
   rep("refaz(); pinta(); verSala(E.sala, 1);\n    E.pend", "refaz(); pinta(); verSala(E.sala, 1);\n    CRIA.prepara(E.j).then(() => { sujo = 1; });\n    E.pend");
   troca('    diz("Montando a visão do jogo...");', "  }\n\n  // ---------------------------------------------------------------- abrir e fechar", '    E.jogo = 1; E.mao = null; E.sel = null;\n    diz("Assim fica na partida, com a luz de cada cômodo. Toque de novo em VER NO JOGO para voltar a editar.");\n    pinta(1);\n');
   troca("    // a arte dos móveis termina de carregar depois", "  }\n  function fecha() {", "");

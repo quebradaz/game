@@ -139,9 +139,24 @@ window.CRIA = (() => {
   const FUNDO_DE = { favela: ["morros", "morro", "casas"], praca: ["skyline", "centro", "arvores"], cidade: ["skyline", "centro", "sobrados"], quintal: ["nada", "morro", "bananal"], quadra: ["morros", "morro", "casas"], baile: ["favelona", "morro", "baile"], mata: ["agulhas", "mata", "arvores"], baia: ["pao", "orla", "palmeiras"], predios: ["skyline", "predios", "arvores"], lapa: ["skyline", "arcos", "sobrados"], arcos: ["skyline", "arcos", "arvores"] };
   const PLANO = [["longe", -1430, 2.6, -330, [.4, .5, .62, .01]], ["meio", -900, 2, -230, null], ["perto", -620, 1.5, -190, null]], EST_F = { b: [.8, .84, .8], c: [1.15, .78, .6], d: [.8, 1.1, .7] };
   const fundoDe = (s) => { if (s.fd) return s.fd; const q = FUNDO_DE[s.fundo] || FUNDO_DE.favela; return { longe: q[0], meio: q[1], perto: q[2] }; };
+  /** Céu escolhido pelo autor, no traço do jogo novo: quatro faixas de cor e nuvem quebrada em pontos. Devolve o nome da textura ("" = o do jogo). */
+  function ceu(m) {
+    const c = m.criador.ceu, per = m.criador.periodo, P = F(); if (!c || !P || !FUNDO.CORES_CEU[c]) return ""; const k = "cz_" + c + per; if (P.tex["ceu_" + k]) return k;
+    const g = (FUNDO.CORES_CEU[c][per] || FUNDO.CORES_CEU[c].noite).map((v) => { const q = hex(v), l = lum(...q); return q.map((a) => Math.round((l + (a - l) * .72) * .84)); }), cl2 = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), clara = per === "noite" ? [120, 124, 150] : [250, 236, 214], cheio = /nublado|queimada|contaminado/.test(c);
+    P.ceu(k, { g, n: [cl2(g[3], clara, cheio ? .12 : .34), cl2(g[2], clara, .1), cl2(g[1], [20, 20, 30], .25)], s: c === "eclipse" ? [8, 6, 12] : cl2(g[3], [255, 246, 220], .75), x: { poente: 660, amanhecer: 240, eclipse: 560 }[c] || 420, y: { poente: 196, amanhecer: 200, eclipse: 110 }[c] || 70, r: c === "eclipse" ? 24 : cheio || per === "noite" && !/poente|amanhecer/.test(c) ? 0 : 17 }); return k;
+  }
+  /** Peças soltas do fundo (prédio, igreja, balão): cada uma no plano que o autor escolheu, do tamanho em que aparece na tela com a câmera no meio do cômodo. */
+  const SOLTOF = new Map();
+  function soltasDoFundo(P, s, W, f) {
+    for (const i of f.itens || []) { const D = FUNDO.I[i.t]; if (!D) continue; const z = [-1420, -890, -610][i.n], e = (1100 - z) / 1100, k = i.k || 1, w = Math.ceil(D.w * k) + 20, h = Math.ceil(D.h * k) + 10, ch = [i.t, k, i.s, i.n, i.vira ? 1 : 0, F_per()].join("|"); let nm = SOLTOF.get(ch);
+      if (!nm || !P.tex[nm]) { const [c, x] = folha(w, h); try { FUNDO.desenhaPeca(x, i, F_per(), w / 2, h - 4); } catch (er) { console.warn("fundo", i.t, er); } nm = "fs" + ++nT; P.tex[nm] = MOTOR.textura(gasto({ c, w, h })); SOLTOF.set(ch, nm); if (SOLTOF.size > 80) { const k0 = SOLTOF.keys().next().value; MOTOR.gl.deleteTexture(P.tex[SOLTOF.get(k0)].t); delete P.tex[SOLTOF.get(k0)]; SOLTOF.delete(k0); } }
+      const X = P.X + W / 2 + i.x * K * e, Y = 190 + ((G - i.y - 4) * K - 190) * e, lw = w * K * e, lh = h * K * e; if (P.ve(X - lw / 2, lw, z)) P.L.push(P.plano(P.tex[nm], X - lw / 2, Y, z, { w: lw, h: lh, p: { cor: i.n === 0 ? [.5, .56, .66, .012] : [.62, .66, .72, .012] } })); }
+  }
+  const F_per = () => PONTE.F.estado.per || "noite";
   function fundos(P, s) {
     const f = fundoDe(s), nev = f.nevoa == null ? 30 : f.nevoa;
     PLANO.forEach(([k, z, e, y, cor], n) => { const v = f[k]; if (!v || v === "nada") return; const nm = "f_" + k + "_" + v; if (!P.tex[nm]) { const im = avulsa("noir/pecas/fundos/" + k + "_" + v + "-dia.png"); if (!im) return; P.tex[nm] = MOTOR.textura(im); } let c = (cor || (n === 1 ? P.LONGE : P.NOITE)).slice(); const kn = 1 + (nev - 30) / 100 * [.9, .6, .2][n]; c = [c[0] * kn, c[1] * kn, c[2] * kn, Math.max(0, c[3] + (nev - 30) / 100 * .02)]; if (f.cor) { const q = cor3(f.cor), g = (f.forca || 25) / 100; for (let a = 0; a < 3; a++) c[a] = c[a] * (1 - g) + c[a] * q[a] * 2.2 * g; } const E = EST_F[f.est]; if (E) for (let a = 0; a < 3; a++) c[a] *= E[a]; P.faixa(k + "_" + v, z, e, y + (f.dy ? f.dy[n] * K : 0), c); });
+    soltasDoFundo(P, s, P.W, f);
     if (f.est === "c") P.luz(P.W / 2, 90, -500, 900, [1, .4, .12], 2.4 * P.tre(7, .2), { limpo: 1 });
   }
   function rua(P, s, a, W, vaos, r) {
@@ -283,5 +298,5 @@ window.CRIA = (() => {
     if (o.k === "arma") { const e = PONTE.caixaArma(o.t || "rifle", ""); return e && e.t.fonte; } if (o.k === "frente") { const D = O[FRENTE[o.t]]; return D ? MAPA.figNu(MAPA.limpaItem({ k: "obj", t: D.id, x: 100 }, 400)).c : null; }
     if (o.k === "saida") { const v = VAO_DE[o.t]; return v || !CORRE[o.t] && o.t !== "hole" ? B["vao_" + (v || "buraco")] || null : null; } return null;
   }
-  return { mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
+  return { ceu, mini, caixa, prof, pfDe, zDe, gasto, ID, K, ar, saidasDe, vaoDe, fig, estica, def, vao, prepara, mh, velha, aviso, FRENTE, ABAS, chaoTex, paredeTex, get versao() { return versao; }, arte, gasto, conteudo, IMG };
 })();

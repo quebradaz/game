@@ -16,9 +16,9 @@
     const ch = JSON.stringify([s, v]);
     if (FOTOS.has(ch)) return FOTOS.get(ch);
     const p = (async () => {
-      const j = MAPA.limpa({ qzmapa: 2, visual: "adega", periodo: "noite", salas: [s] });
+      const j = MAPA.limpa({ qzmapa: 2, visual: "adega", periodo: v.periodo || "noite", ceu: v.ceu || "", salas: [s] });
       await CRIA.prepara(j);
-      const m = MAPA.compila(j, 1), alto = v.alto || 300, mh = K3 * alto / 2, w = Math.min(v.w || 480, m.w), q = PONTE.vista(m, { x: v.x == null ? Math.min(m.w, w) / 2 : v.x, mh, y: OLHO, sh: 1 + OLHO / mh - 2 * (v.pe || 0.86), w: Math.round(w * 128 / alto), h: 128, claro: v.claro, sala: 0, t: 2.4, dyn: dinamicos(m) }), [c, x] = mkCanvas(q.width, q.height);
+      const m = semSorte(MAPA.compila(j, 1)), alto = v.alto || 300, mh = K3 * alto / 2, w = Math.min(v.w || 480, s.w), q = PONTE.vista(m, { x: m.rooms[0].x0 + (v.x == null ? w / 2 : v.x), mh, y: OLHO, sh: 1 + OLHO / mh - 2 * (v.pe || 0.86), w: Math.round(w * 128 / alto), h: 128, claro: v.claro, sala: 0, t: 2.4, dyn: dinamicos(m) }), [c, x] = mkCanvas(q.width, q.height);
       x.drawImage(q, 0, 0);
       return c;
     })();

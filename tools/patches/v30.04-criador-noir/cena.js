@@ -25,3 +25,5 @@
   }
   /** Tem coisa que se mexe na tela? Aí ela é desenhada de novo sozinha. */
   const viva = (m) => { const a = E.cam.x, b = a + W / E.cam.z; return m.rooms.some((r, i) => r.x1 > a && r.x0 < b && E.j.salas[i].itens.some((o) => o.anim || o.k === "obj" && O[o.t].vivo || (E.luz || E.jogo) && o.k === "luz" && (LZ.TIPOS[o.t].anda || /^(vela|lampiao|fogo|tv)$/.test(o.t)))); };
+  /** Na tela do criador só aparece o que o autor pôs: a geladeira e a mesa que o jogo sorteia a cada partida ficam fora. */
+  function semSorte(m) { if (!m.boxFixo && m.box) m.box = Object.assign({}, m.box, { x: -9e4 }); if (!m.mesaFixo && m.mesa) m.mesa = Object.assign({}, m.mesa, { x: -9e4 }); return m; }
