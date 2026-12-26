@@ -1,0 +1,4 @@
+FALHOU chefe preso na parede aparece do lado dos jogadores, nos dois aparelhos (parede 1247, chefe 1290,1290)
+FALHOU sem erro de página
+FALHOU sem erro de página
+3 FALHAS

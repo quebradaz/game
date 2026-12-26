@@ -1,0 +1,11 @@
+recebem toque: gameWrap > game | touch > zoneL | qzPer > qzPer | touch > tqAcao | touch > bJump | qzPer > IMG | qzPer > perRolo | nh > nhDica | a2hs > a2hs | a2hs > B | a2hs > SPAN | a2hs > I | touch > bDodge | touch > [object SVGAnimatedString] | touch > bKick | touch > zoneR | touch > tqPula | touch > tqMapa | touch > bSwap | touch > bReload | touch > bMelee | touch > tqPausa | a2hs > BUTTON
+ok controles respondem depois de 24 de 24 levas de toques, até a onda 8
+ok nenhum toque da partida sobra para o navegador {} (o Chromium não deixou segurar 38)
+ok botão que some com o dedo em cima não deixa nada apertado
+ok PAUSA vale uma vez
+ok PAUSA vale uma vez, com o polegar no direcional
+ok RÁDIO abre com um toque
+ok CONTINUAR do menu de pausa funciona no toque
+ok AJUSTES diz como estavam os toques: Travadinhas na última partida em que houve: 2, a maior de 1,2 s, QUADRA DO MORRO, onda 0 (v30.22, nível 2).  Toques na última saída da partida: o último foi 0 s antes, 197 começos, 197 fins, 0 cortados, 0 na tela, em cima do direcional: zoneL, QUADRA DO MORRO, onda 8.
+ok sem erro de página 
+TUDO CERTO
