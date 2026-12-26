@@ -27,7 +27,7 @@
 
 ### v30.25 — 2026-12-26 — tela de CONTINUAR A HISTÓRIA no fim do capítulo, e a história rende mais XP e XP do passe
 - Quem: dono (thread "Criar tela de continuar na história")
-- Status: ABERTO (PR #NNN, branch claude/project-thread-z9ojh5), esperando ok do dono
+- Status: ABERTO (PR #160, branch claude/project-thread-z9ojh5), esperando ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) Venceu o capítulo: depois de ITENS RECEBIDOS vem uma tela com o que a pessoa ganhou, quanto veio do bônus da história, a arte e a sinopse do próximo capítulo, e CONTINUAR A HISTÓRIA (ou VER RELATÓRIO, ou MENU). 2) CONTINUAR do menu também aparece para quem parou entre dois capítulos (antes só com checkpoint guardado). 3) A campanha rende 25% a mais de XP de nível e de XP do passe em toda partida, e o capítulo completo dá mais 250 XP e 100 XP do passe. Moedas não mudam. Exemplo com onda 15, 470 zumbis e 2 chefes: infinito 1.615 XP e 434 do passe; capítulo completo 2.269 e 643.
 - Corrigido junto: cair e voltar do checkpoint abria outra partida no servidor, com o tempo zerado; a anterior ficava abandonada e vencer logo depois podia ser recusado ("rapido demais"), sem prêmio nenhum. Agora é a mesma partida, com o tempo dela. O relatório também prometia "+400 moedas" por capítulo, que o servidor nunca pagou: o texto saiu.
 - Online: a tela e o bônus valem para todos. O anfitrião toca em CONTINUAR A HISTÓRIA e a sala vai para o próximo capítulo; o convidado toca em CONTINUAR COM A TROPA, volta para a sala e fica pronto sozinho. Checagens em tools/qa/continuar-multi.js.
