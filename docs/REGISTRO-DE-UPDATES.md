@@ -27,7 +27,7 @@
 
 ### 2026-12-26 — a página de apresentação passa para o endereço principal, quebradaz.github.io (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir"), que pediu a página na raiz, antes do /game
-- Status: NO AR (PR #NNN, 26/12), pedido do dono
+- Status: NO AR (PR #157, 26/12), pedido do dono
 - O que mudou: **nada no jogo.** https://quebradaz.github.io/ mostra a página noir no lugar do site antigo de novembro, e /game/site/ leva para lá. Ranking e Minha conta (entrar com o Google, estatísticas, foto no ranking, excluir a conta) foram refeitos no visual novo em https://quebradaz.github.io/conta.html. O endereço antigo quebradaz.github.io/#conta, usado na ficha da Play Store para excluir conta, continua valendo.
 - Saíram da página: novidades das versões 26 a 28, vídeos e guia antigos. imprensa.html e os vídeos dela continuam no ar, ainda com o visual antigo.
 - Arquivos principais: site/ (novos conta.html, conta.css, conta.js); tools/site/publica.js; QA tools/qa/site.js <saida> [--so=conta]; prints production/qa/evidence/site-noir/
