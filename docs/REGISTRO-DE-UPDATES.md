@@ -25,6 +25,16 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.23 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
+- Quem: dono (thread "Remover menu antigo e arquivos velhos"), que viu isso no iPhone na noite de 25/12, com três versões publicadas em 16 minutos
+- Status: ABERTO (PR #159, branch claude/project-thread-emsf2o)
+- O que mudou: **vale para todos os jogadores.** O `index.html` é a base e quem veste menu, HUD e telas são os 87 arquivos de noir/. Se um atrasava, faltava ou vinha de outra versão, aparecia a base sem roupa, que é o "menu antigo". Agora: 1) uma capa nova, no visual do jogo, com barra de carregamento, fica até tudo chegar; 2) faltou arquivo, ou a página é velha e os arquivos são novos: abre de novo sozinho, até 5 vezes, e só então mostra o aviso com TENTAR DE NOVO; 3) cada página recebe só os arquivos da versão dela, conferidos pelo conteúdo; 4) internet lenta ou caída logo depois de atualizar abre a versão anterior inteira, até a nova terminar de baixar; 5) o aviso "Versão nova" ganhou o visual do jogo.
+- Online: nada vai pela rede.
+- Arquivos principais: tools/patches/v30.23-arranque.js + pasta (window.ARRANQUE); noir/offline-sw.js, noir/offline.js; noir/versao.js (gerado por tools/noir/monta.js); QA tools/qa/atualiza.js <saida> [--celular] [--so=antiga,nova,mistura,falta,lento]; prints production/qa/evidence/atualizar-v30.23/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.23, CACHE qz-v30.23 (a 30.22 é o PR #158, dos toques; se ela sair depois, renumerar)
+- Pendências / cuidados: **não testado em iPhone de verdade.** O que se viu no iPhone foi reproduzido no Chromium tirando ou atrasando um arquivo de noir/; qual deles falhou lá não dá para saber. Na primeira passagem da versão antiga para esta, quem controla ainda é o service worker antigo; a capa já protege. Script novo de noir/ entra com `?v=` no index.html, como os outros, e já fica protegido. O caso "velho" do tools/qa/offline.js acusa diferença em `coins` (500 vira 900): acontece igual na v30.21, uma vez só.
+
 ### 2026-12-26 — a página de apresentação passa para o endereço principal, quebradaz.github.io (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir"), que pediu a página na raiz, antes do /game
 - Status: NO AR (PR #157, 26/12), pedido do dono
