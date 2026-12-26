@@ -27,7 +27,7 @@
 
 ### v30.23 — 2026-12-26 — presentes de Natal: gorro, skin PAPEL DE PRESENTE e ROJÃO 12 TIROS na loja
 - Quem: dono (thread "Criar presentes de Natal do jogo")
-- Status: NO AR (PR #NUM, 26/12), pedido do dono
+- Status: NO AR (PR #159, 26/12), pedido do dono
 - O que mudou: **vale para todos os jogadores.** 1) Quem entrar na conta até 30/12 vê um pop-up no menu e resgata dois presentes: o GORRO DE NATAL (peça nova, que balança) e a skin PAPEL DE PRESENTE, animada, nas 40 armas. No mesmo pop-up dá para vestir o gorro e usar a skin em todas as armas. Fechou sem pegar: aparece de novo na próxima vez que abrir o jogo, e o ARMÁRIO tem RESGATAR. 2) O ROJÃO 12 TIROS, que só saía na geladeira, fica à venda na LOJA DA QUEBRADA > ESPECIAIS por R$ 6.000 (dinheiro da partida) até 1º de janeiro. Depois volta a sair só na geladeira.
 - Os dois presentes não se vendem: quem não pegar a tempo não vê mais. O "Gorro do Papai Noel" antigo, de 500 moedas, continua na LOJA.
 - Online: o parceiro vê o gorro (mensagem "lk"), a skin nas 40 armas ("wsk") e o rojão; nada novo vai pela rede. Checagens novas em tools/qa/multi.js --so-sala.
