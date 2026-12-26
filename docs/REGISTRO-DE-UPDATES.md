@@ -25,6 +25,26 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.27 — 2026-12-26 — saiu o menu antigo que ficava escondido e a loja de Z-Coin ganhou o visual do jogo
+- Quem: dono (thread "Remover menu antigo e arquivos velhos")
+- Status: NO AR (PR #161, 26/12, junto com a v30.26), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** 1) O código do menu antigo, das telas antigas de campanha e de fases e do estúdio de roupa antigo saiu do jogo: ninguém chegava mais nele, e era o que aparecia "bugado" quando faltava arquivo. 2) Visual novo no que ainda tinha cara antiga: pacotes de Z-Coin, MINHAS COMPRAS, LIMITE DE GASTO, aviso de pagamento, lista de bebidas da partida e editor da HUD. No celular o pacote de Z-Coin aparece inteiro com o preço. 3) HABILIDADES: a letra de MELHORAR dá para ler quando falta chip; saiu o CANCELAR, que não cancelava nada. 4) No computador saiu o botão de editar a HUD: ele mexia na HUD antiga, que não aparece mais. No celular continua.
+- Preços, compras, limite e conta não mudam. Online: nada vai pela rede.
+- Arquivos principais: tools/patches/v30.27-menu-antigo.js + pasta; noir/menus.css; tools/noir/css-morto.js (tira do CSS classe que ninguém usa) e tools/noir/css-coberto.js; prints production/qa/evidence/limpeza-v30.27/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.27, CACHE qz-v30.27
+- Pendências / cuidados: LOOK.open agora é só HABILIDADES: LOOK.open("title"). STUDIO guarda só o catálogo de peças e o painel da LOJA DO DIA; quem desenha roupa é ESTROUPA. Apagados: media/estudio, media/campanha/sampa.png, dois arquivos de media/a e tools/qa/sampa-em-breve.js (o cartão SAMPA APAGÃO de hoje é de noir/menus.js). tools/qa/monitores.js não fechava o estúdio de roupa e fotografava as telas seguintes atrás dele: corrigido. Já falhavam antes desta versão: tools/qa/adega.js (o mapa da Adega hoje é outro), tools/qa/historia.js (quadrinho antigo), "levantar o parceiro" no celular em tools/qa/coop-bots.js e as 4 falhas conhecidas do tools/qa/multi.js. Não testado em iPhone de verdade.
+
+### v30.26 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
+- Quem: dono (thread "Remover menu antigo e arquivos velhos"), que viu isso no iPhone na noite de 25/12, com três versões publicadas em 16 minutos
+- Status: NO AR (PR #161, 26/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** O `index.html` é a base e quem veste menu, HUD e telas são os 87 arquivos de noir/. Se um atrasava, faltava ou vinha de outra versão, aparecia a base sem roupa, que é o "menu antigo". Agora: 1) uma capa nova, no visual do jogo, com barra de carregamento, fica até tudo chegar; 2) faltou arquivo, ou a página é velha e os arquivos são novos: abre de novo sozinho, até 5 vezes, e só então mostra o aviso com TENTAR DE NOVO; 3) cada página recebe só os arquivos da versão dela, conferidos pelo conteúdo; 4) internet lenta ou caída logo depois de atualizar abre a versão anterior inteira, até a nova terminar de baixar; 5) o aviso "Versão nova" ganhou o visual do jogo; 6) abrir o jogo bem na hora em que a versão nova terminava de se instalar podia deixar a página parada (repetido no teste): agora o service worker novo espera o jogo fechar.
+- Online: nada vai pela rede.
+- Arquivos principais: tools/patches/v30.26-arranque.js + pasta (window.ARRANQUE); noir/offline-sw.js, noir/offline.js; noir/versao.js (gerado por tools/noir/monta.js); QA tools/qa/atualiza.js <saida> [--celular] [--so=antiga,nova,mistura,falta,lento]; prints production/qa/evidence/atualizar-v30.26/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.26, CACHE qz-v30.26 (a 30.25 é o PR #160, ainda aberto)
+- Pendências / cuidados: **não testado em iPhone de verdade.** O que se viu no iPhone foi reproduzido no Chromium tirando ou atrasando um arquivo de noir/; qual deles falhou lá não dá para saber. O service worker só toma o lugar na hora (skipWaiting) se o de antes for de versão anterior à 30.26: não voltar a trocar com o jogo aberto. Na primeira passagem da versão antiga para esta, quem controla ainda é o service worker antigo; a capa já protege. Script novo de noir/ entra com `?v=` no index.html, como os outros, e já fica protegido. O caso "velho" do tools/qa/offline.js acusa diferença em `coins` (500 vira 900): acontece igual na v30.21, uma vez só.
+
 ### v30.24 — 2026-12-26 — no iPhone, os toques da partida ficam só com o jogo
 - Quem: dono (thread "Corrigir travamentos do jogo"), que relatou: o jogo segue rodando, nenhum botão responde, e só volta ao puxar a barra de notificações ou bloquear a tela
 - Status: NO AR (PR #158, 26/12), publicado com ok do dono

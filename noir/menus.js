@@ -21,7 +21,7 @@ window.NMENU = (() => {
   { const E = $("qmEntry"); if (E) { E.style.backgroundImage = "url(noir/cenas/p01_morro.webp)"; E.append(el("div", "nmMarca", "Quebrada Z")); } }
 
   // ---------- menu principal ----------
-  const T = $("title"), M = T.querySelector(".tMenu"), R = T.querySelector(".tRow"); document.body.classList.remove("qm"); document.body.classList.add("nmOn");
+  const T = $("title"), M = T.querySelector(".tMenu"), R = T.querySelector(".tRow"); document.body.classList.add("nmOn");
   T.prepend(el("div", "nmMarca", "Quebrada Z<small>Hell de Janeiro</small>"));
   const lado = el("div", "nmLado"); T.append(lado); for (const s of [".tMarcus", ".tChips", ".qmTopR"]) { const e = T.querySelector(s); if (e) lado.append(e); }
   const pe = el("div", "nmPe", "<p></p><div class='nmDia'></div>"); T.append(pe);
@@ -61,7 +61,7 @@ window.NMENU = (() => {
 
   // ---------- liga ----------
   const show0 = UI.show.bind(UI); let ir = 0;
-  UI.show = (id) => { if (id === "campaign" || id === "select" && !ir) { ir = 1; try { capitulos(); } finally { ir = 0; } return; } show0(id); confere(); };
+  UI.show = (id) => { if (id === "select" && !ir) { ir = 1; try { capitulos(); } finally { ir = 0; } return; } show0(id); confere(); };
   $("bPlay").onclick = () => { try { SFX.init(); SFX.resume(); } catch (e) {} som(); capitulos(); };
   function confere() { vivo(); if (!T.classList.contains("hidden")) { const v = MAPS.filter((m, k) => k < 7 && unlocked(k)).pop() || MAPS[0]; fundo(v.id === "adega" ? "noir/cenas/p04_adega.webp" : CAPA(v.id)); const b = +($("tBest") || {}).textContent || 0; pe.firstChild.textContent = b ? "Recorde: onda " + b : ""; } }
   for (const e of document.querySelectorAll(".screen")) new MutationObserver(vivo).observe(e, { attributes: true, attributeFilter: ["class"] });

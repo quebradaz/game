@@ -19,7 +19,7 @@ const VPS = {
 };
 const only = process.argv[4] ? process.argv[4].split(',') : Object.keys(VPS);
 const T = (ms) => new Promise((r) => setTimeout(r, ms));
-const SCREENS = ['title', 'profile', 'settings', 'how', 'campaign', 'select', 'friendScr', 'rankScr', 'feedScr', 'mshop'];
+const SCREENS = ['title', 'profile', 'settings', 'how', 'select', 'friendScr', 'rankScr', 'feedScr', 'mshop'];
 const rep = {};
 (async () => {
   const b = await chromium.launch();
@@ -74,7 +74,7 @@ const rep = {};
     }, name);
     for (const s of SCREENS) {
       try {
-        await p.evaluate((s) => { if (s === 'campaign' && typeof buildCampaign === 'function') buildCampaign(); if (s === 'how' && typeof showHelp === 'function') return showHelp('title'); UI.show(s); }, s);
+        await p.evaluate((s) => { if (s === 'how' && typeof showHelp === 'function') return showHelp('title'); UI.show(s); }, s);
         await T(500);
         const c = await cutScan(s);
         if (c.length) R.cut[s] = c;
