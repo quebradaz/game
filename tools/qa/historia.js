@@ -24,7 +24,7 @@ fs.mkdirSync(OUT, { recursive: true });
   // 1. menu: a Adega abre na campanha, o infinito está trancado
   await p.evaluate(() => { curCamp = 0; buildSelect(); UI.show('select'); });
   await p.waitForTimeout(600); await foto('1-quebradas');
-  await p.evaluate(() => COOP.openMap(0, document.querySelector('#mapCards .card')));
+  await p.evaluate(() => COOP.openMap(0));
   await p.waitForTimeout(900); await foto('2-painel-campanha');
   const pn = await p.evaluate(() => ({ cap: document.querySelector('#hiModo [data-m=camp]').getAttribute('aria-checked'), inf: document.querySelector('#hiModo [data-m=inf]').disabled, sub: $('mzSub').textContent }));
   ok(pn.cap === 'true' && pn.inf && /CAPÍTULO 1/.test(pn.sub), 'painel: campanha escolhida, infinito trancado ' + JSON.stringify(pn));
@@ -150,7 +150,7 @@ fs.mkdirSync(OUT, { recursive: true });
   ok(await p.evaluate(() => S.mode === 'over'), 'gerador destruído encerra o capítulo');
 
   // 5. infinito
-  await p.evaluate(() => { try { LOOT.done(); } catch (e) {} toMenu(); curCamp = 0; buildSelect(); UI.show('select'); COOP.openMap(0, document.querySelector('#mapCards .card')); });
+  await p.evaluate(() => { try { LOOT.done(); } catch (e) {} toMenu(); curCamp = 0; buildSelect(); UI.show('select'); COOP.openMap(0); });
   await p.waitForTimeout(900);
   await p.evaluate(() => { document.querySelector('#hiModo [data-m=inf]').click(); document.querySelector('#hiModo [data-d=pesadelo]').click(); });
   await p.waitForTimeout(300); await foto('16-painel-infinito');

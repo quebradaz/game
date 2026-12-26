@@ -25,6 +25,16 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.27 — 2026-12-26 — saiu o menu antigo que ficava escondido e a loja de Z-Coin ganhou o visual do jogo
+- Quem: dono (thread "Remover menu antigo e arquivos velhos")
+- Status: ABERTO (mesma branch do PR #161; só publica depois da v30.26)
+- O que mudou: **vale para todos os jogadores.** 1) O código do menu antigo, das telas antigas de campanha e de fases e do estúdio de roupa antigo saiu do jogo: ninguém chegava mais nele, e era o que aparecia "bugado" quando faltava arquivo. 2) Visual novo no que ainda tinha cara antiga: pacotes de Z-Coin, MINHAS COMPRAS, LIMITE DE GASTO, aviso de pagamento, lista de bebidas da partida e editor da HUD. No celular o pacote de Z-Coin aparece inteiro com o preço. 3) HABILIDADES: a letra de MELHORAR dá para ler quando falta chip; saiu o CANCELAR, que não cancelava nada. 4) No computador saiu o botão de editar a HUD: ele mexia na HUD antiga, que não aparece mais. No celular continua.
+- Preços, compras, limite e conta não mudam. Online: nada vai pela rede.
+- Arquivos principais: tools/patches/v30.27-menu-antigo.js + pasta; noir/menus.css; tools/noir/css-morto.js (tira do CSS classe que ninguém usa) e tools/noir/css-coberto.js; prints production/qa/evidence/limpeza-v30.27/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.27, CACHE qz-v30.27
+- Pendências / cuidados: LOOK.open agora é só HABILIDADES: LOOK.open("title"). STUDIO guarda só o catálogo de peças e o painel da LOJA DO DIA; quem desenha roupa é ESTROUPA. Apagados: media/estudio, media/campanha/sampa.png, dois arquivos de media/a e tools/qa/sampa-em-breve.js (o cartão SAMPA APAGÃO de hoje é de noir/menus.js). tools/qa/monitores.js não fechava o estúdio de roupa e fotografava as telas seguintes atrás dele: corrigido. Já falhavam antes desta versão: tools/qa/adega.js (o mapa da Adega hoje é outro), tools/qa/historia.js (quadrinho antigo), "levantar o parceiro" no celular em tools/qa/coop-bots.js e as 4 falhas conhecidas do tools/qa/multi.js. Não testado em iPhone de verdade.
+
 ### v30.26 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
 - Quem: dono (thread "Remover menu antigo e arquivos velhos"), que viu isso no iPhone na noite de 25/12, com três versões publicadas em 16 minutos
 - Status: ABERTO (PR #161, branch claude/project-thread-emsf2o)
