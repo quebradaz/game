@@ -25,15 +25,26 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.23 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
+### v30.26 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
 - Quem: dono (thread "Remover menu antigo e arquivos velhos"), que viu isso no iPhone na noite de 25/12, com três versões publicadas em 16 minutos
-- Status: ABERTO (PR #159, branch claude/project-thread-emsf2o)
+- Status: ABERTO (PR #161, branch claude/project-thread-emsf2o)
 - O que mudou: **vale para todos os jogadores.** O `index.html` é a base e quem veste menu, HUD e telas são os 87 arquivos de noir/. Se um atrasava, faltava ou vinha de outra versão, aparecia a base sem roupa, que é o "menu antigo". Agora: 1) uma capa nova, no visual do jogo, com barra de carregamento, fica até tudo chegar; 2) faltou arquivo, ou a página é velha e os arquivos são novos: abre de novo sozinho, até 5 vezes, e só então mostra o aviso com TENTAR DE NOVO; 3) cada página recebe só os arquivos da versão dela, conferidos pelo conteúdo; 4) internet lenta ou caída logo depois de atualizar abre a versão anterior inteira, até a nova terminar de baixar; 5) o aviso "Versão nova" ganhou o visual do jogo.
 - Online: nada vai pela rede.
-- Arquivos principais: tools/patches/v30.23-arranque.js + pasta (window.ARRANQUE); noir/offline-sw.js, noir/offline.js; noir/versao.js (gerado por tools/noir/monta.js); QA tools/qa/atualiza.js <saida> [--celular] [--so=antiga,nova,mistura,falta,lento]; prints production/qa/evidence/atualizar-v30.23/
+- Arquivos principais: tools/patches/v30.26-arranque.js + pasta (window.ARRANQUE); noir/offline-sw.js, noir/offline.js; noir/versao.js (gerado por tools/noir/monta.js); QA tools/qa/atualiza.js <saida> [--celular] [--so=antiga,nova,mistura,falta,lento]; prints production/qa/evidence/atualizar-v30.26/
 - SQL: nenhum
-- Versão: QZ_VERSION 30.23, CACHE qz-v30.23 (a 30.22 é o PR #158, dos toques; se ela sair depois, renumerar)
+- Versão: QZ_VERSION 30.26, CACHE qz-v30.26 (a 30.22 é o PR #158 e a 30.25 é o PR #160, os dois abertos)
 - Pendências / cuidados: **não testado em iPhone de verdade.** O que se viu no iPhone foi reproduzido no Chromium tirando ou atrasando um arquivo de noir/; qual deles falhou lá não dá para saber. Na primeira passagem da versão antiga para esta, quem controla ainda é o service worker antigo; a capa já protege. Script novo de noir/ entra com `?v=` no index.html, como os outros, e já fica protegido. O caso "velho" do tools/qa/offline.js acusa diferença em `coins` (500 vira 900): acontece igual na v30.21, uma vez só.
+
+### v30.23 — 2026-12-26 — presentes de Natal: gorro, skin PAPEL DE PRESENTE e ROJÃO 12 TIROS na loja
+- Quem: dono (thread "Criar presentes de Natal do jogo")
+- Status: NO AR (PR #159, 26/12), pedido do dono
+- O que mudou: **vale para todos os jogadores.** 1) Quem entrar na conta até 30/12 vê um pop-up no menu e resgata dois presentes: o GORRO DE NATAL (peça nova, que balança) e a skin PAPEL DE PRESENTE, animada, nas 40 armas. No mesmo pop-up dá para vestir o gorro e usar a skin em todas as armas. Fechou sem pegar: aparece de novo na próxima vez que abrir o jogo, e o ARMÁRIO tem RESGATAR. 2) O ROJÃO 12 TIROS, que só saía na geladeira, fica à venda na LOJA DA QUEBRADA > ESPECIAIS por R$ 6.000 (dinheiro da partida) até 1º de janeiro. Depois volta a sair só na geladeira.
+- Os dois presentes não se vendem: quem não pegar a tempo não vê mais. O "Gorro do Papai Noel" antigo, de 500 moedas, continua na LOJA.
+- Online: o parceiro vê o gorro (mensagem "lk"), a skin nas 40 armas ("wsk") e o rojão; nada novo vai pela rede. Checagens novas em tools/qa/multi.js --so-sala.
+- Arquivos principais: tools/patches/v30.23-natal.js + tools/patches/v30.23-natal/ (natal.js = window.NATAL, skin.js, natal.css); tools/noir/roupas150/chapeus.py (`natal`); QA tools/qa/natal.js <saida> [--celular] [--tam=568x320] [--so=janela,armas,jogo] e tests/integration/natal/run.sh; prints production/qa/evidence/natal-v30.23/
+- SQL: supabase/migrations/v30_23_natal.sql — APLICADO em 2026-12-26 com ok do dono, antes de publicar (conferido: presente aberto até 30/12 23h59 de Brasília, RLS ligada, visitante sem login não executa nada)
+- Versão: QZ_VERSION 30.23, CACHE qz-v30.23 (a 30.22 é o PR #158, ainda aberto: se ele entrar depois, precisa virar 30.24 ou mais)
+- Pendências / cuidados: **a data do presente fica no servidor** (gift_events.ends_at, comandos no começo da migração); a do rojão, em CONFIG.natal.rojao (preco, fim, ate), porque o dono disse "1 de dezembro" e entendemos 1º de janeiro. Outro presente por data = linha nova em gift_events, mas o desenho do pop-up é o de Natal. `wsk_todas_presente` é uma marca só que vale em todas as armas (ARM.tem). Não testado em iPhone de verdade.
 
 ### 2026-12-26 — a página de apresentação passa para o endereço principal, quebradaz.github.io (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir"), que pediu a página na raiz, antes do /game

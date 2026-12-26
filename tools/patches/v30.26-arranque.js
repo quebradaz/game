@@ -1,8 +1,8 @@
-// v30.23: atualizar o jogo nunca mais mostra o menu e a HUD antigos.
-// A página só aparece com todos os arquivos de noir/ carregados e da mesma versão (ver v30.23-arranque/arranque.js).
+// v30.26: atualizar o jogo nunca mais mostra o menu e a HUD antigos.
+// A página só aparece com todos os arquivos de noir/ carregados e da mesma versão (ver v30.26-arranque/arranque.js).
 // Junto: noir/offline-sw.js (cada página recebe os arquivos da versão dela), noir/offline.js e tools/noir/monta.js.
-// Uso, na raiz: node tools/patches/v30.23-arranque.js index.html [versão]   e depois: node tools/noir/monta.js
-const fs = require("fs"), path = require("path"), alvo = process.argv[2] || "index.html", V = process.argv[3] || "30.23", D = path.join(__dirname, "v30.23-arranque");
+// Uso, na raiz: node tools/patches/v30.26-arranque.js index.html [versão]   e depois: node tools/noir/monta.js
+const fs = require("fs"), path = require("path"), alvo = process.argv[2] || "index.html", V = process.argv[3] || "30.26", D = path.join(__dirname, "v30.26-arranque");
 let s = fs.readFileSync(alvo, "utf8");
 const rep = (a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error("esperava 1, achei " + n + ": " + a.slice(0, 90)); s = s.replace(a, () => b); };
 const entre = (a, z, b) => { const i = s.indexOf(a), j = s.indexOf(z, i); if (i < 0 || j < 0 || s.indexOf(a, i + 1) >= 0) throw new Error("não achei " + a.slice(0, 60)); s = s.slice(0, i) + b + s.slice(j + z.length); };
