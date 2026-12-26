@@ -32,7 +32,8 @@ window.ROUPAS_NOVAS = {
     "nv-frutas": ["Turbante de frutas", 4, ["Pano", "Banana", "Folha", "Uva", "Laranja"], ""],
     "nv-varzea": ["Capacete do capitão da várzea", 4, ["Casco", "Listra", "Grade", "Emblema"], ""],
     "nv-sirene": ["Capacete sirene", 4, ["Casco", "Faixa", "Metal"], ""],
-    "nv-onca": ["Cabeça de onça-pintada", 4, ["Pelo", "Focinho", "Mancha", "Boca"], "c"]
+    "nv-onca": ["Cabeça de onça-pintada", 4, ["Pelo", "Focinho", "Mancha", "Boca"], "c"],
+    "nv-natal": ["Gorro de Natal da Quebrada", 2, ["Veludo", "Pelo", "Azevinho", "Guizo"], ""]
   },
   camiseta: {
     "nv-gola-v": ["Camiseta gola V", 0, ["Malha", "Gola"], ""],

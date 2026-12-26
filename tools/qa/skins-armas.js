@@ -15,7 +15,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok     ' : 'FALHOU ') + m)
   let p = await abre(); const foto = (n) => p.screenshot({ path: path.join(OUT, (CEL ? 'celular-' : 'pc-') + n + '.png') }), esp = (ms) => p.waitForTimeout(ms);
   if (faz('dados')) {
     const d = await p.evaluate(() => {
-      const L = ARM.pele.lista, A = ARM.pele.armas(), px = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data, falta = [], iguais = [], forma = [], K = ARM.meta.kits;
+      const L = ARM.pele.lista.filter((s) => s.id !== 'presente'), A = ARM.pele.armas(), px = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data, falta = [], iguais = [], forma = [], K = ARM.meta.kits; // o presente de Natal não se vende: tools/qa/natal.js
       const dif = (a, b) => { let n = 0, t = 0; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 40) { t++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) n++; } return n / t; };
       let t = performance.now(), n = 0;
       for (const a of A) { const pd = px(PONTE.G.ARMA[a].q[0]), v = L.map((s) => { const c = PINTURA.vista(a, s.id); n++; return c && px(c); }); L.forEach((s, i) => { if (!ARM.skins(a).some((x) => x.id === s.id && x.preco === (s.v ? 300 : [300, 600, 150][x.r]) && !!x.z === (x.r === 2))) falta.push(a + '.' + s.id); if (!s.v) for (let k = 3; k < pd.length; k += 4) if (pd[k] > 40 !== v[i][k] > 40) { forma.push(a + '.' + s.id); break; } if (dif(pd, v[i]) < .3) iguais.push(a + '.' + s.id + '=padrao'); for (let j = 0; j < i; j++) if (s.id !== L[j].id + '-viva' && L[j].id !== s.id + '-viva' && dif(v[i], v[j]) < .3) iguais.push(a + '.' + s.id + '=' + L[j].id); }); }

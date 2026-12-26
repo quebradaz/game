@@ -568,6 +568,13 @@ async function player(b, uid, size, mobile) {
     await A.evaluate(() => { for (const a of ARM.pele.armas()) { SAVE.d.wsk.push(ARM.item(a, 'dragao')); SAVE.d.weq[a] = 'dragao'; } ARM.aplicar(); }); await wait(2500);
     const v = await B.evaluate(async () => { if (!window.PONTE || !PONTE.pronto || !PONTE.G.B.sobeDado) return null; const G = PONTE.G.B, o = G.sobeDado; let k = 0; G.sobeDado = (...x) => { k++; return o(...x); }; S.player.x = S.bots[0].x + 60; await new Promise((r) => setTimeout(r, 4000)); G.sobeDado = o; return k; });
     ok(v === null || v > 2, 'skin animada do anfitrião se mexe na tela do convidado (' + v + ' trocas em 4 s)');
+    // v30.23: PAPEL DE PRESENTE com a marca única da conta vale nas 40 armas, e o ROJÃO comprado na loja aparece embrulhado na mão do outro
+    if (await A.evaluate(() => !!window.NATAL)) {
+      const c = await A.evaluate(() => { window.__arm = [S.player.ws.slice(), S.player.cur, S.player.cash]; SAVE.d.wsk = ['wsk_todas_presente']; for (const a of ARM.pele.armas()) SAVE.d.weq[a] = 'presente'; ARM.aplicar(); S.player.cash = 6000; const it = shopItems('special').find((x) => x.id === 'rojao'); return [it && shopBuy(it), S.player.cash, WEAP[S.player.ws[S.player.cur].id].name]; }); await wait(2500);
+      const n = await B.evaluate(() => { const n = ARM.net[0] || {}, b = S.bots[0]; return [ARM.pele.armas().filter((a) => n[a] === 'presente' && PINTURA.pintada(a, 'presente') !== PONTE.G.ARMA[a]).length, (b.ws[b.cur] || {}).id]; });
+      ok(c[0] && c[1] === 0 && n[0] === 40 && n[1] === 'rojao', 'presente de Natal e ROJÃO da loja: o convidado vê nas mãos do anfitrião ' + c + ' / ' + n);
+      await B.evaluate(() => { S.player.x = S.bots[0].x + 70; }); await wait(500); await B.screenshot({ path: path.join(OUT, 'natal-convidado.png') }); await A.evaluate(() => { [S.player.ws, S.player.cur, S.player.cash] = window.__arm; });
+    }
     await A.evaluate(() => { SAVE.d.weq = JSON.parse(window.__weq); ARM.aplicar(); }); await wait(1500);
   }
 
@@ -623,6 +630,7 @@ async function player(b, uid, size, mobile) {
     await B.click('#lbPers');
     await wait(500);
     await veste(B, 7, 'jaqueta_jeans', 2);
+    await B.evaluate(() => { if (LOOK.ITEMS.nv_chapeu_natal) { if (!SAVE.d.inv.includes('nv_chapeu_natal')) SAVE.d.inv.push('nv_chapeu_natal'); VST.ui.eq.head = 'nv_chapeu_natal'; } });
     lobbies[await A.evaluate(() => ONL.st.id)].members.forEach((m) => m.ready = true); // força o caso raro: começou com ele no vestiário
     await A.waitForFunction(() => !$('lbGo').disabled, null, { timeout: 5000 });
     await A.evaluate(() => { const iv = setInterval(() => { const q = document.querySelector('#hiHq .hqSkip'); if (q) { q.click(); clearInterval(iv); } }, 100); setTimeout(() => clearInterval(iv), 15000); });
@@ -632,6 +640,7 @@ async function player(b, uid, size, mobile) {
     const q = await A.evaluate(() => { const b = S.bots[0]; return [b.lk.sig]; });
     const meu = await B.evaluate(() => { const e = LOOK.eqItems(SAVE.d.eq, SAVE.d.look, SAVE.d.tint); return JSON.stringify([LOOK.rigLook(SAVE.d.look), e]); });
     ok(await B.evaluate(() => !VST.ui.on && SAVE.d.eq.chest === 'jaqueta_jeans') && /jaqueta_jeans/.test(q[0]) && q[0] === meu, 'partida começou com o convidado no PERSONAGEM: guarda, entra, e o anfitrião vê a roupa nova na 2ª partida');
+    const go = await A.evaluate(() => LOOK.ITEMS.nv_chapeu_natal && window.ROUPEIRO ? (S.bots[0].noVisual || {}).chapeu : 'nv-natal'); ok(go === 'nv-natal', 'v30.23: anfitrião vê o Gorro de Natal do convidado (' + go + ')');
     await A.evaluate(() => { S.player.x = S.bots[0].x + 50; });
     await wait(1200);
     for (const [p, n] of [[A, 'anfitriao'], [B, 'convidado']]) await p.screenshot({ path: path.join(OUT, 'segunda-partida-' + n + '.png') });

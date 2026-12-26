@@ -1,0 +1,26 @@
+/* ==== NATAL v30.23: janela do presente ==== */
+#natOv{position:fixed;inset:0;height:var(--tela);z-index:900;display:grid;place-items:center;overflow:hidden;background:#05060ae0;padding:max(6px,var(--sat)) max(10px,var(--sar)) max(6px,var(--sab)) max(10px,var(--sal));box-sizing:border-box}
+#natOv .natNeve i{position:absolute;top:-8px;width:var(--s);height:var(--s);background:#fff;opacity:.75;animation:natCai var(--t) linear var(--d) infinite}
+@keyframes natCai{to{transform:translate(34px,calc(var(--tela) + 16px))}}
+#natOv .natBox{--n:clamp(8px,min(1.5vw,2.5vh),22px);position:relative;width:min(calc(var(--n)*52),100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:var(--n);padding:calc(var(--n)*2.3) calc(var(--n)*2) calc(var(--n)*1.4);background:#0b0c11;border:1px solid #7a6334;box-shadow:0 24px 80px #000c;animation:natVem .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes natVem{from{transform:translateY(22px);opacity:0}}
+/* fita vermelha e dourada no alto, com o laço no meio */
+#natOv .natFita{position:absolute;left:-1px;right:-1px;top:-1px;height:calc(var(--n)*.9);background:linear-gradient(#f0ba38 0 0) 0 50%/100% 26% no-repeat,#b01c22}
+#natOv .natFita canvas{position:absolute;left:50%;top:50%;height:calc(var(--n)*2.6);translate:-50% -46%;image-rendering:pixelated}
+#natOv .natX{position:absolute;right:4px;top:calc(var(--n)*.9 + 2px);width:44px;height:44px;background:none;border:0;color:#a39c8c;font-size:18px;cursor:pointer}
+#natOv .natX:hover{color:#fff}
+#natOv .natT{text-align:center;padding:0 40px}
+#natOv .natT small{display:block;color:var(--ouro);font-size:max(12px,calc(var(--n)*.86));letter-spacing:.12em;text-transform:uppercase}
+#natOv h2{margin:.12em 0 0;color:var(--osso);font-weight:300;font-size:max(20px,calc(var(--n)*2.05));line-height:1.1;letter-spacing:.07em}
+#natOv .natG{display:grid;grid-template-columns:1fr 1.45fr;gap:var(--n);width:100%;min-height:0}
+#natOv .natC{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+#natOv .natP{position:relative;width:100%;height:calc(var(--n)*13.5);display:grid;place-items:center;overflow:hidden;margin-bottom:calc(var(--n)*.6);background:radial-gradient(ellipse at 50% 45%,#3b2024,#17131a 72%)}
+#natOv .natP canvas{image-rendering:pixelated;flex:none}
+#natOv .natC:first-child canvas{width:100%;height:100%}
+#natOv .natC b{color:var(--osso);font-weight:500;font-size:max(14px,calc(var(--n)*1.02));letter-spacing:.06em}
+#natOv .natC p{margin:2px 0 0;font-size:max(12px,calc(var(--n)*.86));line-height:1.3}
+#natOv .natC .btn{display:none;margin-top:calc(var(--n)*.6);font-size:max(12px,calc(var(--n)*.86))!important;padding:6px 14px!important}
+#natOv.ganhou .natC .btn{display:block}#natOv.ganhou .natC p{display:none}#natOv.ganhou .natP{height:calc(var(--n)*12)}
+#natOv .natGo{min-width:min(280px,60%);font-size:max(16px,calc(var(--n)*1.15))!important}
+.shCard .natTag{background:#b01c22!important;color:#fff!important}
+@media(prefers-reduced-motion:reduce){#natOv .natNeve{display:none}#natOv .natBox{animation:none}}

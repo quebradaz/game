@@ -25,7 +25,7 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.23 — 2026-12-26 — tela de CONTINUAR A HISTÓRIA no fim do capítulo, e a história rende mais XP e XP do passe
+### v30.25 — 2026-12-26 — tela de CONTINUAR A HISTÓRIA no fim do capítulo, e a história rende mais XP e XP do passe
 - Quem: dono (thread "Criar tela de continuar na história")
 - Status: ABERTO (PR #NNN, branch claude/project-thread-z9ojh5), esperando ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) Venceu o capítulo: depois de ITENS RECEBIDOS vem uma tela com o que a pessoa ganhou, quanto veio do bônus da história, a arte e a sinopse do próximo capítulo, e CONTINUAR A HISTÓRIA (ou VER RELATÓRIO, ou MENU). 2) CONTINUAR do menu também aparece para quem parou entre dois capítulos (antes só com checkpoint guardado). 3) A campanha rende 25% a mais de XP de nível e de XP do passe em toda partida, e o capítulo completo dá mais 250 XP e 100 XP do passe. Moedas não mudam. Exemplo com onda 15, 470 zumbis e 2 chefes: infinito 1.615 XP e 434 do passe; capítulo completo 2.269 e 643.
@@ -33,8 +33,19 @@
 - Online: a tela e o bônus valem para todos. O anfitrião toca em CONTINUAR A HISTÓRIA e a sala vai para o próximo capítulo; o convidado toca em CONTINUAR COM A TROPA, volta para a sala e fica pronto sozinho. Checagens em tools/qa/continuar-multi.js.
 - Arquivos principais: tools/patches/v30.23-continuar.js; noir/continua.js (novo, window.CONTINUA); noir/checkpoint.js, noir/saida.js; QA tools/qa/continuar.js <saida> [--celular] [--tam=568x320] e tools/qa/continuar-multi.js <saida> index.html --rapido; tests/integration/historia-xp/run.sh; prints production/qa/evidence/continuar-v30.23/
 - SQL: supabase/migrations/v30_23_historia_rende_mais.sql — PENDENTE (quem aplica: dono, ou o Claude com ok dele). **Aplicar ANTES de mesclar:** o jogo novo manda p_story, que o servidor antigo não aceita. O jogo que já está no ar continua funcionando com o SQL novo.
-- Versão: QZ_VERSION 30.23, CACHE qz-v30.23 (a 30.22 é o PR #158; para renumerar: `node tools/patches/v30.23-continuar.js index.html 30.NN` sobre o index da main)
+- Versão: QZ_VERSION 30.25, CACHE qz-v30.25 (feita como v30.23 e renumerada: o Natal entrou antes, e a 30.24 fica para o PR #158. Os arquivos guardam o número antigo: `node tools/patches/v30.23-continuar.js index.html 30.25` sobre o index da main)
 - Pendências / cuidados: os números ficam em meta_config (story_mult, story_win_xp, story_win_pass) e, para quem joga sem conta, em CONFIG.meta.story: mudar nos dois. O limite diário do XP do passe por partida continua valendo. O último capítulo (LAPA) termina no relatório, sem próximo. **Visto e não mexido:** pelo código do servidor, vitória nos minigames BATTLE e DEFENSE é recusada, porque ele só aceita vitória na onda 20, e aí a partida não paga nada; não apareceu nenhum caso nos últimos 8 dias. Não testado em celular nem em dois aparelhos de verdade.
+
+### v30.23 — 2026-12-26 — presentes de Natal: gorro, skin PAPEL DE PRESENTE e ROJÃO 12 TIROS na loja
+- Quem: dono (thread "Criar presentes de Natal do jogo")
+- Status: NO AR (PR #159, 26/12), pedido do dono
+- O que mudou: **vale para todos os jogadores.** 1) Quem entrar na conta até 30/12 vê um pop-up no menu e resgata dois presentes: o GORRO DE NATAL (peça nova, que balança) e a skin PAPEL DE PRESENTE, animada, nas 40 armas. No mesmo pop-up dá para vestir o gorro e usar a skin em todas as armas. Fechou sem pegar: aparece de novo na próxima vez que abrir o jogo, e o ARMÁRIO tem RESGATAR. 2) O ROJÃO 12 TIROS, que só saía na geladeira, fica à venda na LOJA DA QUEBRADA > ESPECIAIS por R$ 6.000 (dinheiro da partida) até 1º de janeiro. Depois volta a sair só na geladeira.
+- Os dois presentes não se vendem: quem não pegar a tempo não vê mais. O "Gorro do Papai Noel" antigo, de 500 moedas, continua na LOJA.
+- Online: o parceiro vê o gorro (mensagem "lk"), a skin nas 40 armas ("wsk") e o rojão; nada novo vai pela rede. Checagens novas em tools/qa/multi.js --so-sala.
+- Arquivos principais: tools/patches/v30.23-natal.js + tools/patches/v30.23-natal/ (natal.js = window.NATAL, skin.js, natal.css); tools/noir/roupas150/chapeus.py (`natal`); QA tools/qa/natal.js <saida> [--celular] [--tam=568x320] [--so=janela,armas,jogo] e tests/integration/natal/run.sh; prints production/qa/evidence/natal-v30.23/
+- SQL: supabase/migrations/v30_23_natal.sql — APLICADO em 2026-12-26 com ok do dono, antes de publicar (conferido: presente aberto até 30/12 23h59 de Brasília, RLS ligada, visitante sem login não executa nada)
+- Versão: QZ_VERSION 30.23, CACHE qz-v30.23 (a 30.22 é o PR #158, ainda aberto: se ele entrar depois, precisa virar 30.24 ou mais)
+- Pendências / cuidados: **a data do presente fica no servidor** (gift_events.ends_at, comandos no começo da migração); a do rojão, em CONFIG.natal.rojao (preco, fim, ate), porque o dono disse "1 de dezembro" e entendemos 1º de janeiro. Outro presente por data = linha nova em gift_events, mas o desenho do pop-up é o de Natal. `wsk_todas_presente` é uma marca só que vale em todas as armas (ARM.tem). Não testado em iPhone de verdade.
 
 ### 2026-12-26 — a página de apresentação passa para o endereço principal, quebradaz.github.io (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir"), que pediu a página na raiz, antes do /game
