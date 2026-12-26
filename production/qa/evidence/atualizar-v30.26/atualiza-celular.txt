@@ -1,20 +1,16 @@
-       versão no aparelho 30.21
-ok     da versão antiga para a de agora, inteira {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     aberta de novo {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     sem noir\/menus\.css$: capa com o botão, nada do visual antigo
-ok     TENTAR DE NOVO abre {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     sem noir\/rua\.js$: capa com o botão, nada do visual antigo
-ok     TENTAR DE NOVO abre {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     página velha com arquivos novos (primeira vez) acaba na nova {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
-ok     página velha com arquivos novos (já tinha o jogo) acaba na nova {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
-ok     primeira vez {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
+       no aparelho a v30.24, que mostrou o visual sem roupa em 11 quadros ao abrir
+ok     da versão antiga para a de agora, inteira {"v":"30.26","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
+ok     aberta de novo {"v":"30.26","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
+ok     primeira vez {"v":"30.26","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
 ok     ATUALIZAR AGORA: página, script e imagem da versão nova {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
 ok     endereço limpo
 ok     aberta de novo {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
-       no aparelho a v30.21, que mostrou o visual sem roupa em 19 quadros ao abrir
-ok     da versão antiga para a de agora, inteira {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     aberta de novo {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     jogo guardado
-ok     rede lenta: abre a guardada, inteira {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
-ok     rede boa: abre a nova {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
-ok     sem internet logo depois de atualizar: abre inteira {"v":"30.23","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
+tudo ok
+ok     sem noir\/menus\.css$: capa com o botão, nada do visual antigo
+ok     TENTAR DE NOVO abre {"v":"30.26","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
+ok     sem noir\/rua\.js$: capa com o botão, nada do visual antigo
+ok     TENTAR DE NOVO abre {"v":"30.26","hud":"n","img":"n","nu":0,"vestido":true,"url":""}
+tudo ok
+ok     página velha com arquivos novos (primeira vez) acaba na nova {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
+ok     página velha com arquivos novos (já tinha o jogo) acaba na nova {"v":"99.00","hud":"f","img":"f","nu":0,"vestido":true,"url":""}
+tudo ok
