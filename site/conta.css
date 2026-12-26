@@ -1,0 +1,50 @@
+/* Ranking e minha conta (conta.html). Usa as cores e letras do site.css. */
+.pagina-conta main{padding:0 var(--lado);display:flex;flex-direction:column}
+.conta-antes #conta{order:-1;padding-top:120px!important;padding-bottom:20px!important}
+.pagina-conta section{padding:120px 0 40px}
+#conta{padding-top:90px!important;padding-bottom:110px!important}
+.pagina-conta h1{font:600 clamp(2.4rem,5vw,4.2rem)/1.04 Jost,sans-serif;letter-spacing:-.022em}
+.intro{margin-top:14px;color:var(--cinza);max-width:36em}
+.mapas{display:flex;gap:0 26px;margin:30px 0 26px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--fio)}
+.mapas button{flex:none;min-height:48px;font:500 1.125rem/1 Jost,sans-serif;color:var(--cinza);border-bottom:2px solid transparent}
+.mapas button[aria-pressed=true]{color:var(--papel);border-color:var(--poste)}
+.mapas button:focus-visible{outline-offset:-3px}
+.placar{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.placar>img{width:100%;border-radius:2px;position:sticky;top:96px}
+.placar h2{font-size:clamp(1.6rem,2.6vw,2.3rem);margin-bottom:14px}
+#placar li{display:grid;grid-template-columns:2.2em 44px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:62px;border-bottom:1px solid var(--fio)}
+#placar li.aviso{display:block;padding:16px 0;color:var(--cinza)}
+#placar .pos{font:600 1.25rem/1 Jost,sans-serif;color:var(--cinza)}
+#placar .rosto{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--fio);display:grid;place-items:center;font:600 1.125rem/1 Jost,sans-serif}
+#placar .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#placar .nums{text-align:right;line-height:1.25}
+#placar .nums i{font-style:normal}
+#placar .nums small{display:block;color:var(--cinza);font-size:1rem}
+#placar li:nth-child(-n+3) .pos{color:var(--poste);font-size:1.75rem}
+#placar li:first-child .nome{font:600 1.5rem/1.3 Jost,sans-serif}
+#placar li.eu{background:linear-gradient(to right,rgba(242,166,64,.16),transparent)}
+#ficha-conta{margin-top:24px;max-width:900px}
+#ficha-conta p{color:var(--cinza);max-width:36em}
+#ficha-conta .acoes a,#ficha-conta .acoes button{text-align:left}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:20px 28px;margin:28px 0}
+.numeros dt{color:var(--cinza);font-size:1.0625rem}
+.numeros dd{margin:0;font:600 1.75rem/1.15 Jost,sans-serif}
+.numeros div{display:flex;flex-direction:column-reverse}
+.tabela{overflow-x:auto}
+.tabela table{width:100%;border-collapse:collapse}
+.tabela th,.tabela td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--fio);white-space:nowrap}
+.tabela th{font-weight:400;color:var(--cinza)}
+.foto-sim{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:22px;cursor:pointer}
+.foto-sim input{width:24px;height:24px;accent-color:var(--poste);flex:none}
+button.ligacao{text-decoration:underline;text-decoration-color:var(--poste);text-decoration-thickness:1px}
+button.apagar{color:#f0998c;text-decoration-color:#f0998c}
+@media(max-width:760px){
+  .pagina-conta section{padding-top:96px}
+  .pagina-conta #barra nav{display:flex;gap:18px}
+  .placar{grid-template-columns:1fr}
+  .placar>img{position:static;aspect-ratio:2/1;object-fit:cover}
+  #placar .nums i{display:none}
+  #placar li:first-child .nome{font-size:1.25rem}
+  #placar li{grid-template-columns:1.7em 42px minmax(0,1fr) auto;gap:10px}
+}
+@media(max-width:420px){.pagina-conta #barra .marca{display:none}.pagina-conta #barra nav{margin-left:0;margin-right:auto}}

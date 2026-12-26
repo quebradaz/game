@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/game\/site\//.test(location.pathname)) location.replace("/conta.html" + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ranking e minha conta: Quebrada Z</title>
+<meta name="description" content="O ranking de cada mapa do Quebrada Z e a sua conta: estatísticas, foto e exclusão.">
+<meta name="theme-color" content="#0a0910">
+<link rel="canonical" href="https://quebradaz.github.io/conta.html">
+<link rel="icon" href="/game/icons/icon-192.png">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="conta.css">
+</head>
+<body class="pagina-conta">
+<header id="barra" class="cheia">
+  <a class="marca" href="./" aria-label="Quebrada Z, início"><img src="img/logo.webp" alt="" width="640" height="401"></a>
+  <nav aria-label="Seções"><a href="#ranking">Ranking</a><a href="#conta">Minha conta</a></nav>
+  <a class="botao menor" href="/game/">Jogar</a>
+</header>
+
+<main>
+<section id="ranking">
+  <h1>Ranking</h1>
+  <p class="intro">Vale a melhor onda em cada mapa. No empate, quem abateu mais e depois quem levou menos tempo.</p>
+  <div class="mapas" id="mapas" role="group" aria-label="Mapa"></div>
+  <div class="placar"><img id="placar-foto" alt="" width="960" height="540"><div><h2 id="placar-nome"></h2><ol id="placar" aria-live="polite"></ol></div></div>
+</section>
+
+<section id="conta">
+  <h2>Minha conta</h2>
+  <div id="ficha-conta"><p>Carregando…</p></div>
+</section>
+</main>
+
+<footer>
+  <p>© 2026 Quebrada Z. Todos os direitos reservados.</p>
+  <p class="rodape-links"><a href="./">Página inicial</a><a href="/game/termos.html">Termos de uso</a><a href="/game/privacidade.html">Privacidade</a><a href="mailto:amplitudelabb@gmail.com">Contato</a></p>
+</footer>
+<script src="conta.js"></script>
+</body>
+</html>
