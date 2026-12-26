@@ -209,3 +209,16 @@ def _(q):
     f.pol([[43, 20.6], [48, 21.6], [47, 24], [43, 23.4]], 3, fino=1); f.acende(f.mpol([[44, 21.4], [47.4, 22], [46.6, 23.4], [44, 23]]), "#c8ff4a"); f.pt(45, 22, "#101010")
     for x, y in [(22, 27), (27, 21), (33, 18.6), (38, 19.4), (30, 26), (36, 25), (24, 33), (19.6, 36), (28, 32), (22, 41), (28, 39), (24, 47), (19, 45), (34, 30)]: f.pinta(f.melip(x, y, 2.3, 1.9, .3, 1), 3); f.pinta(f.melip(x, y, 1, .8), "#9a5e1e")
     for y in (26.6, 28.4): f.fio([[51, y], [47, y + .4]], .7, 3, fino=1)
+
+# ---------- presentes (fora das 150: não têm preço, saem por resgate) ----------
+@peca(T, "natal", "Gorro de Natal da Quebrada", ROXA, "#c81e26 #f1ece0 #2f7a3a #e6b23a", "Veludo,Pelo,Azevinho,Guizo")
+def _(q):
+    f = q.folha(T); v = lambda x, y: x * .55 + y * .35
+    f.pol([[20, 32], [20, 24], [16, 16], [15, 9], [20, 4.5], [28, 5], [37, 10], [44, 18], [47, 28], [46, 31]], 1, dobra=v)                 # corpo do gorro, caindo para trás
+    f.fio(curva([44, 25], [34, 13], [19, 8]), 1.1, 1, l=-.3, fino=1); f.fio(curva([38, 29], [30, 19], [18, 13]), 1.1, 1, l=-.26, fino=1); f.fio(curva([41, 16], [33, 8], [22, 6]), 1.2, 1, l=.24, fino=1)
+    s = q.solto("cabeca", "pendulo", pivo=(41, 11)); s.pol([[43, 6], [35, 9], [30, 17], [27.5, 28], [33.5, 30], [37, 24], [42, 16]], 1, dobra=v); s.fio(curva([40, 9], [33, 15], [30.5, 27]), 1.1, 1, l=-.28, fino=1)  # ponta que balança
+    s.elip(29.6, 33, 5.2, 5, 2); [s.elip(29.6 + np.cos(a) * 4.4, 33 + np.sin(a) * 4.2, 1.7, 1.6, 2, l=.05 * np.cos(a) - .1 * np.sin(a), fino=1) for a in np.arange(0, 6.2, .78)]
+    for i in range(10): x = 18.6 + i * 3.2; y = 34.4 - i * .5 + (i % 2) * .5; f.elip(x, y, 2.9, 3.5, 2, l=.02)                               # barra de pelo, em tufos
+    f.fio([[18, 33.4], [46.4, 29]], 4.2, 2, l=.08, fino=1); f.escurece(f.mfio([[17, 37.4], [49, 32.6]], 1.6) & (f.Y > 30), .72)
+    for a, b, c in [((37, 31), (30, 24), (28, 30)), ((37, 31), (43, 23.6), (46, 28.6))]: f.pol(curva(a, b, c) + curva(c, (33 if c[0] < 37 else 42, 33.4), a), 3, fino=1, l=.06); f.fio([a, c], .8, 3, l=-.3, fino=1)  # azevinho
+    for x, y in [(36, 30), (38.6, 30.6), (37, 33)]: f.elip(x, y, 1.7, 1.7, 4, liso=1, fino=1, l=.1); f.pt(x - .6, y - .8, "#fff6d0")
