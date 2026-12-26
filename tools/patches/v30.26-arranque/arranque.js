@@ -8,7 +8,9 @@ window.ARRANQUE = (function () {
   function $(i) { return document.getElementById(i); }
   function endereco(t) { return t && (t.tagName === "SCRIPT" ? t.src : t.tagName === "LINK" ? t.href : "") || ""; }
   /** a mesma página, com o endereço trocado para o navegador não devolver a guardada. O # fica: é por ele que o login do Google volta */
-  function deNovo() { var q = location.search.replace(/[?&](v|t)=[^&]*/g, "").replace(/^[?&]/, ""); location.replace(location.pathname + "?" + (q ? q + "&" : "") + "t=" + Date.now() + location.hash); }
+  function deNovo() { var q = location.search.replace(/[?&](v|t)=[^&]*/g, "").replace(/^[?&]/, ""); location.replace(location.pathname + "?" + (q ? q + "&" : "") + "t=" + Date.now() + location.hash);
+    setTimeout(deNovo, 20000); // a troca de página pode ficar parada quando o service worker troca no mesmo instante: a página ainda está viva, pede outra vez
+  }
   /** traz da rede os arquivos do jogo por cima do que o navegador guardou */
   function refresca(fim) {
     var L = [].slice.call(document.querySelectorAll("script[src],link[rel=stylesheet]")).map(endereco).filter(function (u) { return nossa.test(u); }), n = L.length, t = setTimeout(vai, 15000), ja = 0;

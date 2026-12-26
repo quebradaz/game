@@ -1,8 +1,8 @@
 // QA da atualização: quem já tem o jogo guardado pega a versão nova sem ver a base sem roupa (o "menu antigo") nem misturar arquivos.
-// Uso: node tools/qa/atualiza.js <saida> [--celular] [--de=72e01f4] [--so=antiga,nova,mistura,falta,lento,sem] [--porta=N]
+// Uso: node tools/qa/atualiza.js <saida> [--celular] [--de=b767fc9] [--so=antiga,nova,mistura,falta,lento,sem] [--porta=N]
 // "Versão do futuro": a de agora com outro número, um script (noir/hud.js) e uma imagem (media/hud/marcos.webp) trocados, montada só na memória.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), cr = require('crypto'), { execFileSync } = require('child_process');
-const args = process.argv.slice(2), OUT = args.find((a) => !a.startsWith('--')) || 'out', op = (n, d) => (args.find((a) => a.startsWith('--' + n + '=')) || '').split('=')[1] || d, CEL = args.includes('--celular'), so = op('so', 'antiga,nova,mistura,falta,lento,sem').split(','), PORTA = +op('porta', 8401), DE = op('de', '72e01f4');
+const args = process.argv.slice(2), OUT = args.find((a) => !a.startsWith('--')) || 'out', op = (n, d) => (args.find((a) => a.startsWith('--' + n + '=')) || '').split('=')[1] || d, CEL = args.includes('--celular'), so = op('so', 'antiga,nova,mistura,falta,lento,sem').split(','), PORTA = +op('porta', 8401), DE = op('de', 'b767fc9');
 const ROOT = path.join(__dirname, '../..'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const le = (p) => fs.readFileSync(path.join(ROOT, p)), sha = (b) => cr.createHash('sha1').update(b).digest('hex').slice(0, 7), memo = new Map();
 const git = (p) => { if (!memo.has(p)) { let b = null; try { b = execFileSync('git', ['show', DE + ':' + p], { cwd: ROOT, maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) {} memo.set(p, b); } return memo.get(p); };

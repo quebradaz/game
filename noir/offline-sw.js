@@ -19,7 +19,17 @@ function lista(v, rede) {
     const q = await fetch(RAIZ + "noir/offline-lista.js?v=" + v, { cache: "no-cache" }), t = q.ok ? await q.text() : "", l = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); return l.v === v ? abre(l) : null;
   })().catch(() => null).then((o) => { if (!o) LISTAS.delete(v); return o; }); LISTAS.set(v, p); return p;
 }
-self.addEventListener("install", (e) => e.waitUntil(Promise.all([caches.open(CACHE).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "no-cache" })))), caches.open(ARQ).then((c) => c.put(chLista(L.v), new Response(JSON.stringify(L), { headers: { "Content-Type": "application/json" } })))]).catch(() => {}).then(() => self.skipWaiting())));
+/** a versão de cada página aberta fica também no aparelho: o navegador desliga e troca o service worker com a página aberta, e o que está na memória some */
+const PAG = "qz-paginas", chPag = (id) => RAIZ + "noir/pagina-aberta?id=" + id;
+async function anota(id, o) { if (!o) return; const c = await caches.open(PAG); await c.put(chPag(id), new Response(o.l.v)); const k = await c.keys(); for (const q of k.slice(0, Math.max(0, k.length - 20))) await c.delete(q); }
+function dona(id) {
+  if (!id) return ULTIMA; if (DE.has(id)) return DE.get(id);
+  const p = caches.open(PAG).then((c) => c.match(chPag(id))).then(async (m) => m ? lista(await m.text(), 1) : null).catch(() => null); DE.set(id, p); return p;
+}
+self.addEventListener("install", (e) => e.waitUntil(Promise.all([caches.open(CACHE).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "no-cache" })))), caches.open(ARQ).then((c) => c.put(chLista(L.v), new Response(JSON.stringify(L), { headers: { "Content-Type": "application/json" } })))]).catch(() => {}).then(troca)));
+/** o service worker de antes da v30.26 não sabe entregar cada versão inteira: este toma o lugar na hora. Daí em diante o novo espera o jogo fechar,
+    porque o de agora já entrega a versão nova, e trocar com o jogo aberto deixava a página parada quando ela abria no mesmo instante da troca */
+async function troca() { if (!self.registration.active || !await caches.has(PAG)) await self.skipWaiting(); }
 // só apaga o guardado das versões de antes (qz-v...); a arte do jogo (qz-noir...) continua
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((L) => Promise.all(L.filter((k) => /^qz-v/.test(k) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 /** áudio e vídeo pedem pedaços (Range); o Safari só toca se receber 206 */
@@ -40,7 +50,7 @@ function daRede(q, diz) {
     const c = await caches.open(ARQ), k = RAIZ + L.pagina, m = await c.match(k); if (!m || versao(await m.text()) === v) await c.put(k, new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } })); })().catch(() => diz(null));
 }
 async function pagina(r, id) {
-  let diz; const qual = new Promise((f) => diz = f); if (id) { DE.set(id, qual); if (DE.size > 40) DE.delete(DE.keys().next().value); } else ULTIMA = qual;
+  let diz; const qual = new Promise((f) => diz = f); if (id) { DE.set(id, qual); if (DE.size > 40) DE.delete(DE.keys().next().value); qual.then((o) => anota(id, o)).catch(() => {}); } else ULTIMA = qual;
   // quem mandou atualizar (endereço com t=) espera mais pela rede: devolver a versão velha aqui era atualizar e não mudar nada
   const rede = fetch(r.url, { cache: "no-cache", credentials: "same-origin" }), g = await guardada(), velha = () => { diz(g.o); return g.r(); }, nova = (q) => { if (q.ok && q.body) daRede(q.clone(), diz); else diz(null); return q; }, prazo = /[?&]t=\d/.test(r.url) ? 30000 : 6000;
   if (!g) return rede.then(nova, () => { diz(null); return caches.match(RAIZ).then((m) => m || Response.error()); }); let t;
@@ -50,7 +60,8 @@ async function arquivo(r, p, h) {
   const c = await caches.open(ARQ), k = chave(p, h), m = await c.match(k); if (m) return pedaco(r, m); const cod = /\.(js|css)(\?|$)/.test(p);
   const guarda = async (q) => { const b = await q.arrayBuffer(); if (await resumo(b) === h) await c.put(k, new Response(b, { headers: { "Content-Type": q.headers.get("Content-Type") || "application/octet-stream" } })); };
   if (r.headers.has("range")) { fetch(RAIZ + p).then((q) => q.status === 200 && guarda(q)).catch(() => {}); return fetch(r); }
-  if (!cod) { const q = await fetch(r); if (q.status === 200) guarda(q.clone()).catch(() => {}); return q; }
+  // desenho: se o navegador ainda tem o anterior guardado por conta dele, pede de novo; som e vídeo passam direto, para tocar enquanto baixam
+  if (!cod) { let q = await fetch(r); if (q.status !== 200) return q; if (/\.(png|webp|jpg|gif|json)(\?|$)/.test(p) && await resumo(await q.clone().arrayBuffer()) !== h) { const n = await fetch(RAIZ + p, { cache: "reload" }).catch(() => null); if (n && n.status === 200) q = n; } guarda(q.clone()).catch(() => {}); return q; }
   // script e estilo: só entrega se for exatamente o desta versão. Logo depois de publicar, a rede ainda pode devolver o anterior
   for (let i = 0; ; i++) { const q = await fetch(RAIZ + p, { cache: i ? "reload" : "default" }); if (q.status !== 200) return q; const b = await q.arrayBuffer(); if (await resumo(b) === h) { const o = { headers: { "Content-Type": q.headers.get("Content-Type") || "" } }; c.put(k, new Response(b.slice(0), o)).catch(() => {}); return new Response(b, o); } if (i > 2) return Response.error(); await espera(500 << i); }
 }
@@ -63,7 +74,7 @@ self.addEventListener("fetch", (e) => {
   const r = e.request, u = r.url; if (r.method !== "GET" || !u.startsWith(RAIZ)) return;
   const p = decodeURIComponent(u.slice(RAIZ.length).split("#")[0]), limpo = p.split("?")[0];
   if (r.mode === "navigate") return e.respondWith(limpo === "" || limpo === L.pagina ? pagina(r, e.resultingClientId) : resto(r, limpo));
-  const d = DE.get(e.clientId) || ULTIMA; e.respondWith(d ? Promise.resolve(d).then((o) => serve(r, p, limpo, o || MINHA)) : serve(r, p, limpo, MINHA));
+  const d = dona(e.clientId); e.respondWith(d ? Promise.resolve(d).then((o) => serve(r, p, limpo, o || MINHA)) : serve(r, p, limpo, MINHA));
 });
 /** um arquivo do jogo, pela lista da versão da página que pediu */
 async function serve(r, p, limpo, { l, m, pac }) {
