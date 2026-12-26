@@ -27,7 +27,7 @@
 
 ### v30.27 — 2026-12-26 — saiu o menu antigo que ficava escondido e a loja de Z-Coin ganhou o visual do jogo
 - Quem: dono (thread "Remover menu antigo e arquivos velhos")
-- Status: ABERTO (PR #161, junto com a v30.26)
+- Status: NO AR (PR #161, 26/12, junto com a v30.26), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores.** 1) O código do menu antigo, das telas antigas de campanha e de fases e do estúdio de roupa antigo saiu do jogo: ninguém chegava mais nele, e era o que aparecia "bugado" quando faltava arquivo. 2) Visual novo no que ainda tinha cara antiga: pacotes de Z-Coin, MINHAS COMPRAS, LIMITE DE GASTO, aviso de pagamento, lista de bebidas da partida e editor da HUD. No celular o pacote de Z-Coin aparece inteiro com o preço. 3) HABILIDADES: a letra de MELHORAR dá para ler quando falta chip; saiu o CANCELAR, que não cancelava nada. 4) No computador saiu o botão de editar a HUD: ele mexia na HUD antiga, que não aparece mais. No celular continua.
 - Preços, compras, limite e conta não mudam. Online: nada vai pela rede.
 - Arquivos principais: tools/patches/v30.27-menu-antigo.js + pasta; noir/menus.css; tools/noir/css-morto.js (tira do CSS classe que ninguém usa) e tools/noir/css-coberto.js; prints production/qa/evidence/limpeza-v30.27/
@@ -37,7 +37,7 @@
 
 ### v30.26 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
 - Quem: dono (thread "Remover menu antigo e arquivos velhos"), que viu isso no iPhone na noite de 25/12, com três versões publicadas em 16 minutos
-- Status: ABERTO (PR #161, branch claude/project-thread-emsf2o)
+- Status: NO AR (PR #161, 26/12), publicado com ok do dono
 - O que mudou: **vale para todos os jogadores.** O `index.html` é a base e quem veste menu, HUD e telas são os 87 arquivos de noir/. Se um atrasava, faltava ou vinha de outra versão, aparecia a base sem roupa, que é o "menu antigo". Agora: 1) uma capa nova, no visual do jogo, com barra de carregamento, fica até tudo chegar; 2) faltou arquivo, ou a página é velha e os arquivos são novos: abre de novo sozinho, até 5 vezes, e só então mostra o aviso com TENTAR DE NOVO; 3) cada página recebe só os arquivos da versão dela, conferidos pelo conteúdo; 4) internet lenta ou caída logo depois de atualizar abre a versão anterior inteira, até a nova terminar de baixar; 5) o aviso "Versão nova" ganhou o visual do jogo; 6) abrir o jogo bem na hora em que a versão nova terminava de se instalar podia deixar a página parada (repetido no teste): agora o service worker novo espera o jogo fechar.
 - Online: nada vai pela rede.
 - Arquivos principais: tools/patches/v30.26-arranque.js + pasta (window.ARRANQUE); noir/offline-sw.js, noir/offline.js; noir/versao.js (gerado por tools/noir/monta.js); QA tools/qa/atualiza.js <saida> [--celular] [--so=antiga,nova,mistura,falta,lento]; prints production/qa/evidence/atualizar-v30.26/
