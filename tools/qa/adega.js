@@ -34,7 +34,8 @@ fs.mkdirSync(OUT, { recursive: true });
   // 2. a campanha mostra e abre
   await p.evaluate(() => { curCamp = 0; buildSelect(); UI.show('select'); });
   await p.waitForTimeout(700); await foto('1-campanha');
-  ok(await p.evaluate(() => /ADEGA DO MARC/.test(document.querySelector('#mapCards .card').textContent) && /onda 3/.test(document.querySelector('#mapCards .card').textContent)), 'cartão da fase com o recorde antigo');
+  await p.evaluate(() => COOP.openMap(0)); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => /ADEGA DO MARC/.test(document.getElementById('mzName').textContent)), 'painel da primeira fase'); await p.evaluate(() => COOP.closeMap());
 
   // 3. cenário: igual ao mapa aberto pelo criador, nos três horários
   for (const per of ['dia', 'tarde', 'noite']) {

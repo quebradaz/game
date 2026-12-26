@@ -71,6 +71,7 @@ A ordem dos `<script>` no fim do `index.html` importa. Arquivo novo entra lá.
 | `jogo/` | dados e atlas do motor |
 | `skins/` | skins prontas |
 | `pacote/` `pacote.js` `pacote-lista.js` | a arte de abrir junta em poucos arquivos (feito por `tools/noir/pacote.js`, não editar) |
+| `versao.js` | gerado pelo `monta.js`: diz à página de que versão são os arquivos no ar. Quem usa é o ARRANQUE, no começo do `index.html`, que só tira a capa com tudo carregado e da mesma versão |
 | `offline.js` `offline-sw.js` | guarda o jogo no aparelho e joga sem internet (lista feita por `tools/noir/offline.js`) |
 | `media/sfx/`, `audio/` | só os sons novos ou trocados. O resto vem da raiz do repositório |
 

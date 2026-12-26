@@ -27,14 +27,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     p.on('pageerror', (e) => { bad++; console.log(vp, 'ERR', e.message); });
     await p.goto('http://localhost/', { waitUntil: 'load' });
     await p.waitForTimeout(2500);
-    await p.evaluate(() => { try { SAVE.unlink && SAVE.unlink(); } catch (e) {} try { acctHome(); } catch (e) {} try { TUT.on = 0; TUT.start = () => {}; } catch (e) {} buildCampaign(); UI.show('campaign'); });
-    await p.waitForTimeout(400);
-    await p.click('#cpList .cpCard');
-    await p.waitForTimeout(700);
-    // card da Lapa (último)
-    await p.evaluate(() => { const c = [...document.querySelectorAll('#mapCards .card')].pop(); c.scrollIntoView(); });
-    await p.waitForTimeout(500);
-    await p.evaluate(() => { [...document.querySelectorAll('#mapCards .card')].pop().click(); });
+    await p.evaluate(() => { try { SAVE.unlink && SAVE.unlink(); } catch (e) {} try { acctHome(); } catch (e) {} try { TUT.on = 0; TUT.start = () => {}; } catch (e) {} SAVE.d.won = Object.fromEntries(MAPS.map((m) => [m.id, 1])); buildSelect(); UI.show('select'); COOP.openMap(6); document.querySelector('#hiModo [data-m=inf]').click(); });
     await p.waitForTimeout(250);
     await p.screenshot({ path: `${OUT}/${vp}-1-zoom-meio.png` });
     await p.waitForTimeout(900);
@@ -45,10 +38,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     console.log(vp, JSON.stringify(mz));
     ok(mz.want === 2 && mz.lore > 60 && mz.over, vp + ' tela do mapa');
     // VOLTAR fecha, BORA abre de novo pelo rodapé
-    await p.click('#mzBack');
+    await p.evaluate(() => COOP.closeMap());
     await p.waitForTimeout(200);
     ok(await p.evaluate(() => $('mapZoom').classList.contains('hidden')), vp + ' voltar fecha o zoom');
-    await p.click('#bStart');
+    await p.evaluate(() => COOP.openMap(6));
     await p.waitForTimeout(900);
     await p.click('#mzGo');
     await p.waitForFunction(() => S.mode === 'play', null, { timeout: 15000 });

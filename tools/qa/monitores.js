@@ -36,8 +36,7 @@ const RPC = { studio_is_admin: true, map_can_create: true, lobby_create: { id: '
 const TELAS = [
   ['menu', () => UI.show('title')],
   ['campanhas', () => $('bPlay').click()],
-  ['mapas', () => { buildSelect(); UI.show('select'); }],
-  ['mapa-zoom', () => { buildSelect(); UI.show('select'); COOP.openMap(0, document.querySelector('#mapCards .card')); }, 1100],
+  ['mapa-zoom', () => { buildSelect(); UI.show('select'); COOP.openMap(0); }, 1100],
   ['roleta', () => UI.show('roulette')],
   ['entrar', () => { $('bOffline').classList.remove('hidden'); UI.show('login'); }],
   ['nome', () => { $('bNameBack').classList.remove('hidden'); UI.show('nameScr'); }],
@@ -54,9 +53,7 @@ const TELAS = [
   ['loja', () => { msTab = 'skin'; showMShop(); }],
   ['loja-lendarios', () => { msTab = 'lend'; showMShop(); }],
   ['loja-zcoin', () => { msTab = 'zc'; showMShop(); }],
-  ['personagem', () => LOOK.open('edit', 'title')],
-  ['inventario', () => LOOK.open('edit', 'title', 'inv')],
-  ['habilidades', () => LOOK.open('edit', 'title', 'skill')],
+  ['habilidades', () => LOOK.open('title')],
   ['vestiario', () => VST.open('title'), 1500],
   ['vestiario-gaveta', () => { VST.open('title'); setTimeout(() => document.querySelector('#vstScr .vsCol.R .vsSlot').click(), 700); }, 2600],
   ['armario', () => ARM.abrir('title'), 900],
@@ -73,7 +70,7 @@ const TELAS = [
   ['jogo', async () => { UI.show('title'); hurtPlayer = () => {}; S.mi = 0; S.period = 'dia'; startGame(); }, 1800],
   ['pausa', () => $('pauseBtn').onclick()],
   ['pausa-ajustes', () => $('bSet2').click()],
-  ['editar-hud', () => HUDE.open('pause'), 700],
+  ['editar-hud', () => document.body.classList.contains('tq') ? HUDE.open('pause') : UI.show('title'), 700],
   ['jogo-loja', () => { S.player.cash = 30000; S.buyPhase.active = true; S.buyPhase.t = 0; S.buyPhase.duration = 60; S.shopOpen = true; UI.shopOpen(); }, 1600],
   ['jogo-loja-armario', () => { S.shopOpen = true; UI.shopOpen(); $('shArm').click(); }, 1700],
   ['radio', () => { $('shop').classList.add('hidden'); S.shopOpen = false; UI.phoneOpen(); }, 900],
@@ -83,7 +80,7 @@ const TELAS = [
 // fecha tudo antes da tela seguinte
 const FECHA = () => {
   const t = (f) => { try { f(); } catch (e) {} };
-  t(() => $('phone').classList.contains('hidden') || UI.phoneClose()); t(() => VST.ui.on && VST.close()); t(() => ARM.ui.on && ARM.fechar()); t(() => AEST.fecha()); t(() => STUDIO.close()); t(() => MAPA.editor.E.on && MAPA.editor.fecha()); t(() => NOTIF.hide && NOTIF.hide()); t(() => DAILY.close()); t(() => DESAFIO.close()); t(() => SHARE.close()); t(() => ONL.inLobby() && ONL.leave());
+  t(() => $('phone').classList.contains('hidden') || UI.phoneClose()); t(() => VST.ui.on && VST.close()); t(() => ARM.ui.on && ARM.fechar()); t(() => AEST.fecha()); t(() => ESTROUPA.fecha()); t(() => STUDIO.close()); t(() => MAPA.editor.E.on && MAPA.editor.fecha()); t(() => NOTIF.hide && NOTIF.hide()); t(() => DAILY.close()); t(() => DESAFIO.close()); t(() => SHARE.close()); t(() => ONL.inLobby() && ONL.leave());
   t(() => PROFILE.close()); t(() => HUDE.on && HUDE.close()); t(() => COOP.closeMap && COOP.closeMap());
   for (const s of ['pfOther', 'ntScr', 'zhOv', 'zpOv', 'phone', 'mapZoom', 'hudEdit', 'lootFx', 'chestFx', 'onInv', 'perkMenu', 'tutTip', 'onToast', 'ntPop', 'mzFim']) t(() => $(s).classList.add('hidden'));
   for (const s of ['dyOv', 'dsOv', 'shOv', 'mzScr', 'arEst', 'stuScr']) t(() => { const e = $(s); if (e && !e.classList.contains('hidden') && s.endsWith('Ov')) e.remove(); });
@@ -100,7 +97,6 @@ const CONFERE = () => {
   const cheia = forcado || (topo && !['gameWrap', 'game'].includes(topo.id) ? topo : null);
   for (const e of document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=radio]')) {
     if (!vis(e) || cheia && !cheia.contains(e) || e.closest('.vsDrawer') && !e.closest('.edit')) continue;
-    if (e.closest('#mapCards')) continue; // trilho com setas próprias
     const pais = []; for (let x = e.parentElement; x; x = x.parentElement) pais.push([x, x.scrollTop, x.scrollLeft]);
     e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     // rolagem que o jogador não consegue fazer (overflow hidden) não vale

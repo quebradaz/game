@@ -25,7 +25,7 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.25 — 2026-12-26 — tela de CONTINUAR A HISTÓRIA no fim do capítulo, e a história rende mais XP e XP do passe
+### v30.28 — 2026-12-26 — tela de CONTINUAR A HISTÓRIA no fim do capítulo, e a história rende mais XP e XP do passe
 - Quem: dono (thread "Criar tela de continuar na história")
 - Status: ABERTO (PR #160, branch claude/project-thread-z9ojh5), ok do dono em 26/12, falta aplicar o SQL para mesclar
 - O que mudou: **vale para todos os jogadores.** 1) Venceu o capítulo: depois de ITENS RECEBIDOS vem uma tela com o que a pessoa ganhou, quanto veio do bônus da história, a arte e a sinopse do próximo capítulo, e CONTINUAR A HISTÓRIA (ou VER RELATÓRIO, ou MENU). 2) CONTINUAR do menu também aparece para quem parou entre dois capítulos (antes só com checkpoint guardado). 3) A campanha rende 25% a mais de XP de nível e de XP do passe em toda partida, e o capítulo completo dá mais 250 XP e 100 XP do passe. Moedas não mudam. Exemplo com onda 15, 470 zumbis e 2 chefes: infinito 1.615 XP e 434 do passe; capítulo completo 2.269 e 643.
@@ -33,8 +33,28 @@
 - Online: a tela e o bônus valem para todos. O anfitrião toca em CONTINUAR A HISTÓRIA e a sala vai para o próximo capítulo; o convidado toca em CONTINUAR COM A TROPA, volta para a sala e fica pronto sozinho. Checagens em tools/qa/continuar-multi.js.
 - Arquivos principais: tools/patches/v30.23-continuar.js; noir/continua.js (novo, window.CONTINUA); noir/checkpoint.js, noir/saida.js; QA tools/qa/continuar.js <saida> [--celular] [--tam=568x320] e tools/qa/continuar-multi.js <saida> index.html --rapido; tests/integration/historia-xp/run.sh; prints production/qa/evidence/continuar-v30.23/
 - SQL: supabase/migrations/v30_23_historia_rende_mais.sql — PENDENTE (quem aplica: dono, ou o Claude com ok dele). **Aplicar ANTES de mesclar:** o jogo novo manda p_story, que o servidor antigo não aceita. O jogo que já está no ar continua funcionando com o SQL novo.
-- Versão: QZ_VERSION 30.25, CACHE qz-v30.25 (feita como v30.23 e renumerada: o Natal entrou antes, e a 30.24 é a dos toques no iPhone. Os arquivos guardam o número antigo: `node tools/patches/v30.23-continuar.js index.html 30.25` sobre o index da main)
+- Versão: QZ_VERSION 30.28, CACHE qz-v30.28 (feita como v30.23 e renumerada: o Natal entrou antes, e depois a 30.24, a 30.26 e a 30.27; a 30.25 ficou sem uso. Os arquivos guardam o número antigo: `node tools/patches/v30.23-continuar.js index.html 30.28` sobre o index da main)
 - Pendências / cuidados: os números ficam em meta_config (story_mult, story_win_xp, story_win_pass) e, para quem joga sem conta, em CONFIG.meta.story: mudar nos dois. O limite diário do XP do passe por partida continua valendo. O último capítulo (LAPA) termina no relatório, sem próximo. **Visto e não mexido:** pelo código do servidor, vitória nos minigames BATTLE e DEFENSE é recusada, porque ele só aceita vitória na onda 20, e aí a partida não paga nada; não apareceu nenhum caso nos últimos 8 dias. Não testado em celular nem em dois aparelhos de verdade.
+
+### v30.27 — 2026-12-26 — saiu o menu antigo que ficava escondido e a loja de Z-Coin ganhou o visual do jogo
+- Quem: dono (thread "Remover menu antigo e arquivos velhos")
+- Status: NO AR (PR #161, 26/12, junto com a v30.26), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** 1) O código do menu antigo, das telas antigas de campanha e de fases e do estúdio de roupa antigo saiu do jogo: ninguém chegava mais nele, e era o que aparecia "bugado" quando faltava arquivo. 2) Visual novo no que ainda tinha cara antiga: pacotes de Z-Coin, MINHAS COMPRAS, LIMITE DE GASTO, aviso de pagamento, lista de bebidas da partida e editor da HUD. No celular o pacote de Z-Coin aparece inteiro com o preço. 3) HABILIDADES: a letra de MELHORAR dá para ler quando falta chip; saiu o CANCELAR, que não cancelava nada. 4) No computador saiu o botão de editar a HUD: ele mexia na HUD antiga, que não aparece mais. No celular continua.
+- Preços, compras, limite e conta não mudam. Online: nada vai pela rede.
+- Arquivos principais: tools/patches/v30.27-menu-antigo.js + pasta; noir/menus.css; tools/noir/css-morto.js (tira do CSS classe que ninguém usa) e tools/noir/css-coberto.js; prints production/qa/evidence/limpeza-v30.27/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.27, CACHE qz-v30.27
+- Pendências / cuidados: LOOK.open agora é só HABILIDADES: LOOK.open("title"). STUDIO guarda só o catálogo de peças e o painel da LOJA DO DIA; quem desenha roupa é ESTROUPA. Apagados: media/estudio, media/campanha/sampa.png, dois arquivos de media/a e tools/qa/sampa-em-breve.js (o cartão SAMPA APAGÃO de hoje é de noir/menus.js). tools/qa/monitores.js não fechava o estúdio de roupa e fotografava as telas seguintes atrás dele: corrigido. Já falhavam antes desta versão: tools/qa/adega.js (o mapa da Adega hoje é outro), tools/qa/historia.js (quadrinho antigo), "levantar o parceiro" no celular em tools/qa/coop-bots.js e as 4 falhas conhecidas do tools/qa/multi.js. Não testado em iPhone de verdade.
+
+### v30.26 — 2026-12-26 — atualizar o jogo não mostra mais o menu e a HUD antigos
+- Quem: dono (thread "Remover menu antigo e arquivos velhos"), que viu isso no iPhone na noite de 25/12, com três versões publicadas em 16 minutos
+- Status: NO AR (PR #161, 26/12), publicado com ok do dono
+- O que mudou: **vale para todos os jogadores.** O `index.html` é a base e quem veste menu, HUD e telas são os 87 arquivos de noir/. Se um atrasava, faltava ou vinha de outra versão, aparecia a base sem roupa, que é o "menu antigo". Agora: 1) uma capa nova, no visual do jogo, com barra de carregamento, fica até tudo chegar; 2) faltou arquivo, ou a página é velha e os arquivos são novos: abre de novo sozinho, até 5 vezes, e só então mostra o aviso com TENTAR DE NOVO; 3) cada página recebe só os arquivos da versão dela, conferidos pelo conteúdo; 4) internet lenta ou caída logo depois de atualizar abre a versão anterior inteira, até a nova terminar de baixar; 5) o aviso "Versão nova" ganhou o visual do jogo; 6) abrir o jogo bem na hora em que a versão nova terminava de se instalar podia deixar a página parada (repetido no teste): agora o service worker novo espera o jogo fechar.
+- Online: nada vai pela rede.
+- Arquivos principais: tools/patches/v30.26-arranque.js + pasta (window.ARRANQUE); noir/offline-sw.js, noir/offline.js; noir/versao.js (gerado por tools/noir/monta.js); QA tools/qa/atualiza.js <saida> [--celular] [--so=antiga,nova,mistura,falta,lento]; prints production/qa/evidence/atualizar-v30.26/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.26, CACHE qz-v30.26 (a 30.25 é o PR #160, ainda aberto)
+- Pendências / cuidados: **não testado em iPhone de verdade.** O que se viu no iPhone foi reproduzido no Chromium tirando ou atrasando um arquivo de noir/; qual deles falhou lá não dá para saber. O service worker só toma o lugar na hora (skipWaiting) se o de antes for de versão anterior à 30.26: não voltar a trocar com o jogo aberto. Na primeira passagem da versão antiga para esta, quem controla ainda é o service worker antigo; a capa já protege. Script novo de noir/ entra com `?v=` no index.html, como os outros, e já fica protegido. O caso "velho" do tools/qa/offline.js acusa diferença em `coins` (500 vira 900): acontece igual na v30.21, uma vez só.
 
 ### v30.24 — 2026-12-26 — no iPhone, os toques da partida ficam só com o jogo
 - Quem: dono (thread "Corrigir travamentos do jogo"), que relatou: o jogo segue rodando, nenhum botão responde, e só volta ao puxar a barra de notificações ou bloquear a tela
