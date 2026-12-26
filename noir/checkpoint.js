@@ -5,7 +5,7 @@
 window.CHECK = (() => {
   const CH = "qzCheck", clona = (o) => { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return undefined; } };
   // o que é do instante (posição, golpe, animação) não se guarda
-  const NAO = /^(x|y|vx|vy|gy|zc|plat|fixo|voa|pend.*|anim|at|crouch|duck|onGround|dropT|fireT|fireT2|relT|melT|hurtT|swapT|kick.*|dodge.*|dead.*|down|pRoom|lk|bot|remote|tgt|e3|pos|corte|altB|cor|ges|throwT|butT|face|aim|running|iT|trail|agacha|jumpBuf|coyote|_.*)$/;
+  const NAO = /^(x|y|vx|vy|gy|zc|plat|fixo|voa|pend.*|anim|at|crouch|duck|onGround|dropT|fireT|fireT2|relT|melT|hurtT|swapT|kick.*|dodge.*|dead.*|down|pRoom|lk|bot|remote|tgt|e3|pos|corte|altB|cor|ges|throwT|butT|face|aim|running|iT|trail|agacha|jumpBuf|coyote|pegaT|revAt|_.*)$/; // pegaT e revAt são hora do relógio da partida, que volta a zero ao abrir o jogo
   const mala = (p) => { const o = {}; for (const k of Object.keys(p)) if (!NAO.test(k) && typeof p[k] !== "function") { const v = clona(p[k]); if (v !== undefined) o[k] = v; } return o; };
   let c = null, dono = null, et = null, marca = "", tela = 0;
   const net = () => { try { return !!ONL.live(); } catch (e) { return false; } };
@@ -64,7 +64,7 @@ body.ckCaiu #hiRadio,body.ckCaiu #wt,body.ckCaiu #wt *{visibility:hidden!importa
     if (!c) return toMenu(); tela = 0; try { HIST.X.cala(); } catch (e) {} if (window.CINE) CINE.pula && CINE.on && CINE.pula();
     if (c.etapa) { const q = c, e = et; refaz = 1; try { ETAPA.zeraFila && ETAPA.zeraFila(); ETAPA.lente = null; ETAPA.barra(); ETAPA.entraEm(e.id, e.mapa, e.c, e.fim); marcoDe(q); } finally { refaz = 0; } return; }
     const q = c, X = window.CINE && CINE.estado.X, visto = X && X.id ? X.feito : q.visto || {}; S.mi = MAPS.findIndex((m) => m.id === q.m); if (HIST.escolhe) HIST.escolhe("camp"); startGame(); if (window.AJUDA) AJUDA.poe(q.aj);
-    const p = S.player; Object.assign(p, clona(q.eu)); p.hp = p.maxHp; p.x = q.x; p.y = p.gy = q.y; p.vx = p.vy = 0; S.cam.x = Math.max(0, Math.min(M().w - VW, p.x - VW / 2)); S.opened = clona(q.op) || {}; Object.assign(S, clona(q.tot)); S.round = q.r;
+    const p = S.player; Object.assign(p, mala(q.eu)); /* mala de novo: partida guardada por versão antiga pode trazer pegaT */ p.hp = p.maxHp; p.x = q.x; p.y = p.gy = q.y; p.vx = p.vy = 0; S.cam.x = Math.max(0, Math.min(M().w - VW, p.x - VW / 2)); S.opened = clona(q.op) || {}; Object.assign(S, clona(q.tot)); S.round = q.r;
     // ninguém renasce de mãos vazias
     for (const w of p.ws) if (w && WEAP[w.id] && w.res != null) { const b = WEAP[w.id]; w.mag = Math.max(w.mag || 0, b.mag || 0); w.res = Math.max(w.res, Math.min(b.res || 48, (b.mag || 6) * 4)); }
     if (q.pet && typeof PET !== "undefined" && PET.poe) PET.poe(q.pet);
