@@ -25,6 +25,16 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.24 — 2026-12-26 — no iPhone, os toques da partida ficam só com o jogo
+- Quem: dono (thread "Corrigir travamentos do jogo"), que relatou: o jogo segue rodando, nenhum botão responde, e só volta ao puxar a barra de notificações ou bloquear a tela
+- Status: NO AR (PR #158, 26/12), publicado com ok do dono
+- O que mudou: 1) Na partida, todo toque é segurado pelo jogo. Antes os toques nos botões e no cenário sobravam também para os gestos do Safari (toque duplo, segurar, selecionar, arrastar), e são eles que podem prender os toques do aparelho. 2) Botão que some com o dedo em cima não deixa mais nada apertado. 3) Sem dedo na tela, nada continua apertado. 4) AJUSTES, linha do fim: diz como estavam os toques na última vez que a pessoa saiu do jogo no meio da partida (só no aparelho).
+- PC e controle: nada muda. Online: nada novo vai pela rede.
+- Arquivos principais: tools/patches/v30.22-toque-firme.js; noir/caixa.js; QA tools/qa/toque-firme.js <saida>; resultado em production/qa/evidence/toque-firme-v30.22/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.24, CACHE qz-v30.24 (feita como v30.22 e renumerada: a 30.23 é a do Natal; os arquivos guardam o número antigo: `node tools/patches/v30.22-toque-firme.js index.html 30.24`)
+- Pendências / cuidados: **o defeito não foi reproduzido** (só acontece no iPhone); a causa é a mais provável, não confirmada. No teste, 24 levas de toques com troca de rodada nunca prenderam o nosso lado, nem antes da mudança, o que aponta para o Safari. Se voltar: pedir print do fim de AJUSTES. "Último toque" de muitos segundos = o aparelho parou de mandar. Botão novo na partida: pôr dentro de um dos blocos de TC_JOGO (index.html); o click dele é mandado pelo jogo (cliqueNosso, isTrusted falso). Parte da partida que precise rolar com o dedo fica fora de TC_JOGO. tools/qa/multi.js --rapido: só as 3 falhas que já existem na main.
+
 ### v30.23 — 2026-12-26 — presentes de Natal: gorro, skin PAPEL DE PRESENTE e ROJÃO 12 TIROS na loja
 - Quem: dono (thread "Criar presentes de Natal do jogo")
 - Status: NO AR (PR #159, 26/12), pedido do dono
