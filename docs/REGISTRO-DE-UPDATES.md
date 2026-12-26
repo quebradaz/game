@@ -25,6 +25,18 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.28 — 2026-12-26 — quem continua do checkpoint não volta mais agachado
+- Quem: dono, que mandou o print (carregava a história e o personagem aparecia agachado)
+- Status: ABERTO (branch claude/agachado-checkpoint), esperando ok do dono
+- O que mudou: abrir o jogo e tocar em CONTINUAR podia deixar o personagem agachado por vários minutos. Agora volta em pé, inclusive em partida que já estava guardada com o defeito.
+- Causa: pegar algo do chão marca em `p.pegaT` a hora do relógio da partida (S.t) em que o gesto acaba. O checkpoint guardava essa hora, mas S.t volta a zero ao abrir o jogo: quem pegou uma arma aos 600 s ficava agachado até os 600 s de novo.
+- Corrigido junto: a limpeza da v30.27 tirou QZ_NOTE do index.html e o aviso "Versão nova" ficou sem o texto do que mudou.
+- Online: nada muda (checkpoint é só da campanha sozinho).
+- Arquivos principais: noir/checkpoint.js (NAO e volta); tools/patches/v30.28-agachado.js (só versão e nota); QA tools/qa/checkpoint-agachado.js <saida>; print production/qa/evidence/agachado-v30.28/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.28, CACHE qz-v30.28 (a 30.25 é o PR #160, ainda aberto, que também mexe em noir/checkpoint.js)
+- Pendências / cuidados: campo do jogador que guarde hora (S.t + tempo) tem que entrar em NAO, no checkpoint.js. QZ_NOTE não é usada por nenhuma função, então a poda acha que sobra: não tirar. Não testado em iPhone de verdade.
+
 ### v30.27 — 2026-12-26 — saiu o menu antigo que ficava escondido e a loja de Z-Coin ganhou o visual do jogo
 - Quem: dono (thread "Remover menu antigo e arquivos velhos")
 - Status: NO AR (PR #161, 26/12, junto com a v30.26), publicado com ok do dono
