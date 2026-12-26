@@ -13,7 +13,7 @@ Jogo 2D de sobrevivência por ondas de zumbis nas favelas do Rio (campanha "Hell
 - O jogo é **um `index.html` só** (HTML5 canvas + JavaScript puro, ~várias dezenas de milhares de linhas, arte e som em base64) + PWA (`sw.js`, `manifest.webmanifest`).
 - Backend: **Supabase** (Postgres com RLS, acesso só por funções RPC via `NET.rpc`). Regras de economia (moedas, compras, níveis, baús) ficam sempre no servidor.
 - Objetos principais no `index.html`: `CONFIG` (valores), `S` (estado da partida), `SAVE` (save local + nuvem), `NET` (Supabase), `ECO` (carteira, passe, missões, loja), `SKILLS`, `WEAP` (armas), `ARM` (armário/skins de arma), `ONL` (online; é `const` global, `window.ONL` é undefined).
-- Outras pastas: `site/` (página de apresentação, separada do jogo), `crm/` (painel admin), `desktop/` (app Electron), `tools/remotion/` (vídeos), `tools/armas/` (gerador do atlas de armas), `media/`, `audio/`, `supabase/migrations/`, `tests/integration/` (testes SQL com Postgres local).
+- Outras pastas: `site/` (página de apresentação, separada do jogo; no ar em https://quebradaz.github.io/, que é outro repositório: copiar com `node tools/site/publica.js`), `crm/` (painel admin), `desktop/` (app Electron), `tools/remotion/` (vídeos), `tools/armas/` (gerador do atlas de armas), `media/`, `audio/`, `supabase/migrations/`, `tests/integration/` (testes SQL com Postgres local).
 
 ## Como uma mudança é feita
 1. **Não edite o `index.html` na mão.** Cada versão tem um script `tools/patches/vXX.YY-nome.js` (às vezes com uma pasta `vXX.YY-nome/` com .js/.css) que reescreve o `index.html` por substituições exatas (`rep(a, b)` que exige 1 ocorrência). Rodar: `node tools/patches/vXX.YY-nome.js index.html`. Assim a mudança é reaplicável e revisável.

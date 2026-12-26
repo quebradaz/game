@@ -2,7 +2,7 @@
 
 <h3 align="center">Faz dois anos que a luz caiu no Rio inteiro.<br>Na Laje, sobraram trinta e sete.</h3>
 
-<p align="center"><b><a href="https://quebradaz.github.io/game/">Jogar agora</a></b> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/game/site/">Conhecer o jogo</a> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/game/site/#trailer">Ver o trailer</a> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/game/site/#bestiario">Bestiário</a></p>
+<p align="center"><b><a href="https://quebradaz.github.io/game/">Jogar agora</a></b> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/">Conhecer o jogo</a> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/#trailer">Ver o trailer</a> &nbsp;·&nbsp; <a href="https://quebradaz.github.io/#bestiario">Bestiário</a></p>
 
 Quebrada Z é um jogo brasileiro de sobrevivência por ondas, em pixel art noir. Roda de graça no navegador, no celular deitado, no computador ou com controle, sozinho ou com até três pessoas. Depois da primeira vez, funciona até sem internet.
 
@@ -33,7 +33,7 @@ Uma noite, o rádio respondeu: a cura existe, veio de São Paulo de helicóptero
 
 São 19 tipos de infectado, do Zé (onda 1) à Bruta (onda 14): o Pedreiro perde o capacete antes da cabeça, a Grita faz a horda correr, o Botijão é uma granada que anda. E existe quem mande neles: Seu Ademir, Moacir Desmanche, Toninho Recibo, o Observador, o Capitão Brito, o Afogado, o Rei Momo e outros. O último ninguém sabe quem é.
 
-A ficha de cada um, com a onda em que aparece e como sobreviver, está no [bestiário](https://quebradaz.github.io/game/site/#bestiario).
+A ficha de cada um, com a onda em que aparece e como sobreviver, está no [bestiário](https://quebradaz.github.io/#bestiario).
 
 ## Jeitos de jogar
 

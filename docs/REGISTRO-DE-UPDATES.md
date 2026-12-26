@@ -25,6 +25,16 @@
 
 ## Entradas (mais nova primeiro)
 
+### 2026-12-26 — a página de apresentação passa para o endereço principal, quebradaz.github.io (sem versão de jogo)
+- Quem: dono (thread "Refazer o site no visual noir"), que pediu a página na raiz, antes do /game
+- Status: NO AR (PR #157, 26/12), pedido do dono
+- O que mudou: **nada no jogo.** https://quebradaz.github.io/ mostra a página noir no lugar do site antigo de novembro, e /game/site/ leva para lá. Ranking e Minha conta (entrar com o Google, estatísticas, foto no ranking, excluir a conta) foram refeitos no visual novo em https://quebradaz.github.io/conta.html. O endereço antigo quebradaz.github.io/#conta, usado na ficha da Play Store para excluir conta, continua valendo.
+- Saíram da página: novidades das versões 26 a 28, vídeos e guia antigos. imprensa.html e os vídeos dela continuam no ar, ainda com o visual antigo.
+- Arquivos principais: site/ (novos conta.html, conta.css, conta.js); tools/site/publica.js; QA tools/qa/site.js <saida> [--so=conta]; prints production/qa/evidence/site-noir/
+- SQL: nenhum
+- Versão: não muda
+- Pendências / cuidados: **mexer sempre em site/ deste repositório e depois rodar `node tools/site/publica.js <clone de quebradaz/quebradaz.github.io>`** e abrir PR lá. O login do Google volta para a raiz do endereço e o começo do index.html leva para conta.html: não tirar aquele trecho. Conta e exclusão testadas com servidor de mentira; falta entrar com uma conta de verdade e testar em iPhone.
+
 ### v30.21 — 2026-12-25 — o som não corta nem engasga mais com a tela cheia
 - Quem: dono (thread "Corrigir travamentos do jogo"), que relatou no iPhone o áudio cortando e engasgando na hora da ação
 - Status: NO AR (PR #154, 25/12), publicado com ok do dono
