@@ -1,3 +1,14 @@
+v30.24 (junto com a 30.23 do Natal), 26/12/2026
+== multi.js --so-sala
+FALHOU anfitrião vê o convidado no andar de cima do bar -108,75
+FALHOU a partida não para, a vida aparece no armário e ACESSÓRIOS não aparece (A PARTIDA CONTINUA · VIDA 150)
+FALHOU a partida não para, a vida aparece no armário e ACESSÓRIOS não aparece (A PARTIDA CONTINUA · VIDA 150)
+3 FALHAS
+As mesmas 3 falhas aparecem na main v30.23.
+== multi.js --so-chefes --chefes=mecha
+TUDO OK
+
+== rodada completa anterior, ainda como v30.22
 FALHOU chefe preso na parede aparece do lado dos jogadores, nos dois aparelhos (parede 1247, chefe 1290,1290)
 FALHOU sem erro de página
 FALHOU sem erro de página

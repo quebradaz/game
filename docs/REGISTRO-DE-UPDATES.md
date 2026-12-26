@@ -25,15 +25,26 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.22 — 2026-12-26 — no iPhone, os toques da partida ficam só com o jogo
+### v30.24 — 2026-12-26 — no iPhone, os toques da partida ficam só com o jogo
 - Quem: dono (thread "Corrigir travamentos do jogo"), que relatou: o jogo segue rodando, nenhum botão responde, e só volta ao puxar a barra de notificações ou bloquear a tela
 - Status: ABERTO (PR #158), esperando ok do dono
 - O que mudou: 1) Na partida, todo toque é segurado pelo jogo. Antes os toques nos botões e no cenário sobravam também para os gestos do Safari (toque duplo, segurar, selecionar, arrastar), e são eles que podem prender os toques do aparelho. 2) Botão que some com o dedo em cima não deixa mais nada apertado. 3) Sem dedo na tela, nada continua apertado. 4) AJUSTES, linha do fim: diz como estavam os toques na última vez que a pessoa saiu do jogo no meio da partida (só no aparelho).
 - PC e controle: nada muda. Online: nada novo vai pela rede.
 - Arquivos principais: tools/patches/v30.22-toque-firme.js; noir/caixa.js; QA tools/qa/toque-firme.js <saida>; resultado em production/qa/evidence/toque-firme-v30.22/
 - SQL: nenhum
-- Versão: QZ_VERSION 30.22, CACHE qz-v30.22
+- Versão: QZ_VERSION 30.24, CACHE qz-v30.24 (feita como v30.22 e renumerada: a 30.23 é a do Natal; os arquivos guardam o número antigo: `node tools/patches/v30.22-toque-firme.js index.html 30.24`)
 - Pendências / cuidados: **o defeito não foi reproduzido** (só acontece no iPhone); a causa é a mais provável, não confirmada. No teste, 24 levas de toques com troca de rodada nunca prenderam o nosso lado, nem antes da mudança, o que aponta para o Safari. Se voltar: pedir print do fim de AJUSTES. "Último toque" de muitos segundos = o aparelho parou de mandar. Botão novo na partida: pôr dentro de um dos blocos de TC_JOGO (index.html); o click dele é mandado pelo jogo (cliqueNosso, isTrusted falso). Parte da partida que precise rolar com o dedo fica fora de TC_JOGO. tools/qa/multi.js --rapido: só as 3 falhas que já existem na main.
+
+### v30.23 — 2026-12-26 — presentes de Natal: gorro, skin PAPEL DE PRESENTE e ROJÃO 12 TIROS na loja
+- Quem: dono (thread "Criar presentes de Natal do jogo")
+- Status: NO AR (PR #159, 26/12), pedido do dono
+- O que mudou: **vale para todos os jogadores.** 1) Quem entrar na conta até 30/12 vê um pop-up no menu e resgata dois presentes: o GORRO DE NATAL (peça nova, que balança) e a skin PAPEL DE PRESENTE, animada, nas 40 armas. No mesmo pop-up dá para vestir o gorro e usar a skin em todas as armas. Fechou sem pegar: aparece de novo na próxima vez que abrir o jogo, e o ARMÁRIO tem RESGATAR. 2) O ROJÃO 12 TIROS, que só saía na geladeira, fica à venda na LOJA DA QUEBRADA > ESPECIAIS por R$ 6.000 (dinheiro da partida) até 1º de janeiro. Depois volta a sair só na geladeira.
+- Os dois presentes não se vendem: quem não pegar a tempo não vê mais. O "Gorro do Papai Noel" antigo, de 500 moedas, continua na LOJA.
+- Online: o parceiro vê o gorro (mensagem "lk"), a skin nas 40 armas ("wsk") e o rojão; nada novo vai pela rede. Checagens novas em tools/qa/multi.js --so-sala.
+- Arquivos principais: tools/patches/v30.23-natal.js + tools/patches/v30.23-natal/ (natal.js = window.NATAL, skin.js, natal.css); tools/noir/roupas150/chapeus.py (`natal`); QA tools/qa/natal.js <saida> [--celular] [--tam=568x320] [--so=janela,armas,jogo] e tests/integration/natal/run.sh; prints production/qa/evidence/natal-v30.23/
+- SQL: supabase/migrations/v30_23_natal.sql — APLICADO em 2026-12-26 com ok do dono, antes de publicar (conferido: presente aberto até 30/12 23h59 de Brasília, RLS ligada, visitante sem login não executa nada)
+- Versão: QZ_VERSION 30.23, CACHE qz-v30.23 (a 30.22 é o PR #158, ainda aberto: se ele entrar depois, precisa virar 30.24 ou mais)
+- Pendências / cuidados: **a data do presente fica no servidor** (gift_events.ends_at, comandos no começo da migração); a do rojão, em CONFIG.natal.rojao (preco, fim, ate), porque o dono disse "1 de dezembro" e entendemos 1º de janeiro. Outro presente por data = linha nova em gift_events, mas o desenho do pop-up é o de Natal. `wsk_todas_presente` é uma marca só que vale em todas as armas (ARM.tem). Não testado em iPhone de verdade.
 
 ### 2026-12-26 — a página de apresentação passa para o endereço principal, quebradaz.github.io (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir"), que pediu a página na raiz, antes do /game

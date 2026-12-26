@@ -6,6 +6,6 @@ ok PAUSA vale uma vez
 ok PAUSA vale uma vez, com o polegar no direcional
 ok RÁDIO abre com um toque
 ok CONTINUAR do menu de pausa funciona no toque
-ok AJUSTES diz como estavam os toques: Travadinhas na última partida em que houve: 2, a maior de 1,2 s, QUADRA DO MORRO, onda 0 (v30.22, nível 2).  Toques na última saída da partida: o último foi 0 s antes, 197 começos, 197 fins, 0 cortados, 0 na tela, em cima do direcional: zoneL, QUADRA DO MORRO, onda 8.
+ok AJUSTES diz como estavam os toques: Travadinhas na última partida em que houve: 1, a maior de 1,2 s, QUADRA DO MORRO, onda 0 (v30.24, nível 2).  Toques na última saída da partida: o último foi 0 s antes, 197 começos, 197 fins, 0 cortados, 0 na tela, em cima do direcional: zoneL, QUADRA DO MORRO, onda 8.
 ok sem erro de página 
 TUDO CERTO
