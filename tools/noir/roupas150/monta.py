@@ -17,6 +17,7 @@ L = 1024
 FECHA = {"nv-caixa", "nv-abobora", "nv-escafandro"}   # cobre a cabeça inteira
 CAPUZ = {"nv-onca"}                                   # cobre o cabelo todo
 ORIGEM = {"cabeca": (56, 52.3), "peito": (56, 82.5), "bacia": (56, 82.5), "coxa": (56, 97), "canela": (56, 127), "pe": (55, 154.6), "braco": (55, 57)}
+PRESENTES = {"nv-natal"}                               # peças de resgate, fora da conta das 150
 FIS = {"pano", "bolsa", "pendulo", "mola", "helice", "pluma"}
 
 def abre(pasta):
@@ -71,7 +72,7 @@ for q in PECAS:
         if s["atras"]: d["atras"] = 1
         d["c"] = p2.poe((a[y0:y1, x0:x1], b[y0:y1, x0:x1])); soltos.setdefault(lu + ":" + id_, []).append(d)
     lista.setdefault(lu, {})[id_] = [q["nome"], q["rar"], q["nomes"], marca]
-for n in lista: assert len(lista[n]) == 30 and [sum(v[1] == r for v in lista[n].values()) for r in (0, 2, 4)] == [10, 10, 10], n
+for n in lista: assert [sum(v[1] == r for k, v in lista[n].items() if k not in PRESENTES) for r in (0, 2, 4)] == [10, 10, 10], n
 I1, Z1, P1 = junta(i1, z1, p1); I2, Z2, P2 = junta(i2, z2, p2)
 for n, id_, k, i in por:
     if n == 1: j1["itens"][id_]["c"] = [[*map(int, P1[i]), 70, 74]]
