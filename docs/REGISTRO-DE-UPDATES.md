@@ -27,7 +27,7 @@
 
 ### v30.22 — 2026-12-26 — no iPhone, os toques da partida ficam só com o jogo
 - Quem: dono (thread "Corrigir travamentos do jogo"), que relatou: o jogo segue rodando, nenhum botão responde, e só volta ao puxar a barra de notificações ou bloquear a tela
-- Status: ABERTO (PR #NUM), esperando ok do dono
+- Status: ABERTO (PR #158), esperando ok do dono
 - O que mudou: 1) Na partida, todo toque é segurado pelo jogo. Antes os toques nos botões e no cenário sobravam também para os gestos do Safari (toque duplo, segurar, selecionar, arrastar), e são eles que podem prender os toques do aparelho. 2) Botão que some com o dedo em cima não deixa mais nada apertado. 3) Sem dedo na tela, nada continua apertado. 4) AJUSTES, linha do fim: diz como estavam os toques na última vez que a pessoa saiu do jogo no meio da partida (só no aparelho).
 - PC e controle: nada muda. Online: nada novo vai pela rede.
 - Arquivos principais: tools/patches/v30.22-toque-firme.js; noir/caixa.js; QA tools/qa/toque-firme.js <saida>; resultado em production/qa/evidence/toque-firme-v30.22/
