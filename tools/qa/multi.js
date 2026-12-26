@@ -40,6 +40,7 @@ const RPC = {
   studio_catalog: () => ROUPAS,
   arm_catalog: () => SKINS,
   studio_is_admin: () => false,
+  shop_today: () => ({ active: false, items: [] }), // o servidor de verdade sempre responde um objeto
   map_can_create: (uid) => uid === 'alfa' && process.argv.includes('--criador'), // só o anfitrião pode criar mapas, e sem ser admin
   online_ping(uid, a) {
     online[uid] = { at: Date.now(), state: a.p_state };
@@ -879,6 +880,7 @@ async function player(b, uid, size, mobile) {
 
   if (!flags.includes('--sem-chefes')) await testaChefes(); // --sem-chefes: tudo menos eles, para rodar em duas partes
   // ------------------------------------------------ chefe: O Observador
+  await A.evaluate(() => { if (window.VILOES) VILOES.tipo = () => 'obs'; }); // na Adega o chefe da casa é outro: sem isto spawnBoss traz o Seu Ademir, que não tem fases nem espinhos
   await A.evaluate(() => { for (const z of S.zs) if (z.state !== 'dead') killZ(z, false, 'nuke'); });
   await wait(1500);
   await A.evaluate(() => { S.player.x = 800; S.round = 14; const z = spawnBoss(); window.__boss = z.nid; z.emerge = 0; z.x = S.player.x + 160; });
@@ -889,6 +891,7 @@ async function player(b, uid, size, mobile) {
   const bb = await B.evaluate(() => ({ boss: !!S.boss, nid: S.boss && S.boss.nid, seen: S.boss && S.boss.seen, bar: !$('bossBar').classList.contains('hidden'), ph: S.boss && S.boss.phase }));
   console.log('chefe no convidado', JSON.stringify(bb));
   ok(bb.boss && bb.bar && bb.seen, 'convidado vê a barra de vida do chefe');
+  ok(bb.ph === 1, 'o chefe deste trecho é mesmo o Observador, na fase 1 (' + bb.ph + ')');
   await B.screenshot({ path: `${OUT}/celular-1-barra-do-chefe.png` });
   await A.screenshot({ path: `${OUT}/pc-1-barra-do-chefe.png` });
   // fase 2: o anfitrião tira vida; o convidado vê a troca (rugido + barra com fase 2)
