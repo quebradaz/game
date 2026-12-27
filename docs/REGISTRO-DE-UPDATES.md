@@ -27,7 +27,7 @@
 
 ### 2026-12-27 — MACETE, o apresentador dos vídeos de divulgação (sem versão de jogo)
 - Quem: dono (thread "Criar personagem apresentador do jogo")
-- Status: ABERTO (branch claude/project-thread-b5jlwb), esperando ok do dono
+- Status: ABERTO (PR #166, branch claude/project-thread-b5jlwb), esperando ok do dono
 - O que mudou: **nada no jogo.** Personagem novo, o locutor da Rádio Laje, com expressões e bocas de fala, e um gerador que recebe o roteiro e devolve o vídeo vertical com ele falando, legendado, com cenas do jogo em cima. A boca segue o som, então serve também para voz gravada. Primeiro vídeo: presentes de Natal, 31 s.
 - Arquivos principais: tools/apresentador/ (README.md com quem ele é, o que não conta e como usar; arte.py, boca.py, voz.py, video.py, folha.py, roteiros/)
 - SQL: nenhum
