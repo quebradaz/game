@@ -34,6 +34,9 @@
 .tabela table{width:100%;border-collapse:collapse}
 .tabela th,.tabela td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--fio);white-space:nowrap}
 .tabela th{font-weight:400;color:var(--cinza)}
+#porEmail{margin-top:26px;max-width:420px}#porEmail label{display:block;margin-top:12px;color:var(--cinza)}
+#porEmail input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;padding:0 12px;font:inherit;color:var(--papel);background:transparent;border:1px solid var(--cinza)}
+#porEmail #cm{min-height:1.5em;color:var(--papel)}#porEmail a{text-decoration:underline}
 .foto-sim{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:22px;cursor:pointer}
 .foto-sim input{width:24px;height:24px;accent-color:var(--poste);flex:none}
 button.ligacao{text-decoration:underline;text-decoration-color:var(--poste);text-decoration-thickness:1px}

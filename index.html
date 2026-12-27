@@ -2609,7 +2609,20 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
 #how .panel>h3{top:-12px}
 @media (max-height:500px){.shadeFull .panel>h3{top:-10px}}
 :is(#settings,#how,#profile,#sim,#over) .panel>.row:last-child{position:sticky;bottom:0;z-index:4;background:#0d0e11;padding:6px 0 2px;box-shadow:0 0 0 24px #0d0e11;clip-path:inset(0 -24px -24px -24px)}
-#nameScr .panel>h3,#login .panel>h3{position:static}
+#nameScr .panel>h3,#login .panel>h3,#contaScr .panel>h3{position:static}
+#contaScr .acPanel{max-width:600px;width:min(600px,94vw)}#contaScr .acPanel>h3{text-align:center!important;margin-inline:auto!important}
+#ctMsg{margin:4px 0!important}#ctMsg:empty{display:none}#ctMsg.ruim{color:#ff9a86!important}
+#ctF{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;text-align:left}#ctF:is(.ct-codigo,.ct-esqueci,.ct-nova){grid-template-columns:minmax(0,320px);justify-content:center}
+.ctC{display:block;min-width:0}.ctC span{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:3px;opacity:.85}
+#ctF .ctC input{box-sizing:border-box;width:100%;min-height:44px;font:400 16px/1.2 Jost,system-ui,sans-serif;color:#f2ead6;background:#07080c;border:1px solid #6b5a3c!important;border-radius:0;padding:0 10px!important;text-align:left;user-select:text;-webkit-user-select:text}
+.ctC input:focus-visible,#ctAceito:focus-visible{outline:2px solid #d9b45a;outline-offset:1px}
+.ctS{display:flex}.ctS input{flex:1;min-width:0}.ctS button{flex:0 0 auto;min-width:64px;background:none;border:1px solid #6b5a3c;border-left:0;color:#d8c8a4;font:400 13px/1 Jost,system-ui,sans-serif;cursor:pointer}
+.ctAc{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3;min-height:44px;cursor:pointer}.ctAc input{flex:0 0 22px;width:22px;height:22px;accent-color:#c98a2e}.ctAc a{color:#e6c06a;text-decoration:underline}
+#bMail span{white-space:nowrap}#ctF .ctP{margin:0 0 6px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#ctGo{display:flex;gap:10px;justify-content:center;margin-top:12px}#ctGo .btn{min-height:46px;margin:0;flex:0 1 220px}#ctGo .btn:disabled{opacity:.55}
+#ctB{display:flex;gap:6px 22px;justify-content:center;flex-wrap:wrap;margin-top:4px}.ctL{background:none;border:0;color:#e6c06a;font:400 14px/1.2 Jost,system-ui,sans-serif;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;cursor:pointer}
+/* tela baixa (celular deitado): os três jeitos de entrar em duas fileiras, para tudo caber sem rolar */
+@media(max-height:480px){#login .ptBts{display:grid;grid-template-columns:1fr 1fr;max-width:480px}#login .ptBts :is(#bOffline,#loginFora),#login #bLogin.hidden+#bMail{grid-column:1/-1}#login #loginFora{flex-direction:row}#loginFora .btn{flex:1}#contaScr .acPanel{padding-block:6px!important}#contaScr .acPanel>h3{margin-block:0 2px!important;padding-block:0!important;font-size:24px!important}#ctB .ctL{min-height:38px}#ctB{margin-top:2px}#ctF{gap:5px 14px}#ctF .ctC input{min-height:40px}#ctGo{margin-top:6px}}
 .ptBts,#loginFora{display:flex;flex-direction:column;gap:10px;align-items:stretch}#loginFora.hidden{display:none}.ptBts{max-width:320px;margin:12px auto 0}.ptBts .btn{min-height:46px;margin:0}#login .ptBts.sem #bOffline{order:-1}#loginMsg:empty{display:none}
 /* campanhas e mapas: rolam quando a janela é baixa, e nada fica preso fora da tela */
 #select{overflow-y:auto;overflow-x:hidden;justify-content:safe center}
@@ -2789,10 +2802,19 @@ body:not(.playing) #hiObj,body:not(.playing) #hiRadio{display:none}
 <div id="login" class="screen shadeFull hidden">
   <div class="panel acPanel">
     <h3 class="yo">QUEBRADA Z</h3>
-    <p id="loginTx">Com a conta Google você joga online com os amigos, entra no ranking e leva o progresso para qualquer aparelho.</p>
+    <p id="loginTx">Com uma conta você joga online com os amigos, entra no ranking e leva o progresso para qualquer aparelho.</p>
     <p class="segNote" id="loginMsg" role="status"></p>
-    <div class="ptBts"><div id="loginFora" class="hidden"></div><button class="btn yo" id="bLogin">ENTRAR COM GOOGLE</button><button class="btn alt yo hidden" id="bOffline">JOGAR SEM CONTA</button></div>
+    <div class="ptBts"><div id="loginFora" class="hidden"></div><button class="btn yo" id="bLogin">ENTRAR COM GOOGLE</button><button class="btn alt yo" id="bMail">ENTRAR COM <span>E-MAIL</span></button><button class="btn alt yo hidden" id="bOffline">JOGAR SEM CONTA</button></div>
   </div>
+</div>
+<div id="contaScr" class="screen shadeFull hidden">
+  <form class="panel acPanel" id="ctForm" novalidate>
+    <h3 class="yo" id="ctT">ENTRAR COM E-MAIL</h3>
+    <p class="segNote" id="ctMsg" role="status"></p>
+    <div id="ctF"></div>
+    <div id="ctGo"><button class="btn yo" id="ctOk" type="submit">ENTRAR</button><button class="btn alt yo" id="ctX" type="button">VOLTAR</button></div>
+    <div id="ctB"></div>
+  </form>
 </div>
 <div id="nameScr" class="screen shadeFull hidden">
   <div class="panel acPanel">
@@ -3313,8 +3335,8 @@ for (const [k, L] of Object.entries({"Idle":[[0,-1,56,80,63,80],[0,-1,56,80,63,8
 const GUNSPR = { "pistol": { "grip": [3, 5], "fore": null, "muz": [20, 2], "w": 21, "h": 9, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAJCAYAAADdA2d2AAAAyElEQVR42mNkIAG4O/j+33lgM6O7g+9/XGp2HtjMyIiuQU/N5L+klCRc0fNnz7FqlpSSZHj+7DkG/eTFIwZGZIV6aib/P3x6z6CpoQUXu37jGoaBAnyCOH2DYqiemsl/BgYGhg+f3mNounTrDIrlQnxiOL3/7tMriNoj8YH/57la/peTUP6vp2byH6YJZhGpgAmZ06ArxnDp1hlGGQk5Bj01k//oLiQWMB6JD/x/69kLBgYGBoak3cfJMgSvS6kFmKjtSgYGBgYA27BOuiBIn/AAAAAASUVORK5CYII=" }, "glock": { "grip": [2, 5], "fore": null, "muz": [12, 1], "w": 13, "h": 9, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAJCAYAAADpeqZqAAAAqklEQVR42mNgIAG4O/j+Z2BgYGBEFth5YDOjnprJf0kpSbjC58+eY2hmROboqZn8//DpPYOmhhZc7PqNaygaHr24y8iIrIGBgYHhw6f3DAJ8gigKL906g2I4EwMDA8OR+MD/BfKscA1PXjyCK0TXANcEAw26YgyXbp1hlJGQY9BTM/mPTQMDAwMD45H4wP+3nr1gYGBgYEjafZyRmFBkYiADMJFqCwMDAwMAibw8KUia5nAAAAAASUVORK5CYII=" }, "usp": { "grip": [3, 5], "fore": null, "muz": [21, 2], "w": 22, "h": 10, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAKCAYAAACwoK7bAAAAuElEQVR42mNkgILIoLj/y9ctYmQgAGDq3B18/+NSs/PAZka4QXpqJv8lpSThkqfPnWRgYGBgcHfxYHj37j1c/Pmz5wySUpJ46ScvHjEwMjAwMLg7+P5HVyAkJMjAwMDAcPXKNRTXwNTgA3CD9dRM/jOQAC7dOsMoxCeGU8+7T68QQQFzNTaXXbp1hpGBRMCE7k2YV3Ye2MxIrqEMDAyoYYzNywxkAhZqGoYSFLhcS7HBtHAtAwMDAwBkcF+UYgyYJgAAAABJRU5ErkJggg==" }, "fiveseven": { "grip": [2, 5], "fore": null, "muz": [14, 4], "w": 15, "h": 10, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAKCAYAAABrGwT5AAAAxUlEQVR42p2PsQ7BUBiFv9t4idsH6IB06mggqVyLxWbxeh7AJAYGJEIMgsEo0tt0qMRgvRaXVjQpZ7k3/39OvvPDU/3ewFBCWZ+wH98LjHTly7TergBQYYc0vb7mOtJIVzKejUQFQDW7Rkc6t1RhB4DD/pgjS1divcJSi2rW6tWv8zjROAC700ZkK1uCJS+WC4DcOzT3982q2TW29iU+k94S4XuB2Z02AqDVaOfaTecTIT5vzsoGi1T5NZCVU0QtFf6XCvAAdGJVUhwgCn0AAAAASUVORK5CYII=" }, "deagle": { "grip": [3, 5], "fore": null, "muz": [13, 2], "w": 14, "h": 10, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAKCAYAAACE2W/HAAAAm0lEQVR42pWSoQ7CMBCGvxI0ATc1s2QCyNQUe4u6mr7tUCiyTZBgUHNb9gKH4ZpiRvnUXXt/+v/NwYeqrIUEdM4AOOsFoO8GTucjfTcwLxMAzaUJIr0HMM560YP22pLKFmBepi/RfncItb4c8xqfJvh21kueFVKVteRZIb9yGy3inMr9cTOrVuPwa8Mxm7jRH/tbGNtMFqoodRHe8PU/lGbM/vQAAAAASUVORK5CYII=" }, "smg": { "grip": [6, 7], "fore": null, "muz": [18, 3], "w": 19, "h": 14, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAOCAYAAADNGCeJAAAAsklEQVR42rWSMRKEIAxFP46HoKKhAU5BR8Vpt9rOU6iNjZW3yFZhMqwizuz+KkzCS34AAGC0JfxAAwB4F76AKebLBilmOhtg5MC7AADE8bLOpxNzTjryLuA9vZRKMdOyzgzrEtczlO8qoy3JREtXdWUyOeoTMXQ/NlV2Jg7dL8qNJQgAVF1YL50vGG1pP7bipAaVr1F3rS0z6G4dw50lCbrT2Er2Qron+yus9R+br/nU5gcZ7lZS6HsVBAAAAABJRU5ErkJggg==" }, "uzi": { "grip": [3, 5], "fore": null, "muz": [17, 2], "w": 18, "h": 12, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAMCAYAAABvEu28AAAA4ElEQVR42r2RIQ7CQBBF3xK4AQndGlxlVQ0OQ1AIFLIKj+AGXIATcAkUDoFpQtIEicN0CwKBhWQxTNMSWhoEX21md9/8mQ8vhZOpHfZHlpoKJ9PCW+V7gdWuxuk4pOcUAKfjlALSc4pJDNrVAGy2awWghJ6HyFkkNZOYrCagzBGAuJJO+Q9V0q7OHDWlYBLDrNtiHkVcb5fCyPmxRJvtWh2Ob44AVoOeBVie7oVOEoAA4zjmcNyrUpu7cGwF9km+F1jfC0rvG3Xjfl/uz6BvATTlsDg9gHalo7ppVupvO3oC9u5daLQHOVwAAAAASUVORK5CYII=" }, "p90": { "grip": [7, 6], "fore": [17, 6], "muz": [24, 4], "w": 25, "h": 10, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAKCAYAAABBq/VWAAABB0lEQVR42qWTsW6DMBCGP1fZEAydcjB1KBkqMbFlyZalGfsIfao+Ql8lU6QOMQMTITOI2R3aQ4Y4lSpu8h3n//uxz4YFsd8dnK7bSzvWT/Zo/D6zBKDCKvqU5S6OEvqho27sqP3gu1kCAKgbaySVmz81+93B2epMHCX4Df4xvL+9sJYMgGvb8PH5BYCkwuv2kbVkk7ofksoUAtAP3bjWphA4FH5ve2mRVLDVGVPkpQsJ3xPS6IdukutdzPO6sWY13+jDQmL58+bHCLdG4iiZ3FGRlw5gJanQVx0nezRa9AH+lPwKubmBurGmyEs3H13NgyM8h2mz1vU41UQI8K93cg/of/sLAPAN/a6ay54tzFkAAAAASUVORK5CYII=" }, "shotgun": { "grip": [4, 5], "fore": [17, 5], "muz": [26, 2], "w": 27, "h": 11, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAALCAYAAACOAvbOAAABFklEQVR42mNgQAKK0mr/GagMIoPi4GYyIgu+e/ee4dv3r3CFXJzcDEJCgnD+u3fv4WxkcWSArAYZ7DywmZEFXREXJzdRmnGJ4wKK0mr/GZGDT01VneHW7ZsoitRU1eHsW7dvYlVDCMD0MCIHITaALRhv3b7JkCDOxCArLMjw+O17vHTztbcM95/eYmRgYGBgYWBgYFi+bhEjAwMDg7uD73+Yqy3MLbAG184DmyHxLK5BVGKCWYSSQBgYGBgajRAG7GGVYrh6/QrDu0+vGG3Nnf4fPrmPkdKUyYJskawwJMgev33PcPjkPkZbc6f/DAwMVLEI7jN0i+rP3WBkoAFgopdFDAwMDEz1524wPn77nuHx2/cMtAYA4ECEXaZkkl8AAAAASUVORK5CYII=" }, "spas": { "grip": [6, 5], "fore": [17, 6], "muz": [29, 2], "w": 30, "h": 11, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAALCAYAAABoKz2KAAAA7ElEQVR42mNgoDOIDIr7z8DAwMCETZBWwN3B9/+7d+8ZGBgYGBjRJZ4/e84gKSXJICQkiKHx3bv3DDB5YgA2tTAxuMV6aib/sSlCB5JSkhji6GLI5uAygwVdM0wTus9hQfT82XOG1FBthkdPXjDIyUhAaSGGR09+ofEh8luOQszfeWAz3JOXbjEgLIa5TEhIkOHqlWtwMXQXX7p1hpGBQZvotIBsITJACWoY+8mLRwzvPr1i1FMz+Q+xCBOUxrsTtLx74U5GXHKM6JZi+o42gBHdUlpahgyYkFMgvSxlYGBgYNp5YDMjsfmSmgAAxKR1gzcJF1UAAAAASUVORK5CYII=" }, "rifle": { "grip": [10, 6], "fore": [26, 4], "muz": [39, 2], "w": 40, "h": 11, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAALCAYAAAANxs/1AAABr0lEQVR42rVTsUoDQRB9K6aKEUKK3J4EschGFFLINQELC4OVhZWVCIKNlT8gIvkBeyEgVhZiYSVaqAhpgoGAYi6FSPDuAgZBTWWxFjLLeubuTNDX7DI78+bxZhaIQF5YcmFuUeaFJf1xPRaUgwEwMSZUHVtdXpde28PpxQnzJ9KbkTbgtT24jhtJ/tZ9xcH8dN+iZvePGfUEgP3DPQYA7Hp1SW5UWoHNEvFRdfZ6AwBuchhpA1fXlxDZHJZjzxCmAdvxQk8A6r5yfguRzSl+13HBTQ5WLhbk2lmF5YUl63aV6WPhJv9RAABG2lBx3VluctjNBramUn07WLrrQGRzsJsNZQoADNPMN8djKHWFfOu+4uHJZgBQt7/vEQlxHVcR+J2lZoPi4clmeWFJ0sDKxYIkUgqGLa1fFAntBXJEv+sxXVQQBysXCzJMHGFnZlKJPHofATmtrwY3OVzHRd2uMn/d9s09G8TRod3Hj0hxAJBJJZFJJfE1+ipLxEdB4ihH382/wnDYiAi0Bq3Oi3JCF6Z/mL/GUJR7vcQF4V8c/E1Sq/PyK7JarfYjNujuET4BcSjv4xZy2aMAAAAASUVORK5CYII=" }, "m4": { "grip": [16, 8], "fore": [29, 6], "muz": [45, 4], "w": 46, "h": 14, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAOCAYAAABQFS4BAAABsklEQVR42s2VPU8CQRCG3zXUBKw4TGhIiIKhopLGShttSCxosLLUH6CxMv4BtbOShsKERhutbI7KyshHTGguwG4s7gh/YG3cc2/ZuwNOom9zm/24eWZmZweIoGqlxvFHWokC3X7vLAWqmCuFBoRE/fF44qC8VXbXzJYJi/WJyEajWZ/Lxu72PgeAp5cHEgqupty2HXdMRxRvH69EF2kjbaDb62BjPe/ZL8tIG+7c+clOIPTF1fPUWZkhk8pyi/UJAJBqpcbNlolEPOlrcDxxkIgnPXPyWGdIjGXtlVfxaNq+X1k6OyJQiXjSC64apiPqQqvS7RVOCqnOHh0UAiN+e9+estHteetIRDym8xKAe8BifWIxr4FMKsv9zgU5aQ1YILjqNB1RF1RVTNxnNWp+B368znIZcsAs2JNPUsyVuMjSeOJ4YLo9b9R0EvfYYiGvijCkS0eYrs8OuZpiuZB1z5q8HkWxeUBVpYy177sLHF/eER2kgNcVc6QGtGgE7m9OOQAwOtRC+xXxLM1laZ1zVmjRSAqb+V+HXwic0SEYHc68v9Gse+DVmvr3qlZqXH1KF9UXobgWi0LLDW0AAAAASUVORK5CYII=" }, "aug": { "grip": [28, 10], "fore": [40, 10], "muz": [48, 9], "w": 49, "h": 19, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADEAAAATCAYAAAA5+OUhAAACbUlEQVR42s1XPU/bUBQ9D0WMlp0udho5Q6IMpfLStFILA5snlkooYumCunVl4Qd0ycqaoSNiZMrGAK3UpotFAUVkwAqxhYRteWR5HaLnPH8Fx3bUXil68fP7uPecc+9NgBXZydEh1bd36MnRIcWKjZTlMAD8/PUb796+SV3Hv9/98jW4W9/eoYOz09y+VMoIwrbuAQDG3TrU+n3qurT31tQqdH8pQZgTGwCgNebPxt06tMZTMKp1GVrjab623aFKTQkCUOUmNe0x+WdyYqa1OxQA9PcvcDy4Dea7eguDH4/wfDeYEwUptt/zXeQNpBTb+/iJqnKTFgUhzxmEd+LP5dVSaLA9SabUlJjmjdGQRPcDgOO4uL65gihI8HwXB/tbkJWXiefyBSEWBJPCIvN8NyQD5mi1OptzHBfVqgTHcTMnrue76OotqHUZ5sR+djwe3AYgs6pWYYhcfL+AKEgxtPggTXtMTHteFhl6SU5e34QZEgUJLJH58fPuRpDsWexgfwu9PigDR2t36JrW7oQkkaZJYzQkPFvW1Iqxwkto88Nm6MMzFg2U9Y6sI8+iMRoSwiPKWFgkLSYpNvJl8jmLrmX6z2O9/nkAYiWKDo98al+w56Pnz5gTBQkT20RdVgPW+DOSgBEFCb3+Obp6a/nexEk71OxUuUkX5UWSMTQ834XjPxDHf0A0AF6CG69fBYlvTS2Y9pj0vo2LdWx2ILvUtJer63wwojB7TgqA5QtfuZSaAmNUvEdVGDV5u3MW+QHA4OyUFG2GabZW5Ndj1gDCbEmx74WDWLXjaV38v/s/kUeGfPfPA0gpTOS1VbDxF/LQXFtOfA2gAAAAAElFTkSuQmCC" }, "scar": { "grip": [8, 9], "fore": [29, 10], "muz": [48, 4], "w": 49, "h": 13, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADEAAAANCAYAAAAAJIbKAAAB3klEQVR42sVVIUzDQBR9RxpM05qZlS1LJiiCZGpmDkUVEg0GxxAkmBHkMEswzIFgejhUEwRuCQxTgthNLCzrrmZmy3QRcKW9XUcZI7ykSe/+v5/3/r//D1gABbPo/2T/r0Ga9Yq/e3hOkjjnM6avqfpcn8l0DE3V4dB2JObl6Z4PAOVqg/yJiMenZ9itEYw1A2zIYp2NNSPWRrsdmOsbwZoNGc6OthcidX37AvvhTirW2trx2ZBFkkSa9YrvMRf9gRcIod1OcIhnPixwMh3P2MX94/3Swpm9ar7GJo1zCNsUj7lIG5nP5ShCjJPiArjAcMYjlcJX4P7AAwDc3vegqTqsUirxP+cw71bQbifgSfhd7Q88OG+r0gPhCnzXE+GqLFqNi5sWNFXHZDpGz6VE7EsAkX0lbWTAe+KnEMsdFttzKekP8pFplcumA4IAYJVSsFsjWKVUJI5I/Dub4jF3JoMyaKo+E2AyNf2wnZPno7bWsMm8UcztDv3ddFL4veUq42a9ODJl/kmv2sHuJj7GbXspI1YRS+TQNjnZsyJC4jIq64OCWfRlgkXwxl8GVmSPT61hk1w2Df6JomQvtEPbpOdSkkTAsrGSxEkmRBSAf4QSZyhXGySuAr8Ff8yWhXceY/95vbpHSAAAAABJRU5ErkJggg==" }, "awp": { "grip": [17, 9], "fore": [38, 8], "muz": [73, 6], "w": 74, "h": 15, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAAAPCAYAAABDRVmuAAAB40lEQVR42tVXIW/CQBT+LiHIpqymJQsTLDUkVZg63CkkmaxCTqLQU0gkmUAuyKm6iSUYFAmGgIAQWkMg/IGbINeVo6Wlha18pm3uvXd3r9/77h2QAIZeZbgx/mKOS0CSOtJanTlrB1pRg/31ScJs+LuzdjCejkjamP+F3DWCtCzKSo9qhNUDgEooS5YrF+MFMovUiXLWDownBcuVCwCwhxtQU4n0i2t396C1OjP0KhO1JK62BNnxeFnTp1QaJeqKH+PpiBh6lWlFDeKYfzwo3jkdK6llz2fpzkmStSapGK2opUtUt20l/vO8VL0kRGrcwSeOXbgG5r2NX/okfLO9wQTNRuXsZL3BBAA8u95gAmoqmdYbe7iJZHHs0mtZlNnDDXb7LV7o89kJOZqNykmi/DbUVPBhz7xvWSoEJlOMe1QqvpjUVDBe5L1y4GNRLcdVNarbtljn/dure0OvMnEBJbXMRF1oWZTdkgGZaw9EvRBPot1+Gyienb5NOBs5g5bunPgTfU7HXt/6BHeC3K+QziCyKYhZYQzgSQpKhv+0SnNqZYJRslSALB3ErqSWmSwVYl85OOO4WIp+slQ4PYXc++obvc58t98e/e2ojYT1T2G9kdjDaMU6y9p97iYNZ9rm797wA5CbLMSEhJB5AAAAAElFTkSuQmCC" }, "m249": { "grip": [27, 11], "fore": [42, 9], "muz": [67, 6], "w": 68, "h": 20, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAAAUCAYAAAA0nZtFAAAB50lEQVR42t1XMU8CMRR+NedEuMDGYZQYkwswMLGwsRgmBn+Bu5M/xcnRP+Hk5mDiwsSgpokhamhvgxxhcqhTL73acse11YOXkCt3bd973/ve6yuCksjT5QXb9B2TCG4+vmGKJ8ilHR6USDCJMuf0wj5zDYqxjIZj1gv7rBf2WdE97s4HLM+Tg1JEh4l9W4MxGo6Tn/zdtk6XgCBu8MPjPSod2gAwxZPERkpo8k4VGD5W+cJTLSvlPK6IOxg0g0xwbEX99e0l9b/T7iZOi47wd0EzSNkqirgub51RkQGNhmMmG8GVq0Q0bhuRdajW8zm3g2NjsK+evzJtlH2hhOpPGRVIus10c5fxQrt+GS9+MYLvhUkEYbNh9Mzjg8pXT85XmXKqsUhZSqg2EnlYJEbHRf3JShlKaGqeNmVsyqb0kOdRQuG6dWiss2gT5xVFVyzCOpZwp+W0UIFECYUkWq0Bc80O7bErOrftJnnYJdaYTfWGfyviiHgsm3axyEZLfHoUJhGtVnxYrWOYzbHyzD9pnCmj/xm9Gzliq6U/MKUYAMBsjlG14kO14ieg6KTT7kLNr0PNr6fGLuqUESA2ZbWOd+MS5uq2Kx7DuwiCVYbsExjOUuY/xFYvhfaBIVk33T+tIWVIE5ud9g+hd1mTUupN5AAAAABJRU5ErkJggg==" }, "m60": { "grip": [15, 9], "fore": [40, 7], "muz": [65, 6], "w": 66, "h": 19, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAAATCAYAAAAkhtu6AAACGUlEQVR42t1YvWrDMBA+Fb9DLJN2KWQMGAJdvTmL12bMlD5HH6FzOnXsVsjSbJlLITRDEgJeTIndqaV7UaczV0WWZTlOQg8CRkj38913d1IYNChhEAmTfek2hcXmlcERhTUJQrpNS/dxj9cGIwwiMZ1NjgpkoWPdTk+YsCIMIoF78EwVGQ5GwpR5jTNiOBiJ7CP7s+a2XAAAoOvPN+/QH7cBAODp+gWu7s6BexzSbZozA8U0wwhCXUaw4WCkRfPh8Z7pAMBgTctA3le0ZiJuy82BrlJamDgKniNnzbT+KAswo8gCFAQIg1UxQhW8CaiqfWEQCdkHOT56ptvpCbTrzOfznczI30g/akQGocio7/v5Wn/czvXKIFAHUZ8KWB0jypKqE4c6SgOizmGwOiPUKdl5t+VqGaHqEXWCoiwEgJ2S4R4XuL7YkGYpNztZUdnYo2CqHNLpLLOjs63qEVjKVUfqHyB0AKgaEd4VioCQa/Lt9qdwavi+bwwElrNJYzUFg9HGodpQ1onpDF+tl5BkMUNd9GyZ/ip3ARocnpOnRrfTE1UuaI5N8Kqsf31/QpLF7MK9FCodKtZQttjeA6azCVMFXTUGx/YgLQ0EQcUEk7FXV7jHAZuerTj7fEuYgmnTIJsWayBW62X+nWRxKQBFl5pTkTPbg0kWM/xVaXB0pB776f3vxObVerD/Iw755K87eWr1iFORffWbX4OAuAjczCwrAAAAAElFTkSuQmCC" }, "barrett": { "grip": [14, 8], "fore": [36, 7], "muz": [73, 6], "w": 74, "h": 16, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAAAQCAYAAACxxengAAABmklEQVR42t1XsW6EMAx1qs4ItnJDl0ro7gYmPqBbp35tp279ACYGQEgsDIQNxA+kSx2ZkMBBDim9J6FISUjiF/vZYbATcZSIYezhcr7C988XU8c/3j8FbzlkVcpon2k93Rouwepwry9v0nDfCyZjw9hr//G9AIaxn7VNVz8uUehV94DrRD3Z/IwkNV3N8KPedTlfJQGuE7GG5z3h1nQ1i6NEAIDUIOync4sy3+U1cZSIrErlHrgP9h9BRBwlIjyFRv1kVJTXhFUVY95yCE8h8JbP5uKmOMd18JYD8lCU+ayVRPleII1WDVsiwuQ9lHgdsbpWBzzs0lnuhSW9nRC1F2hkUeZW69yCW0JPDVnbxNR0NZtoDd1gL1m6G9ddhHoonX5hLbbF4MPKA+pRtKXZSy0aMZ6pqJsIsTXySAG3ynq0+PO9dQ/LqpRh4anTJdcr7puJoiFgSt80dWIo+F4wIfLv1sV/KiI3EYWhpnNvqltUe0zkYthhCDYdPAzYFq2glfhaxkGybPXFFY1yHjaZ2Jm33tHAl4ALZP0Cwf85MBaE9XQAAAAASUVORK5CYII=" }, "rocket": { "grip": [19, 6], "fore": [12, 5], "muz": [50, 3], "w": 51, "h": 11, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAALCAYAAADSiLXqAAABgUlEQVR42t2VT0sCQRjGnwlv4VostM4SXoSpPCxIe+kWQQRBJ4W+QX2FLhXppU/RJ3CvHf0EgWCgIXixcN3I/BOep4PMtK1jrq1R9LvMzMs7M88z8+4sEIFUMs3xhyAHu0fcbbuoNu7IPBNvjw/5WeUZ1KRw2y4AzL2GiqCei/O9iQOr1Z6QyawDAArFstwzJjpXWcadkYbr7FqoTTuvPfSHPVCTypjFbO4fh0EcBDUp6g81Gc/nmDTheQMYRkK2/vjpyTY3jAQKxTKRZpyRJkWGZUVbnSpO0B/2JvL8MWE+OA8AdD0OzxtI4apW9PM5xqWZ3PIQzkjD40s3tBlqbnwSqDIbFB3sq0wIut036Hr8Sw0ip+Q0SEwsdllpEACohjRys7/D6/cfZdHqNMmkGZsLk6JtdZrEYjaf9n1tbWY4AJScsR5/uQVN+PMiYzGbW8zmYXL8L9+sOd8lFnUBVXmpRI9LbjxexKu3cFLJNJ/1rwneyk8S6WZU38lvsoR/xDtFPLQJyZXm3gAAAABJRU5ErkJggg==" } };
 const ART = { logo: "media/a/3e8fa60e1bf0.webp" }; // cartão de compartilhar
 "use strict";
-const QZ_VERSION='30.34';
-const QZ_NOTE="Terminou o capítulo, é só tocar em CONTINUAR A HISTÓRIA. E o modo história agora rende mais XP e mais XP do passe.";
+const QZ_VERSION='30.35';
+const QZ_NOTE="Agora dá para criar conta com e-mail e senha, sem precisar do Google.";
 // Modo de teste: ligado e desligado pelo código em Ajustes › Resgatar código, só nesta sessão (some ao recarregar).
 // REGRA: com o modo ligado nada é salvo (local ou nuvem) e nada conta para ranking, missões ou passe.
 // Ao desligar, o save volta a ser exatamente o de antes de ligar (DEV.bak).
@@ -22548,10 +22570,11 @@ const NET = (() => {
         if (i > 0) q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, " "));
       });
       store({ at: q.access_token, rt: q.refresh_token, exp: Date.now() + (+q.expires_in || 3600) * 1e3 });
+      if (q.type === "recovery") st.nova = 1; // veio do link de ESQUECI A SENHA
       clearHash();
     } else if (h.indexOf("error") >= 0) {
       const m = h.match(/error_description=([^&]*)/);
-      st.err = m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "Não deu para entrar";
+      st.err = /otp_expired/.test(h) ? "esse link do e-mail já foi usado ou venceu. Se você já confirmou, é só entrar com e-mail e senha." : m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "Não deu para entrar";
       clearHash();
     }
   }
@@ -22598,6 +22621,17 @@ const NET = (() => {
       throw e && e.status ? e : fail(e && e.message === "SEM_LOGIN" ? "SEM_LOGIN" : "REDE", e && e.status);
     });
   }
+  // login por e-mail: /auth/v1 responde o erro num código curto, que CONTA traduz
+  function auth(path, body, method, at) {
+    const h = hdr(false);
+    if (at) h.Authorization = "Bearer " + at;
+    return fetch(URL + "/auth/v1/" + path, { method: method || "POST", headers: h, body: JSON.stringify(body) }).then((r) => r.text().then((t) => {
+      let j = null;
+      try { j = t ? JSON.parse(t) : null; } catch (e) {}
+      if (!r.ok) throw fail(j && (j.error_code || j.error) || (r.status === 429 ? "over_request_rate_limit" : "FALHOU"), r.status);
+      return j;
+    }), () => { throw fail("REDE"); });
+  }
   const rpc = (fn, args) => call("/rest/v1/rpc/" + fn, { method: "POST", body: args || {} });
   const one = (a) => a && a[0] || null;
   return {
@@ -22607,7 +22641,13 @@ const NET = (() => {
     },
     fromHash,
     rpc,
-    URL, KEY,
+    URL, KEY, auth,
+    /** guarda a sessão que veio de /auth/v1 */
+    sessao(j) { store({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1e3 }); },
+    crua: () => ses ? ses.at : "",
+    casa: () => location.origin + location.pathname,
+    /** função aberta, chamada antes de existir conta */
+    rpcLivre: (fn, args) => fetch(URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: hdr(false), body: JSON.stringify(args || {}) }).then((r) => r.ok ? r.json() : null, () => null),
     token: () => fresh().then((v) => v.at),
     login() {
       if (VISITA.preso()) return;
@@ -22805,7 +22845,7 @@ const UI = {
   show(id) {
     if (id !== "creator" && window.PROVADOR && PROVADOR.criando) PROVADOR.larga();
     if (id !== "over" && window.CONTINUA) CONTINUA.fecha();
-    for (const s of ["title", "select", "how", "pause", "over", "settings", "roulette", "profile", "mshop", "sim", "creator", "login", "nameScr", "rankScr", "ecoScr", "feedScr", "friendScr", "lobbyScr"]) $(s).classList.toggle("hidden", s !== id);
+    for (const s of ["title", "select", "how", "pause", "over", "settings", "roulette", "profile", "mshop", "sim", "creator", "login", "contaScr", "nameScr", "rankScr", "ecoScr", "feedScr", "friendScr", "lobbyScr"]) $(s).classList.toggle("hidden", s !== id);
     if (id === "title") { TITLE.refresh(); try { NOTIF.badge(); } catch (e) {} }
     try { ONL.banner(); } catch (e) {}
     if (S.mode === "menu" || S.mode === "boot") TITLE.start();
@@ -25375,7 +25415,7 @@ const VISITA = (() => {
   function preso() {
     if (!embutido()) return false;
     const L = link(sala()), B = $("loginFora"), and = /Android/i.test(navigator.userAgent);
-    acctLoginScreen("O Google não deixa entrar por dentro deste aplicativo. Abra o jogo no " + (and ? "Chrome" : "Safari") + " e entre por lá.");
+    acctLoginScreen("O Google não deixa entrar por dentro deste aplicativo. Entre com e-mail, ou abra o jogo no " + (and ? "Chrome" : "Safari") + ".");
     $("bLogin").classList.add("hidden");
     B.innerHTML = "";
     const bt = (t, f, alt) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn yo" + (alt ? " alt" : ""); b.textContent = t; b.onclick = f; B.append(b); };
@@ -25407,6 +25447,187 @@ const VISITA = (() => {
     pede(t) { acctLoginScreen(t + " O que você já jogou aqui vai junto, se a conta for nova."); }
   };
 })();
+// v30.35: conta com e-mail e senha, para quem não quer usar o Google. Uma tela só (#contaScr) com cinco passos:
+// entrar, criar, codigo (confirma o e-mail), esqueci (manda o código) e nova (senha nova).
+// O e-mail leva um código e um link: o código serve para quem está com o jogo aberto; o link abre o jogo já dentro da conta.
+const CONTA = (() => {
+  const st = { passo: "", email: "", senha: "", tipo: "signup", ocupado: 0, espera: 0 };
+  const ERRO = {
+    invalid_credentials: "E-mail ou senha não conferem. Se a conta foi criada com o Google, toque em ESQUECI A SENHA para criar uma.",
+    otp_expired: "Código errado ou vencido. Confira os números ou peça outro.",
+    weak_password: "Senha fraca. Use 8 caracteres ou mais, misturando letras e números.",
+    same_password: "Essa já é a sua senha. Escolha outra ou entre com ela.",
+    email_address_invalid: "Esse e-mail não parece certo. Confira a escrita.",
+    validation_failed: "Esse e-mail não parece certo. Confira a escrita.",
+    over_email_send_rate_limit: "Muitos e-mails pedidos agora. Espere alguns minutos e tente de novo.",
+    over_request_rate_limit: "Muitas tentativas seguidas. Espere alguns minutos.",
+    user_already_exists: "Já existe conta com esse e-mail. Toque em JÁ TENHO CONTA.",
+    email_exists: "Já existe conta com esse e-mail. Toque em JÁ TENHO CONTA.",
+    email_address_not_authorized: "O envio de e-mail está fora do ar. Tente mais tarde ou entre com o Google.",
+    email_provider_disabled: "O cadastro por e-mail está desligado agora. Entre com o Google.",
+    signup_disabled: "O cadastro está desligado agora.",
+    user_banned: "Esta conta está bloqueada."
+  };
+  const erro = (e) => ERRO[e && e.message] || ACCT_ERR[e && e.message] || "Não deu certo agora. Tente de novo daqui a pouco.";
+  const v = (id) => ($(id).value || "").trim();
+  const emailOk = (t) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t);
+  /** (21) 98765-4321 vira +5521987654321; vazio continua vazio; torto vira null */
+  function fone(t) {
+    let d = t.replace(/\D/g, "");
+    if (!d) return "";
+    if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+    d = d.replace(/^0/, "");
+    return /^[1-9]\d9\d{8}$|^[1-9]\d[2-5]\d{7}$/.test(d) ? "+55" + d : null;
+  }
+  const campo = (id, nome, attr) => '<label class="ctC"><span>' + nome + '</span><input id="' + id + '" ' + attr + "></label>";
+  const EMAIL = () => campo("ctEmail", "E-MAIL", 'type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120"');
+  const SENHA = (nova) => '<div class="ctC"><label for="ctSenha"><span>' + (nova ? "SENHA (8 OU MAIS)" : "SENHA") + '</span></label><div class="ctS"><input id="ctSenha" type="password" autocomplete="' + (nova ? "new" : "current") + '-password" maxlength="72"><button type="button" id="ctVer" aria-label="Mostrar a senha" aria-pressed="false">VER</button></div></div>';
+  const PASSOS = {
+    entrar: { t: "ENTRAR COM E-MAIL", ok: "ENTRAR", h: () => EMAIL() + SENHA(), b: [["ESQUECI A SENHA", () => abre("esqueci")], ["CRIAR CONTA", () => abre("criar")]], f: entrar },
+    criar: { t: "CRIAR CONTA", ok: "CRIAR CONTA", b: [["JÁ TENHO CONTA", () => abre("entrar")]], f: criar, h: () =>
+      campo("ctLogin", "LOGIN (SEU NOME NO JOGO)", 'type="text" autocomplete="nickname" spellcheck="false" maxlength="16"') + campo("ctIdade", "SUA IDADE", 'type="text" inputmode="numeric" autocomplete="off" maxlength="3"') + EMAIL() +
+      campo("ctFone", "TELEFONE COM DDD (OPCIONAL)", 'type="tel" autocomplete="tel-national" maxlength="20"') + SENHA(1) +
+      '<label class="ctAc"><input id="ctAceito" type="checkbox"><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>. Se tenho menos de 18 anos, meu responsável autorizou.</span></label>' },
+    codigo: { t: "CONFIRME SEU E-MAIL", ok: "CONFIRMAR", b: [["MANDAR DE NOVO", reenviar]], f: confirmar, h: () => '<p class="ctP"></p>' + campo("ctCod", "CÓDIGO", 'type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10"') },
+    esqueci: { t: "ESQUECI A SENHA", ok: "MANDAR CÓDIGO", b: [], f: esqueci, h: () => '<p class="ctP">Mandamos um código para você criar outra senha. Serve também para quem entrou com o Google e quer passar a usar senha.</p>' + EMAIL() },
+    nova: { t: "CRIAR SENHA NOVA", ok: "SALVAR SENHA", b: [], f: salvar, h: () => SENHA(1) }
+  };
+  function diz(t, ruim) { const m = $("ctMsg"); m.textContent = t || ""; m.classList.toggle("ruim", !!ruim); if (t) m.scrollIntoView({ block: "nearest" }); }
+  function abre(p, msg) {
+    if ($("ctEmail")) st.email = v("ctEmail") || st.email;
+    const P = PASSOS[p]; st.passo = p;
+    $("ctT").textContent = P.t;
+    $("ctF").className = "ct-" + p;
+    $("ctF").innerHTML = P.h();
+    $("ctOk").textContent = P.ok;
+    $("ctB").innerHTML = "";
+    for (const [t, f] of P.b) { const b = document.createElement("button"); b.type = "button"; b.className = "ctL"; b.textContent = t; b.onclick = f; $("ctB").append(b); }
+    if ($("ctEmail")) $("ctEmail").value = st.email;
+    if ($("ctVer")) $("ctVer").onclick = () => { const i = $("ctSenha"), on = i.type === "password"; i.type = on ? "text" : "password"; $("ctVer").textContent = on ? "ESCONDER" : "VER"; $("ctVer").setAttribute("aria-pressed", on); };
+    if (p === "codigo") $("ctF").querySelector(".ctP").textContent = "Mandamos um e-mail para " + st.email + ". Digite o código que está nele, ou toque no link do e-mail. Não chegou? Olhe também no spam.";
+    diz(msg || "");
+    if ($("contaScr").classList.contains("hidden")) UI.show("contaScr");
+    $("contaScr").querySelector(".panel").scrollTop = 0;
+    // no celular o teclado só abre quando a pessoa toca no campo: aberto sozinho ele esconde metade da tela
+    if (!matchMedia("(pointer:coarse)").matches) { const i = [...$("ctF").querySelectorAll("input")].find((x) => !x.value); if (i) i.focus(); }
+  }
+  /** um pedido por vez, com o botão travado enquanto espera */
+  function faz(txt, f) {
+    if (st.ocupado) return Promise.resolve();
+    st.ocupado = 1; $("ctOk").disabled = true; diz(txt);
+    const solta = () => { st.ocupado = 0; $("ctOk").disabled = false; };
+    return f().then((r) => { solta(); return r; }, (e) => { solta(); if (e !== PARA) diz(erro(e), 1); });
+  }
+  const PARA = {}; // erro que já foi explicado na tela
+  const nao = (t, id) => { diz(t, 1); if ($(id)) $(id).focus(); };
+  function dentro(j) {
+    NET.sessao(j);
+    st.senha = "";
+    $("ctF").innerHTML = ""; // a senha não fica na página
+    acctBoot();
+  }
+  function entrar() {
+    const e = v("ctEmail"), s = $("ctSenha").value;
+    if (!emailOk(e)) return nao("Escreva o seu e-mail.", "ctEmail");
+    if (!s) return nao("Escreva a sua senha.", "ctSenha");
+    st.email = e; st.senha = s;
+    return faz("Entrando...", () => NET.auth("token?grant_type=password", { email: e, password: s }).then(dentro, (x) => {
+      if (x.message !== "email_not_confirmed") throw x;
+      // conta criada e ainda não confirmada: manda outro código, porque o primeiro pode ter vencido
+      st.tipo = "signup"; abre("codigo");
+      return NET.auth("resend", { type: "signup", email: e }).then(() => { st.espera = Date.now() + 60e3; diz("Falta confirmar o e-mail. Mandamos outro código agora."); }, (y) => { diz("Falta confirmar o e-mail. " + erro(y), 1); throw PARA; });
+    }));
+  }
+  function criar() {
+    const n = v("ctLogin"), i = v("ctIdade"), e = v("ctEmail"), t = fone(v("ctFone")), s = $("ctSenha").value;
+    if (n.length < 3) return nao("O login precisa de 3 a 16 letras ou números.", "ctLogin");
+    if (!/^\d{1,3}$/.test(i) || +i < 1 || +i > 110) return nao("Escreva a sua idade em números.", "ctIdade");
+    if (+i < 12) return nao("Para criar conta é preciso ter 12 anos ou mais. Sem conta você pode jogar com a autorização de um responsável.", "ctIdade");
+    if (!emailOk(e)) return nao("Escreva um e-mail que você consiga abrir: a confirmação vai para ele.", "ctEmail");
+    if (t === null) return nao("Telefone com DDD, por exemplo 21 98765-4321. Se preferir, deixe vazio.", "ctFone");
+    if (s.length < 8) return nao("A senha precisa de 8 caracteres ou mais.", "ctSenha");
+    if (!$("ctAceito").checked) return nao("Para criar a conta, marque que leu e aceita os Termos e a Privacidade.", "ctAceito");
+    st.email = e; st.senha = s; st.tipo = "signup";
+    return faz("Criando sua conta...", () => NET.rpcLivre("login_livre", { p_nome: n }).then((r) => {
+      if (r && r !== "OK") { nao(ACCT_ERR[r] || "Esse login não pode. Tente outro.", "ctLogin"); throw PARA; }
+      const data = { login: n, idade: +i };
+      if (t) data.telefone = t;
+      return NET.auth("signup?redirect_to=" + encodeURIComponent(NET.casa()), { email: e, password: s, data });
+    }).then((j) => {
+      if (j && j.access_token) return dentro(j);
+      const u = j && (j.user || j);
+      // e-mail que já tem conta: o servidor responde igual, só que sem identidade, e não manda nada
+      if (u && Array.isArray(u.identities) && !u.identities.length) return abre("entrar", "Já existe conta com esse e-mail. Entre com a senha dela. Se era com o Google, toque em ESQUECI A SENHA para criar uma.");
+      st.espera = Date.now() + 60e3;
+      abre("codigo");
+    }));
+  }
+  function confirmar() {
+    const c = v("ctCod").replace(/\s/g, "");
+    if (!/^\d{6,10}$/.test(c)) return nao("Digite os números que chegaram no e-mail.", "ctCod");
+    return faz("Conferindo...", () => NET.auth("verify", { type: st.tipo, email: st.email, token: c }).then((j) => {
+      if (st.tipo !== "recovery") return dentro(j);
+      NET.sessao(j); NET.st.nova = 1;
+      abre("nova", "Pronto. Agora escolha a senha nova.");
+    }));
+  }
+  function reenviar() {
+    const f = Math.ceil((st.espera - Date.now()) / 1e3);
+    if (f > 0) return diz("Espere " + f + " s para pedir outro e-mail.");
+    return faz("Mandando outro e-mail...", () => (st.tipo === "recovery" ? NET.auth("recover?redirect_to=" + encodeURIComponent(NET.casa()), { email: st.email }) : NET.auth("resend?redirect_to=" + encodeURIComponent(NET.casa()), { type: "signup", email: st.email })).then(() => { st.espera = Date.now() + 60e3; diz("Mandamos outro código. Vale só o mais novo."); }));
+  }
+  function esqueci() {
+    const e = v("ctEmail");
+    if (!emailOk(e)) return nao("Escreva o seu e-mail.", "ctEmail");
+    st.email = e; st.senha = ""; st.tipo = "recovery";
+    return faz("Mandando o código...", () => NET.auth("recover?redirect_to=" + encodeURIComponent(NET.casa()), { email: e }).then(() => {
+      st.espera = Date.now() + 60e3;
+      abre("codigo");
+      $("ctT").textContent = "CÓDIGO DA SENHA";
+      $("ctF").querySelector(".ctP").textContent = "Se " + e + " tem conta no jogo, o código chega em instantes. Digite aqui, ou toque no link do e-mail. Olhe também no spam.";
+    }));
+  }
+  function salvar() {
+    const s = $("ctSenha").value;
+    if (s.length < 8) return nao("A senha precisa de 8 caracteres ou mais.", "ctSenha");
+    return faz("Salvando...", () => NET.token().then((at) => NET.auth("user", { password: s }, "PUT", at)).then(() => {
+      NET.st.nova = 0; $("ctF").innerHTML = "";
+      acctBoot();
+      setTimeout(() => ONL.toastMenu("Senha nova salva."), 1500);
+    }));
+  }
+  function volta() {
+    st.senha = "";
+    $("ctF").innerHTML = "";
+    // desistiu no meio da senha nova: a conta já está aberta (o código provou que o e-mail é da pessoa)
+    if (NET.st.nova) { NET.st.nova = 0; return acctBoot(); }
+    acctLoginScreen("");
+  }
+  // confirmou pelo link em outra aba ou no aplicativo de e-mail: ao voltar para cá, entra sozinho
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || st.ocupado || st.passo !== "codigo" || st.tipo !== "signup" || !st.senha || $("contaScr").classList.contains("hidden")) return;
+    st.ocupado = 1;
+    NET.auth("token?grant_type=password", { email: st.email, password: st.senha }).then((j) => { st.ocupado = 0; dentro(j); }, () => { st.ocupado = 0; });
+  });
+  $("ctForm").addEventListener("submit", (e) => { e.preventDefault(); PASSOS[st.passo].f(); });
+  // o jogo escuta o teclado inteiro: aqui as letras são só do formulário
+  addEventListener("keydown", (e) => {
+    if ($("contaScr").classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); return volta(); }
+    if (/^(INPUT|BUTTON|A)$/.test(e.target.tagName)) e.stopImmediatePropagation();
+  }, true);
+  $("ctX").onclick = volta;
+  return {
+    abre, st, fone,
+    /** o login escolhido no cadastro, que vira o nome do personagem na primeira entrada */
+    login() {
+      try {
+        const m = JSON.parse(decodeURIComponent(Array.from(atob(NET.crua().split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0")).join(""))).user_metadata || {};
+        return typeof m.login === "string" ? m.login.trim().slice(0, 16) : "";
+      } catch (e) { return ""; }
+    }
+  };
+})();
 function acctUI() {
   const n = (NET.st.name || "VOCÊ").toUpperCase();
   $("tName").textContent = n;
@@ -25424,6 +25645,7 @@ function acctLoginScreen(msg, offline) {
   const O = $("bOffline"), sem = !offline && !VISITA.visita && !SAVE.d.owner && !VISITA.sala();
   $("bLogin").classList.remove("hidden");
   $("bLogin").classList.toggle("alt", sem);
+  $("bMail").classList.toggle("hidden", !!offline);
   $("loginFora").classList.add("hidden");
   $("loginTx").classList.toggle("hidden", !!msg); // com recado, só o recado: cabe em tela baixa
   O.classList.remove("hidden");
@@ -25525,15 +25747,27 @@ function acctBoot() {
   }
   if (!NET.logged) {
     const c = VISITA.sala();
-    if (c) return acctLoginScreen("Chamaram você para a sala " + c + ". Entre com o Google e você cai direto nela.");
+    if (c) return acctLoginScreen("Chamaram você para a sala " + c + ". Entre na sua conta e você cai direto nela.");
     return VISITA.visita ? acctHome() : acctLoginScreen("");
   }
   acctLoginScreen("Conectando...");
   $("bLogin").classList.add("hidden");
+  $("bMail").classList.add("hidden");
   $("bOffline").classList.add("hidden");
+  if (NET.st.nova) return CONTA.abre("nova", "Escolha a senha nova.");
   NET.me().then((p) => {
     if (!p) throw new Error("SEM_LOGIN");
-    if (!p.name) return acctName("first");
+    if (!p.name) {
+      // cadastro por e-mail: o login escolhido lá já é o nome. Se alguém pegou antes da confirmação, a pessoa escolhe outro
+      const n = CONTA.login();
+      if (!n) return acctName("first");
+      return NET.claimName(n).then(() => acctSync().then(acctHome), (e) => {
+        if (e && e.message === "REDE") throw e;
+        acctName("first");
+        $("nameIn").value = n;
+        $("nameMsg").textContent = acctErr(e);
+      });
+    }
     return acctSync().then(acctHome);
   }).catch((e) => {
     if (e && e.message === "SEM_LOGIN") {
@@ -25559,6 +25793,7 @@ $("bLogin").onclick = () => {
   $("loginMsg").textContent = "Abrindo o Google...";
   NET.login();
 };
+$("bMail").onclick = () => { try { SFX.swap(); } catch (e) {} CONTA.abre("entrar"); };
 $("bEntrar").onclick = () => { try { SFX.swap(); } catch (e) {} VISITA.pede("Com a conta você joga online, entra no ranking e não perde o progresso se trocar de aparelho."); };
 $("bOffline").onclick = () => {
   if (!NET.logged) VISITA.visita = 1;
@@ -25616,7 +25851,7 @@ let rankMap = null;
 const rkEsc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, "");
 function rkAv(r, cls) {
   const ini = rkEsc(String(r.name || "?").charAt(0).toUpperCase());
-  return r.photo && /^https:\/\//.test(r.photo) ? '<img class="' + cls + '" src="' + rkEsc(r.photo) + '" referrerpolicy="no-referrer" alt="" onerror="this.outerHTML=\'<span class=&quot;' + cls + '&quot;>' + ini + '</span>\'">' : '<span class="' + cls + '">' + ini + "</span>";
+  return r.photo && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//.test(r.photo) ? '<img class="' + cls + '" src="' + rkEsc(r.photo) + '" referrerpolicy="no-referrer" alt="" onerror="this.outerHTML=\'<span class=&quot;' + cls + '&quot;>' + ini + '</span>\'">' : '<span class="' + cls + '">' + ini + "</span>";
 }
 const rkTime = (t) => Math.floor((t | 0) / 60) + ":" + String((t | 0) % 60).padStart(2, "0");
 function rankRow(r) {
@@ -27530,7 +27765,7 @@ $("bResume").onclick = () => {
 };
 $("bQuit").onclick = toMenu;
 // ===== v29.11: sala online
-$("bOnline").onclick = () => { SFX.swap && SFX.swap(); if (!NET.logged) return VISITA.pede("Para jogar online com os amigos, entre com a sua conta Google."); UI.show("lobbyScr"); if (!ONL.inLobby()) ONL.create(); else ONL.paint(); };
+$("bOnline").onclick = () => { SFX.swap && SFX.swap(); if (!NET.logged) return VISITA.pede("Para jogar online com os amigos, entre na sua conta."); UI.show("lobbyScr"); if (!ONL.inLobby()) ONL.create(); else ONL.paint(); };
 $("bFdOnline").onclick = () => { SFX.swap && SFX.swap(); UI.show("lobbyScr"); if (!ONL.inLobby()) ONL.create(); else ONL.paint(); };
 $("lbBack").onclick = () => { ONL.leave(); UI.show("title"); };
 $("lbCopy").onclick = () => {
@@ -43383,15 +43618,15 @@ window.NATAL = (() => {
   return { sync, aberto, abre, fecha, naLoja, GORRO, get info() { return info; } };
 })();
 </script>
-<canvas id="tela" style="display:none"></canvas><script src="noir/versao.js?v=30.34-068580f"></script><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.34-068580f"></script><script src="noir/pacote.js?v=30.34-068580f"></script><script src="noir/motor.js?v=30.34-068580f"></script><script src="noir/boneco.js?v=30.34-068580f"></script><script src="noir/armas.js?v=30.34-068580f"></script><script src="noir/poses.js?v=30.34-068580f"></script><script src="noir/roupas.js?v=30.34-068580f"></script><script src="noir/combate.js?v=30.34-068580f"></script><script src="noir/mecanicas.js?v=30.34-068580f"></script><script src="noir/espelhos.js?v=30.34-068580f"></script><script src="noir/fases.js?v=30.34-068580f"></script><script src="noir/historia.js?v=30.34-068580f"></script><script src="noir/ponte.js?v=30.34-068580f"></script>
-<script src="noir/criador-pecas.js?v=30.34-068580f"></script>
-<script src="noir/criador-texto.js?v=30.34-068580f"></script>
-<script src="noir/criador.js?v=30.34-068580f"></script>
-<script src="noir/criador-copia.js?v=30.34-068580f"></script><script src="noir/casas.js?v=30.34-068580f"></script><script src="noir/ajuda.js?v=30.34-068580f"></script><script src="noir/pinturas.js?v=30.34-068580f"></script><script src="noir/hud.js?v=30.34-068580f"></script><script src="noir/roteiro.js?v=30.34-068580f"></script><script src="noir/particulas.js?v=30.34-068580f"></script>
-<script src="noir/papel.js?v=30.34-068580f"></script><script src="noir/eu-cena.js?v=30.34-068580f"></script><script src="noir/cinema.js?v=30.34-068580f"></script><script src="noir/etapas.js?v=30.34-068580f"></script>
-<script src="noir/palco.js?v=30.34-068580f"></script><script src="noir/momentos.js?v=30.34-068580f"></script><script src="noir/viagem.js?v=30.34-068580f"></script><script src="noir/final.js?v=30.34-068580f"></script><script src="noir/controle.js?v=30.34-068580f"></script><script src="noir/telas.js?v=30.34-068580f"></script><script src="noir/ator.js?v=30.34-068580f"></script><script src="noir/rede.js?v=30.34-068580f"></script><script src="noir/golpes.js?v=30.34-068580f"></script><script src="noir/mecha.js?v=30.34-068580f"></script><script src="noir/estilos.js?v=30.34-068580f"></script><script src="noir/missoes.js?v=30.34-068580f"></script>
-<script src="noir/roupas-novas.js?v=30.34-068580f"></script><script src="noir/balanco.js?v=30.34-068580f"></script><script src="noir/pecas-estudio.js?v=30.34-068580f"></script><script src="noir/atelie.js?v=30.34-068580f"></script><script src="noir/provador.js?v=30.34-068580f"></script><script src="noir/aderecos.js?v=30.34-068580f"></script><script src="noir/guarda-roupa.js?v=30.34-068580f"></script><script src="noir/conta.js?v=30.34-068580f"></script><script src="noir/menu.js?v=30.34-068580f"></script><script src="noir/menusom.js?v=30.34-068580f"></script><script src="noir/manequim.js?v=30.34-068580f"></script><link rel="stylesheet" href="noir/menus.css?v=30.34-068580f"><script src="noir/menus.js?v=30.34-068580f"></script><script src="noir/acessorios.js?v=30.34-068580f"></script><script src="noir/estudio-roupa.js?v=30.34-068580f"></script>
-<script src="noir/lente.js?v=30.34-068580f"></script><script src="noir/paredevan.js?v=30.34-068580f" defer></script><script src="noir/motivos.js?v=30.34-068580f"></script><script defer src="noir/pergaminho.js?v=30.34-068580f"></script><script defer src="noir/toque.js?v=30.34-068580f"></script><script defer src="noir/rua.js?v=30.34-068580f"></script><script defer src="noir/camarim.js?v=30.34-068580f"></script>
-<script defer src="noir/leve.js?v=30.34-068580f"></script><script defer src="noir/radio.js?v=30.34-068580f"></script><script defer src="noir/clima.js?v=30.34-068580f"></script><script defer src="noir/caixa.js?v=30.34-068580f"></script><script defer src="noir/saida.js?v=30.34-068580f"></script><script defer src="noir/offline-lista.js?v=c598b06e"></script><script defer src="noir/offline.js?v=30.34-068580f"></script><script src="noir/corpos.js?v=30.34-068580f"></script><script src="noir/figura.js?v=30.34-068580f"></script><script src="noir/feridas.js?v=30.34-068580f"></script><script src="noir/agente.js?v=30.34-068580f"></script><script src="noir/lojistas.js?v=30.34-068580f"></script><script src="noir/viloes.js?v=30.34-068580f"></script><script src="noir/herdados.js?v=30.34-068580f"></script><script src="noir/guia.js?v=30.34-068580f"></script><script src="noir/ademir.js?v=30.34-068580f"></script><script src="noir/entradas.js?v=30.34-068580f"></script><script src="noir/duvida.js?v=30.34-068580f"></script><script src="noir/humano.js?v=30.34-068580f"></script><script src="noir/respeito.js?v=30.34-068580f"></script><script src="noir/dano.js?v=30.34-068580f"></script><script src="noir/socorro.js?v=30.34-068580f"></script><script src="noir/checkpoint.js?v=30.34-068580f"></script><script src="noir/continua.js?v=30.34-068580f"></script><script src="noir/golpesom.js?v=30.34-068580f"></script><script src="noir/despedidas.js?v=30.34-068580f"></script>
+<canvas id="tela" style="display:none"></canvas><script src="noir/versao.js?v=30.35-e301dcc"></script><script>window.NOIR_BASE="noir/pecas/"</script><script src="noir/pacote-lista.js?v=30.35-e301dcc"></script><script src="noir/pacote.js?v=30.35-e301dcc"></script><script src="noir/motor.js?v=30.35-e301dcc"></script><script src="noir/boneco.js?v=30.35-e301dcc"></script><script src="noir/armas.js?v=30.35-e301dcc"></script><script src="noir/poses.js?v=30.35-e301dcc"></script><script src="noir/roupas.js?v=30.35-e301dcc"></script><script src="noir/combate.js?v=30.35-e301dcc"></script><script src="noir/mecanicas.js?v=30.35-e301dcc"></script><script src="noir/espelhos.js?v=30.35-e301dcc"></script><script src="noir/fases.js?v=30.35-e301dcc"></script><script src="noir/historia.js?v=30.35-e301dcc"></script><script src="noir/ponte.js?v=30.35-e301dcc"></script>
+<script src="noir/criador-pecas.js?v=30.35-e301dcc"></script>
+<script src="noir/criador-texto.js?v=30.35-e301dcc"></script>
+<script src="noir/criador.js?v=30.35-e301dcc"></script>
+<script src="noir/criador-copia.js?v=30.35-e301dcc"></script><script src="noir/casas.js?v=30.35-e301dcc"></script><script src="noir/ajuda.js?v=30.35-e301dcc"></script><script src="noir/pinturas.js?v=30.35-e301dcc"></script><script src="noir/hud.js?v=30.35-e301dcc"></script><script src="noir/roteiro.js?v=30.35-e301dcc"></script><script src="noir/particulas.js?v=30.35-e301dcc"></script>
+<script src="noir/papel.js?v=30.35-e301dcc"></script><script src="noir/eu-cena.js?v=30.35-e301dcc"></script><script src="noir/cinema.js?v=30.35-e301dcc"></script><script src="noir/etapas.js?v=30.35-e301dcc"></script>
+<script src="noir/palco.js?v=30.35-e301dcc"></script><script src="noir/momentos.js?v=30.35-e301dcc"></script><script src="noir/viagem.js?v=30.35-e301dcc"></script><script src="noir/final.js?v=30.35-e301dcc"></script><script src="noir/controle.js?v=30.35-e301dcc"></script><script src="noir/telas.js?v=30.35-e301dcc"></script><script src="noir/ator.js?v=30.35-e301dcc"></script><script src="noir/rede.js?v=30.35-e301dcc"></script><script src="noir/golpes.js?v=30.35-e301dcc"></script><script src="noir/mecha.js?v=30.35-e301dcc"></script><script src="noir/estilos.js?v=30.35-e301dcc"></script><script src="noir/missoes.js?v=30.35-e301dcc"></script>
+<script src="noir/roupas-novas.js?v=30.35-e301dcc"></script><script src="noir/balanco.js?v=30.35-e301dcc"></script><script src="noir/pecas-estudio.js?v=30.35-e301dcc"></script><script src="noir/atelie.js?v=30.35-e301dcc"></script><script src="noir/provador.js?v=30.35-e301dcc"></script><script src="noir/aderecos.js?v=30.35-e301dcc"></script><script src="noir/guarda-roupa.js?v=30.35-e301dcc"></script><script src="noir/conta.js?v=30.35-e301dcc"></script><script src="noir/menu.js?v=30.35-e301dcc"></script><script src="noir/menusom.js?v=30.35-e301dcc"></script><script src="noir/manequim.js?v=30.35-e301dcc"></script><link rel="stylesheet" href="noir/menus.css?v=30.35-e301dcc"><script src="noir/menus.js?v=30.35-e301dcc"></script><script src="noir/acessorios.js?v=30.35-e301dcc"></script><script src="noir/estudio-roupa.js?v=30.35-e301dcc"></script>
+<script src="noir/lente.js?v=30.35-e301dcc"></script><script src="noir/paredevan.js?v=30.35-e301dcc" defer></script><script src="noir/motivos.js?v=30.35-e301dcc"></script><script defer src="noir/pergaminho.js?v=30.35-e301dcc"></script><script defer src="noir/toque.js?v=30.35-e301dcc"></script><script defer src="noir/rua.js?v=30.35-e301dcc"></script><script defer src="noir/camarim.js?v=30.35-e301dcc"></script>
+<script defer src="noir/leve.js?v=30.35-e301dcc"></script><script defer src="noir/radio.js?v=30.35-e301dcc"></script><script defer src="noir/clima.js?v=30.35-e301dcc"></script><script defer src="noir/caixa.js?v=30.35-e301dcc"></script><script defer src="noir/saida.js?v=30.35-e301dcc"></script><script defer src="noir/offline-lista.js?v=37e048a8"></script><script defer src="noir/offline.js?v=30.35-e301dcc"></script><script src="noir/corpos.js?v=30.35-e301dcc"></script><script src="noir/figura.js?v=30.35-e301dcc"></script><script src="noir/feridas.js?v=30.35-e301dcc"></script><script src="noir/agente.js?v=30.35-e301dcc"></script><script src="noir/lojistas.js?v=30.35-e301dcc"></script><script src="noir/viloes.js?v=30.35-e301dcc"></script><script src="noir/herdados.js?v=30.35-e301dcc"></script><script src="noir/guia.js?v=30.35-e301dcc"></script><script src="noir/ademir.js?v=30.35-e301dcc"></script><script src="noir/entradas.js?v=30.35-e301dcc"></script><script src="noir/duvida.js?v=30.35-e301dcc"></script><script src="noir/humano.js?v=30.35-e301dcc"></script><script src="noir/respeito.js?v=30.35-e301dcc"></script><script src="noir/dano.js?v=30.35-e301dcc"></script><script src="noir/socorro.js?v=30.35-e301dcc"></script><script src="noir/checkpoint.js?v=30.35-e301dcc"></script><script src="noir/continua.js?v=30.35-e301dcc"></script><script src="noir/golpesom.js?v=30.35-e301dcc"></script><script src="noir/despedidas.js?v=30.35-e301dcc"></script>
 </body>
 </html>

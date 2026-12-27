@@ -63,6 +63,8 @@ async function conta(b, T) {
   const n = T[0], { c, p, erros, pedidos, foto } = await abre(b, T), onde = () => p.evaluate(() => location.pathname + location.hash);
   await p.goto("http://localhost/game/site/#bestiario"); await p.waitForTimeout(500); diz(await onde() === "/#bestiario", n + ": /game/site/ leva para o endereço principal");
   await p.goto("about:blank"); await p.goto("http://localhost/#conta"); await p.waitForTimeout(600); diz(await onde() === "/conta.html#conta", n + ": o endereço antigo da conta (#conta) continua valendo");
+  await p.route("**/auth/v1/token?grant_type=password", (r) => r.fulfill({ status: 400, contentType: "application/json", body: '{"error_code":"invalid_credentials"}' }));
+  await p.fill("#ce", "a@b.com"); await p.fill("#cs", "errada"); await p.press("#cs", "Enter"); await p.waitForTimeout(300); diz(/não conferem/.test(await p.textContent("#cm")), n + ": senha errada avisa"); await p.unroute("**/auth/v1/token?grant_type=password");
   let ida = ""; await p.route("**/auth/v1/authorize**", (r) => { ida = r.request().url(); r.fulfill({ status: 204 }); }); await foto("10-entrar"); await p.click("#entra"); await p.waitForTimeout(300);
   diz(new URL(ida || "http://x").searchParams.get("redirect_to") === "http://localhost/", n + ": o login do Google volta para a raiz");
   await p.goto("about:blank"); await p.goto("http://localhost/#access_token=abc&refresh_token=def&expires_in=3600"); await p.waitForSelector("#apaga", { timeout: 5000 });
@@ -72,7 +74,7 @@ async function conta(b, T) {
   p.once("dialog", (d) => d.dismiss()); await p.click("#apaga"); await p.waitForTimeout(150); diz(!apagou(), n + ": dizer não mantém a conta");
   p.on("dialog", (d) => { perguntas++; d.accept(); }); await p.click("#apaga"); await p.waitForTimeout(300); diz(apagou() && perguntas === 2 && !(await p.evaluate(() => localStorage.qz_auth)), n + ": excluir a conta pergunta duas vezes e funciona");
   await ate(p, "#ranking"); await p.click("#mapas button:nth-child(4)"); await p.waitForTimeout(700); diz(await p.evaluate(() => document.querySelectorAll("#placar li").length === 9 && !document.querySelector("#placar .nome b")), n + ": o ranking troca de mapa e não aceita código no nome"); await foto("12-ranking");
-  diz(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ": conta e ranking cabem na largura"); diz(!erros.length, n + ": conta sem erro de página " + erros.join(" | ")); await c.close();
+  diz(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ": conta e ranking cabem na largura"); const er = erros.filter((e) => !/status of 400/.test(e)); diz(!er.length, n + ": conta sem erro de página " + er.join(" | ")); await c.close();
 }
 (async () => {
   const b = await chromium.launch();
