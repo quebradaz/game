@@ -1,4 +1,5 @@
 """Corta a dublagem gravada numa fala por arquivo. Uso: python3 dublagem.py gravacao.m4a roteiro.json saida.json   (a saída na mesma pasta do roteiro)
+gravacao pode ser uma pasta com as falas já limpas e cortadas (01.wav, 02.wav...): aí não mexe no som.
 Uma gravação por vídeo, com pausa entre as linhas; linha repetida: fica a última que bate com o texto.
 Entende o que foi dito com o Whisper small do sherpa-onnx (pasta em WHISPER, de https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models),
 limpa o chiado, iguala o volume e escreve um roteiro novo, com "audio" no lugar de "texto". Mostra o que ouviu: conferir e acertar a legenda se a pessoa mudou a frase."""
@@ -18,7 +19,7 @@ def chave(t): t=''.join(c for c in unicodedata.normalize('NFD',t.lower()) if not
 igual=lambda a,b:difflib.SequenceMatcher(None,chave(a),chave(b)).ratio()
 def main():
     grav,rot,saida=sys.argv[1:4]; R=json.load(open(rot)); d=os.path.dirname(os.path.abspath(saida)); pasta=os.path.splitext(os.path.abspath(saida))[0]+'-voz'; os.makedirs(pasta,exist_ok=True)
-    a=le(grav,'highpass=f=80,afftdn=nr=12:nf=-45:tn=1',SR); m=os.environ.get('WHISPER','.'); g=lambda n:next(iter(sorted(glob.glob(f'{m}/*{n}*.int8.onnx'))+glob.glob(f'{m}/*{n}*.onnx')))
+    a=np.concatenate([np.r_[le(p,'anull',SR),np.zeros(SR,np.float32)] for p in sorted(glob.glob(grav+'/*.wav'))]) if os.path.isdir(grav) else le(grav,'highpass=f=80,lowpass=f=17000,afftdn=nr=12:nf=-45:tn=1',SR); m=os.environ.get('WHISPER','.'); g=lambda n:next(iter(sorted(glob.glob(f'{m}/*{n}*.int8.onnx'))+glob.glob(f'{m}/*{n}*.onnx')))
     w=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=g('encoder'),decoder=g('decoder'),tokens=glob.glob(m+'/*tokens.txt')[0],language='pt',task='transcribe',num_threads=4)
     def ouve(i,j): x=a[i:j]; x=np.interp(np.arange(int(len(x)/3))*3,np.arange(len(x)),np.convolve(x,np.ones(3)/3,'same')).astype(np.float32); s=w.create_stream(); s.set_option('max_tokens_per_second','14'); s.accept_waveform(16000,x); w.decode_stream(s); return s.result.text.strip()
     T=[(i,j,ouve(i,j)) for i,j in trechos(a)]; F=[f for f in R['falas'] if 'texto' in f]

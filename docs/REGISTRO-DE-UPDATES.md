@@ -28,11 +28,11 @@
 ### 2026-12-27 — MACETE, o apresentador dos vídeos de divulgação (sem versão de jogo)
 - Quem: dono (thread "Criar personagem apresentador do jogo")
 - Status: ABERTO (PR #166, branch claude/project-thread-b5jlwb), esperando ok do dono
-- O que mudou: **nada no jogo.** Personagem novo, o locutor da Rádio Laje, com expressões e bocas de fala, e um gerador que recebe o roteiro e devolve o vídeo vertical com ele falando, legendado, com cenas do jogo em cima. A boca segue o som. Refeito no mesmo dia a pedido do dono: desenho simples e **a voz é a dele**, gravada; o gerador corta a gravação nas falas sozinho. Primeiro vídeo: presentes de Natal.
-- Arquivos principais: tools/apresentador/ (README.md com quem ele é, o que não conta e como usar; arte.py, boca.py, dublagem.py, voz.py, video.py, folha.py, roteiros/)
+- O que mudou: **nada no jogo.** Personagem novo, o locutor da Rádio Laje, com expressões e bocas de fala, e um gerador que recebe o roteiro e devolve o vídeo vertical com ele falando, legendado, com cenas do jogo. A boca segue o som. Refeito no mesmo dia a pedido do dono: desenho simples e **a voz é a dele**, gravada; o gerador corta a gravação nas falas sozinho. **Formato: vertical, tela cheia e imersivo**, com o Macete dentro da cena (jogando no corpo do jogador ou falando no meio da rua), nunca em quadro dividido. Primeiro vídeo: presentes de Natal.
+- Arquivos principais: tools/apresentador/ (README.md com quem ele é, o que não conta e como usar; arte.py, boca.py, dublagem.py, voz.py, video.py, folha.py, gravar.js e tomadas.js = gravam o jogo em pé, roteiros/)
 - SQL: nenhum
 - Versão: não muda (QZ_VERSION e CACHE iguais aos da main)
-- Pendências / cuidados: falta a gravação do dono. A voz do computador foi reprovada e só marca o tempo da prévia. Gravação de voz não entra no repositório. Se ele entrar no jogo é decisão do dono, e aí vira versão, com teste no online.
+- Pendências / cuidados: a gravação do vídeo 1 chegou (27/12) e já está na montagem; ele ainda vai testar outro timbre. A voz do computador foi reprovada e só marca o tempo da prévia. Gravação de voz não entra no repositório. Se ele entrar no jogo é decisão do dono, e aí vira versão, com teste no online.
 
 ### 2026-12-27 — 24 skills de criação de jogos para os nossos Claudes (sem versão de jogo)
 - Quem: dono (thread "Instalar skills de criação de jogos"), que mandou três prints do Instagram
