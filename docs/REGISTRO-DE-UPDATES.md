@@ -25,7 +25,7 @@
 
 ## Entradas (mais nova primeiro)
 
-### v30.35 — 2026-12-27 — entrar com e-mail e senha, sem precisar do Google
+### v30.37 — 2026-12-27 — entrar com e-mail e senha, sem precisar do Google
 - Quem: dono (thread do login com e-mail)
 - Status: ABERTO (PR #168, branch claude/project-thread-hhc194). **NÃO MESCLAR antes de aplicar o SQL e ligar o envio de e-mail no Supabase** (docs/EMAIL-DO-LOGIN.md): sem isso o cadastro falha para o jogador.
 - O que mudou: **vale para todos os jogadores.** 1) Botão ENTRAR COM E-MAIL ao lado do Google. CRIAR CONTA pede login, idade, e-mail, telefone (opcional) e senha; chega um código no e-mail e, depois de confirmar, a pessoa entra só com e-mail e senha. O login escolhido vira o nome no jogo. 2) ESQUECI A SENHA, que também serve para quem já entrou com o Google criar uma senha na mesma conta. 3) Dentro do Instagram e do TikTok, onde o Google recusa, agora dá para entrar com e-mail. 4) Quem jogava sem conta leva o progresso, como na v30.33. Menor de 12 anos não cria conta; a idade já vale para o limite de gasto de menores. O Google continua igual.
@@ -33,8 +33,19 @@
 - Online: nada novo vai pela rede; conta de e-mail joga online igual.
 - Arquivos principais: tools/patches/v30.35-conta-email.js + pasta (const CONTA); noir/saida.js; QA tools/qa/conta-email.js <saida> [--celular] [--tam=568x320]; tests/integration/conta-email/run.sh; prints production/qa/evidence/conta-email-v30.35/
 - SQL: supabase/migrations/v30_35_conta_email.sql — PENDENTE (quem aplica: dono). Tabela conta_dados (idade e telefone, ninguém lê pelo jogo), gatilho em auth.users e função login_livre.
-- Versão: QZ_VERSION 30.35, CACHE qz-v30.35
+- Versão: QZ_VERSION 30.37, CACHE qz-v30.37 (feita como v30.35 e renumerada: a 30.36 saiu antes; os arquivos guardam o número antigo: `node tools/patches/v30.35-conta-email.js index.html 30.37`)
 - Pendências / cuidados: **nenhum e-mail de verdade foi enviado ainda**; testado com servidor de mentira. Cadastro por telefone ficou de fora a pedido do dono (SMS tem custo); o telefone só fica guardado, sem conferir. Minha conta só muda em https://quebradaz.github.io/ depois de `node tools/site/publica.js` no outro repositório. O PR #44 também reescreve termos e privacidade: juntar com cuidado.
+
+### v30.36 — 2026-12-27 — jogo mais leve em iPhone e Android, e abre em celular antigo que ficava sem imagem
+- Quem: dono (thread "Otimizar jogo para qualquer celular"), que pediu para o jogo rodar bem em qualquer telefone
+- Status: NO AR (PR #169, 27/12), publicado com ok do dono
+- O que mudou: **só no celular; no computador nada muda.** 1) O desenho leve da v30.30, que era só do celular de entrada, agora vale também para iPhone e Android médio, e para MÉDIA e BAIXA em qualquer celular. No teste que imita o iPhone 11: de 1.998 para 309 comandos de vídeo por quadro. 2) Celular antigo cuja placa não grava cor de ponto flutuante abria a partida sem imagem nenhuma: agora joga. 3) Menos memória de imagem: uns 124 a 137 MB para 107 a 111 MB. 4) Mais um nível de emergência, abaixo da BAIXA de antes, para quem ainda não aguentar. 5) O Galaxy A54 e parecidos começam na MÉDIA; antes o jogo os tratava como topo de linha. 6) O preparo do desenho só compila o que o aparelho vai usar.
+- A imagem: luz, cone de poste, neblina, chuva, fogo e brilho continuam. O fundo fica mais nítido, sem o desfoque e sem o grão. Celular topo de linha e quem escolhe ALTA continuam no desenho completo, e descem sozinhos se não aguentar.
+- Online: nada vai pela rede; cada aparelho usa o seu nível. tools/qa/multi.js --rapido: sala, mapa e chefes sem falha; no resto, só as 4 falhas que já existem na main (Observador, espinhos e os 2 "sem erro de página").
+- Arquivos principais: noir/motor.js (olhaPlaca, GU/UL, prog, prepara), noir/leve.js, noir/boneco.js; tools/patches/v30.36-qualquer-celular.js; QA tools/qa/aparelhos.js <saida> [--so=go,a05,a54,se,ip11,ip15,s24] [--raiz=outra pasta]; prints production/qa/evidence/celulares-v30.36/
+- SQL: nenhum
+- Versão: QZ_VERSION 30.36, CACHE qz-v30.36 (a 30.35 é o PR #168, login com e-mail; para renumerar: `node tools/patches/v30.36-qualquer-celular.js index.html 30.XX` sobre o index da main, e depois monta.js)
+- Pendências / cuidados: **nada disto foi testado em celular de verdade.** Os 7 aparelhos são imitados com placa por software: serve para comparar versões, não diz quantos quadros o aparelho faz. Falta o dono jogar no iPhone e num Android. Se ainda pesar: pedir a última linha de AJUSTES. Shader que grava luz, ar ou brilho agora usa GU, UL, BG e BL; ver noir/CONTINUACAO.md, seção 3. tools/qa/travas.js tem 1 falha ("imagem que nunca chega não prende a cena") que já existe na main.
 
 ### 2026-12-27 — 24 skills de criação de jogos para os nossos Claudes (sem versão de jogo)
 - Quem: dono (thread "Instalar skills de criação de jogos"), que mandou três prints do Instagram

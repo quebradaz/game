@@ -59,7 +59,7 @@ const JA = { created: true, matches: 4, level: 5, xp: 10, coins: 700, name: 'VIS
     for (const [o, re] of [[{ ctLogin: 'a' }, /login precisa/], [{ ctLogin: 'WASD Mano', ctIdade: 'x' }, /idade em números/], [{ ctIdade: '11' }, /12 anos/], [{ ctIdade: '15', ctEmail: 'mano' }, /e-mail/], [{ ctEmail: BOM.ctEmail, ctFone: '123' }, /DDD/], [{ ctFone: BOM.ctFone, ctSenha: 'curta' }, /8 caracteres/], [{ ctSenha: BOM.ctSenha }, /aceita os Termos/]]) { await preenche(p, o); await p.manda(); ok(re.test(await p.msg()), 'avisa: ' + await p.msg()); }
     ok(!sv.auth.length, 'nada foi mandado antes de estar certo'); await p.foto('4-aviso');
     await p.check('#ctAceito'); await p.fill('#ctLogin', 'zeca'); await p.manda(); ok(/já tem dono/.test(await p.msg()) && !sv.auth.length, 'login em uso avisa antes do e-mail');
-    await p.fill('#ctLogin', BOM.ctLogin); await p.manda();
+    await p.fill('#ctLogin', BOM.ctLogin); await p.manda(); for (let i = 0; i < 40 && !sv.auth.length; i++) await p.waitForTimeout(100); await p.waitForTimeout(300);
     const s = sv.auth[0]; ok(s && s[0] === 'signup' && s[2] === 'http://localhost/' && JSON.stringify(s[1].data) === JSON.stringify({ login: 'WASD Mano', idade: 15, telefone: '+5521987654321' }), 'cadastro mandado: ' + JSON.stringify(s && s[1].data));
     ok(/mano@teste.com/.test(await p.textContent('#ctF')) && !(await p.cabe(['#ctCod', '#ctOk'])).length, 'pede o código'); await p.foto('5-codigo');
     await p.fill('#ctCod', '999999'); await p.manda(); ok(/errado ou vencido/.test(await p.msg()), 'código errado avisa');
