@@ -1,4 +1,4 @@
-# E-mail do login (v30.37)
+# E-mail do login (v30.39)
 
 O jogo cria conta com e-mail e senha pelo Supabase Auth. O e-mail padrão do Supabase **só entrega para a equipe do projeto**, então
 o envio para os jogadores precisa de um SMTP próprio. A opção sem custo e sem domínio é o Gmail da Amplitude Lab (uns 500 e-mails por dia).
