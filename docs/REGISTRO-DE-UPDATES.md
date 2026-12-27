@@ -27,7 +27,7 @@
 
 ### v30.35 — 2026-12-27 — entrar com e-mail e senha, sem precisar do Google
 - Quem: dono (thread do login com e-mail)
-- Status: ABERTO (PR #NNN, branch claude/project-thread-hhc194). **NÃO MESCLAR antes de aplicar o SQL e ligar o envio de e-mail no Supabase** (docs/EMAIL-DO-LOGIN.md): sem isso o cadastro falha para o jogador.
+- Status: ABERTO (PR #168, branch claude/project-thread-hhc194). **NÃO MESCLAR antes de aplicar o SQL e ligar o envio de e-mail no Supabase** (docs/EMAIL-DO-LOGIN.md): sem isso o cadastro falha para o jogador.
 - O que mudou: **vale para todos os jogadores.** 1) Botão ENTRAR COM E-MAIL ao lado do Google. CRIAR CONTA pede login, idade, e-mail, telefone (opcional) e senha; chega um código no e-mail e, depois de confirmar, a pessoa entra só com e-mail e senha. O login escolhido vira o nome no jogo. 2) ESQUECI A SENHA, que também serve para quem já entrou com o Google criar uma senha na mesma conta. 3) Dentro do Instagram e do TikTok, onde o Google recusa, agora dá para entrar com e-mail. 4) Quem jogava sem conta leva o progresso, como na v30.33. Menor de 12 anos não cria conta; a idade já vale para o limite de gasto de menores. O Google continua igual.
 - Junto: Minha conta (site/conta.js) aceita e-mail e senha; termos.html e privacidade.html atualizados; o launcher explica que conta de e-mail entra pelo JOGAR. A foto do ranking só carrega do Google.
 - Online: nada novo vai pela rede; conta de e-mail joga online igual.
