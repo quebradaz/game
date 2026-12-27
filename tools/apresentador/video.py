@@ -2,7 +2,7 @@
 Roteiro: {"musica", "sem_voz" (boca mexe, voz do computador não sai), "falas": [{"plano", "cena", "ini", "expr", "texto" ou "audio" ou "pausa", "legenda", "sons", ...}]}
 plano "jogo": só a cena gravada do jogo, na tela inteira. plano "selfie": ele na frente da cena, segurando o celular, com a luz e a chuva dela.
 cena = pasta de quadros .jpg 1080x1920 a 30 por segundo (gravar.js), ou uma imagem de noir/cenas (com o mapa de profundidade _z, a câmera anda dentro dela).
-Na selfie: "zoom" [começo, fim], "gorro", "presente", "mic", "foco" (quanto o fundo desfoca). Nas duas: "flash" [instantes em segundos], "y" da legenda. Expressões: ver EXPR em arte.py."""
+Na selfie: "zoom" [começo, fim], "gorro", "presente", "mic", "foco" (quanto o fundo desfoca). Nas duas: "troca" [instante, {"cena", "ini"}] muda de cena no meio da fala, "flash" [instantes em segundos], "y" da legenda. Expressões: ver EXPR em arte.py."""
 import sys, os, json, glob, math, subprocess, hashlib
 from multiprocessing import Pool
 import numpy as np, cv2, soundfile as sf
@@ -72,10 +72,11 @@ def lente(a,z,dx,dy):
     """aproxima z vezes e desloca, sem mostrar a beira"""
     h,w=a.shape[:2]; s=max(W/w,HH/h)*z; return cv2.warpAffine(a,np.float32([[s,0,W/2-w/2*s+dx],[0,s,HH/2-h/2*s+dy]]),(W,HH),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 def cena(f,u,t):
+    if f.get('troca') and u>=f['troca'][0]: q=f['troca'][0]; f=dict(f,dur=f['dur']-q,troca=None,**f['troca'][1]); u-=q      # corta para outra cena no meio da fala
     p=ach(f['cena']); selfie=f.get('plano')=='selfie'; q=min(1,u/.2); entra=1+.07*(1-q)**3; dx,dy=treme(t,1 if selfie else .55); z=1.03*entra
     if os.path.isdir(p):
-        L=_im.setdefault(p+'/',sorted(glob.glob(p+'/*.jpg'))); i0=f.get('ini',0)*FPS; r=min(1,max(.5,(len(L)-1-i0)/max(1,f['dur']*FPS)))      # fala maior que a tomada: a cena anda mais devagar em vez de congelar
-        return lente(np.asarray(Image.open(L[min(len(L)-1,int(i0+u*FPS*r))])),z,dx,dy)
+        L=_im.setdefault(p+'/',sorted(glob.glob(p+'/*.jpg'))); i0=f.get('ini',0)*FPS; r=min(1,max(.5,(len(L)-1-i0)/max(1,(f['troca'][0] if f.get('troca') else f['dur'])*FPS)))      # fala maior que a tomada: a cena anda mais devagar em vez de congelar
+        return lente(np.asarray(Image.open(L[max(0,min(len(L)-1,int(i0+u*FPS*r)))])),z,dx,dy)
     a=abre(p); h,w=a.shape[:2]; cx=int(f.get('meio',.5)*w); m=int(h*W/HH/2*1.12); a=a[:,cx-m:cx+m]; zz=p[:-5]+'_z.webp'
     if not os.path.exists(zz): return lente(a,1.06*entra+.03*u/max(f['dur'],1),dx,dy)
     k=zz+str(cx)
@@ -142,7 +143,8 @@ def som(T):
             q=le(s[0])[:max(1,int((f['dur']+.25-s[1])*SR))].copy(); k=min(len(q),int(.25*SR)); q[len(q)-k:]*=np.linspace(1,0,k); poe(x,q,f['t0']+s[1],s[2])      # não vaza para a cena seguinte
     m=np.zeros(N,np.float32)
     if R.get('musica'): q=le(R['musica']); q=np.tile(q,N//len(q)+1)[:N]; m=q*.075/np.sqrt((q**2).mean())
-    e=np.convolve(np.abs(v)[::480],np.ones(25)/25,'same'); e=np.interp(np.arange(N),np.arange(len(e))*480,e); m*=1-.68*np.clip(e/.05,0,1); m[int((T-1)*SR):int(T*SR)]*=np.linspace(1,0,int(T*SR)-int((T-1)*SR)); return np.tanh((v+x+m)*1.05)[:int(T*SR)]
+    e=np.convolve(np.abs(v)[::480],np.ones(25)/25,'same'); e=np.interp(np.arange(N),np.arange(len(e))*480,e); m*=1-.68*np.clip(e/.05,0,1); x*=1-.74*np.clip(e/.05,0,1)      # a voz abre espaço na música e nos sons
+    m[int((T-1)*SR):int(T*SR)]*=np.linspace(1,0,int(T*SR)-int((T-1)*SR)); som.partes=(v,x+m); return np.tanh((v*1.25+x+m)*1.05)[:int(T*SR)]
 F,T=monta_falas()
 if __name__=='__main__':
     saida=sys.argv[2]; print('duração %.1f s'%T,[(round(f['t0'],1),f['expr']) for f in F])

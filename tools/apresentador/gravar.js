@@ -1,6 +1,6 @@
 // Grava o jogo em pé (1080x1920, 30 quadros por segundo) para os vídeos, com o Macete no lugar do jogador e o relógio parado entre os quadros.
 // Uso: NODE_PATH=... node tools/apresentador/gravar.js <tomada> <segundos> [quadro]   ->  roteiros/cenas/pe/<tomada>/0000.jpg ...
-// Com [quadro], desenha só ele e o anterior: serve para acertar a câmera. Uns 0,5 s por quadro; no máximo quatro ao mesmo tempo.
+// Com [quadro], desenha só ele e o anterior: serve para acertar a câmera. De 1 a 2,5 s por quadro; no máximo quatro ao mesmo tempo.
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), TO = require("./tomadas.js");
 const ROOT = path.join(__dirname, "../.."), [, , n, seg, teste] = process.argv, C = TO[n], DIR = path.join(__dirname, "roteiros/cenas/pe", n);
 const TIPO = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".woff2": "font/woff2", ".ttf": "font/ttf" };

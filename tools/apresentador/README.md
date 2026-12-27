@@ -29,7 +29,7 @@ Um vídeo de 30 s leva perto de um minuto e meio. Para olhar só alguns momentos
 - **`"plano": "selfie"`**: ele fala segurando o celular, na frente da cena. A luz do lugar pinta o corpo e o contorno, e a chuva cai na frente dele. Opções: `zoom` [começo, fim], `gorro`, `presente`, `mic`, `foco` (desfoque do fundo).
 - **Nos dois:** `cena`, `ini` (segundo em que a tomada começa), `expr`, `legenda` (`|` diz onde quebrar), `y` da legenda, `flash`, `sons` [arquivo, instante, volume]. `expr` = calado, falando, sorriso, sério, susto, desconfiado ou piscadinha.
 - **Ritmo:** trocar de plano a cada fala, alternando jogo e selfie. Começar pela ação, não pelo rosto.
-- **Gravar cena nova:** acrescentar a tomada em `tomadas.js` e rodar `node tools/apresentador/gravar.js <tomada> <segundos>` (Playwright). Sai em `roteiros/cenas/pe/`, 1080x1920, uns 2 s por quadro com quatro ao mesmo tempo. Com um número no fim, desenha só aquele quadro, para acertar a câmera. Imagem de `noir/cenas` também serve de fundo e ganha movimento em profundidade.
+- **Gravar cena nova:** acrescentar a tomada em `tomadas.js` e rodar `node tools/apresentador/gravar.js <tomada> <segundos>` (Playwright). Sai em `roteiros/cenas/pe/`, 1080x1920, de 1 a 2,5 s por quadro com até quatro ao mesmo tempo. Com um número no fim, desenha só aquele quadro, para acertar a câmera. Imagem de `noir/cenas` também serve de fundo e ganha movimento em profundidade.
 - **Cenas do vídeo 1:** `cenas/pe.tar`, na pasta `macete` dos arquivos do projeto; abrir em `roteiros/cenas/`.
 - **Imagens soltas** (expressões, bocas, recortes sem fundo): `python3 folha.py <pasta>`.
 - **Expressão nova:** uma linha em `EXPR`, em `arte.py`. São só números (boca, olhos, sobrancelhas); o vídeo passa de uma para a outra sem pular.
