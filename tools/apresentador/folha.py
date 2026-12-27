@@ -2,15 +2,12 @@
 import sys, os
 from PIL import Image
 import arte as A
-def folha(L,col,rec=None,z=2,larg=256):
-    I=[]
-    for q in L:
-        g=Image.fromarray(A.quadro(larg=larg,**q)); im=Image.new('RGB',g.size,(10,7,18)); im.paste(g,(0,0),g); I.append(im.crop(rec) if rec else im)
-    w,h=I[0].size; W=Image.new('RGB',(col*w,(len(I)+col-1)//col*h),(10,7,18))
-    for i,im in enumerate(I): W.paste(im,(i%col*w,i//col*h))
+def folha(L,col,rec=(0,0,256,272),z=2):
+    w,h=rec[2]-rec[0],rec[3]-rec[1]; W=Image.new('RGB',(col*w,(len(L)+col-1)//col*h),(44,36,60))
+    for i,q in enumerate(L): g=Image.fromarray(A.quadro(**q)).crop(rec); W.paste(g,(i%col*w,i//col*h),g)
     return W.resize((W.width*z,W.height*z),0)
 if __name__=='__main__':
     d=sys.argv[1]; os.makedirs(d,exist_ok=True); E=A.EXPR
-    folha([*E.values(),dict(topo='riso',b='a',fecha=(.2,.2),mic=True)],4).save(d+'/expressoes.png')
-    folha([dict(topo=t,b=b,fecha=(.15,.15) if t=='riso' else (0,0)) for t in ('fala','riso') for b in ('fecha','f','e','a','A','o','u')],7,(50,55,190,205)).save(d+'/bocas.png')
+    folha([*E.values(),dict(E['falando'],abre=.8,mic=True,vx=-5,ang=-3)],4).save(d+'/expressoes.png')
+    folha([dict(E['falando'],abre=a,larga=l) for a,l in A.FORMA.values()],7,(62,76,194,204),3).save(d+'/bocas.png')
     for n,q in E.items(): g=Image.fromarray(A.quadro(**q)); g.resize((g.width*4,g.height*4),0).save(f'{d}/macete-{n}.png')

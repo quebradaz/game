@@ -1,10 +1,9 @@
-{"musica":"noir/audio/menu.ogg","falas":[
+{"musica":"noir/audio/menu.ogg","sem_voz":true,"falas":[
 {"expr": "sério", "texto": "O mundo acabou, mas o Natal não.", "cena": "cenas/tiro", "ini": 0, "corte": [0.12, 0.2, 0.88, 0.96], "legenda": "O mundo acabou,|mas o Natal não."},
 {"expr": "sorriso", "texto": "Alô, quebrada! Rádio Laje no ar, aqui é o Macete.", "legenda": "Alô, quebrada!|Rádio Laje no ar,|aqui é o Macete."},
-{"expr": "falando", "texto": "Entra no Quebrada Z até dia trinta, que tem presente te esperando.", "legenda": "Entra no Quebrada Z|até dia 30,|que tem presente|te esperando.", "cena": "production/qa/evidence/natal-v30.23/pc-1-presente.jpg", "corte": [0.1, 0.16, 0.9, 0.96]},
+{"expr": "falando", "texto": "Entra no Quebrada Z até dia trinta que tem presente te esperando.", "legenda": "Entra no Quebrada Z|até dia 30,|que tem presente|te esperando.", "cena": "production/qa/evidence/natal-v30.23/pc-1-presente.jpg", "corte": [0.1, 0.16, 0.9, 0.96]},
 {"expr": "sorriso", "texto": "Primeiro, o gorro de Natal. E repara: ele balança quando tu corre.", "cena": "production/qa/evidence/natal-v30.23/pc-1-presente.jpg", "corte": [0.14, 0.36, 0.46, 0.8], "legenda": "Primeiro,|o gorro de Natal.|E repara:|ele balança|quando tu corre."},
 {"expr": "sorriso", "pausa": 3.4, "folga": 0, "mira": [2, -3], "cena": "cenas/corre", "ini": 0, "corte": [0.15, 0.3, 0.85, 1]},
 {"expr": "falando", "texto": "Segundo, a skin papel de presente. Serve nas quarenta armas do jogo.", "legenda": "Segundo,|a skin|papel de presente.|Serve nas 40 armas|do jogo.", "cena": "production/qa/evidence/natal-v30.23/pc-armas.jpg", "corte": [0, 0, 1, 0.84]},
-{"expr": "susto", "texto": "É de graça, não vende e não volta depois!", "cena": "production/qa/evidence/natal-v30.23/pc-1-presente.jpg", "corte": [0.4, 0.36, 0.86, 0.9], "legenda": "É de graça,|não vende|e não volta depois!"},
-{"expr": "desconfiado", "texto": "Agora, o macete: entra com a conta Google. Jogando sem conta, não ganha.", "legenda": "Agora, o macete:|entra com a|conta Google.|Jogando sem conta,|não ganha."},
-{"expr": "piscadinha", "texto": "E aí? Vai usar o gorro, ou tem vergonha?", "folga": 1.6, "selo": 0, "fim": [["QUEBRADA Z", 120, [255, 214, 64]], ["PRESENTE ATÉ 30/12, 23H59", 56, [255, 250, 240]], ["QUEBRADAZ.GITHUB.IO/GAME", 50, [120, 235, 220]]], "legenda": "E aí?|Vai usar o gorro,|ou tem vergonha?"}]}
+{"expr": "susto", "texto": "É de graça, não vende e não volta depois.", "cena": "production/qa/evidence/natal-v30.23/pc-1-presente.jpg", "corte": [0.4, 0.36, 0.86, 0.9], "legenda": "É de graça,|não vende|e não volta depois."},
+{"expr": "piscadinha", "texto": "Entra com a tua conta e pega. Vai usar o gorro ou tem vergonha?", "folga": 1.6, "selo": 0, "fim": [["QUEBRADA Z", 120, [255, 214, 64]], ["PRESENTE ATÉ 30/12, 23H59", 56, [255, 250, 240]], ["QUEBRADAZ.GITHUB.IO/GAME", 50, [120, 235, 220]]], "legenda": "Entra com a tua conta|e pega.|Vai usar o gorro|ou tem vergonha?"}]}

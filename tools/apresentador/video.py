@@ -1,5 +1,5 @@
 """Vídeo vertical (1080x1920) do Macete falando. Uso: python3 video.py roteiro.json saida.mp4 [--quadros 1.5,8]
-Roteiro: {"fundo", "musica", "falas": [{"expr", "texto" ou "audio" ou "pausa", "legenda", "cena", "ini", "corte", "selo", "sons"}]}
+Roteiro: {"fundo", "musica", "sem_voz" (boca mexe, voz do computador não sai), "falas": [{"expr", "texto" ou "audio" ou "pausa", "legenda", "cena", "ini", "corte", "selo", "sons"}]}
 cena = pasta de quadros .jpg a 30 por segundo, ou uma imagem (ganha um zoom lento); sem cena ele aparece grande. Expressões: ver EXPR em arte.py."""
 import sys, os, json, glob, math, subprocess, hashlib
 from multiprocessing import Pool
@@ -19,7 +19,7 @@ def monta_falas():
         else:
             import voz; a,sr=voz.fala(f['texto'],f.get('vel',R.get('vel',1.08))); on=np.where(np.abs(a)>.01)[0]; a=a[max(0,on[0]-int(.03*sr)):on[-1]+int(.08*sr)]
             a=np.interp(np.arange(int(len(a)*SR/sr))*sr/SR,np.arange(len(a)),a).astype(np.float32); a*=.13/np.sqrt((a[np.abs(a)>.02]**2).mean())
-        B,E=boca.formas(a,SR) if 'pausa' not in f else ([],[]); d=len(a)/SR+f.get('folga',.22); F.append(dict(f,a=a,t0=t,dur=d,B=B,E=E,lf=len(a)/SR)); t+=d
+        B,E=boca.formas(a,SR) if 'pausa' not in f else ([],[]); a=a*(0 if 'audio' not in f and R.get('sem_voz') else 1); d=len(a)/SR+f.get('folga',.22); F.append(dict(f,a=a,t0=t,dur=d,B=B,E=E,lf=len(a)/SR)); t+=d
     return F,t
 def legendas(f):
     """parte a fala em pedaços curtos, no tempo proporcional às letras"""
@@ -31,20 +31,27 @@ def legendas(f):
     n=sum(len(x)+2 for x in L) or 1; t=0; S=[]
     for x in L: d=(len(x)+2)/n*f['lf']; S.append((t,t+d,x)); t+=d
     return S
-_q={}
-def macete(**k):
-    q=tuple(sorted(k.items()))
-    if q not in _q:
-        if len(_q)>400: _q.clear()
-        _q[q]=A.quadro(**k)
-    return _q[q]
 def pisca(t):
     """0 a 1: olho fechando, a cada 2,3 a 4,5 s"""
     b=0; i=0
     while b<t+.3:
         b+=2.3+2.2*(math.sin(i*12.9898)*43758.5453%1); i+=1
-        if 0<=t-b<.25: return (.6,1,.5)[min(2,int((t-b)*12))]
+        if 0<=t-b<.22: return math.sin((t-b)/.22*math.pi)**.6
     return 0
+suave=lambda x:(x:=min(1,max(0,x)))*x*(3-2*x)
+def pose(t):
+    """tudo o que muda no rosto no instante t, sempre deslizando: expressão, boca pelo som, piscada e balanço"""
+    n=next((i for i,q in enumerate(F) if q['t0']<=t<q['t0']+q['dur']),len(F)-1); f=F[n]; u=t-f['t0']; alvo=lambda q,u:dict(A.POSE,**A.EXPR['sorriso' if q['expr']=='piscadinha' and u<q.get('pisca',q['lf']-.35) else q['expr']],**({'mx':q['mira'][0],'my':q['mira'][1]} if q.get('mira') else {}))
+    P=alvo(f,u); ant=alvo(F[n-1],9e9) if n else P; m=suave(u/.22)
+    if f['expr']=='piscadinha' and u>=(x:=f.get('pisca',f['lf']-.35)): ant=alvo(f,0); m=suave((u-x)/.12)
+    P={k:ant[k]*(1-m)+P[k]*m for k in P}
+    if f['B']:      # boca: passa de uma forma para a outra sem pular
+        k=(u+.03)*boca.PASSO-.5; i=int(math.floor(k)); w=suave(k-i); g=lambda j:A.FORMA[f['B'][j]] if 0<=j<len(f['B']) else (0,1); x,y=g(i),g(i+1); a=x[0]*(1-w)+y[0]*w; l=x[1]*(1-w)+y[1]*w
+        e=np.mean([f['E'][j] if 0<=j<len(f['E']) else 0 for j in (i-1,i,i+1)]); v=1 if 0<=u<f['lf'] else 0; P['abre']=a; P['larga']=l*(P['larga'] if P['larga']>1 else 1)*v+P['larga']*(1-v); P['riso']=min(P['riso'],.72) if a>.04 else P['riso']
+    else: e=0
+    b=pisca(t)
+    if b and P['olho_d']>.3: P['olho_e']*=1-b; P['olho_d']*=1-b; P['alegre']=0 if P['alegre']<.99 else P['alegre']
+    P['sob_e']+=3*e; P['sob_d']+=3*e; P['ang']+=1.7*math.sin(t*.9)+1.1*math.sin(t*2.1+1)-1.2*e; P['dy']+=1.0*math.sin(t*1.7)-2.2*e; P['dx']+=1.2*math.sin(t*.6+2); P['vx']+=4.5*math.sin(t*.75+.5); P['vy']+=1.2*math.sin(t*1.3)-1.2*e; P['resp']=.8+.8*math.sin(t*2.2); return f,u,P
 FUNDO=None
 def fundo(t):
     global FUNDO
@@ -69,19 +76,7 @@ def cena(f,t):
         im=_im[p]; c=f.get('corte',[0,0,1,1]); z=.05*t/max(f['dur'],1)
     w,h=im.size; x0,y0,x1,y1=c[0]*w,c[1]*h,c[2]*w,c[3]*h; cx,cy=(x0+x1)/2,(y0+y1)/2; s=min((x1-x0)/1080,(y1-y0)/608)*(1-z); return im.resize((1080,608),Image.LANCZOS if s>.6 else Image.BICUBIC,box=(cx-540*s,cy-304*s,cx+540*s,cy+304*s))
 def desenha(i):
-    t=i/FPS; f=next((q for q in F if q['t0']<=t<q['t0']+q['dur']),F[-1]); u=t-f['t0']; k=int(u*boca.PASSO); E=dict(A.EXPR[f['expr']]); base=E['b']; falando=k<len(f['B'])
-    e=np.mean(f['E'][max(0,k-2):k+1]) if falando else 0; b=f['B'][k] if falando else None
-    if b is not None:
-        if E['topo']=='riso': b='riso' if b in ('fecha','e') and (b=='e' or e<.12) else b
-        E['b']=b
-    elif f['expr']=='falando': E['b']='fecha'
-    if falando and f['expr']=='susto': E['cenho']=6
-    if f['expr']=='piscadinha' and u<f.get('pisca',f['lf']-.25): E['fecha']=(.2,.2); E['ang']=0      # a piscadinha vem no fim da frase
-    p=pisca(t)
-    if p and E.get('fecha',(0,0))[0]<1: E['fecha']=(p,p)
-    if f.get('mira'): E['mira']=tuple(f['mira'])
-    s=math.floor(t*12)/12; E['ang']=E.get('ang',0)+round((1.6*math.sin(s*.9)+1.0*math.sin(s*2.1+1)-1.6*e)/.75)*.75; E['dy']=2*round((-3.0*e+1.2*math.sin(s*1.7))/2); E['dx']=2*round(1.6*math.sin(s*.6+2)/1.2); E['peito']=2*round(.5+.5*math.sin(s*2.2))
-    a=fundo(t); tela='cena' in f; larg=288 if tela else 344; q=macete(larg=larg,mic=True,**E); h,w=q.shape[:2]; x=(270-w)//2+(0 if tela else 4); y=480-h
+    t=i/FPS; f,u,P=pose(t); a=fundo(t); tela='cena' in f; larg=206 if tela else 256; q=A.quadro(larg=larg,mic=True,**P); h,w=q.shape[:2]; x=(270-w)//2; y=184 if tela else 112      # queixo sempre acima da legenda
     im=Image.fromarray((a*255).astype(np.uint8)).resize((W,HH),0); d=ImageDraw.Draw(im)
     if tela:
         c=cena(f,u); im.paste((235,150,40),(0,86,W,92)); im.paste(c,(0,92)); im.paste((235,150,40),(0,700,W,706))
@@ -94,7 +89,7 @@ def desenha(i):
             if d.textlength(T,font=ft)>960:
                 W_=T.split(); c=min(range(1,len(W_)),key=lambda n:abs(len(' '.join(W_[:n]))-len(' '.join(W_[n:])))) if len(W_)>1 else 1; L=[' '.join(W_[:c]),' '.join(W_[c:])]
             while max(d.textlength(l,font=ft) for l in L)>980: ft=letra(ft.size-6)
-            s=min(1,.86+(u-t0)*1.6); ft=letra(int(ft.size*s)); y0=1480-(len(L)-1)*52
+            s=min(1,.86+(u-t0)*1.6); ft=letra(int(ft.size*s)); y0=1565-(len(L)-1)*52
             for n,l in enumerate(L): contorno(d,(540,y0+n*104),l,ft,(255,214,64) if n==len(L)-1 else (255,250,240))
     if f.get('fim'):
         for n,(l,z,c) in enumerate(f['fim']): contorno(d,(540,[150,262,350][n]),l,letra(z),tuple(c),8)
