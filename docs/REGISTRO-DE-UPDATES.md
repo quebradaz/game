@@ -25,14 +25,14 @@
 
 ## Entradas (mais nova primeiro)
 
-### 2026-12-27 — MACETE, o apresentador dos vídeos de divulgação (sem versão de jogo)
-- Quem: dono (thread "Criar personagem apresentador do jogo")
-- Status: ABERTO (PR #166, branch claude/project-thread-b5jlwb), esperando ok do dono
-- O que mudou: **nada no jogo.** Personagem novo, o locutor da Rádio Laje, com expressões e bocas de fala, e um gerador que recebe o roteiro e devolve o vídeo vertical com ele falando, legendado, com cenas do jogo. A boca segue o som. Refeito no mesmo dia a pedido do dono: desenho simples e **a voz é a dele**, gravada; o gerador corta a gravação nas falas sozinho. **Formato: vertical, tela cheia e imersivo**, com o Macete dentro da cena (jogando no corpo do jogador ou falando no meio da rua), nunca em quadro dividido. Primeiro vídeo: presentes de Natal.
-- Arquivos principais: tools/apresentador/ (README.md com quem ele é, o que não conta e como usar; arte.py, boca.py, dublagem.py, voz.py, video.py, folha.py, gravar.js e tomadas.js = gravam o jogo em pé, roteiros/)
+### 2026-12-28 — música na página de apresentação, quebradaz.github.io (sem versão de jogo)
+- Quem: dono (thread "Refazer o site no visual noir"), que mandou a faixa e disse que tem autorização
+- Status: NO AR (PR #171, 28/12), pedido do dono
+- O que mudou: **nada no jogo.** A página toca "Se Pá (Versão Drum n' Bass)", de Beip, Claudinho Brasil e Triz, com botão MÚSICA na barra e crédito no rodapé. Começa no primeiro toque da pessoa (o navegador não deixa antes), cede para a abertura e para o trailer, para com a aba escondida e lembra quem desligou.
+- Arquivos principais: site/musica.js, site/musica/se-pa.m4a (2,9 MB, só baixa quando toca), site/site.css; QA tools/qa/site.js <saida> --so=musica; prints production/qa/evidence/site-noir/*-13-musica.jpg e *-14-credito.jpg
 - SQL: nenhum
-- Versão: não muda (QZ_VERSION e CACHE iguais aos da main)
-- Pendências / cuidados: a gravação do vídeo 1 chegou (27/12) e já está na montagem; ele ainda vai testar outro timbre. A voz do computador foi reprovada e só marca o tempo da prévia. Gravação de voz não entra no repositório. Se ele entrar no jogo é decisão do dono, e aí vira versão, com teste no online.
+- Versão: não muda
+- Pendências / cuidados: **para tirar a música:** apagar a linha do musica.js no index.html e a pasta musica/, aqui e no repositório quebradaz.github.io. O arquivo recebido estava sem o cabeçalho e não abria em navegador; foi refeito sem cortar nada, 10 dB mais baixo. Não testado em iPhone de verdade.
 
 ### v30.38 — 2026-12-27 — online responde mais rápido e a partida continua quando a internet falha
 - Quem: dono (thread "Melhorar ping e conexão do online")
@@ -54,6 +54,15 @@
 - SQL: nenhum
 - Versão: QZ_VERSION 30.36, CACHE qz-v30.36 (a 30.35 é o PR #168, login com e-mail; para renumerar: `node tools/patches/v30.36-qualquer-celular.js index.html 30.XX` sobre o index da main, e depois monta.js)
 - Pendências / cuidados: **nada disto foi testado em celular de verdade.** Os 7 aparelhos são imitados com placa por software: serve para comparar versões, não diz quantos quadros o aparelho faz. Falta o dono jogar no iPhone e num Android. Se ainda pesar: pedir a última linha de AJUSTES. Shader que grava luz, ar ou brilho agora usa GU, UL, BG e BL; ver noir/CONTINUACAO.md, seção 3. tools/qa/travas.js tem 1 falha ("imagem que nunca chega não prende a cena") que já existe na main.
+
+### 2026-12-27 — MACETE, o apresentador dos vídeos de divulgação (sem versão de jogo)
+- Quem: dono (thread "Criar personagem apresentador do jogo")
+- Status: ABERTO (PR #166, branch claude/project-thread-b5jlwb), esperando ok do dono
+- O que mudou: **nada no jogo.** Personagem novo, o locutor da Rádio Laje, com expressões e bocas de fala, e um gerador que recebe o roteiro e devolve o vídeo vertical com ele falando, legendado, com cenas do jogo. A boca segue o som. Refeito no mesmo dia a pedido do dono: desenho simples e **a voz é a dele**, gravada; o gerador corta a gravação nas falas sozinho. **Formato: vertical, tela cheia e imersivo**, com o Macete dentro da cena (jogando no corpo do jogador ou falando no meio da rua), nunca em quadro dividido. Primeiro vídeo: presentes de Natal.
+- Arquivos principais: tools/apresentador/ (README.md com quem ele é, o que não conta e como usar; arte.py, boca.py, dublagem.py, voz.py, video.py, folha.py, gravar.js e tomadas.js = gravam o jogo em pé, roteiros/)
+- SQL: nenhum
+- Versão: não muda (QZ_VERSION e CACHE iguais aos da main)
+- Pendências / cuidados: a gravação do vídeo 1 chegou (27/12) e já está na montagem; ele ainda vai testar outro timbre. A voz do computador foi reprovada e só marca o tempo da prévia. Gravação de voz não entra no repositório. Se ele entrar no jogo é decisão do dono, e aí vira versão, com teste no online.
 
 ### 2026-12-27 — 24 skills de criação de jogos para os nossos Claudes (sem versão de jogo)
 - Quem: dono (thread "Instalar skills de criação de jogos"), que mandou três prints do Instagram
