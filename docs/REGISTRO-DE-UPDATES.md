@@ -36,6 +36,15 @@
 - Versão: QZ_VERSION 30.39, CACHE qz-v30.39 (feita como v30.35 e renumerada: a 30.36 e a 30.38 saíram antes; os arquivos guardam o número antigo: `node tools/patches/v30.35-conta-email.js index.html 30.39`)
 - Pendências / cuidados: **nenhum e-mail de verdade foi enviado ainda**; testado com servidor de mentira. Cadastro por telefone ficou de fora a pedido do dono (SMS tem custo); o telefone só fica guardado, sem conferir. Minha conta só muda em https://quebradaz.github.io/ depois de `node tools/site/publica.js` no outro repositório. O PR #44 também reescreve termos e privacidade: juntar com cuidado.
 
+### 2026-12-29 — regra: consultar as skills antes de construir (sem versão de jogo)
+- Quem: dono (thread "Montar pacote de skills para Dimo")
+- Status: NO AR (PR #173, 29/12), pedido do dono
+- O que mudou: **nada no jogo.** Todo Claude que abrir este repositório passa a carregar uma regra com a tabela de áreas (física, desempenho, personagem, skins, lore, bugs, mapas, som, menus) e a skill de cada uma: abrir a skill antes de construir e dizer no fim quais usou. Entra também a skill `lore-e-personagens`, escrita por nós, porque não havia nenhuma de história.
+- Arquivos principais: .claude/rules/quebrada-z-game-dev-skills.md; .claude/skills/lore-e-personagens/; docs/CONTEXTO-QUEBRADA-Z.md
+- SQL: nenhum
+- Versão: não muda (QZ_VERSION e CACHE iguais aos da main)
+- Pendências / cuidados: as nossas regras (registro, contexto, noir/CONTINUACAO.md) valem acima das skills. Skill nova no repositório = linha nova na tabela. jolt-physics, effekseer-vfx e vfx-review já estão na tabela e entram com a física nova (branch claude/project-thread-k9ndj4). O pacote para instalar fora do repositório (Quebrada-Z Game Dev Skills) usa o mesmo nome de arquivo e não sobrescreve esta regra.
+
 ### 2026-12-28 — música na página de apresentação, quebradaz.github.io (sem versão de jogo)
 - Quem: dono (thread "Refazer o site no visual noir"), que mandou a faixa e disse que tem autorização
 - Status: NO AR (PR #171, 28/12), pedido do dono
