@@ -59,7 +59,7 @@
     $("bLogin").hidden = $("bLogout").hidden = true;
     ph.removeAttribute("src");
     if (!ses) {
-      nm.textContent = "VISITANTE"; sub.textContent = "Entre para salvar seu progresso";
+      nm.textContent = "VISITANTE"; sub.textContent = "Com e-mail e senha: clique em JOGAR e entre lá";
       $("bLogin").hidden = false; return;
     }
     const md = claims(ses.at).user_metadata || {};
@@ -71,7 +71,7 @@
       const r = await fetch(SB + "/rest/v1/profiles?select=name,show_photo&limit=1", { headers: { apikey: KEY, Authorization: "Bearer " + s.at } });
       const p = r.ok ? (await r.json())[0] : null;
       nm.textContent = (p && p.name) || md.full_name || md.name || "SOBREVIVENTE";
-      sub.textContent = p && p.name ? "Conta Google conectada" : "Escolha seu nome dentro do jogo";
+      sub.textContent = p && p.name ? "Conta conectada" : "Escolha seu nome dentro do jogo";
       const pic = md.avatar_url || md.picture;
       if (pic && (!p || p.show_photo !== false) && /^https:\/\//.test(pic)) ph.src = pic;
     } catch (e) {
@@ -304,7 +304,7 @@
       row(s, "Você está como visitante", "O progresso fica só neste computador até você entrar.", btn("ENTRAR COM GOOGLE", () => { D.login(); toast("Abrimos o login no seu navegador. Depois volte aqui."); }, "red"));
     } else {
       const md = claims(ses.at), um = md.user_metadata || {};
-      row(s, $("aNm").textContent, (um.email || md.email || "conta Google") + (ADM.admin ? " · admin" : ADM.mapas ? " · criador de mapas" : ""), btn("SAIR", () => { $("bLogout").click(); checkAdmin(); render(); }));
+      row(s, $("aNm").textContent, (um.email || md.email || "conta conectada") + (ADM.admin ? " · admin" : ADM.mapas ? " · criador de mapas" : ""), btn("SAIR", () => { $("bLogout").click(); checkAdmin(); render(); }));
       row(s, "Trocar de conta", "Sai desta conta e abre o login do Google de novo.", btn("TROCAR", () => { $("bLogout").click(); D.login(); toast("Abrimos o login no seu navegador."); }));
     }
     const p = sec("PRIVACIDADE");

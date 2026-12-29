@@ -25,6 +25,17 @@
 
 ## Entradas (mais nova primeiro)
 
+### v30.43 — 2026-12-27 — entrar com e-mail e senha, sem precisar do Google
+- Quem: dono (thread do login com e-mail)
+- Status: ABERTO (PR #168, branch claude/project-thread-hhc194). **NÃO MESCLAR antes de aplicar o SQL e ligar o envio de e-mail no Supabase** (docs/EMAIL-DO-LOGIN.md): sem isso o cadastro falha para o jogador.
+- O que mudou: **vale para todos os jogadores.** 1) Botão ENTRAR COM E-MAIL ao lado do Google. CRIAR CONTA pede login, idade, e-mail, telefone (opcional) e senha; chega um código no e-mail e, depois de confirmar, a pessoa entra só com e-mail e senha. O login escolhido vira o nome no jogo. 2) ESQUECI A SENHA, que também serve para quem já entrou com o Google criar uma senha na mesma conta. 3) Dentro do Instagram e do TikTok, onde o Google recusa, agora dá para entrar com e-mail. 4) Quem jogava sem conta leva o progresso, como na v30.33. Menor de 12 anos não cria conta; a idade já vale para o limite de gasto de menores. O Google continua igual.
+- Junto: Minha conta (site/conta.js) aceita e-mail e senha; termos.html e privacidade.html atualizados; o launcher explica que conta de e-mail entra pelo JOGAR. A foto do ranking só carrega do Google.
+- Online: nada novo vai pela rede; conta de e-mail joga online igual.
+- Arquivos principais: tools/patches/v30.35-conta-email.js + pasta (const CONTA); noir/saida.js; QA tools/qa/conta-email.js <saida> [--celular] [--tam=568x320]; tests/integration/conta-email/run.sh; prints production/qa/evidence/conta-email-v30.35/
+- SQL: supabase/migrations/v30_35_conta_email.sql — PENDENTE (quem aplica: dono). Tabela conta_dados (idade e telefone, ninguém lê pelo jogo), gatilho em auth.users e função login_livre.
+- Versão: QZ_VERSION 30.43, CACHE qz-v30.43 (feita como v30.35 e renumerada: a 30.36, a 30.38, a 30.40 e a 30.42 saíram antes; os arquivos guardam o número antigo: `node tools/patches/v30.35-conta-email.js index.html 30.43`)
+- Pendências / cuidados: **nenhum e-mail de verdade foi enviado ainda**; testado com servidor de mentira. Cadastro por telefone ficou de fora a pedido do dono (SMS tem custo); o telefone só fica guardado, sem conferir. Minha conta só muda em https://quebradaz.github.io/ depois de `node tools/site/publica.js` no outro repositório. O PR #44 também reescreve termos e privacidade: juntar com cuidado.
+
 ### v30.42 — 2026-12-29 — o cenário ganhou vida: bichos, mato no vento, efeitos refeitos e corpos que caem com física
 - Quem: dono (thread "Instalar Effekseer e Jolt Physics")
 - Status: ABERTO (PR #176, branch claude/project-thread-k9ndj4)

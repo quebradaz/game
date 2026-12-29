@@ -1,0 +1,13 @@
+#contaScr .acPanel{max-width:600px;width:min(600px,94vw)}#contaScr .acPanel>h3{text-align:center!important;margin-inline:auto!important}
+#ctMsg{margin:4px 0!important}#ctMsg:empty{display:none}#ctMsg.ruim{color:#ff9a86!important}
+#ctF{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;text-align:left}#ctF:is(.ct-codigo,.ct-esqueci,.ct-nova){grid-template-columns:minmax(0,320px);justify-content:center}
+.ctC{display:block;min-width:0}.ctC span{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:3px;opacity:.85}
+#ctF .ctC input{box-sizing:border-box;width:100%;min-height:44px;font:400 16px/1.2 Jost,system-ui,sans-serif;color:#f2ead6;background:#07080c;border:1px solid #6b5a3c!important;border-radius:0;padding:0 10px!important;text-align:left;user-select:text;-webkit-user-select:text}
+.ctC input:focus-visible,#ctAceito:focus-visible{outline:2px solid #d9b45a;outline-offset:1px}
+.ctS{display:flex}.ctS input{flex:1;min-width:0}.ctS button{flex:0 0 auto;min-width:64px;background:none;border:1px solid #6b5a3c;border-left:0;color:#d8c8a4;font:400 13px/1 Jost,system-ui,sans-serif;cursor:pointer}
+.ctAc{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3;min-height:44px;cursor:pointer}.ctAc input{flex:0 0 22px;width:22px;height:22px;accent-color:#c98a2e}.ctAc a{color:#e6c06a;text-decoration:underline}
+#bMail span{white-space:nowrap}#ctF .ctP{margin:0 0 6px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#ctGo{display:flex;gap:10px;justify-content:center;margin-top:12px}#ctGo .btn{min-height:46px;margin:0;flex:0 1 220px}#ctGo .btn:disabled{opacity:.55}
+#ctB{display:flex;gap:6px 22px;justify-content:center;flex-wrap:wrap;margin-top:4px}.ctL{background:none;border:0;color:#e6c06a;font:400 14px/1.2 Jost,system-ui,sans-serif;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;cursor:pointer}
+/* tela baixa (celular deitado): os três jeitos de entrar em duas fileiras, para tudo caber sem rolar */
+@media(max-height:480px){#login .ptBts{display:grid;grid-template-columns:1fr 1fr;max-width:480px}#login .ptBts :is(#bOffline,#loginFora),#login #bLogin.hidden+#bMail{grid-column:1/-1}#login #loginFora{flex-direction:row}#loginFora .btn{flex:1}#contaScr .acPanel{padding-block:6px!important}#contaScr .acPanel>h3{margin-block:0 2px!important;padding-block:0!important;font-size:24px!important}#ctB .ctL{min-height:38px}#ctB{margin-top:2px}#ctF{gap:5px 14px}#ctF .ctC input{min-height:40px}#ctGo{margin-top:6px}}

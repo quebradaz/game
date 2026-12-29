@@ -69,6 +69,14 @@
   var caixa = $("ficha-conta");
   // a raiz do endereço é a volta que o servidor de login já aceita; index.html traz de lá para cá
   function entra() { location.href = API + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + "/"); }
+  function porEmail(ev) {
+    ev.preventDefault(); $("cm").textContent = "Entrando…";
+    fetch(API + "/auth/v1/token?grant_type=password", { method: "POST", headers: cab(false), body: JSON.stringify({ email: $("ce").value.trim(), password: $("cs").value }) })
+      .then(function (r) { return r.json().then(function (j) {
+        if (r.ok) { guarda({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }); return conta(); }
+        $("cm").textContent = j.error_code === "invalid_credentials" ? "E-mail ou senha não conferem." : j.error_code === "email_not_confirmed" ? "Falta confirmar o e-mail. Entre pelo jogo para receber outro código." : "Não deu para entrar agora. Tente de novo em instantes.";
+      }); }).catch(function () { $("cm").textContent = "Sem conexão. Tente de novo."; });
+  }
   function sai() {
     var at = ses && ses.at; guarda(null);
     if (at) fetch(API + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + at } }).catch(function () {});
@@ -83,8 +91,8 @@
   }
   function conta() {
     if (!ses) {
-      caixa.innerHTML = (avisoLogin ? '<p role="alert">' + avisoLogin + "</p>" : "") + '<p>Entre com o Google para ver suas estatísticas e saldos, escolher se a sua foto aparece no ranking ou excluir a conta. É a mesma conta do jogo.</p><p class="acoes"><button type="button" class="botao" id="entra">Entrar com o Google</button></p>';
-      $("entra").onclick = entra; return;
+      caixa.innerHTML = (avisoLogin ? '<p role="alert">' + avisoLogin + "</p>" : "") + '<p>Entre na sua conta para ver suas estatísticas e saldos, escolher se a sua foto aparece no ranking ou excluir a conta. É a mesma conta do jogo.</p><p class="acoes"><button type="button" class="botao" id="entra">Entrar com o Google</button></p><form id="porEmail"><p>Ou com o e-mail e a senha que você cadastrou no jogo:</p><label>E-mail<input id="ce" type="email" autocomplete="username" required></label><label>Senha<input id="cs" type="password" autocomplete="current-password" required></label><p id="cm" role="status"></p><p class="acoes"><button type="submit" class="botao">Entrar com e-mail</button></p><p>Esqueceu a senha ou ainda não tem conta? <a href="https://quebradaz.github.io/game/">Abra o jogo</a> e toque em ENTRAR COM E-MAIL.</p></form>';
+      $("entra").onclick = entra; $("porEmail").onsubmit = porEmail; return;
     }
     caixa.innerHTML = "<p>Carregando sua conta…</p>";
     Promise.all([
